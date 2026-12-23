@@ -1,6 +1,6 @@
 {
-  "name": "전투·성장 RPG",
-  "short_name": "전투·성장 RPG",
+  "name": "RPG",
+  "short_name": "RPG",
   "description": "디아블로식 아이소메트릭 웹 RPG",
   "lang": "ko",
   "start_url": "./",
