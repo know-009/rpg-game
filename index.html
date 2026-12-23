@@ -1006,6 +1006,28 @@ input[type=text],input[type=search],input[type=number],select,textarea.saveCode,
 #perfBox{font-family:Galmuri11,ui-monospace,monospace}
 body.editing [data-drag]{outline-color:var(--gold)}
 body.editing [data-drag]::after{background:var(--gold);border-radius:2px}
+
+/* 2026-12-23 메모 반영: 아이템 창은 확 줄이고, 아래 설명창은 키운다.
+   두 영역 모두 테두리로 또렷이 구분한다. */
+.equipGridWrap{border:2px solid var(--gold-dim,#8a764f);background:rgba(0,0,0,.28);
+ padding:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+.equipDetail{border:2px solid var(--gold,#c9a44c);background:rgba(0,0,0,.34);
+ padding:10px 12px 28px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,76,.25)}
+.equipBoxHead{font-size:12px;font-weight:700;letter-spacing:.08em;color:#ffd970;
+ margin:0 0 7px;padding-bottom:5px;border-bottom:1px solid rgba(201,164,76,.45)}
+.equipDetail .equipBoxHead{font-size:13px}
+.equipMain{grid-template-columns:minmax(240px,400px) minmax(300px,1fr)}
+.equipCell .cellIcon{font-size:19px}
+@media(max-width:700px){
+ .equipMain{grid-template-columns:1fr;grid-template-rows:minmax(0,21%) minmax(0,1fr)}
+ .equipCell .cellIcon{font-size:14px}
+ .equipCell .cellName{font-size:9.5px}
+ .equipDetail{padding:8px 10px 24px}
+}
+/* 글 가독성: 짧은 문장 + 넉넉한 줄간격 + 단어 단위 줄바꿈 */
+.panel p,.card p,.small,.equipDetail,.passiveDetail{word-break:keep-all;overflow-wrap:break-word}
+.panel p{line-height:1.72;margin:.55em 0}
+.small{line-height:1.65}
 </style>
 </head>
 <body>
@@ -1048,12 +1070,12 @@ body.editing [data-drag]::after{background:var(--gold);border-radius:2px}
 
 <div id="startOverlay" class="overlay open"><div class="panel" id="startBox" data-drag="시작 팝업" data-drag-width="1">
  <h1>RPG</h1>
- <p>디아블로식 아이소메트릭 전투입니다. 처음에는 <b>무직</b>으로 마을에서 시작합니다. 마을 <b>전직관 NPC</b>에게 말을 걸어 1차 전직을 해야 그 직업의 무기를 사용할 수 있습니다. 1차 직업은 검사(검)·방패병(방패)·기사(검+방패)·궁수(활)·마법사(지팡이)·권사(맨손·너클) 6개이며, 전직관에서 언제든 다른 1차 직업으로 바꿀 수 있습니다. 무기 드랍은 직업과 관계없이 랜덤으로 떨어지지만, 장착은 선택한 직업의 무기만 가능합니다.</p>
+ <p>디아블로식 아이소메트릭 전투입니다.<br>처음에는 <b>무직</b>으로 마을에서 시작합니다.<br>마을 <b>전직관 NPC</b>에게 말을 거십시오.<br>1차 전직을 해야 그 직업의 무기를 씁니다.<br>1차 직업은 6개입니다.<br>검사(검)·방패병(방패)·기사(검+방패)입니다.<br>궁수(활)·마법사(지팡이)·권사(맨손·너클)입니다.<br>전직관에서 언제든 직업을 바꿀 수 있습니다.<br>무기 드랍은 직업과 관계없이 랜덤입니다.<br>장착은 선택한 직업의 무기만 됩니다.</p>
  <div id="updateBanner" class="updateBanner" hidden></div>
  <div id="continueBox"></div>
  <div class="weaponGrid" id="weaponSelect"></div>
- <p class="small">마을 상자에는 일반 상자 4개(각 5×10칸), 고유 아이템 상자와 세트 아이템 창고가 있습니다. 고유 아이템을 일반 상자에 넣으면 고유 아이템 상자로 들어가고, 고유 상자에서는 무기·방어구·장신구·세트·부위 등 분류별로 골라 볼 수 있습니다. 전직관에게서는 아이템 제작 화폐도 골드로 살 수 있습니다. 북서쪽 게이트로 1지역 초원에 들어가고, 지역이 오를수록 몬스터가 강해지는 대신 드랍률과 아이템 티어가 좋아집니다. 사용할 스킬은 전체 합쳐 최대 3개까지 꺼낼 수 있고, 무기 숙련도가 1/5/10/15/20/30에 닿으면 스킬이 하나씩 열립니다.</p>
- <p class="small">이동: 왼쪽 조이스틱 또는 WASD · 스킬 최대 3개: 마우스 왼쪽 버튼 · 마우스 오른쪽 버튼 · 스페이스바 (꾹 누르면 쿨타임마다 연속 시전, 화면 버튼도 가능) · 스킬 배치는 메뉴의 스킬 탭에서 바꿀 수 있습니다 · 스킬은 조이스틱 방향으로 나가고(키보드·마우스 사용 시 마우스 쪽), 스킬 버튼 아래 타겟 토글을 켜면 그 스킬만 가장 가까운 적에게 자동 조준합니다 · 물약: 1 생명력 · 2 마나 · 메뉴: ESC 또는 오른쪽 위 메뉴 버튼. 마을 전직관·상자·웨이포인트 석상을 직접 누르면 사용할 수 있습니다. 나무·바위는 걸리지 않고 지나갈 수 있습니다(벽만 막습니다).</p>
+ <p class="small">마을 상자는 일반 상자 4개(각 5×10칸)입니다.<br>고유 아이템 상자와 세트 창고도 있습니다.<br>고유 아이템을 일반 상자에 넣으면 고유 상자로 갑니다.<br>고유 상자에서는 분류별로 골라 볼 수 있습니다.<br>전직관에게서 제작 화폐를 골드로 삽니다.<br>북서쪽 게이트로 1지역 초원에 들어갑니다.<br>지역이 오르면 몬스터가 강해집니다.<br>대신 드랍률과 아이템 티어가 좋아집니다.<br>스킬은 전체 합쳐 최대 3개까지 꺼냅니다.<br>숙련도 1/5/10/15/20/30마다 스킬이 하나씩 열립니다.</p>
+ <p class="small">이동: 왼쪽 조이스틱 또는 WASD<br>스킬: 마우스 왼쪽·오른쪽 버튼, 스페이스바<br>꾹 누르면 쿨타임마다 연속 시전합니다.<br>화면 버튼으로도 시전할 수 있습니다.<br>스킬 배치는 메뉴의 스킬 탭에서 바꿉니다.<br>스킬은 조이스틱 방향으로 나갑니다.<br>키보드·마우스 사용 시 마우스 쪽으로 나갑니다.<br>타겟 토글을 켜면 가장 가까운 적을 자동 조준합니다.<br>물약: 1 생명력 · 2 마나<br>메뉴: ESC 또는 오른쪽 위 메뉴 버튼<br>전직관·상자·웨이포인트 석상은 직접 누르면 됩니다.<br>나무·바위는 지나갈 수 있습니다. 벽만 막습니다.</p>
 </div></div>
 
 <div id="panelOverlay" class="overlay"><div class="panel" id="panelBox" data-drag="장비·스킬 팝업" data-drag-width="1">
@@ -1093,7 +1115,7 @@ body.editing [data-drag]::after{background:var(--gold);border-radius:2px}
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v21"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v22"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1899,6 +1921,17 @@ const PERF_MODES={
  saver30:{label:"최대 절전",fpsCap:30,dprCap:1.25,pixelShort:280,maxEffects:120,maxParticles:180,maxGhosts:90,hudIntervalMs:150,minimapIntervalMs:200}};
 const AUTO_STEPS=[{fpsCap:60,dprCap:2,pixelShort:400},{fpsCap:45,dprCap:1.5,pixelShort:340},{fpsCap:30,dprCap:1.25,pixelShort:280}];
 const PERF_MODE_KEY="jeontu-seongjang-rpg-perf-mode";
+/* 화면 효과 ON/OFF: 흔들림·섬광. 설정창에서 켜고 끄며 기기에 저장된다. */
+const FX_OPTS_KEY="jeontu-seongjang-rpg-fx-opts";
+const FX_OPTS={shake:true,flash:true};
+try{const savedFx=JSON.parse(localStorage.getItem(FX_OPTS_KEY)||"null");
+ if(savedFx){FX_OPTS.shake=savedFx.shake!==false;FX_OPTS.flash=savedFx.flash!==false}}catch(e){}
+function setFxOpt(key,on){
+ FX_OPTS[key]=!!on;
+ if(key==="shake"&&!on&&typeof G!=="undefined")G.shake=0;
+ try{localStorage.setItem(FX_OPTS_KEY,JSON.stringify(FX_OPTS))}catch(e){}
+ renderDirty=true;
+}
 let perfMode="auto";
 try{const saved=localStorage.getItem(PERF_MODE_KEY);
  if(saved&&PERF_MODES[saved])perfMode=saved}catch(e){}
@@ -7018,7 +7051,7 @@ function render(){
  tilePathBuilds=0;chunkDraws=0;
  if(!G.map){ctx.fillStyle="#10150f";ctx.fillRect(0,0,W,H);return}
  const camX=(P.x-P.y)*TW/2*zoom,camY=(P.x+P.y)*TH/2*zoom;
- const shx=rand(-G.shake,G.shake),shy=rand(-G.shake,G.shake);
+ const shx=FX_OPTS.shake?rand(-G.shake,G.shake):0,shy=FX_OPTS.shake?rand(-G.shake,G.shake):0;
  const ox=W/2-camX+shx,oy=H/2-camY+shy+30;
  const reg=G.mode==="town"?TOWN:REGIONS[G.region],m=G.map,size=m.size;
  drawBackgroundVoid(reg,ox,oy); // 맵 밖도 테마색 도트 어둠으로 채운다
@@ -7182,7 +7215,7 @@ function render(){
        ctx.ellipse(sx,sy+4*zoom,rr*TW/2*zoom,rr*TH/2*zoom,0,0,6.29);
        ctx.stroke();
      }
-   }else if(e.kind==="levelFlash"){ // 가슴 섬광
+   }else if(e.kind==="levelFlash"&&FX_OPTS.flash){ // 가슴 섬광 (섬광 OFF면 생략)
      const V=BALANCE.levelUpVfx;
      const psx=(P.x-P.y)*hw+ox,psy=(P.x+P.y)*hh+oy;
      const alpha=clamp(e.life/V.flashLife,0,1)*.65;
@@ -7294,10 +7327,10 @@ function render(){
    ctx.globalAlpha=1;
  }
  drawAmbientMotes(reg); // 눈·불씨·반딧불이·모래·마력 입자
- if(G.levelTint>0){const V=BALANCE.levelUpVfx;
+ if(G.levelTint>0&&FX_OPTS.flash){const V=BALANCE.levelUpVfx;
    ctx.fillStyle=`rgba(255,214,64,${V.tintAlpha*clamp(G.levelTint/V.tintLife,0,1)})`;
    ctx.fillRect(0,0,W,H)}
- if(P.hurtFlash>0){ctx.fillStyle=`rgba(150,25,18,${P.hurtFlash*.55})`;ctx.fillRect(0,0,W,H)}
+ if(P.hurtFlash>0&&FX_OPTS.flash){ctx.fillStyle=`rgba(150,25,18,${P.hurtFlash*.55})`;ctx.fillRect(0,0,W,H)}
  // 화면 가장자리 어둠 (디아블로식 시야): 그라디언트는 크기 변경 시에만 다시 만든다
  const vKey=W+"x"+H;
  if(vKey!==vignetteKey){
@@ -7775,7 +7808,7 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  /* 시전 동작: 몸이 방향으로 살짝 기울고 내려앉는다 (계단형 2단계) */
  const lean=Math.round(swing*2)/2;
  drawPixelSprite(spr,x+Math.cos(sAng)*lean*3*zoom,
-   y+5*zoom+lean*2*zoom,2.3*zoom,Math.cos(sAng)<0);
+   y+5*zoom+lean*2*zoom,2.0*zoom,Math.cos(sAng)<0);
  // 검+방패 동시 착용이면 방패를 반대 손에 함께 그린다
  if(isPlayer&&P.loadout&&P.loadout.mode==="dual"&&primary!=="shield")
    drawWeaponShape(x,y,sAng+2.6,"shield",0,kind);
@@ -8536,7 +8569,7 @@ function drawMonster(s,m){
    ?Math.round(Math.sin(G.time*28)*fin(m.wobble)*3)*zoom:0; // 허수아비 피격 흔들림
  const x=s.x+shake,y=s.y+bob;
  pixelShadow(s.x,s.y+3*zoom,(type==="wolf"||type==="scorpion"?34:26)*sc,.42);
- const flash=m.flash>0;
+ const flash=FX_OPTS.flash&&m.flash>0;
  const main=flash?"#f7ecd2":base.color;
  const accent=m.element?elementColor(m.element,1):
    type==="imp"?"#e07a35":type==="scorpion"?"#c23b2e":type==="mage"?"#c9a8f0":
@@ -8554,7 +8587,7 @@ function drawMonster(s,m){
    R:"#d63a2f",W:"#ffffff",G:"#f2c94c"});
    m._spr=spr;m._sprKey=sprKey;
  }
- const unit=(type==="wolf"||type==="scorpion"?3.4:type==="spider"||type==="slime"?3.8:3.55)*sc;
+ const unit=(type==="wolf"||type==="scorpion"?2.9:type==="spider"||type==="slime"?3.2:3.0)*sc;
  // 늑대·전갈 맵은 왼쪽을 보므로 플레이어가 오른쪽이면 뒤집는다
  const faceRight=((P.x-m.x)-(P.y-m.y))>0;
  const flip=(type==="wolf"||type==="scorpion")?faceRight:faceRight;
@@ -9178,11 +9211,14 @@ function renderPassiveFullscreen(){
      (G.passiveMsg?`<p class="panelMsg">${G.passiveMsg}</p>`:"");
  }else{
    detail.innerHTML=`<h3>노드를 한 번 눌러 보십시오</h3>
-     <p>메인 능력은 각 방향으로 뻗어 나가고, 길목마다 반대편 능력의 작은 교차 소노드가 끼어 있어
-     한 방향으로 가면서도 속도·마나·근접 같은 반대편 능력을 조금씩 챙길 수 있습니다.
-     키스톤은 각 방향 맨 끝에만 있습니다. 노드를 한 번 누르면 설명이 보이고, 두 번 빠르게 누르면 바로 찍습니다.
-     아래 버튼으로도 찍거나 환불할 수 있습니다.
-     위쪽 검색 버튼으로 패시브 이름이나 설명에 있는 단어를 찾을 수 있습니다.</p>`+
+     <p>메인 능력은 각 방향으로 뻗어 나갑니다.<br>
+     길목마다 반대편 능력의 작은 교차 노드가 있습니다.<br>
+     그래서 한 방향으로 가면서도 반대편 능력을 챙길 수 있습니다.<br>
+     키스톤은 각 방향 맨 끝에만 있습니다.<br>
+     노드를 한 번 누르면 설명이 보입니다.<br>
+     두 번 빠르게 누르면 바로 찍습니다.<br>
+     아래 버튼으로도 찍거나 환불할 수 있습니다.<br>
+     위쪽 검색으로 이름·설명 단어를 찾을 수 있습니다.</p>`+
      (G.passiveMsg?`<p class="panelMsg">${G.passiveMsg}</p>`:"");
  }
  const totalText=Object.keys(totals.capped).length
@@ -10043,16 +10079,17 @@ function renderPanel(){
      <p class="panelMsg" id="bagMsg">${G.bagMsg||(mode?`${modeName} 선택됨 — 상세정보의 옵션을 누르거나 아래 버튼을 사용하십시오.`:"")}</p>
     </div>
     <div class="equipMain">
-     <div class="equipGridWrap"><div class="equipGrid" aria-label="${slot} 장비 격자">${gridCells}</div>
+     <div class="equipGridWrap"><div class="equipBoxHead">아이템</div><div class="equipGrid" aria-label="${slot} 장비 격자">${gridCells}</div>
       ${bagItems.length?"":`<p class="small">${slot} 가방 장비가 없습니다. 몬스터를 잡으면 이 부위 장비가 등급순으로 쌓입니다.</p>`}
      </div>
      <div class="equipDetail">
+      <div class="equipBoxHead">설명</div>
       ${selected?itemHTML(selected,itemActs(selected),selectedEquippedSlot)
         :`<div class="card"><h3>${slot} 장비가 없습니다</h3><p class="small">격자의 첫 칸은 착용 중 장비 자리입니다. 장비를 주우면 등급 높은 순으로 다음 칸부터 표시됩니다.</p></div>`}
       <details class="card" style="margin-top:10px" ${mode?"open":""}>
        <summary>화폐 7종 · 골드 ${P.gold}</summary>
        <div class="detailsBody">
-        <p class="small">아이템을 한 번 클릭하면 능력별 최소~최대 범위가 보입니다. 특수능력은 누르면 발동 조건 설명이 펼쳐집니다. 옵션 변경·고정·추출은 화폐를 고른 뒤 옵션을 누르고, 능력 범위 설정·옵션 삭제·티어 상승·능력 추가는 상세정보 아래 사용 버튼을 누르십시오. 범위 재설정은 수치 옵션 전부가 각자 티어 안에서 다시 굴러가고, 삭제는 랜덤 1개, 티어 상승은 랜덤 1개만 오릅니다. 사용할 수 없으면 이유를 보여 주고 화폐를 차감하지 않습니다. 화폐는 마을 전직관에게서 골드로 살 수 있습니다.</p>
+        <p class="small">아이템을 한 번 누르면 최소~최대 범위가 보입니다.<br>특수능력을 누르면 발동 조건이 펼쳐집니다.<br>변경·고정·추출은 화폐를 고른 뒤 옵션을 누르십시오.<br>범위 설정·삭제·티어 상승·능력 추가는 아래 사용 버튼을 누르십시오.<br>범위 재설정은 수치 옵션 전부를 다시 굴립니다.<br>삭제와 티어 상승은 랜덤 1개만 적용됩니다.<br>쓸 수 없으면 이유를 보여 줍니다.<br>이때 화폐는 차감되지 않습니다.<br>화폐는 마을 전직관에게서 골드로 삽니다.</p>
         <div class="currencyGrid">${CURRENCIES.map(c=>
           `<button data-currency="${c.id}" class="${mode===c.id?"on":""}"><b>${c.name} × ${P.currencies[c.id]||0}</b>`+
           `<span class="small">${c.desc}</span></button>`).join("")}
@@ -10664,8 +10701,24 @@ function renderPanel(){
    $("regenMap").onclick=()=>{closePanel();regenerateCurrentMap()};
  }
  else if(G.panelTab==="settings"){
-   body.innerHTML=`<p>설정을 열면 게임이 <b>일시정지</b>됩니다. 가로 화면과 세로 화면을 모두 지원하며,
-    화면을 돌리면 HUD 크기와 위치가 자동으로 맞춰집니다.</p>
+   body.innerHTML=`<p>설정을 열면 게임이 <b>일시정지</b>됩니다.<br>
+    가로·세로 화면을 모두 지원합니다.<br>
+    화면을 돌리면 HUD가 자동으로 맞춰집니다.</p>
+    <div class="card" style="margin-bottom:12px"><h3>화면 효과</h3>
+    <p>화면 흔들림을 켜고 끌 수 있습니다.<br>
+    섬광 효과도 켜고 끌 수 있습니다.<br>
+    섬광은 피격·레벨업 때 번쩍이는 빛입니다.</p>
+    <div class="filterRow"><b>화면 흔들림</b>
+     <div class="filterSeg" role="group" aria-label="화면 흔들림">
+      <button data-fx-opt="shake|on" class="${FX_OPTS.shake?"on":""}" aria-pressed="${FX_OPTS.shake}">ON</button>
+      <button data-fx-opt="shake|off" class="${FX_OPTS.shake?"":"on"}" aria-pressed="${!FX_OPTS.shake}">OFF</button>
+     </div></div>
+    <div class="filterRow"><b>섬광 효과</b>
+     <div class="filterSeg" role="group" aria-label="섬광 효과">
+      <button data-fx-opt="flash|on" class="${FX_OPTS.flash?"on":""}" aria-pressed="${FX_OPTS.flash}">ON</button>
+      <button data-fx-opt="flash|off" class="${FX_OPTS.flash?"":"on"}" aria-pressed="${!FX_OPTS.flash}">OFF</button>
+     </div></div>
+    </div>
     <div class="card" style="margin-bottom:12px"><h3>업데이트</h3>
     <p>현재 버전 <b>${GAME_VERSION}</b>${updateState.latest?` · 최신 버전 <b>${updateState.latest}</b>`:""}
     ${updateState.available?`<br><b style="color:#ffd970">새 버전이 있습니다. 업데이트 버튼을 누르면 자동 저장 후 새 버전으로 이동합니다.</b>`
@@ -10674,9 +10727,11 @@ function renderPanel(){
     <p><button id="updateCheckBtn" ${updateState.checking?"disabled":""}>${updateState.checking?"확인 중…":"업데이트 확인"}</button>
     ${updateState.available?`<button id="updateApplyBtn" style="border-color:#ffd970;font-weight:700">새 버전으로 업데이트</button>`:""}</p></div>
     <div class="card" style="margin-bottom:12px"><h3>아이템 필터</h3>
-    <p class="small">흰색 일반 아이템과 노란색 레어 아이템의 드랍을 숨기거나, 주우면 바로 판매되게 할 수 있습니다.
-    숨김 상태에서는 드랍이 보이지 않고 주워지지도 않습니다. 자동판매는 주우는 즉시 골드로 바뀝니다.
-    고유 아이템은 필터 대상이 아닙니다. 스킬 배치는 스킬 탭에서 바꿉니다.</p>
+    <p class="small">일반(흰색)·레어(노란색) 드랍을 숨길 수 있습니다.<br>
+    주우면 바로 판매되게도 할 수 있습니다.<br>
+    숨김 상태에서는 보이지도, 주워지지도 않습니다.<br>
+    자동판매는 주우는 즉시 골드로 바뀝니다.<br>
+    고유 아이템은 필터 대상이 아닙니다.</p>
     ${[["normal","일반 아이템 (흰색)"],["rare","레어 아이템 (노란색)"]].map(([key,label])=>`
      <div class="filterRow"><b>${label}</b>
       <div class="filterSeg" role="group" aria-label="${label} 필터">
@@ -10737,6 +10792,10 @@ function renderPanel(){
      P.itemFilter[key]=mode;renderDirty=true;
      scheduleAutoSave();renderPanel();
      toast(`${key==="normal"?"일반(흰색)":"레어(노란색)"} 아이템 필터: ${mode==="show"?"표시":mode==="hide"?"숨김":"자동판매"}`)});
+   body.querySelectorAll("[data-fx-opt]").forEach(b=>b.onclick=()=>{
+     const [key,mode]=b.dataset.fxOpt.split("|");
+     setFxOpt(key,mode==="on");renderPanel();
+     toast(`${key==="shake"?"화면 흔들림":"섬광 효과"} ${mode==="on"?"ON":"OFF"}`)});
    $("soundToggle").onclick=()=>{audioSetEnabled(!AUDIO.enabled);renderPanel();if(AUDIO.enabled)sfx("ui")};
    $("soundVolume").oninput=e=>{audioSetVolume(e.target.value/100);
      $("soundVolumeVal").textContent=e.target.value+"%"};
