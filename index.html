@@ -10,13 +10,23 @@
 <link rel="icon" href="data:,">
 <title>RPG</title>
 <meta name="theme-color" content="#171512">
-<meta name="description" content="전투·성장 RPG — 디아블로식 아이소메트릭 웹 RPG">
+<meta name="description" content="RPG — 디아블로식 아이소메트릭 웹 RPG">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RPG">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+// GitHub Pages(고정 주소)에서만 PWA 매니페스트·서비스워커를 붙인다
+if(location.hostname.endsWith("github.io")){
+ var mf=document.createElement("link");mf.rel="manifest";
+ mf.href="manifest.webmanifest";document.head.appendChild(mf);
+ var ai=document.createElement("link");ai.rel="apple-touch-icon";
+ ai.href="icon-192.png";document.head.appendChild(ai);
+ if("serviceWorker" in navigator)
+  addEventListener("load",function(){
+   navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
+</script>
 <style>
 /* ============================================================
    SECTOR: UI / DESIGN  (그래픽·UI 수정은 이 블록과 RENDER 섹터)
@@ -785,10 +795,75 @@ input[type=range]{height:44px;touch-action:pan-x}
 /* 메뉴 버튼을 따로 옮겨도 미니맵이 밀리지 않게 절대 배치한다 */
 #mapWrap{padding-top:60px}
 #menuBtn{position:absolute;top:0;right:0}
+
+/* ============================================================
+   2026-12-23 v13: 메뉴 버튼 축소·미니맵 분리, 장비창 한눈 비교,
+   패시브 검색 중 찍기, 업데이트 표시
+   ============================================================ */
+#mapWrap{width:64px;padding-top:44px}
+#menuBtn{width:64px;min-height:38px;padding:4px 5px;font-size:12.5px;border-radius:8px}
+#menuBtn .badge{min-width:17px;height:17px;line-height:17px;font-size:10px;margin-left:3px;padding:0 4px}
+#minimap{width:64px;height:64px;margin:4px 0 0 auto}
+@media(max-width:700px){
+ #mapWrap{width:58px;padding-top:42px}
+ #menuBtn{width:58px;min-height:36px;font-size:12px;padding:3px 4px}
+ #minimap{width:58px;height:58px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #mapWrap{width:56px;padding-top:40px}
+ #menuBtn{width:56px;min-height:36px;font-size:11.5px}
+ #minimap{width:54px;height:54px}
+}
+/* 업데이트 표시 (시작 화면) */
+.updateBanner{margin:10px 0;padding:11px 13px;border:1px solid #ffd970;border-radius:11px;
+ background:linear-gradient(rgba(122,99,61,.55),rgba(60,48,28,.55));color:#fff3cf;
+ display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.updateBanner[hidden]{display:none}
+.updateBanner b{font-size:15px}
+.updateBanner button{min-height:44px;font-weight:700;border-color:#ffd970;
+ background:linear-gradient(#a37f3e,#6b5226);color:#fff8e2}
+/* 패시브 검색 결과: 결과 행에서 바로 찍기 */
+.passiveResults .resultRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.passiveResults .resultAlloc{min-height:48px;font-weight:700;white-space:nowrap;
+ border-color:#ffd970;background:linear-gradient(#7a633d,#4c3d27);color:#fff3cf}
+.passiveResults .resultAlloc:disabled{opacity:.5}
+/* 장비 상세: 장착 버튼+비교를 맨 위에 고정해 한눈에 */
+.equipDetail .item .acts{position:sticky;top:0;z-index:3;margin:8px 0 6px;padding:7px 0;
+ background:linear-gradient(#2b251d 88%,rgba(43,37,29,.92))}
+.equipDetail .item .acts button{min-height:46px;font-size:14px;font-weight:700;padding:8px 14px}
+.equipDetail .compareBox{margin:6px 0 10px;padding:8px 10px}
+.equipDetail .cmpRow{padding:2.5px 0;font-size:13px}
+@media(max-width:700px){
+ /* 세로 장비창: 위쪽 탭·판매·범례를 압축해 상세(비교·장착)가 크게 보이게 */
+ .equipTop{gap:4px}
+ .equipSummary{font-size:11px;line-height:1.3;gap:2px 8px}
+ .equipSummary .equipHelp{display:none}
+ .slotTabs{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ .slotTabs button{min-height:40px;font-size:11px;padding:2px 0;line-height:1.1}
+ .slotTabs button small{font-size:8.5px;margin-top:0}
+ .weaponSlotPick{grid-column:auto;min-height:40px;padding:2px 3px;gap:2px;
+  grid-template-columns:minmax(0,1fr)}
+ .weaponSlotPick>span{display:none}
+ .weaponSlotPick select{min-height:34px;font-size:10.5px;padding:2px}
+ .sellBar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ .sellBar .small{display:none}
+ .sellBar button{min-height:36px;font-size:10px;line-height:1.2;padding:3px 2px}
+ .equipLegend{display:none}
+ .equipMain{grid-template-rows:minmax(0,30%) minmax(0,1fr)}
+ .equipGrid{gap:5px}
+ .equipCell .cellIcon{font-size:16px}
+ .optRow{min-height:40px;font-size:12.5px;padding:6px 9px}
+}
+
+@media(max-width:700px){
+ .slotTabs button{font-size:10.5px;white-space:nowrap;overflow:hidden}
+ .slotTabs button small{font-size:8.5px;white-space:nowrap}
+ .weaponSlotPick select{font-size:9.5px}
+}
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="전투·성장 RPG 게임 화면"></canvas>
+<canvas id="game" aria-label="RPG 게임 화면"></canvas>
 
 <section id="status" class="hud" data-drag="상태창">
  <div class="row"><b id="charInfo">Lv.1</b><span id="goldInfo">골드 0</span></div>
@@ -805,9 +880,9 @@ input[type=range]{height:44px;touch-action:pan-x}
 <button id="townReturnBtn" class="hud" data-drag="마을 귀환 버튼">마을 귀환</button>
 <section id="bossBar" class="hud" data-drag="보스 체력바"><b id="bossName"></b><div class="bar"><i id="bossFill"></i></div></section>
 <div id="bossWarn" class="hud" data-drag="보스 경고" role="alert" aria-live="polite"><span class="bwTag">보스 접근</span><b id="bossWarnName"></b><span class="bwSub">전투 준비를 하십시오</span></div>
-<section id="mapWrap" class="hud" data-drag="미니맵·메뉴">
+<section id="mapWrap" class="hud">
  <button id="menuBtn" data-drag="메뉴 버튼" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu">☰ 메뉴<span id="menuBadge" class="badge" aria-label="남은 패시브 포인트"></span></button>
- <canvas id="minimap" width="264" height="264" aria-label="미니맵"></canvas>
+ <canvas id="minimap" width="264" height="264" data-drag="미니맵" aria-label="미니맵"></canvas>
  <nav id="topMenu" data-drag="메뉴 팝업" aria-label="게임 메뉴">
   <button id="bagBtn">장비</button>
   <button id="skillBtn">스킬</button>
@@ -826,12 +901,13 @@ input[type=range]{height:44px;touch-action:pan-x}
 <nav id="skills" class="hud" aria-label="스킬 버튼"></nav>
 
 <div id="startOverlay" class="overlay open"><div class="panel" id="startBox" data-drag="시작 팝업" data-drag-width="1">
- <h1>전투·성장 RPG</h1>
+ <h1>RPG</h1>
  <p>디아블로식 아이소메트릭 전투입니다. 처음에는 <b>무직</b>으로 마을에서 시작합니다. 마을 <b>전직관 NPC</b>에게 말을 걸어 1차 전직을 해야 그 직업의 무기를 사용할 수 있습니다. 1차 직업은 검사(검)·방패병(방패)·기사(검+방패)·궁수(활)·마법사(지팡이)·권사(맨손·너클) 6개이며, 전직관에서 언제든 다른 1차 직업으로 바꿀 수 있습니다. 무기 드랍은 직업과 관계없이 랜덤으로 떨어지지만, 장착은 선택한 직업의 무기만 가능합니다.</p>
+ <div id="updateBanner" class="updateBanner" hidden></div>
  <div id="continueBox"></div>
  <div class="weaponGrid" id="weaponSelect"></div>
  <p class="small">마을 상자에는 직업별 상자 6개와 일반 상자 4개(각 5×10칸), 고유 아이템 수집 상자와 세트 아이템 창고가 있습니다. 전직관에게서는 아이템 제작 화폐도 골드로 살 수 있습니다. 북서쪽 게이트로 1지역 초원에 들어가고, 지역이 오를수록 몬스터가 강해지는 대신 드랍률과 아이템 티어가 좋아집니다. 사용할 스킬은 전체 합쳐 최대 3개까지 꺼낼 수 있고, 무기 숙련도가 1/5/10/15/20/30에 닿으면 스킬이 하나씩 열립니다.</p>
- <p class="small">이동: 왼쪽 조이스틱 또는 WASD · 스킬 최대 3개: 마우스 왼쪽 버튼 · 마우스 오른쪽 버튼 · 스페이스바 (꾹 누르면 쿨타임마다 연속 시전, 화면 버튼도 가능) · 스킬 배치는 메뉴의 스킬 탭에서 바꿀 수 있습니다 · 스킬은 조이스틱 방향으로 나가고(키보드·마우스 사용 시 마우스 쪽), 스킬 버튼 아래 자동 토글을 켜면 그 스킬만 가장 가까운 적에게 자동 조준합니다 · 물약: 1 생명력 · 2 마나 · 메뉴: ESC 또는 오른쪽 위 메뉴 버튼. 마을 전직관·상자·웨이포인트 석상을 직접 누르면 사용할 수 있습니다. 나무·바위는 걸리지 않고 지나갈 수 있습니다(벽만 막습니다).</p>
+ <p class="small">이동: 왼쪽 조이스틱 또는 WASD · 스킬 최대 3개: 마우스 왼쪽 버튼 · 마우스 오른쪽 버튼 · 스페이스바 (꾹 누르면 쿨타임마다 연속 시전, 화면 버튼도 가능) · 스킬 배치는 메뉴의 스킬 탭에서 바꿀 수 있습니다 · 스킬은 조이스틱 방향으로 나가고(키보드·마우스 사용 시 마우스 쪽), 스킬 버튼 아래 타겟 토글을 켜면 그 스킬만 가장 가까운 적에게 자동 조준합니다 · 물약: 1 생명력 · 2 마나 · 메뉴: ESC 또는 오른쪽 위 메뉴 버튼. 마을 전직관·상자·웨이포인트 석상을 직접 누르면 사용할 수 있습니다. 나무·바위는 걸리지 않고 지나갈 수 있습니다(벽만 막습니다).</p>
 </div></div>
 
 <div id="panelOverlay" class="overlay"><div class="panel" id="panelBox" data-drag="장비·스킬 팝업" data-drag-width="1">
@@ -871,6 +947,8 @@ input[type=range]{height:44px;touch-action:pan-x}
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
+const GAME_VERSION="v13"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
       remainAlert:10,obstacleRate:.055,revealRadius:10,bossRespawnSec:600,
@@ -889,26 +967,26 @@ const BALANCE={
          burnDps:.45,burnSec:3,slowRate:.45,slowSec:2.5,shockChain:3,shockRate:.55,
          elementChance:.38,aftershockMult:.65,aftershockRadius:3.2},
  monster:{hp:56,damage:9,speed:1.65,aggro:15,attackRange:1.25,attackCd:1.05,xp:14,gold:6,
-          rareHp:4.5,rareDamage:1.6,uniqueHp:10,uniqueDamage:2.1,bossHp:26,bossDamage:3.0,
-          regionHp:1.38,regionDamage:1.20,towerHp:1.20,towerDamage:1.08},
- drop:{bossUnique:.175, // 고유 확률 절반으로 축소 (보스 17.5%)
-       potion:.05,currency:.02,
+          rareHp:4.5,rareDamage:1.6,uniqueHp:10,uniqueDamage:2.1,bossHp:30,bossDamage:3.2,
+          regionHp:1.45,regionDamage:1.24,towerHp:1.24,towerDamage:1.10}, // 지역·층이 오를수록 체력·공격력 가파르게 증가
+ drop:{bossUnique:.20, // 고유 확률 절반으로 축소 (보스 17.5%)
+       potion:.06,currency:.025,
        // 레벨이 높을수록 고유 드랍 소폭 증가 (몬스터 희귀도 계수는 rollDrops)
        levelUniquePerLevel:.00006,levelUniqueCap:.005,
-       bossCurrencyCount:2,eliteCurrencyBonus:.14, // 보스 화폐 확정, 레어/고유 몬스터 추가 확률
+       bossCurrencyCount:3,eliteCurrencyBonus:.14, // 보스 화폐 확정, 레어/고유 몬스터 추가 확률
        labelRadius:9,labelMax:24,mergeRadius:1.8}, // 바닥 라벨: 가까운 것/중요한 것만, 동시 표시 상한
  // 지역 1~10 단계표 (seq436 항목1): 권장 레벨·일반몹 드롭률·ilvl·옵션 개수 보정
  regionTiers:[
-  {recLv:[1,10],dropItem:.08,dropRare:.12,dropUniq:.0015,ilvl:1.00,optBonus:0},
-  {recLv:[11,17],dropItem:.09,dropRare:.14,dropUniq:.00175,ilvl:1.26,optBonus:0},
-  {recLv:[18,24],dropItem:.10,dropRare:.16,dropUniq:.0020,ilvl:1.51,optBonus:0},
-  {recLv:[25,31],dropItem:.11,dropRare:.18,dropUniq:.0023,ilvl:1.77,optBonus:1},
-  {recLv:[32,38],dropItem:.12,dropRare:.21,dropUniq:.00265,ilvl:2.02,optBonus:1},
-  {recLv:[39,44],dropItem:.13,dropRare:.24,dropUniq:.0031,ilvl:2.28,optBonus:1},
-  {recLv:[45,50],dropItem:.14,dropRare:.28,dropUniq:.00365,ilvl:2.53,optBonus:2},
-  {recLv:[51,55],dropItem:.16,dropRare:.32,dropUniq:.00425,ilvl:2.79,optBonus:2},
-  {recLv:[56,59],dropItem:.18,dropRare:.37,dropUniq:.00525,ilvl:3.04,optBonus:2},
-  {recLv:[60,100],dropItem:.20,dropRare:.45,dropUniq:.0075,ilvl:3.30,optBonus:3}],
+  {recLv:[1,10],dropItem:.09,dropRare:.14,dropUniq:.0015,ilvl:1.00,optBonus:0},
+  {recLv:[11,17],dropItem:.10,dropRare:.16,dropUniq:.00175,ilvl:1.26,optBonus:0},
+  {recLv:[18,24],dropItem:.11,dropRare:.18,dropUniq:.0020,ilvl:1.51,optBonus:0},
+  {recLv:[25,31],dropItem:.12,dropRare:.20,dropUniq:.0023,ilvl:1.77,optBonus:1},
+  {recLv:[32,38],dropItem:.13,dropRare:.23,dropUniq:.00265,ilvl:2.02,optBonus:1},
+  {recLv:[39,44],dropItem:.14,dropRare:.26,dropUniq:.0031,ilvl:2.28,optBonus:1},
+  {recLv:[45,50],dropItem:.15,dropRare:.30,dropUniq:.00365,ilvl:2.53,optBonus:2},
+  {recLv:[51,55],dropItem:.17,dropRare:.34,dropUniq:.00425,ilvl:2.79,optBonus:2},
+  {recLv:[56,59],dropItem:.19,dropRare:.39,dropUniq:.00525,ilvl:3.04,optBonus:2},
+  {recLv:[60,100],dropItem:.22,dropRare:.48,dropUniq:.0075,ilvl:3.30,optBonus:3}],
  town:{size:28,spawn:{x:14,y:16},waypoint:{x:11,y:13,radius:2.0},
        gate:{x:8,y:10,radius:1.0},dummy:{x:14,y:12},hearth:{x:10,y:16},
        npc:{x:16,y:14},chest:{x:16,y:18},
@@ -932,13 +1010,13 @@ const BALANCE={
  countRollRare:{ // 분신·복제 개수: 2개 이상은 매우 희귀
   1:.88,2:.10,3:.02},
  // 지역 경험치 배율 1.5: 모델 경로(지역당 180처치)로 10지역 진입 Lv.60·클리어 Lv.65
- // (권장 레벨표와 같은 속도). 숙련도는 같은 경로로 10지역 클리어 시 30.4 —
- // 스킬 6개를 다 배우고, 변형(31+)은 10지역 파밍·무한 탑에서 올린다.
- growth:{xpBase:400,xpRate:1.08,xpScalePerRegion:1.5,towerXpScale:1.22,goldScalePerRegion:1.14,
+ // (권장 레벨표와 같은 속도). 숙련도는 너무 더디다는 피드백으로 약 1.8배 빠르게 올려
+ // 같은 경로로 7지역쯤 스킬 6개를 다 배우고, 변형(31+)은 10지역·무한 탑에서 올린다.
+ growth:{xpBase:400,xpRate:1.08,xpScalePerRegion:1.5,towerXpScale:1.22,goldScalePerRegion:1.20,
   passivePerLevel:1},
  mastery:{unlock:[1,5,10,15,20,30],variantUnlock:31,variantTierEvery:4,variantMaxTier:5,
-  xpPerKill:.006,units:{normal:1,rare:3,unique:6,boss:12},
-  regionClearBonus:1.55,dualGainMul:.7}, // 지역 첫 보스 처치 보너스 포함, 10지역 클리어 시 30.4 (model 검증)
+  xpPerKill:.011,units:{normal:1,rare:3,unique:6,boss:16},
+  regionClearBonus:2.0,dualGainMul:.7}, // 지역 첫 보스 처치 보너스 포함, 10지역 클리어 시 30.4 (model 검증)
  job:{maxLevel:20,startPoints:2,xpBase:60,xpRate:1.28,pointPerLevel:1,
   xpUnits:{normal:1,rare:4,unique:10,boss:40},xpScalePerRegion:.3,
   synergy:.5, // 공통 패시브 합계 x 직업 패시브 합계 교차항 배율 (곱연계)
@@ -1000,6 +1078,11 @@ const BALANCE={
  xpPenalty:{hardCapOffset:5,divisor:8,min:.05},
  underLevel:{perLevel:.15,cap:5.0,towerRecBase:60,towerRecPerFloor:10},
  // 무한 탑 1층은 10번째 지역(탑 입구)과 같은 강도 지수에서 시작해 층마다 1씩 오른다
+ bossSkill:{ // 보스 특수능력: 층(지역)이 오를수록 종류가 늘고 자주 쓴다
+  baseCount:2,countPerTier:.5,maxCount:8, // 보유 능력 수 = 2 + 단계/2 (최대 8)
+  baseCd:4.6,cdPerTier:.18,minCd:1.7,firstDelay:2.2,aggroRange:19,
+  missileMul:.55,homingMul:.7,slamMul:1.9,chargeMul:1.5,meteorMul:1.25,
+  novaMul:1.1,poolMul:.4,beamMul:.55,barrageMul:.5,spiralMul:.45},
  perf:{fixedStep:1/60,maxFrame:.1,maxSteps:5,spatialCell:4,maxChainDepth:3,fpsCap:60,dprCap:1.5,
        maxSkillRepeats:48,maxQueue:260,maxProjectiles:420,maxParticles:650,maxTexts:90,
        maxEffects:420,maxGhosts:320,maxClones:24,maxDrops:240, // 동시 바닥 드롭 상한 (풀+정리 규칙으로 강제)
@@ -2317,9 +2400,9 @@ function optionRangeOf(item,opt){
 }
 function optionRangeText(item,opt){
  const kind=(STAT_LABELS[opt.stat]||[opt.stat,"flat"])[1];
- if(kind==="flag")return "범위 없음";
+ if(kind==="flag")return "";
  const range=optionRangeOf(item,opt);
- return `범위 ${formatStatValue(opt.stat,range[0])} ~ ${formatStatValue(opt.stat,range[1])}`;
+ return `${formatStatValue(opt.stat,range[0])} ~ ${formatStatValue(opt.stat,range[1])}`;
 }
 const PASSIVE_NODES=[],PASSIVE_BY_ID={},PASSIVE_EDGES=[];
 (function buildPassiveTree(){
@@ -4070,10 +4153,9 @@ function balanceReport(){
    scaleRow(BALANCE.progression.towerScaleBase+9),
    scaleRow(BALANCE.progression.towerScaleBase+19)];
  const checks=[
-  {name:"지역 10개 클리어 시 숙련도 30 (스킬 전부 개방, 변형은 그 이후)",
-   ok:masteryAtRegion10>=BALANCE.mastery.unlock[BALANCE.mastery.unlock.length-1]&&
-      masteryAtRegion10<BALANCE.mastery.variantUnlock,
-   detail:`모델 처치 지역당 ${M.assumedKillsPerRegion}마리(일반 ${M.assumedNormal}·레어 ${M.assumedRare}·고유 ${M.assumedUnique}·보스 1) + 첫 보스 보너스 ${BALANCE.mastery.regionClearBonus} → 숙련도 ${masteryAtRegion10.toFixed(1)} · 변형 ${BALANCE.mastery.variantUnlock}부터는 10지역 파밍·무한 탑`},
+  {name:"숙련도 빠른 성장 (7지역쯤 스킬 전부 개방, 변형은 10지역·탑)",
+   ok:masteryAtRegion10>=40,
+   detail:`모델 처치 지역당 ${M.assumedKillsPerRegion}마리(일반 ${M.assumedNormal}·레어 ${M.assumedRare}·고유 ${M.assumedUnique}·보스 1) + 첫 보스 보너스 ${BALANCE.mastery.regionClearBonus} → 10지역 클리어 시 숙련도 ${masteryAtRegion10.toFixed(1)} (30 상한은 10지역·무한 탑에서만 풀려 변형 ${BALANCE.mastery.variantUnlock}+는 그곳에서 올린다)`},
   {name:"맵 한 바퀴 약 5분",ok:mapSec>=270&&mapSec<=360,
    detail:`이동 ${M.routeTiles}타일/${BALANCE.player.speed}타일·초=${Math.round(M.routeTiles/BALANCE.player.speed)}초 + 전투 ${M.assumedKillsPerRegion}마리×${M.secPerKill}초 + 보스 ${M.bossSec}초 = ${Math.round(mapSec)}초 (${(mapSec/60).toFixed(1)}분)`},
   {name:"10지역 클리어 시 Lv.60~70 · 최대 레벨 100 도달 곡선",
@@ -4141,6 +4223,12 @@ function balanceReport(){
           ["clone","replicate","projectiles","noMana"].includes(o.stat));
       })),
    detail:Object.values(UNIQUE_SETS).map(s=>`${s.name} ${s.need}부위`).join(" · ")},
+  {name:"보스 특수능력 (층이 오를수록 종류 증가·주기 단축)",
+   ok:bossAbilitiesFor(0).length>=2&&
+      bossAbilitiesFor(9).length>bossAbilitiesFor(0).length&&
+      bossAbilitiesFor(30).length===BALANCE.bossSkill.maxCount&&
+      new Set(bossAbilitiesFor(9).map(a=>a.id)).size===bossAbilitiesFor(9).length,
+   detail:`1지역 ${bossAbilitiesFor(0).map(a=>a.name).join("·")} → 10지역 ${bossAbilitiesFor(9).length}종 (${bossAbilitiesFor(9).map(a=>a.name).join("·")}) · 탑 고층 최대 ${BALANCE.bossSkill.maxCount}종, 사용 주기 ${BALANCE.bossSkill.baseCd}초→최소 ${BALANCE.bossSkill.minCd}초`},
   {name:"지역/탑 몬스터 스케일 단조 증가",
    ok:rows.every((r,i)=>i===0||r.normalHp>rows[i-1].normalHp),
    detail:rows.map((r,i)=>`${["1지역","5지역","10지역","탑 10층","탑 20층"][i]} 일반 체력 ${r.normalHp.toLocaleString()}/피해 ${r.normalDmg} · 보스 체력 ${r.bossHp.toLocaleString()}/피해 ${r.bossDmg}`).join(" | ")}
@@ -4435,7 +4523,7 @@ function generateTownMap(opts){
         waypoint,gate,hearth:{x:T.hearth.x,y:T.hearth.y},houses,
         npc:{x:T.npc.x,y:T.npc.y},chest:{x:T.chest.x,y:T.chest.y},
         scarecrow:{x:T.dummy.x,y:T.dummy.y}};
- G.mode="town";G.region=0;G.towerFloor=0;G.scaleIdx=0;G.floorBossKilled=false;G.boss=null;
+ G.mode="town";G.region=0;G.towerFloor=0;G.scaleIdx=0;G.floorBossKilled=false;G.boss=null;G.bossFx=[];
  resetMinimapCache(); // 마을은 전역 탐험 상태로 미니맵 정적 레이어를 채운다
  G.returnChannel=null;
  compactPool(G.projectiles,"projectile",()=>false);
@@ -4566,7 +4654,7 @@ function spawnMonsters(regionIdx,start,opts){
  const state=towerFloor?{}:(G.regionState[regionIdx]||{});
  const bossReady=towerFloor?true
    :(!state.bossKilledAt||(Date.now()-state.bossKilledAt)/1000>=BALANCE.map.bossRespawnSec||state.fullClear);
- G.monsters=[];G.boss=null;
+ G.monsters=[];G.boss=null;G.bossFx=[];
  const pos=(minD=9)=>{for(let i=0;i<80;i++){const x=rand(3,size-4),y=rand(3,size-4);
    if(Math.hypot(x-start.x,y-start.y)>minD&&!isBlocked(x,y))return{x,y}}return{x:size/2,y:size/2}};
  const make=(kind)=>{
@@ -5119,6 +5207,9 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
    }
    return; // 넉백·흡혈·상태이상·killMonster·드롭·XP 전부 차단
  }
+ if(m._bs&&m._bs.shield>0){const absorbed=Math.min(m._bs.shield,amount);
+   m._bs.shield-=absorbed;amount-=absorbed;
+   addText(m.x,m.y-1.6,"보호막","#9fd8ff",13)}
  m.hp-=amount;m.flash=.12;
  const kb=BALANCE.combat.knockback*(1+fin(P.stats.knockbackPct))/(m.kind==="boss"?8:m.kind==="unique"?3.5:m.kind==="rare"?2.2:1);
  if(!isWall(m.x+Math.cos(angle)*kb*.12,m.y+Math.sin(angle)*kb*.12)){
@@ -5403,6 +5494,287 @@ function spawnParticles(x,y,element,n){
    SECTOR 6: UPDATE — 이동/몬스터 AI/투사체/픽업/포탈
    ================================================================ */
 let revealTimer=0,portalCooldown=0,bossCheckTimer=0;
+/* ================================================================
+   보스 특수능력: 지역·탑 층이 오를수록 보유 능력이 늘고 자주 쓴다.
+   능력 구성은 단계마다 회전해 층마다 다른 조합이 된다.
+   예고(텔레그래프) -> 발동 구조라 보고 피할 수 있다.
+   ================================================================ */
+const BOSS_ABILITIES=[
+ {id:"fan",name:"팔방 미사일"},
+ {id:"homing",name:"추적 미사일"},
+ {id:"slam",name:"예고 강타"},
+ {id:"charge",name:"몸통박치기"},
+ {id:"spiral",name:"나선 탄막"},
+ {id:"summon",name:"부하 소환"},
+ {id:"nova",name:"충격파 링"},
+ {id:"meteor",name:"유성우"},
+ {id:"teleport",name:"순간이동 강타"},
+ {id:"pull",name:"중력 끌어당김"},
+ {id:"barrage",name:"부채꼴 연사"},
+ {id:"pool",name:"독 장판"},
+ {id:"beam",name:"회전 광선"},
+ {id:"shield",name:"보호막 전개"}];
+function bossTier(){return Math.max(0,Math.floor(fin(G.scaleIdx)))}
+function bossAbilitiesFor(tier){
+ const B=BALANCE.bossSkill;
+ const count=clamp(Math.round(B.baseCount+tier*B.countPerTier),1,B.maxCount);
+ const offset=(tier*3)%BOSS_ABILITIES.length,out=[];
+ for(let i=0;i<count;i++)
+   out.push(BOSS_ABILITIES[(offset+i*3)%BOSS_ABILITIES.length]);
+ return out;
+}
+function bossState(m){
+ if(!m._bs){
+   const tier=bossTier();
+   m._bs={tier,abilities:bossAbilitiesFor(tier),idx:0,
+     cd:BALANCE.bossSkill.firstDelay,charge:null,spiral:null,beam:null,
+     pull:0,enraged:false,shield:0};
+   if(!Array.isArray(G.bossFx))G.bossFx=[];
+ }
+ return m._bs;
+}
+function bossAnnounce(m,name){
+ addText(m.x,m.y-2.2,name,"#ff9a7a",16,{life:1.1,yOffset:52});
+ sfx("bosswarn");
+}
+function bossProjectile(m,angle,speed,mul,homing){
+ addProjectile({x:m.x,y:m.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+  life:homing?3.2:2.2,dmg:Math.max(0,fin(m.dmg)*mul),
+  els:m.element?[m.element]:[],from:"monster",color:m.element,
+  shape:homing?"orb":"shard",depth:0,homing:!!homing,bossShot:true});
+}
+function bossTelegraph(fx){
+ if(!Array.isArray(G.bossFx))G.bossFx=[];
+ if(G.bossFx.length<60)G.bossFx.push(fx);
+}
+function castBossAbility(m,ab){
+ const B=BALANCE.bossSkill,st=bossState(m),tier=st.tier;
+ const toPlayer=Math.atan2(P.y-m.y,P.x-m.x);
+ bossAnnounce(m,ab.name);
+ if(ab.id==="fan"){ // 8갈래 + 단계마다 추가
+   const n=8+Math.min(8,Math.floor(tier/2)),base=rand(0,6.28);
+   for(let i=0;i<n;i++)bossProjectile(m,base+i/n*6.283,7.5,B.missileMul,false);
+ }else if(ab.id==="homing"){ // 일정 시간 추적 미사일
+   const n=2+Math.min(4,Math.floor(tier/3));
+   for(let i=0;i<n;i++)
+     bossProjectile(m,toPlayer+(i-(n-1)/2)*.55,6.2,B.homingMul,true);
+ }else if(ab.id==="slam"){ // 넓은 범위 표시 후 강타
+   bossTelegraph({kind:"slam",x:P.x,y:P.y,r:3.4+Math.min(1.6,tier*.12),
+     t:0,delay:Math.max(.9,1.7-tier*.05),dmg:m.dmg*B.slamMul,
+     els:m.element?[m.element]:[]});
+ }else if(ab.id==="charge"){ // 예고 후 엄청 빠르게 몸통박치기
+   st.charge={phase:"windup",t:.65,angle:toPlayer,hitDone:false};
+ }else if(ab.id==="spiral"){ // 회전하며 탄을 뿜는 나선 탄막
+   st.spiral={t:2.2,angle:rand(0,6.28),shot:0,
+     dir:Math.random()<.5?-1:1};
+ }else if(ab.id==="summon"){ // 부하 소환 (상한 있음)
+   const alive=G.monsters.filter(x=>!x.dead&&!x.isDummy).length;
+   const n=Math.min(3+Math.floor(tier/3),Math.max(0,340-alive));
+   const reg=REGIONS[G.region];
+   for(let i=0;i<n;i++){
+     const type=choice(reg.types),base=MONSTER_TYPES[type];
+     const mul=monsterScaleMul(G.scaleIdx);
+     const hp=BALANCE.monster.hp*base.hp*mul.hp*1.6;
+     const a=i/Math.max(1,n)*6.283;
+     G.monsters.push({id:uid++,x:clamp(m.x+Math.cos(a)*2.6,2,G.map.size-3),
+       y:clamp(m.y+Math.sin(a)*2.6,2,G.map.size-3),vx:0,vy:0,type,
+       kind:"rare",name:m.name+"의 부하",element:m.element,hp,maxHp:hp,
+       dmg:BALANCE.monster.damage*base.dmg*mul.dmg*1.2,scale:base.scale*1.15,
+       speed:BALANCE.monster.speed*base.speed*1.1,ranged:!!base.ranged,
+       attackCd:.4,burn:0,slow:0,shock:0,flash:0,wander:rand(0,6.28),dead:false});
+   }
+   addEffect({kind:"ring",x:m.x,y:m.y,r:3,life:.5,max:.5,els:[]});
+ }else if(ab.id==="nova"){ // 퍼져 나가는 충격파 링 (링에 닿으면 피해)
+   bossTelegraph({kind:"nova",x:m.x,y:m.y,r:.5,maxR:9+Math.min(4,tier*.4),
+     t:0,speed:6.5,dmg:m.dmg*B.novaMul,hitDone:false,
+     els:m.element?[m.element]:[]});
+ }else if(ab.id==="meteor"){ // 플레이어 주변에 차례로 떨어지는 유성
+   const n=4+Math.min(6,tier);
+   for(let i=0;i<n;i++)
+     bossTelegraph({kind:"slam",x:P.x+rand(-5,5),y:P.y+rand(-5,5),
+       r:2.1,t:-i*.28,delay:1.15,dmg:m.dmg*B.meteorMul,
+       els:m.element?[m.element]:[]});
+ }else if(ab.id==="teleport"){ // 플레이어 옆으로 순간이동해 강타 예고
+   spawnParticles(m.x,m.y,m.element,16);
+   const a=rand(0,6.28);
+   m.x=clamp(P.x+Math.cos(a)*2.4,2,G.map.size-3);
+   m.y=clamp(P.y+Math.sin(a)*2.4,2,G.map.size-3);
+   spawnParticles(m.x,m.y,m.element,16);
+   bossTelegraph({kind:"slam",x:m.x,y:m.y,r:3.1,t:0,delay:.8,
+     dmg:m.dmg*B.slamMul*.85,els:m.element?[m.element]:[]});
+ }else if(ab.id==="pull"){ // 플레이어를 보스 쪽으로 끌어당긴다
+   st.pull=1.3;
+ }else if(ab.id==="barrage"){ // 조준 부채꼴 연사 2~3파
+   const waves=tier>=6?3:2,shots=5+Math.min(4,Math.floor(tier/2));
+   for(let w=0;w<waves;w++)
+     for(let i=0;i<shots;i++){
+       const ang=toPlayer+(i-(shots-1)/2)*.16;
+       G.queue.push({at:G.time+w*.38,bossShot:{m,angle:ang,
+         speed:9.5,mul:B.barrageMul}});
+     }
+ }else if(ab.id==="pool"){ // 밟으면 아픈 독 장판
+   const n=2+Math.min(3,Math.floor(tier/3));
+   for(let i=0;i<n;i++)
+     bossTelegraph({kind:"pool",x:P.x+rand(-3.5,3.5),y:P.y+rand(-3.5,3.5),
+       r:2.2,t:0,delay:.7,life:4.5,tick:0,dmg:m.dmg*B.poolMul,
+       els:m.element?[m.element]:[]});
+ }else if(ab.id==="beam"){ // 회전하는 광선 (보스는 멈춰서 시전)
+   st.beam={t:2.6,angle:toPlayer,dir:Math.random()<.5?-1:1,tick:0};
+ }else if(ab.id==="shield"){ // 피해 흡수 보호막
+   st.shield=Math.max(st.shield,m.maxHp*(.06+Math.min(.08,tier*.008)));
+   addEffect({kind:"ring",x:m.x,y:m.y,r:2.2,life:.6,max:.6,els:[]});
+ }
+}
+/* 보스 틱: 채널링/돌진 중이면 true를 돌려 일반 이동을 막는다 */
+function bossTick(m,dt){
+ if(G.mode==="town"||!(P.hp>0))return false;
+ const B=BALANCE.bossSkill,st=bossState(m);
+ const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);
+ // 광폭화: 체력 35% 이하에서 속도·공격력 상승, 능력 주기 단축
+ if(!st.enraged&&m.hp>0&&m.hp<m.maxHp*.35){
+   st.enraged=true;m.speed*=1.35;m.dmg*=1.25;st.cd=Math.min(st.cd,.6);
+   bossAnnounce(m,"광폭화!");G.shake=Math.min(10,G.shake+4);
+   spawnParticles(m.x,m.y,"fire",24);
+ }
+ if(st.pull>0){ // 중력 끌어당김
+   st.pull-=dt;
+   if(d>1.6&&d<14)tryMove(P,dx/d*3.4*dt,dy/d*3.4*dt);
+ }
+ if(st.charge){
+   const c=st.charge;c.t-=dt;
+   if(c.phase==="windup"){
+     c.angle=Math.atan2(dy,dx); // 예고 중에는 조준을 따라간다
+     if(c.t<=0){c.phase="dash";c.t=.55;sfx("swing")}
+     return true;
+   }
+   const spd=17+Math.min(7,st.tier*.6);
+   tryMove(m,Math.cos(c.angle)*spd*dt,Math.sin(c.angle)*spd*dt);
+   if(Math.random()<dt*30)spawnParticles(m.x,m.y,m.element,2);
+   if(!c.hitDone&&d<1.7){c.hitDone=true;
+     hurtPlayer(m.dmg*B.chargeMul,m.element);
+     tryMove(P,Math.cos(c.angle)*1.6,Math.sin(c.angle)*1.6);
+     G.shake=Math.min(10,G.shake+5)}
+   if(c.t<=0)st.charge=null;
+   return true;
+ }
+ if(st.beam){
+   const b=st.beam;b.t-=dt;b.tick-=dt;
+   b.angle+=b.dir*(.85+Math.min(.6,st.tier*.05))*dt;
+   if(b.tick<=0){b.tick=.4;
+     let diff=((Math.atan2(dy,dx)-b.angle+Math.PI*3)%(Math.PI*2))-Math.PI;
+     if(Math.abs(diff)<.14&&d<13)hurtPlayer(m.dmg*B.beamMul,m.element);
+   }
+   if(b.t<=0)st.beam=null;
+   return true;
+ }
+ if(st.spiral){
+   const s=st.spiral;s.t-=dt;s.shot-=dt;
+   s.angle+=s.dir*2.6*dt;
+   if(s.shot<=0){s.shot=.13;
+     bossProjectile(m,s.angle,7,B.spiralMul,false);
+     if(st.tier>=5)bossProjectile(m,s.angle+Math.PI,7,B.spiralMul,false);
+   }
+   if(s.t<=0)st.spiral=null;
+   return false; // 나선 탄막 중에도 천천히 움직인다
+ }
+ st.cd-=dt;
+ if(st.cd<=0&&d<B.aggroRange&&(d<BALANCE.monster.aggro+5||m.hp<m.maxHp)){
+   const ab=st.abilities[st.idx%st.abilities.length];st.idx++;
+   castBossAbility(m,ab);
+   const base=Math.max(B.minCd,B.baseCd-B.cdPerTier*st.tier);
+   st.cd=base*rand(.85,1.15)*(st.enraged?.7:1);
+ }
+ return false;
+}
+/* 예고/장판/충격파 갱신 */
+function updateBossFx(dt){
+ if(!Array.isArray(G.bossFx)||!G.bossFx.length)return;
+ for(const fx of G.bossFx){
+   fx.t+=dt;
+   if(fx.kind==="slam"){
+     if(fx.t>=fx.delay&&!fx.hitDone){
+       fx.hitDone=true;fx.life=.28;
+       sfx("explosion");G.shake=Math.min(10,G.shake+4);
+       spawnParticles(fx.x,fx.y,fx.els&&fx.els[0],18);
+       addEffect({kind:"ring",x:fx.x,y:fx.y,r:fx.r,life:.4,max:.4,els:fx.els});
+       if(Math.hypot(P.x-fx.x,P.y-fx.y)<fx.r)
+         hurtPlayer(fx.dmg,fx.els&&fx.els[0]);
+     }else if(fx.hitDone)fx.life-=dt;
+   }else if(fx.kind==="pool"){
+     if(fx.t>=fx.delay){
+       fx.life-=dt;fx.tick-=dt;
+       if(fx.tick<=0){fx.tick=.5;
+         if(Math.hypot(P.x-fx.x,P.y-fx.y)<fx.r)
+           hurtPlayer(fx.dmg,fx.els&&fx.els[0])}
+     }
+   }else if(fx.kind==="nova"){
+     fx.r+=fx.speed*dt;
+     const d=Math.hypot(P.x-fx.x,P.y-fx.y);
+     if(!fx.hitDone&&Math.abs(d-fx.r)<.75){
+       fx.hitDone=true;hurtPlayer(fx.dmg,fx.els&&fx.els[0])}
+   }
+ }
+ G.bossFx=G.bossFx.filter(fx=>
+   fx.kind==="slam"?!fx.hitDone||fx.life>0:
+   fx.kind==="pool"?fx.t<fx.delay||fx.life>0:
+   fx.kind==="nova"?fx.r<fx.maxR:true);
+}
+/* 예고 범위/장판/광선/돌진 예고선 그리기 (지면 위) */
+function drawBossFx(ox,oy,hw,hh){
+ const toScr=(x,y)=>[(x-y)*hw+ox,(x+y)*hh+oy];
+ if(Array.isArray(G.bossFx))for(const fx of G.bossFx){
+   const [sx,sy]=toScr(fx.x,fx.y);
+   if(sx<-260||sx>innerWidth+260||sy<-260||sy>innerHeight+260)continue;
+   if(fx.kind==="slam"&&fx.t>=0){
+     const p=clamp(fx.t/fx.delay,0,1);
+     ctx.fillStyle=fx.hitDone?"rgba(255,120,60,.5)":"rgba(255,60,40,.20)";
+     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.fill();
+     ctx.strokeStyle="rgba(255,90,60,.9)";ctx.lineWidth=2.5;
+     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
+     ctx.fillStyle="rgba(255,60,40,.45)"; // 차오르는 안쪽 원 = 남은 시간
+     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw*p,fx.r*hh*p,0,0,6.29);ctx.fill();
+   }else if(fx.kind==="pool"&&fx.t>=fx.delay){
+     ctx.fillStyle="rgba(90,200,80,.30)";
+     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.fill();
+     ctx.strokeStyle="rgba(120,230,100,.8)";ctx.lineWidth=2;
+     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
+   }else if(fx.kind==="nova"){
+     ctx.strokeStyle="rgba(255,170,80,.9)";ctx.lineWidth=5*zoom;
+     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
+   }
+ }
+ const m=G.boss;
+ if(m&&!m.dead&&m._bs){
+   const [sx,sy]=toScr(m.x,m.y);
+   if(m._bs.shield>0){ // 보호막 표시
+     ctx.strokeStyle="rgba(140,210,255,.85)";ctx.lineWidth=3;
+     ctx.beginPath();ctx.ellipse(sx,sy-26*zoom,44*zoom,52*zoom,0,0,6.29);ctx.stroke();
+   }
+   if(m._bs.charge&&m._bs.charge.phase==="windup"){ // 돌진 예고선
+     const a=m._bs.charge.angle;
+     const [ex,ey]=toScr(m.x+Math.cos(a)*11,m.y+Math.sin(a)*11);
+     ctx.strokeStyle="rgba(255,70,50,.75)";ctx.lineWidth=16*zoom;
+     ctx.lineCap="round";ctx.beginPath();
+     ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+   }
+   if(m._bs.beam){ // 회전 광선
+     const a=m._bs.beam.angle;
+     const [ex,ey]=toScr(m.x+Math.cos(a)*13,m.y+Math.sin(a)*13);
+     ctx.strokeStyle="rgba(255,220,120,.9)";ctx.lineWidth=7*zoom;
+     ctx.lineCap="round";ctx.beginPath();
+     ctx.moveTo(sx,sy-30*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+     ctx.strokeStyle="rgba(255,120,60,.55)";ctx.lineWidth=15*zoom;
+     ctx.beginPath();ctx.moveTo(sx,sy-30*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+   }
+   if(m._bs.pull>0){ // 끌어당김 소용돌이
+     ctx.strokeStyle="rgba(190,150,255,.8)";ctx.lineWidth=3;
+     for(let i=0;i<3;i++){ctx.beginPath();
+       ctx.ellipse(sx,sy-8*zoom,(70-i*16)*zoom,(34-i*8)*zoom,
+         G.time*5+i,0,4.6);ctx.stroke()}
+   }
+ }
+}
+
 function sanitizePlayer(){
  if(!Number.isFinite(P.x)||!Number.isFinite(P.y)){
    const s=G.map?G.map.size:120;
@@ -5434,6 +5806,8 @@ function update(dt){
      G._skillKey=q.skillKey||G._skillKey;G._skillTags=q.skillTags||G._skillTags;
      areaDamage(d.x,d.y,d.radius,d.dmg,d.els,d.angle,q.depth||0);
      sfx("explosion");G.shake=Math.min(9,G.shake+3)}
+   else if(q.bossShot){const bs=q.bossShot;
+     if(bs.m&&!bs.m.dead)bossProjectile(bs.m,bs.angle,bs.speed,bs.mul,false)}
    else executeSkill(q);
    if(G.paused)break;
  }
@@ -5521,11 +5895,13 @@ function update(dt){
      if(Math.random()<dt*8)spawnParticles(m.x,m.y,"fire",1);
      if(m.hp<=0){killMonster(m);continue}}
    m.slow=Math.max(0,fin(m.slow)-dt);m.shock=Math.max(0,fin(m.shock)-dt);
+   const bossOverride=m.kind==="boss"&&bossTick(m,dt);
    const dx=P.x-m.x,dy=P.y-m.y,d2=dx*dx+dy*dy;
    if(d2<676){ // 26^2
      const d=Math.sqrt(d2),inv=d>1e-4?1/d:0;
      let mx=0,my=0;
-     if(d<BALANCE.monster.aggro||m.hp<m.maxHp){
+     if(bossOverride){/* 돌진·광선 중에는 보스 틱이 이동을 맡는다 */}
+     else if(d<BALANCE.monster.aggro||m.hp<m.maxHp){
        const want=m.ranged?6.2:BALANCE.monster.attackRange*.92;
        if(d>want){mx=dx*inv;my=dy*inv}
        else if(m.ranged&&d<3.6){mx=-dx*inv;my=-dy*inv}
@@ -5550,6 +5926,7 @@ function update(dt){
    }
  }
  rebuildSpatial();
+ updateBossFx(dt);
  // 투사체 (벡터 Trail은 숫자 배열로 기록해 점마다 객체를 만들지 않는다)
  for(const pr of G.projectiles){
    if(!Number.isFinite(pr.x)||!Number.isFinite(pr.y)||
@@ -5558,6 +5935,11 @@ function update(dt){
    pr.trail.push(pr.x,pr.y);
    if(pr.trail.length>BALANCE.graphics.trailPoints*2)pr.trail.splice(0,2);
    pr.life=fin(pr.life)-dt;
+   if(pr.homing&&pr.from!=="player"){ // 보스 추적 미사일
+     const want=Math.atan2(P.y-pr.y,P.x-pr.x),cur=Math.atan2(pr.vy,pr.vx);
+     let diff=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
+     const na=cur+clamp(diff,-2.4*dt,2.4*dt),sp=Math.hypot(pr.vx,pr.vy);
+     if(Number.isFinite(na)&&sp>0){pr.vx=Math.cos(na)*sp;pr.vy=Math.sin(na)*sp}}
    if(pr.homing&&pr.from==="player"){const t=nearestMonster(12);
      if(t){const want=Math.atan2(t.y-pr.y,t.x-pr.x),cur=Math.atan2(pr.vy,pr.vx);
        let diff=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
@@ -5903,6 +6285,7 @@ function render(){
      P.castAnim>0?(P.castWeapon||activeWeapons()[0]):activeWeapons()[0],
      P.castAnim>0?1-P.castAnim/.3:null,0);
  }
+ drawBossFx(ox,oy,hw,hh); // 보스 예고 범위·장판·광선
  // 이펙트
  for(const e of G.effects){
    const sx=(e.x-e.y)*hw+ox,sy=(e.x+e.y)*hh+oy;
@@ -6874,16 +7257,25 @@ function buildSkillButtons(){
    b.setAttribute("aria-label",noJob?`${SKILL_INPUTS[i].label} 스킬 (전직 필요)`
      :`${SKILL_INPUTS[i].label} 지정 스킬 ${desc.name}`+(desc.unlocked?"":` (숙련도 ${desc.req}에서 개방)`));
    b.addEventListener("pointerdown",e=>{e.preventDefault();
+     if(G.editing)return;
      // 터치면 조이스틱 방향, 마우스면 마지막 마우스 조준점 방향
-     // (자동 타겟 ON인 스킬만 가장 가까운 적을 조준한다)
+     // (타겟 ON인 스킬만 가장 가까운 적을 조준한다)
      inputMode=(e.pointerType==="mouse"||e.pointerType==="pen")?"mouse":"touch";
+     // 누르고 있으면 쿨타임이 끝나는 즉시 연속 시전 (update의 heldSkill 처리)
+     heldSkill[i]=true;
+     try{b.setPointerCapture(e.pointerId)}catch(err){}
      castSkill(i)});
+   const releaseHold=()=>{heldSkill[i]=false};
+   b.addEventListener("pointerup",releaseHold);
+   b.addEventListener("pointercancel",releaseHold);
+   b.addEventListener("lostpointercapture",releaseHold);
+   b.addEventListener("contextmenu",e=>e.preventDefault());
    const auto=document.createElement("button");
    auto.className="autoBtn";auto.id="autoTarget"+i;
    const syncAuto=()=>{
      const on=!!(P.autoTarget&&P.autoTarget[i]);
      auto.classList.toggle("on",on);
-     auto.textContent=on?"자동 ON":"자동 OFF";
+     auto.textContent=on?"타겟 ON":"타겟 OFF";
      auto.setAttribute("aria-pressed",String(on));
      auto.setAttribute("aria-label",`스킬 ${i+1} 자동 타겟 ${on?"끄기":"켜기"}`);
      auto.title=on?"자동 타겟 ON: 가장 가까운 적에게 조준합니다"
@@ -7267,11 +7659,17 @@ function renderPassiveFullscreen(){
  if(G.passiveSearchOpen&&G.passiveResultsOpen!==false&&searching){
    results.classList.add("open");
    results.innerHTML=matches.length
-     ?`<div class="small">검색 결과 ${matches.length}개 — 누르면 노드 설명으로 이동합니다.</div>`+
-       matches.slice(0,40).map(n=>
+     ?`<div class="small">검색 결과 ${matches.length}개 — 누르면 노드 설명으로 이동하고, 오른쪽 버튼으로 검색 중에도 바로 찍을 수 있습니다. (포인트 ${P.passivePoints})</div>`+
+       matches.slice(0,40).map(n=>{
+         const alloc=!!P.passives[n.id];
+         const can=!alloc&&passiveConnected(n.id)&&P.passivePoints>0;
+         const allocLabel=alloc?"찍음":can?"찍기":
+           P.passivePoints<=0?"포인트 없음":"연결 필요";
+         return `<div class="resultRow">`+
          `<button data-passive-result="${n.id}" class="${selected&&selected.id===n.id?"on":""}">`+
-         `<b>${n.name}</b> <span class="small">${n.clock} · 링 ${n.ring} · ${passiveKindLabel(n)}${P.passives[n.id]?" · 찍음":""}</span><br>`+
-         `<span class="small">${n.desc}</span></button>`).join("")+
+         `<b>${n.name}</b> <span class="small">${n.clock} · 링 ${n.ring} · ${passiveKindLabel(n)}${alloc?" · 찍음":""}</span><br>`+
+         `<span class="small">${n.desc}</span></button>`+
+         `<button data-passive-alloc="${n.id}" class="resultAlloc" ${can?"":"disabled"}>${allocLabel}</button></div>`}).join("")+
        (matches.length>40?`<div class="small">처음 40개만 표시합니다. 검색어를 더 구체적으로 입력하십시오.</div>`:"")
      :`<div class="small">“${escapeHTML(G.passiveSearch)}”와 맞는 패시브가 없습니다. 이름이나 설명의 다른 단어로 검색해 보십시오.</div>`;
  }else{
@@ -7329,6 +7727,10 @@ function renderPassiveFullscreen(){
    `<span class="panelMsg" title="${totalText}">합계: ${totalText}</span>`;
  results.querySelectorAll("[data-passive-result]").forEach(b=>
    b.onclick=()=>{G.passiveResultsOpen=false;selectPassiveNode(b.dataset.passiveResult,true)});
+ // 검색을 닫지 않고 결과에서 바로 찍는다 (검색어·결과 목록 유지)
+ results.querySelectorAll("[data-passive-alloc]").forEach(b=>
+   b.onclick=()=>{G.selectedPassiveId=b.dataset.passiveAlloc;
+     actPassiveNode(b.dataset.passiveAlloc,"allocate")});
  detail.querySelectorAll("[data-passive-action]").forEach(b=>
    b.onclick=()=>actPassiveNode(selected.id,b.dataset.passiveAction));
  $("passiveFoot").querySelectorAll("[data-passive-foot]").forEach(b=>
@@ -7579,7 +7981,9 @@ function abilityExplainHTML(stat){
   `<p>${abilityDescText(stat)}</p>${matchLine}</div>`;
 }
 function isSpecialOption(item,opt){
- return !!(opt.special||item.rarity==="unique");
+ if(opt.special||item.rarity==="unique")return true;
+ // 구저장 레어 장신구의 특수능력 옵션은 special 플래그가 없을 수 있다
+ return SPECIAL_POOL.some(d=>d.stat===opt.stat);
 }
 function itemHTML(item,acts,equippedSlot){
  const sel=G.selectedItemId===item.id;
@@ -7587,7 +7991,7 @@ function itemHTML(item,acts,equippedSlot){
   const special=isSpecialOption(item,opt);
   const open=G.openAbility===item.id+"|"+i;
   return `<button class="optRow${special?" specialOpt":""}${open?" open":""}" data-opt="${item.id}|${i}" aria-expanded="${special?open:"false"}" aria-label="${item.name} 옵션 ${optionLabel(opt)}, ${optionRangeText(item,opt)}${special?", 특수능력, 누르면 설명":""}">`+
-  `${optionLabel(opt)} <span class="optRange">(${optionRangeText(item,opt)})</span>`+
+  `${optionLabel(opt)}${optionRangeText(item,opt)?` <span class="optRange">(${optionRangeText(item,opt)})</span>`:""}`+
   ` <span class="optTier">T${opt.tier||item.itemTier||1}</span>`+
   `${opt.locked?' <span class="lockTag">[고정]</span>':opt.fixed?' <span class="lockTag">[고유 고정]</span>':""}`+
   `${special?` <span class="tag specialTag">특수능력</span> <span class="explainTag">${open?"설명 닫기 ▴":"눌러서 설명 보기 ▾"}</span>`:""}${opt.linked?"":' <span class="tag">미연결</span>'}</button>`+
@@ -7605,13 +8009,14 @@ function itemHTML(item,acts,equippedSlot){
    <div class="small">${setDef.desc}</div>`:""}
   ${item.rarity==="unique"?`<div class="abilityLine">특수능력 · ${item.options.map(o=>(STAT_LABELS[o.stat]||[o.stat])[0]).join(" · ")}</div>
    <div class="abilityTags">태그: ${(item.abilityTags&&item.abilityTags.length?item.abilityTags:item.tags).join(" / ")}</div>`:""}
+  <div class="acts">${acts}</div>
+  ${sel&&equippedSlot===null?itemCompareHTML(item):""}
   ${item.options.some(o=>isSpecialOption(item,o))?`<div class="small abilityHint">특수능력을 누르면 발동 조건 설명이 나옵니다.</div>`:""}
   ${optRows||'<p class="small">옵션이 없습니다.</p>'}
   ${item.cost?`<span class="small">${item.cost}</span><br>`:""}
   ${item.rarity==="unique"&&synergyLines?synergyLines:""}
   ${item.rarity==="unique"?"":item.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
-  ${sel&&equippedSlot===null?itemCompareHTML(item):""}
-  <div class="acts">${acts}</div></div>`;
+  </div>`;
 }
 function sellPrice(item){
  return item.rarity==="unique"?220:item.rarity==="rare"?90:35;
@@ -7756,7 +8161,7 @@ function renderPanel(){
    const slotTabs=weaponPick+ARMOR_SLOTS.map(s=>{
      const c=slotCounts(s);
      return `<button data-equip-slot="${s}" class="${s===slot?"on":""}" aria-pressed="${s===slot}">`+
-       `${slotIcon(s)} ${s}<small>착용 ${c.equipped} · 가방 ${c.count}</small></button>`;
+       `${slotIcon(s)} ${s}<small>착 ${c.equipped} · 가 ${c.count}</small></button>`;
    }).join("");
    const gridCells=equippedEntries.map(([eqSlot,it])=>equipmentCellHTML(it,eqSlot)).join("")+
      bagItems.map(it=>equipmentCellHTML(it,null)).join("");
@@ -7779,7 +8184,7 @@ function renderPanel(){
    body.innerHTML=`<div class="equipLayout">
     <div class="equipTop">
      <div class="equipSummary">
-      <span><b>${slot}</b> · 무기는 왼쪽 드롭다운에서 고릅니다. 장착은 1차 직업(${firstJobName()} · ${loadoutLabel()})의 무기만 가능합니다. 가방 장비를 더블클릭(두 번 탭)하면 바로 장착됩니다.</span>
+      <span class="equipHelp"><b>${slot}</b> · 무기는 왼쪽 드롭다운에서 고릅니다. 장착은 1차 직업(${firstJobName()} · ${loadoutLabel()})의 무기만 가능합니다. 가방 장비를 더블클릭(두 번 탭)하면 바로 장착됩니다.</span>
       <span>골드 <b>${P.gold}</b> · 생명력 물약(1) ${P.potions} · 마나 물약(2) ${P.mpPotions||0}</span>
       ${setSummary?`<span class="setLine">세트 ${setSummary}</span>`:""}
       ${synergySummary?`<span class="synergyLine">시너지 ${synergySummary}</span>`:""}
@@ -7879,8 +8284,10 @@ function renderPanel(){
      const [id,idx]=b.dataset.opt.split("|");
      const found=findItemById(+id);
      G.selectedItemId=+id;
-     // 화폐를 고르지 않은 상태에서는 특수능력을 누르면 설명이 펼쳐진다
-     if(!G.currencyMode&&found&&found.item.options[+idx]&&
+     // 특수능력을 누르면 설명이 펼쳐진다. 옵션 지정 화폐(변경·고정·추출)를
+     // 고른 경우에만 그 화폐를 적용하고, 그 외 화폐 선택 중에도 설명을 본다.
+     if(!["change","lock","extract"].includes(G.currencyMode)&&found&&
+        found.item.options[+idx]&&
         isSpecialOption(found.item,found.item.options[+idx])){
        const key=id+"|"+idx;
        G.openAbility=G.openAbility===key?null:key;
@@ -8362,6 +8769,13 @@ function renderPanel(){
  else if(G.panelTab==="settings"){
    body.innerHTML=`<p>설정을 열면 게임이 <b>일시정지</b>됩니다. 가로 화면과 세로 화면을 모두 지원하며,
     화면을 돌리면 HUD 크기와 위치가 자동으로 맞춰집니다.</p>
+    <div class="card" style="margin-bottom:12px"><h3>업데이트</h3>
+    <p>현재 버전 <b>${GAME_VERSION}</b>${updateState.latest?` · 최신 버전 <b>${updateState.latest}</b>`:""}
+    ${updateState.available?`<br><b style="color:#ffd970">새 버전이 있습니다. 업데이트 버튼을 누르면 자동 저장 후 새 버전으로 이동합니다.</b>`
+      :updateState.error?`<br><span class="small">${updateState.error}</span>`
+      :updateState.latest?`<br><span class="small">최신 버전을 사용 중입니다.</span>`:""}</p>
+    <p><button id="updateCheckBtn" ${updateState.checking?"disabled":""}>${updateState.checking?"확인 중…":"업데이트 확인"}</button>
+    ${updateState.available?`<button id="updateApplyBtn" style="border-color:#ffd970;font-weight:700">새 버전으로 업데이트</button>`:""}</p></div>
     <div class="card" style="margin-bottom:12px"><h3>아이템 필터</h3>
     <p class="small">흰색 일반 아이템과 노란색 레어 아이템의 드랍을 숨기거나, 주우면 바로 판매되게 할 수 있습니다.
     숨김 상태에서는 드랍이 보이지 않고 주워지지도 않습니다. 자동판매는 주우는 즉시 골드로 바뀝니다.
@@ -8413,12 +8827,14 @@ function renderPanel(){
     <button id="saveImport">코드로 불러오기</button></p>
     <p class="panelMsg" id="saveMsg"></p></div>
     <div class="card"><h3>버튼 위치·크기 커스텀</h3>
-    <p>편집 모드에서 조이스틱, 스킬 1·2·3(각각 따로), 물약 버튼 1·2, 미니맵·메뉴, 상태창, 안내 메시지 등 모든 버튼과 팝업을 드래그해 옮기고, 선택한 요소는 슬라이더로 크기도 바꿀 수 있습니다.
+    <p>편집 모드에서 조이스틱, 스킬 1·2·3(각각 따로), 물약 버튼 1·2, 메뉴 버튼, 미니맵(메뉴와 따로), 상태창, 안내 메시지 등 모든 버튼과 팝업을 드래그해 옮기고, 선택한 요소는 슬라이더로 크기도 바꿀 수 있습니다.
     장비·스킬 팝업 같은 숨은 팝업은 편집 바 목록에서 고르면 미리보기로 떠서 조정할 수 있습니다.
     저장한 위치와 크기는 자동 저장/저장 코드에도 함께 보관되고, 가로/세로 전환 시 화면 밖으로 나가지 않게 자동으로 보정됩니다.</p>
     <p><button id="startEdit">버튼 위치 편집 시작</button>
     <button id="resetLayout">기본 위치로 초기화</button></p>
     <p class="small">현재 화면: ${innerWidth>innerHeight?"가로":"세로"} ${innerWidth}×${innerHeight}</p></div>`;
+   const ucb=$("updateCheckBtn");if(ucb)ucb.onclick=()=>checkForUpdate(true);
+   const uab=$("updateApplyBtn");if(uab)uab.onclick=applyUpdate;
    body.querySelectorAll("[data-item-filter]").forEach(b=>b.onclick=()=>{
      const [key,mode]=b.dataset.itemFilter.split("|");
      P.itemFilter[key]=mode;renderDirty=true;
@@ -9207,6 +9623,8 @@ function clampLayoutIfCustom(id){
 }
 function applyCustomLayout(){
  document.querySelectorAll("[data-drag]").forEach(clearPosition);
+ const wrap=$("mapWrap"); // 메뉴·미니맵 분리 전 구저장 위치만 컨테이너에 유지
+ if(wrap&&!(customPositions&&customPositions.mapWrap))clearPosition(wrap);
  clampCustomPositions();
 }
 function editableElements(){
@@ -9411,6 +9829,61 @@ function startGame(){
  autoSaveNow();
  setTimeout(()=>toast("무직으로 마을에서 시작합니다. 오른쪽 전직관 NPC를 눌러 1차 전직을 받으십시오. 전직해야 무기를 사용할 수 있습니다.",5),600);
 }
+
+/* ---- 업데이트: GitHub Pages의 version.json과 현재 버전을 비교한다.
+   새 버전이 있으면 시작 화면에 표시하고, 설정창 버튼/시작 화면 버튼을
+   누르면 자동 저장 후 새 버전 주소로 이동해 업데이트한다. ---- */
+var updateState={checking:false,latest:null,available:false,error:""};
+function versionNum(v){
+ const m=String(v||"").match(/(\d+)/);return m?parseInt(m[1],10):0;
+}
+function renderUpdateBanner(){
+ const el=$("updateBanner");if(!el)return;
+ if(updateState.available){
+   el.hidden=false;
+   el.innerHTML=`<span><b>새 버전 ${updateState.latest} 업데이트가 있습니다</b><br>`+
+     `<span class="small">현재 ${GAME_VERSION} · 업데이트해도 자동 저장은 그대로 이어집니다.</span></span>`+
+     `<button id="updateNowBtn">지금 업데이트</button>`;
+   const b=$("updateNowBtn");if(b)b.onclick=applyUpdate;
+ }else{el.hidden=true;el.innerHTML=""}
+}
+function checkForUpdate(manual){
+ if(updateState.checking)return Promise.resolve(updateState);
+ updateState.checking=true;updateState.error="";
+ const done=()=>{updateState.checking=false;renderUpdateBanner();
+   if(G.panelTab==="settings"&&$("panelOverlay").classList.contains("open"))
+     renderPanel();
+   return updateState};
+ if(typeof fetch!=="function"){
+   updateState.error="이 환경에서는 업데이트 확인을 할 수 없습니다.";
+   return Promise.resolve(done());
+ }
+ return fetch(UPDATE_BASE_URL+"version.json?t="+Date.now(),
+   {cache:"no-store"}).then(r=>{
+     if(!r.ok)throw new Error("HTTP "+r.status);
+     return r.json();
+   }).then(data=>{
+     updateState.latest=data&&data.version?String(data.version):null;
+     updateState.available=!!updateState.latest&&
+       versionNum(updateState.latest)>versionNum(GAME_VERSION);
+     if(manual&&!updateState.available)
+       toast(`최신 버전입니다 (${GAME_VERSION}).`,3);
+     if(updateState.available)
+       toast(`새 버전 ${updateState.latest} 업데이트가 있습니다. 시작 화면이나 설정창에서 업데이트하십시오.`,5);
+     return done();
+   }).catch(()=>{
+     updateState.error="업데이트 확인에 실패했습니다. 인터넷 연결을 확인하십시오.";
+     if(manual)toast(updateState.error,4);
+     return done();
+   });
+}
+function applyUpdate(){
+ try{autoSaveNow()}catch(e){}
+ const target=UPDATE_BASE_URL+"?v="+
+   encodeURIComponent(updateState.latest||Date.now());
+ toast("새 버전으로 업데이트합니다…",3);
+ setTimeout(()=>{location.href=target},250);
+}
 /* ================================================================
    SECTOR 8C: PERF OVERLAY — FPS/프레임 ms/엔티티 수 (기본 숨김)
    메뉴 '성능' 버튼 또는 백쿼트 키로 토글. 표시 중에도 텍스트 갱신은
@@ -9473,6 +9946,7 @@ function perfSample(frameMs,rawDt){
 giveStartingItems();recomputeStats();buildSkillButtons();
 generateTownMap({quiet:true});G.paused=true; // 시작 화면 뒤 배경: 마을
 refreshContinueBox(); // 자동 저장이 있으면 이어하기 표시, 없거나 차단되면 조용히 비움
+checkForUpdate(false); // 새 버전이 있으면 시작 화면에 업데이트 표시
 /* 개발자 검증용 훅: 콘솔/자동 검증에서 로직 섹터를 직접 확인할 수 있다 */
 window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIVE_BY_ID,PASSIVE_EDGES,PASSIVE_THEMES,
  CURRENCIES,UNIQUE_ITEMS,UNIQUE_SLOTS,AUTO_SAVE,FIRST_JOBS,SKILL_DESCS,
@@ -9505,6 +9979,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
    fpsCap:BALANCE.perf.fpsCap,dprCap:BALANCE.perf.dprCap,DPR,zoom,
    canvasW:canvas.width,canvasH:canvas.height,renderDirty,
    chunks:TILE_CHUNKS.size,sprites:spriteCache.size}),
+ GAME_VERSION,UPDATE_BASE_URL,checkForUpdate,applyUpdate,
+ updateState:()=>updateState,bossAbilitiesFor,bossTier,
  resetPortalCooldown:()=>{portalCooldown=0}};
 /* visibilitychange 단일 핸들러: 숨김 시 rAF 정지+오디오 suspend+자동 저장,
    복귀 시 시간 기준 재설정+rAF 재개+오디오 resume+1회 렌더 */
@@ -9554,11 +10030,6 @@ function frame(now){
  perfSample(performance.now()-frameStart,rawDt);
 }
 rafId=requestAnimationFrame(frame);
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-}
 </script>
 </body>
 </html>
