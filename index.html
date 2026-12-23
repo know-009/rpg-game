@@ -1255,7 +1255,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v23"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v24"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1269,7 +1269,16 @@ const BALANCE={
   move:{cd:3.0,mana:12,mult:1.25,dist:5.2,radius:2.3},
   big:{cd:6.0,mana:24,mult:2.0,radius:5.6},
   special:{cd:4.0,mana:18,mult:1.7,radius:3.9,range:11,count:4,speed:15},
-  bowFanCount:8, // 다중 사격: 넓게 퍼지는 화살 수 (연속 사격 기본 4갈래와 구분)
+  /* 활 전용 수치 (전면 개편): 6개 전부 투사체·원거리, 근접 스킬 없음.
+     mult는 화살 1발(화살 비는 파도 1회) 피해 배율이다. 투사체 추가·변형으로
+     개수가 늘면 1발 피해는 sqrt(개수/기본 개수)로 나눠 총량이 완만하게 는다. */
+  bow:[
+   {cd:.6,mana:6,mult:.78,range:12,speed:17,count:3,interval:.09}, // 속사: 시간차 연사
+   {cd:2.6,mana:14,mult:.52,range:8.5,speed:14,count:7,spread:.17}, // 산탄 사격: 부채꼴 동시 발사
+   {cd:3.0,mana:12,mult:.85,range:11,speed:16,count:3,spread:.14,retreat:4.6}, // 후퇴 사격: 뒤로 물러나며 발사 (착지 피해 없음)
+   {cd:6.0,mana:24,mult:.8,range:12,radius:5.2,waves:3,waveGap:.45}, // 화살 비: 목표 지점에 3차례
+   {cd:4.0,mana:18,mult:2.1,range:14,speed:19,count:1,spread:.07}, // 관통 사격: 굵은 화살 1발 관통
+   {cd:10,mana:40,mult:.42,range:13,speed:13.5,count:10,spread:.16}], // 만천화우: 유도 화살 10발
   ult:{cd:10,mana:40,mult:3.6,radius:6.4,range:13,count:8,speed:15}},
  combat:{hitstop:.035,shake:5,knockback:2.4,autoAimRange:14,cloneDamagePenalty:.07,
          leechMaxHpPctPerSec:.10, // 생명력 흡수 상한: 최대 생명력의 10%/초까지만 회복 (초과분 소멸)
@@ -1410,6 +1419,10 @@ const BALANCE_DEFAULT=JSON.parse(JSON.stringify(BALANCE)); // 개발자 모드 �
    ================================================================ */
 const SKILL_TYPES=["proj","aoe","move","big","special","ult"];
 const SKILL_ICONS=["➶","◎","»","✹","◆","☄"];
+/* 스킬 수치 조회: 활은 전용 표(BALANCE.skill.bow)를, 나머지는 종류별 공용 수치를 쓴다. */
+function skillCfg(weapon,idx){
+ return weapon==="bow"?BALANCE.skill.bow[idx]:BALANCE.skill[SKILL_TYPES[idx]];
+}
 const WEAPONS={
  sword:{name:"검",desc:"검격과 회전, 순간이동 베기. 초승달 검기와 X자 베기가 특징입니다.",
   skills:["검격","회전 베기","돌진 베기","검기 폭발","강타","순간이동 베기"],
@@ -1417,9 +1430,9 @@ const WEAPONS={
  shield:{name:"방패",desc:"던지고 밀고 내리찍는 공격형 방패. 여진과 궁합이 좋습니다.",
   skills:["방패 던지기","방패 충격파","방패 돌진","방패 회전","방패 치기","방패 낙하"],
   tags:[["공격","투사체","원거리","방패"],["공격","범위","근접","방패"],["공격","이동","근접","방패"],["공격","범위","근접","방패"],["공격","근접","방패"],["공격","이동","범위","여진","방패"]]},
- bow:{name:"활",desc:"연속·다중·파편 사격. 투사체 추가 옵션으로 화면을 채웁니다.",
-  skills:["연속 사격","다중 사격","후방 도약 사격","화살 비","파편 사격","유도 사격 강화"],
-  tags:[["공격","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","이동","투사체","원거리","활"],["공격","범위","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","투사체","유도","원거리","활"]]},
+ bow:{name:"활",desc:"속사·산탄·관통·유도 화살만 쏘는 순수 원거리 무기입니다. 근접 스킬이 없습니다.",
+  skills:["속사","산탄 사격","후퇴 사격","화살 비","관통 사격","만천화우"],
+  tags:[["공격","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","이동","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","투사체","관통","원거리","활"],["공격","투사체","범위","유도","원거리","활"]]},
  staff:{name:"지팡이",desc:"마력탄, 회오리, 메테오. 불과 얼음과 번개를 섞는 중심입니다.",
   skills:["마력탄","마력 폭발","얼음 스킬","마력 회오리","연쇄 마력","메테오"],
   tags:[["주문","투사체","지팡이"],["주문","범위","지팡이"],["주문","이동","냉기","지팡이"],["주문","범위","회오리","지팡이"],["주문","연쇄","번개","지팡이"],["주문","범위","화염","지팡이"]]},
@@ -1432,7 +1445,12 @@ const WEAPONS={
 const SKILL_DESCS={
  sword:["초승달 검기를 날립니다.","주변을 회전하며 베어 범위 피해를 줍니다.","앞으로 돌진하며 베고 착지 지점을 칩니다.","목표 지점에 검기를 폭발시킵니다.","앞을 강하게 내리찍는 근접 강타입니다.","목표 지점으로 순간이동해 크게 베어 냅니다."],
  shield:["방패를 던져 투사체 피해를 줍니다.","주변에 충격파를 일으킵니다.","방패를 앞세워 돌진하고 착지 지점을 칩니다.","방패를 회전시켜 주변을 칩니다.","앞의 적을 방패로 강하게 치는 근접 공격입니다.","목표 지점에 방패와 함께 떨어져 여진을 일으킵니다."],
- bow:["기본 4갈래 화살을 좁게 모아 쏩니다. 투사체 추가 옵션만큼 갈래가 늘어납니다.","화살을 넓은 부채꼴로 한꺼번에 퍼뜨려 쏩니다. 연속 사격보다 넓고 많지만 한 갈래 피해는 약합니다.","뒤로 도약하면서 화살을 쏩니다.","목표 지점에 화살 비를 내립니다.","파편 화살을 쏘아 관통합니다.","적을 따라가는 유도 화살을 여러 갈래 쏩니다."],
+ bow:["화살 3발을 시간차로 연속 발사합니다. 한 방향으로 곧게 날아갑니다. 투사체 추가만큼 발사 수가 늘어납니다.",
+  "화살 7발을 넓은 부채꼴로 한꺼번에 쏩니다. 사거리는 짧습니다. 가까운 무리를 한 번에 덮습니다.",
+  "뒤로 물러나며 화살 3발을 쏩니다. 착지 지점을 치지 않습니다. 거리 벌리기 전용입니다. 여진 효과는 추가 화살로 바뀝니다.",
+  "목표 지점에 화살 비를 3차례 내립니다. 파도마다 범위 피해를 줍니다. 투사체 추가 2개마다 파도가 1회 늘어납니다.",
+  "굵은 화살 1발을 곧게 쏩니다. 적을 뚫고 지나갑니다. 사거리가 가장 깁니다. 투사체 추가만큼 갈래가 늘어납니다.",
+  "유도 화살 10발을 부채꼴로 쏩니다. 화살마다 가까운 적을 따라갑니다. 투사체 추가만큼 화살이 늘어납니다."],
  staff:["마력탄을 날립니다.","주변에 마력을 폭발시킵니다.","냉기 기운으로 이동하며 주변을 얼립니다.","목표 지점에 마력 회오리를 일으킵니다.","연쇄 번개를 일으키는 마력탄을 쏩니다.","목표 지점에 메테오를 떨어뜨립니다."],
  fist:["기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","회전 킥으로 주변을 칩니다.","순간이동 펀치로 적에게 붙어 칩니다.","지면을 내리쳐 지진과 여진을 일으킵니다.","앞의 적을 올려치는 근접 강타입니다.","목표 지점으로 순간이동해 연속 난타를 퍼붓습니다."]
 };
@@ -1448,7 +1466,7 @@ const FIRST_JOBS={
  dual:{jobName:"기사",weaponLabel:"검+방패",slots:["검","방패"],loadout:{mode:"dual",primary:"sword"},
   desc:"검과 방패를 함께 쓰는 직업입니다. 스킬은 합쳐서 3개까지 꺼냅니다."},
  bow:{jobName:"궁수",weaponLabel:"활",slots:["활"],loadout:{mode:"single",primary:"bow"},
-  desc:"연속·다중 사격으로 화살을 퍼붓는 원거리 직업입니다."},
+  desc:"속사·산탄·유도 화살로 멀리서 쏘는 원거리 직업입니다. 근접 스킬이 없습니다."},
  staff:{jobName:"마법사",weaponLabel:"지팡이",slots:["지팡이"],loadout:{mode:"single",primary:"staff"},
   desc:"마력탄·회오리·메테오를 쓰는 주문 직업입니다."},
  fist:{jobName:"권사",weaponLabel:"맨손(너클)",slots:["너클"],loadout:{mode:"bare",primary:"fist"},
@@ -1477,7 +1495,7 @@ const WEAPON_ART={
  shield:{color:"#f2c94c",dark:"#6b4a12",cloak:"#8a97a8",trim:"#f2c94c",hair:"#d63a2f",accent:"#a51f2d",
   icons:["◉","◎","➤","⟳","⬢","⬇"]},
  bow:{color:"#a5e85e",dark:"#1b4d24",cloak:"#2e7d32",trim:"#f2e39a",hair:"#2e7d32",accent:"#e86a3a",
-  icons:["➶","⋔","↩","☂","✧","◎"]},
+  icons:["➶","⋔","↩","☂","➤","☄"]},
  staff:{color:"#c49aff",dark:"#45256e",cloak:"#6a3fa0",trim:"#f2c94c",hair:"#6a3fa0",accent:"#f2c94c",
   icons:["●","✹","❄","⟳","⚡","☄"]},
  fist:{color:"#ffb03a",dark:"#8a2a1a",cloak:"#e07a2e",trim:"#d63a2f",hair:"#22202a",accent:"#d63a2f",
@@ -1490,7 +1508,7 @@ const SKILL_ART={
   {art:"shieldCharge"},{art:"orbitShield"},{art:"shieldBash",shape:"shieldDisc"},{art:"shieldFall"}],
  bow:[{art:"arrowShot",shape:"arrow"},{art:"arrowFan",shape:"arrow"},
   {art:"leapShot",shape:"arrow"},{art:"arrowRain"},
-  {art:"shardShot",shape:"shard"},{art:"homingArrow",shape:"arrow"}],
+  {art:"pierceShot",shape:"bigArrow"},{art:"homingArrow",shape:"arrow"}],
  staff:[{art:"magicBolt",shape:"orb"},{art:"magicNova"},{art:"frostNova"},
   {art:"vortexArt"},{art:"chainOrb",shape:"orb"},{art:"meteor"}],
  fist:[{art:"kiWave",shape:"ki"},{art:"spinKick"},{art:"blinkPunch"},
@@ -1537,7 +1555,7 @@ const JOB_DEFS={
   {name:"철벽 요새",effects:{armorPct:.18,hp:220,speedPct:-.08}},
   {name:"지진 군주",effects:{aftershock:2,areaDmgPct:.3}},
   {name:"반사 군주",effects:{thornsPct:.8,shield:120}}]},
- bow:{jobName:"명궁",theme:"투사체·유도·관통·파편",passives:[
+ bow:{jobName:"명궁",theme:"투사체·유도·관통·화살 비",passives:[
   {name:"명중",effects:{projPct:.14,crit:.03}},
   {name:"빠른 시위",effects:{cooldownPct:.07}},
   {name:"화살 수집",effects:{pickupPct:.5,projPct:.05}},
@@ -1874,7 +1892,7 @@ const SLOT_TAGS={"검":["무기","공격","근접"],"방패":["무기","공격"]
 /* ---- 특수능력 태그·발동 조건 (스킬 태그 매칭) ----
    아이템 특수능력은 스킬 태그와 매칭될 때 발동한다. 예를 들어 회오리 생성은
    범위·회오리 태그 스킬을 쓸 때 그 자리에 회오리가 생긴다 (회오리 활이면
-   다중 사격·화살 비·파편 사격). 치명타·처치·피격·이동처럼 사건으로 발동하는
+   산탄 사격·화살 비·만천화우). 치명타·처치·피격·이동처럼 사건으로 발동하는
    능력은 그 사건이 조건이다. ABILITY_TAGS는 고유 아이템 특수능력 명칭 아래
    따로 적어 주는 태그이고, ABILITY_TRIGGER는 발동 조건 설명이다. */
 const ABILITY_TAGS={
@@ -1923,7 +1941,7 @@ const ABILITY_DESC={
  moveTrail:"발동 조건: 일정 거리를 이동할 때마다 잔상이 터져 주변 적에게 표시된 비율만큼의 피해를 줍니다. 가만히 서 있으면 발동하지 않습니다.",
  homing:"투사체 태그 스킬의 투사체가 가까운 적을 향해 휘어져 날아갑니다. 투사체가 아닌 스킬에는 적용되지 않습니다.",
  pierce:"투사체 태그 스킬의 투사체가 적을 맞혀도 사라지지 않고 뚫고 지나갑니다. 투사체가 아닌 스킬에는 적용되지 않습니다.",
- aftershock:"발동 조건: 이동 또는 여진 태그 스킬을 사용할 때, 그 자리에 표시된 개수만큼 여진이 뒤이어 터져 추가 피해를 줍니다. 이동·여진 태그가 없는 스킬로는 발동하지 않습니다.",
+ aftershock:"발동 조건: 이동 또는 여진 태그 스킬을 사용할 때, 그 자리에 표시된 개수만큼 여진이 뒤이어 터져 추가 피해를 줍니다. 이동·여진 태그가 없는 스킬로는 발동하지 않습니다. 활 후퇴 사격은 여진 대신 그만큼 화살을 더 쏩니다.",
  chain:"발동 조건: 연쇄·번개·투사체 태그 스킬을 사용할 때 감전 연쇄가 튀는 횟수가 표시된 개수만큼 늘어납니다.",
  fire:"모든 공격·주문 스킬에 화염 속성이 붙습니다. 맞은 적은 3초간 화상을 입어 지속 피해를 받습니다. 감전된 적에게 화염이 닿으면 감전 폭발로 피해가 크게 늘어납니다.",
  ice:"모든 공격·주문 스킬에 냉기 속성이 붙습니다. 맞은 적은 확률로 2.5초간 둔화되어 느려집니다. 둔화된 적에게 번개가 닿으면 피해가 늘어납니다.",
@@ -4818,6 +4836,12 @@ function runCrossValidation(){
   check("무기 교체 왕복 원상복구 (검→검+방패→활→맨손→검)",
     statsDiff(beforeWeapon,statsSnapshot()).max<eps,
     `최대 스탯 차이 ${statsDiff(beforeWeapon,statsSnapshot()).max} · 운용 ${loadoutLabel()}`);
+  // 2b) 활 스킬 전면 개편: 6개 전부 투사체·원거리, 근접 태그 없음
+  check("활 스킬 6개 전부 원거리 (근접 스킬 없음)",
+    WEAPONS.bow.skills.length===6&&WEAPONS.bow.tags.every(t=>
+      t.includes("투사체")&&t.includes("원거리")&&!t.includes("근접"))&&
+    BALANCE.skill.bow.length===6&&BALANCE.skill.bow.every(c=>c.cd>0&&c.range>=8),
+    WEAPONS.bow.skills.join(" · "));
   // 3) 공통 패시브 초기화/재투자
   const withPassive=statsSnapshot();
   const refunded=resetPassives();
@@ -5397,7 +5421,7 @@ function castSkill(slot,quiet){
  }
  const desc=activeSkills()[slot];
  if(!desc)return;
- const idx=desc.idx,type=desc.type,cfg=BALANCE.skill[type];
+ const idx=desc.idx,type=desc.type,cfg=skillCfg(desc.weapon,idx);
  if(!cfg)return;
  // quiet: 꾹 누르기 연속 시전 시도 — 실패해도 흔들림/소리/팝업을 반복하지 않는다
  if(!desc.unlocked){if(!quiet)skillDenied(slot,`${desc.name}은(는) ${WEAPONS[desc.weapon].name} 숙련도 ${desc.req}에서 열립니다. (현재 ${Math.floor(fin(P.mastery[desc.weapon]))})`);return}
@@ -5450,14 +5474,15 @@ function castSkill(slot,quiet){
  updateSkillButtons(true);
 }
 function executeSkill(q){
- const cfg=BALANCE.skill[q.type];
- if(!cfg||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
+ if(!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
  const _prevSkillKey=G._skillKey,_prevSkillTags=G._skillTags;
  const _wk=WEAPONS[q.weapon||P.weapon],_sk=_wk.skills[q.idx];
  // 스킬명이 이미 무기명으로 시작하면(예: 방패 던지기) 무기명을 또 붙이지 않는다
  G._skillKey=_sk.startsWith(_wk.name+" ")?_sk:_wk.name+" "+_sk;
  if(!Number.isFinite(q.angle))q.angle=fin(P.face);
  const weapon=q.weapon||P.weapon,idx=q.idx;
+ const cfg=skillCfg(weapon,idx);
+ if(!cfg)return;
  const tags=WEAPONS[weapon].tags[idx];
  G._skillTags=tags; // 특수능력 태그 매칭 판정용 현재 스킬 태그
  const variant=variantOf(weapon,idx);
@@ -5477,7 +5502,7 @@ function executeSkill(q){
    ?Math.min(BALANCE.caps.aftershock,Math.max(0,fin(P.stats.aftershock))+(variant?variant.aftershock:0))
    :(variant?variant.aftershock:0);
  // 회오리 생성: 범위·회오리 태그 스킬을 쓸 때 그 자리에 실제로 회오리가 생긴다.
- // (회오리 활이면 다중 사격·화살 비·파편 사격에서 발동)
+ // (회오리 활이면 산탄 사격·화살 비·만천화우에서 발동)
  const spawnVortex=(x,y,radius)=>{
    if(!((P.stats.vortex&&abilityMatchesSkill("vortex",tags))||
         (variant&&variant.vortex)))return;
@@ -5503,14 +5528,99 @@ function executeSkill(q){
  const scatter=(q.chargeIdx||0)+(q.repeat||0); // 분신/복제마다 착탄점을 살짝 흩는다
  const scatterPos=(cx,cy)=>scatter?{
    x:cx+Math.cos(scatter*2.4)*.75,y:cy+Math.sin(scatter*2.4)*.75}:{x:cx,y:cy};
- const isBowFan=weapon==="bow"&&idx===1; // 다중 사격: 넓은 부채꼴
- if(q.type==="proj"||isBowFan||(weapon==="bow"&&idx===5)||
-    q.type==="special"&&["bow","shield","staff"].includes(weapon)){
-   // 연속 사격(활 1번): 기본 투사체 2 + 2 = 4갈래를 좁게 모아 쏜다
-   const baseCount=isBowFan?BALANCE.skill.bowFanCount:cfg.count;
-   const count=clamp(Math.floor(baseCount+projAdd+(variant?variant.countAdd:0)+
-     (weapon==="bow"&&idx===0?2:0))||1,1,48);
-   const spreadStep=isBowFan?.16:(weapon==="bow"&&idx===0?.08:.13);
+ if(weapon==="bow"){
+   /* 활 전면 개편: 6개 전부 화살을 쏘는 원거리 스킬이다.
+      몸 주변 범위 피해도, 착지 지점 근접 피해도 없다.
+      1발 피해 = 기본 배율 피해 x 투사체 피해 / sqrt(개수/기본 개수) */
+   const arrowDmg=count=>dmg*(1+fin(P.stats.projPct))/
+     Math.sqrt(Math.max(1,count)/(cfg.count||1));
+   const statHoming=P.stats.homing>0&&abilityMatchesSkill("homing",tags);
+   const statPierce=P.stats.pierce>0&&abilityMatchesSkill("pierce",tags);
+   const fire=(x,y,angle,count,opts)=>{
+     opts=opts||{};
+     addProjectile({x,y,vx:Math.cos(angle)*cfg.speed,vy:Math.sin(angle)*cfg.speed,
+      life:cfg.range/cfg.speed,dmg:arrowDmg(count),els,from:"player",
+      homing:!!opts.homing,homingRange:opts.homingRange||0,
+      pierce:!!opts.pierce,color:els[0],shape:art.shape||"arrow",
+      weapon,idx,clone:isClone,depth:q.depth||0,
+      skillKey:G._skillKey,skillTags:tags});
+   };
+   const fan=(x,y,count,spreadStep,opts)=>{
+     for(let i=0;i<count;i++)
+       fire(x,y,q.angle+(i-(count-1)/2)*spreadStep,count,opts);
+   };
+   if(idx===0){ // 속사: 화살을 시간차로 한 방향에 연속 발사
+     const count=clamp(cfg.count+projAdd+(variant?variant.countAdd:0),1,48);
+     for(let i=0;i<count&&G.queue.length<BALANCE.perf.maxQueue;i++)
+       G.queue.push({at:G.time+i*cfg.interval,depth:q.depth||0,
+        bowArrow:{x:ox,y:oy,angle:q.angle+((i%3)-1)*.02,
+         speed:cfg.speed,range:cfg.range,dmg:arrowDmg(count),els,
+         homing:statHoming||!!(variant&&variant.homing),
+         pierce:statPierce||!!(variant&&variant.pierce),
+         shape:art.shape||"arrow",weapon,idx,clone:isClone,
+         skillKey:G._skillKey,skillTags:tags}});
+     addArt(ox,oy,2.1,.52);
+   }else if(idx===1){ // 산탄 사격: 넓은 부채꼴로 한꺼번에 발사
+     const count=clamp(cfg.count+projAdd,1,48);
+     fan(ox,oy,count,cfg.spread*(variant?variant.radiusMul:1),
+       {homing:statHoming,pierce:statPierce});
+     addArt(ox,oy,2.6,.55);
+     spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.2*areaMul);
+   }else if(idx===2){ // 후퇴 사격: 뒤로 물러나며 발사 (착지 피해 없음)
+     const count=clamp(cfg.count+projAdd+Math.floor(afterAdd),1,48);
+     const dir=q.angle+Math.PI;
+     const dist=cfg.retreat*(variant?variant.distMul:1);
+     let dx=ox,dy=oy;const steps=8;
+     for(let i=1;i<=steps;i++){
+       const nx=ox+Math.cos(dir)*dist*i/steps;
+       const ny=oy+Math.sin(dir)*dist*i/steps;
+       if(isWall(nx,ny))break;
+       dx=nx;dy=ny;
+       addGhost({x:dx,y:dy,angle:q.angle,life:.26,max:.26,skill:q.slot,weapon,idx,clone:isClone});
+     }
+     if(q.caster==="player"){P.x=dx;P.y=dy}
+     else if(q.caster==="clone"&&cloneEnt){
+       cloneEnt.x=dx;cloneEnt.y=dy;cloneEnt.face=q.angle;
+       cloneEnt.life=Math.max(cloneEnt.life,.95);
+     }
+     // 복제 반복은 다시 물러나지 않고 원래 자리에서 쏜다
+     const fx2=q.caster==="repeat"?ox:dx,fy2=q.caster==="repeat"?oy:dy;
+     fan(fx2,fy2,count,cfg.spread,{homing:statHoming,pierce:statPierce});
+     addArt(fx2,fy2,2.2,.55);
+   }else if(idx===3){ // 화살 비: 목표 지점에 파도를 나눠 내린다
+     const dest=scatterPos(fin(q.tx,ox),fin(q.ty,oy));
+     let cx=dest.x,cy=dest.y;
+     const dd=Math.hypot(cx-ox,cy-oy);
+     if(dd>cfg.range){cx=ox+(cx-ox)/dd*cfg.range;cy=oy+(cy-oy)/dd*cfg.range}
+     const radius=cfg.radius*areaMul*(variant?variant.radiusMul:1);
+     const waves=clamp(cfg.waves+Math.floor(projAdd/2),1,5);
+     const perWave=dmg*(1+fin(P.stats.projPct));
+     for(let i=0;i<waves&&G.queue.length<BALANCE.perf.maxQueue;i++)
+       G.queue.push({at:G.time+i*cfg.waveGap,depth:q.depth||0,
+        bowRain:{x:cx,y:cy,radius,dmg:perWave,els,angle:q.angle,
+         weapon,idx,clone:isClone},
+        skillKey:G._skillKey,skillTags:tags});
+     spawnVortex(cx,cy,radius);
+   }else if(idx===4){ // 관통 사격: 굵은 화살이 적을 뚫고 지나간다
+     const count=clamp(cfg.count+projAdd+(variant?variant.countAdd:0),1,48);
+     fan(ox,oy,count,cfg.spread,
+       {homing:statHoming||!!(variant&&variant.homing),pierce:true});
+     addArt(ox,oy,2.4,.55);
+   }else{ // 만천화우: 유도 화살을 부채꼴로 발사
+     const count=clamp(cfg.count+projAdd,1,48);
+     const radiusMul=variant?variant.radiusMul:1;
+     fan(ox,oy,count,cfg.spread*radiusMul,
+       {homing:true,homingRange:12*radiusMul,pierce:statPierce});
+     addArt(ox,oy,3,.66);
+     spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.6*areaMul);
+   }
+   G.shake=Math.min(9,G.shake+(idx===5?5:idx===3?3:1.2));
+   G._skillKey=_prevSkillKey;G._skillTags=_prevSkillTags;
+   return;
+ }
+ if(q.type==="proj"||q.type==="special"&&["shield","staff"].includes(weapon)){
+   const count=clamp(Math.floor(cfg.count+projAdd+(variant?variant.countAdd:0))||1,1,48);
+   const spreadStep=.13;
    for(let i=0;i<count;i++){
      if(G.projectiles.length>=BALANCE.perf.maxProjectiles)break;
      const spread=(i-(count-1)/2)*spreadStep;
@@ -5518,22 +5628,20 @@ function executeSkill(q){
       life:cfg.range/cfg.speed,
       dmg:dmg*(1+(tags.includes("투사체")?fin(P.stats.projPct):0))/Math.sqrt(count/3),
       els,from:"player",
-      homing:(weapon==="bow"&&idx===5)||
-        (P.stats.homing>0&&abilityMatchesSkill("homing",tags))||(variant&&variant.homing),
-      pierce:(idx===4&&weapon==="bow")||
-        (P.stats.pierce>0&&abilityMatchesSkill("pierce",tags))||(variant&&variant.pierce),
+      homing:(P.stats.homing>0&&abilityMatchesSkill("homing",tags))||(variant&&variant.homing),
+      pierce:(P.stats.pierce>0&&abilityMatchesSkill("pierce",tags))||(variant&&variant.pierce),
       color:els[0],shape:art.shape||"orb",weapon,idx,clone:isClone,depth:q.depth||0,
       skillKey:G._skillKey,skillTags:tags});
    }
    addArt(ox,oy,2.1,.52);
-   spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.2*areaMul); // 파편 사격 등 범위 투사체 스킬
+   spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.2*areaMul); // 범위 태그 투사체 스킬
    if(q.type==="special"&&abilityMatchesSkill("chain",tags)&&
       (P.stats.lightning||P.stats.chain>0||(variant&&variant.chainAdd))){
      const target=nearestMonsterFrom(ox,oy,cfg.range||BALANCE.combat.autoAimRange);
      if(target)chainLightning(target,dmg*.7,Math.min(BALANCE.caps.chainJumps,BALANCE.combat.shockChain+P.stats.chain+(variant?variant.chainAdd:0)),q.depth||0);
    }
  }else if(q.type==="move"){
-   const dir=idx===2&&weapon==="bow"?q.angle+Math.PI:q.angle;
+   const dir=q.angle;
    const distMul=variant?variant.distMul:1;
    addArt(ox,oy,2.2,.55);
    // 나무·바위는 통과하고 벽에서만 멈춘다
@@ -5558,9 +5666,6 @@ function executeSkill(q){
    if(afterAdd>0&&(q.depth||0)<BALANCE.perf.maxChainDepth)
      for(let i=0;i<Math.min(afterAdd,6)&&G.queue.length<BALANCE.perf.maxQueue;i++)
      G.queue.push({at:G.time+.18*(i+1),aftershock:true,x:dx,y:dy,dmg:dmg*BALANCE.combat.aftershockMult,els,depth:(q.depth||0)+1,skillKey:G._skillKey,skillTags:tags});
-   if(weapon==="bow")for(let i=0;i<Math.min(48,3+projAdd);i++)
-     addProjectile({x:dx,y:dy,vx:Math.cos(q.angle+(i-1)*.15)*15,vy:Math.sin(q.angle+(i-1)*.15)*15,
-      life:.75,dmg:dmg*.8,els,from:"player",color:els[0],shape:"arrow",weapon,idx,clone:isClone,depth:q.depth||0,skillKey:G._skillKey,skillTags:tags});
  }else{
    let cx=ox,cy=oy;
    const radius=cfg.radius*areaMul*(variant?variant.radiusMul:1);
@@ -5590,7 +5695,7 @@ function executeSkill(q){
      areaDamage(cx,cy,radius,dmg,els,q.angle);
    }
    if(q.type==="big"||q.type==="ult")sfx("explosion");
-   spawnVortex(cx,cy,radius); // 다중 사격·화살 비·마력 회오리 등 범위 태그 스킬
+   spawnVortex(cx,cy,radius); // 마력 회오리 등 범위 태그 스킬
    if(q.type==="special"&&abilityMatchesSkill("chain",tags)&&
       (P.stats.lightning||P.stats.chain>0||(variant&&variant.chainAdd))){
      const target=nearestMonsterFrom(ox,oy,cfg.range||BALANCE.combat.autoAimRange);
@@ -6329,6 +6434,22 @@ function update(dt){
      G._skillKey=q.skillKey||G._skillKey;G._skillTags=q.skillTags||G._skillTags;
      areaDamage(d.x,d.y,d.radius,d.dmg,d.els,d.angle,q.depth||0);
      sfx("explosion");G.shake=Math.min(9,G.shake+3)}
+   else if(q.bowArrow){const b=q.bowArrow; // 속사: 시간차로 나가는 화살
+     addProjectile({x:b.x,y:b.y,vx:Math.cos(b.angle)*b.speed,vy:Math.sin(b.angle)*b.speed,
+      life:b.range/b.speed,dmg:b.dmg,els:b.els,from:"player",
+      homing:!!b.homing,pierce:!!b.pierce,color:b.els&&b.els[0],
+      shape:b.shape,weapon:b.weapon,idx:b.idx,clone:b.clone,
+      depth:q.depth||0,skillKey:b.skillKey,skillTags:b.skillTags})}
+   else if(q.bowRain){const r=q.bowRain; // 화살 비 파도: 낙하 연출 뒤 착탄 피해
+     G._skillKey=q.skillKey||G._skillKey;G._skillTags=q.skillTags||G._skillTags;
+     addEffect({kind:"skill",art:"arrowRain",x:r.x,y:r.y,angle:r.angle,
+      r:r.radius,life:.7,max:.7,els:r.els,weapon:r.weapon,idx:r.idx,
+      clone:r.clone,tx:r.x,ty:r.y});
+     if(G.queue.length<BALANCE.perf.maxQueue)
+       G.queue.push({at:G.time+.4,delayedArea:{x:r.x,y:r.y,radius:r.radius,
+        dmg:r.dmg,els:r.els,angle:r.angle,art:"arrowRain",
+        weapon:r.weapon,idx:r.idx,clone:r.clone},depth:q.depth||0,
+        skillKey:q.skillKey,skillTags:q.skillTags})}
    else if(q.bossShot){const bs=q.bossShot;
      if(bs.m&&!bs.m.dead)bossProjectile(bs.m,bs.angle,bs.speed,bs.mul,false)}
    else executeSkill(q);
@@ -6465,7 +6586,7 @@ function update(dt){
      let diff=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
      const na=cur+clamp(diff,-2.4*dt,2.4*dt),sp=Math.hypot(pr.vx,pr.vy);
      if(Number.isFinite(na)&&sp>0){pr.vx=Math.cos(na)*sp;pr.vy=Math.sin(na)*sp}}
-   if(pr.homing&&pr.from==="player"){const t=nearestMonster(12);
+   if(pr.homing&&pr.from==="player"){const t=nearestMonsterFrom(pr.x,pr.y,pr.homingRange||12);
      if(t){const want=Math.atan2(t.y-pr.y,t.x-pr.x),cur=Math.atan2(pr.vy,pr.vx);
        let diff=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
        const na=cur+clamp(diff,-5*dt,5*dt),sp=Math.hypot(pr.vx,pr.vy);
@@ -8261,16 +8382,19 @@ function drawSkillEffect(e,s,a){
     fxShield(bx,by,.82,pal,a);
     fxRing(bx,by,25*z,25*z,palSoft,.8,G.time*7,true);
     break}
-  case "arrowShot":case "arrowFan":case "homingArrow":case "shardShot":{
-    const n=e.art==="arrowFan"?7:e.art==="shardShot"?5:3;
+  case "arrowShot":case "arrowFan":case "homingArrow":case "pierceShot":{
+    const n=e.art==="arrowFan"?7:e.art==="homingArrow"?6:e.art==="pierceShot"?1:3;
+    const step=e.art==="arrowFan"?.17:e.art==="homingArrow"?.16:.05;
+    const len=e.art==="pierceShot"?98+p*42:62+p*30;
+    const wid=e.art==="pierceShot"?1.7:1;
     for(let i=0;i<n;i++){
-      const off=(i-(n-1)/2)*(e.art==="arrowFan"?.17:.11);
+      const off=(i-(n-1)/2)*step;
       const ang=sAng+off;
       const x1=s.x+Math.cos(ang)*12*z,y1=s.y-36*z+Math.sin(ang)*7*z;
-      const x2=s.x+Math.cos(ang)*(62+p*30)*z,y2=s.y-36*z+Math.sin(ang)*(35+p*17)*z;
-      fxLine(x1,y1,x2,y2,pal.shadow,3.4,true);
-      fxLine(x1,y1,x2,y2,i%2?pal.light:pal.main,2.0,true);
-      fxLine(x1,y1,x2,y2,pal.core,.85,true);
+      const x2=s.x+Math.cos(ang)*len*z,y2=s.y-36*z+Math.sin(ang)*len*.56*z;
+      fxLine(x1,y1,x2,y2,pal.shadow,3.4*wid,true);
+      fxLine(x1,y1,x2,y2,i%2?pal.light:pal.main,2.0*wid,true);
+      fxLine(x1,y1,x2,y2,pal.core,.85*wid,true);
       fxDiamond(x2,y2,7*z,4.6*z,pal.core);
       fxPx(x1-Math.cos(ang)*6*z,y1-Math.sin(ang)*3*z,pal.accent,1.5);
     }
@@ -8522,7 +8646,8 @@ function drawProjectileShape(pr,s){
    R(-1,-2,2,2,pal.core);
    for(const [dx,dy] of [[-9,-8],[9,-8],[-10,7],[10,7],[0,-14],[0,13]])
      R(dx-1,dy-1,2,2,pal.accent);
- }else if(pr.shape==="arrow"){ // 화살: 촉·대·깃·빛나는 끝
+ }else if(pr.shape==="arrow"||pr.shape==="bigArrow"){ // 화살: 촉·대·깃·빛나는 끝 (관통 화살은 크게)
+   if(pr.shape==="bigArrow")ctx.scale(1.55,1.55);
    R(-18,-2.4,31,4.8,pal.shadow);
    R(-18,-1.7,31,3.4,"#e8d9ae");
    R(-18,-1.7,31,1.2,"#fff6da");
@@ -9030,7 +9155,7 @@ function updateSkillButtons(force){
  const descs=activeSkills();
  syncCharges();
  for(let i=0;i<3;i++){const b=skillBtnEls[i];if(!b||!descs[i])continue;
-   const cfg=BALANCE.skill[descs[i].type];
+   const cfg=skillCfg(descs[i].weapon,descs[i].idx);
    const charges=P.charges[i]||[0];
    const ready=charges.filter(v=>v<=0).length;
    const cdLeft=ready>0?0:Math.min.apply(null,charges);
@@ -9725,14 +9850,18 @@ function buildGameDb(){
  for(const wk in WEAPONS){
    const w=WEAPONS[wk];
    w.skills.forEach((name,i)=>{
-     const type=SKILL_TYPES[i],b=BALANCE.skill[type];
+     const type=SKILL_TYPES[i],b=skillCfg(wk,i);
      const meta=[`무기: ${w.name} · 종류: ${DB_SKILL_TYPE_LABEL[type]} · 숙련도 ${skillReq(i)}에서 개방`,
       `쿨타임 ${b.cd}초 · 마나 ${b.mana} · 피해 배율 ×${b.mult}`];
      if(b.range)meta.push(`사거리 ${b.range}`);
      if(b.radius)meta.push(`반경 ${b.radius}`);
      if(b.count)meta.push(`기본 개수 ${b.count}개 (투사체 추가 옵션으로 증가)`);
-     if(wk==="bow"&&i===0)meta.push("연속 사격은 기본 4갈래로 나갑니다");
-     if(wk==="bow"&&i===1)meta.push(`다중 사격은 ${BALANCE.skill.bowFanCount}갈래로 넓게 퍼집니다`);
+     if(wk==="bow")meta.push(["화살 3발을 시간차로 연속 발사합니다",
+       "화살 7발을 부채꼴로 동시 발사합니다",
+       "뒤로 물러나며 화살 3발을 쏩니다. 근접 피해가 없습니다",
+       "화살 비를 3차례 내립니다",
+       "관통 화살 1발을 쏩니다",
+       "유도 화살 10발을 쏩니다"][i]);
      const va=SKILL_VARIANTS[type].A,vb=SKILL_VARIANTS[type].B;
      meta.push(`변형 (숙련도 ${BALANCE.mastery.variantUnlock}+): A ${va.name}(${va.desc}) / B ${vb.name}(${vb.desc})`);
      push({id:`skill:${wk}:${i}`,cat:"skill",name,sub:`${w.name} 스킬 ${i+1}번`,
@@ -10415,7 +10544,7 @@ function renderPanel(){
    const skillCards=viewWeapons.map(weapon=>{
      const m=fin(P.mastery[weapon]),tier=variantTier(weapon);
      const rows=WEAPONS[weapon].skills.map((name,i)=>{
-       const cfg=BALANCE.skill[SKILL_TYPES[i]];
+       const cfg=skillCfg(weapon,i);
        const order=P.loadout.skillPicks.findIndex(pk=>pk.weapon===weapon&&pk.idx===i);
        const un=skillUnlocked(weapon,i),choice=P.variants[weapon][i];
        const varMsg=G.variantMsg&&G.variantMsg.key===weapon+"|"+i
@@ -10433,7 +10562,7 @@ function renderPanel(){
        const pickBtn=isCurrent
          ?`<div class="acts"><button data-skill-pick="${weapon}|${i}" class="${order>=0?"on":""}">${order>=0?`${SKILL_INPUTS[order].label} 사용 중 · 눌러서 해제`:P.loadout.skillPicks.length<3?"사용 스킬로 추가":"사용 스킬로 교체"}</button></div>`:"";
        return `<div class="item skillDescCard"><b>${name}</b>
-        <span class="small">[${WEAPONS[weapon].tags[i].join(" · ")}] · 숙련도 ${skillReq(i)} 개방${un?" ✓":" · 잠김"} · 쿨타임 ${cfg.cd}초 · 마나 ${cfg.mana} · 피해 배율 ${cfg.mult}</span>
+        <span class="small">[${WEAPONS[weapon].tags[i].join(" · ")}] · 숙련도 ${skillReq(i)} 개방${un?" ✓":" · 잠김"} · 쿨타임 ${cfg.cd}초 · 마나 ${cfg.mana} · ${weapon==="bow"?"화살·파도 1회 배율":"피해 배율"} ${cfg.mult}</span>
         <p style="margin:5px 0">${SKILL_DESCS[weapon][i]}</p>${pickBtn}${varBtns}</div>`;
      }).join("");
      return `<div class="card" style="margin:10px 0"><h3>${WEAPONS[weapon].name} 스킬 · 숙련도 ${Math.floor(m)}/${BALANCE.player.masteryMax}${tier?` · 변형 ${tier}단계`:""}</h3>
@@ -10839,7 +10968,7 @@ function renderPanel(){
     분신·복제·투사체 폭증·순간이동급 쿨타임·삼속성·불멸처럼 오버밸런스인 핵심 효과는 세트 아이템으로 묶여 있어
     3부위 또는 4부위를 모아야 개방됩니다. 세트 조각 하나에는 작은 발동 능력만 들어 있습니다.
     특수능력은 스킬 태그와 매칭될 때 발동합니다. 각 고유의 특수능력 명칭 아래에 태그를 따로 적어 두었습니다
-    (예: 회오리 활 — 활 / 원거리 / 범위 / 회오리 / 상태이상. 범위 태그 활 스킬인 다중 사격·화살 비·파편 사격을 쓰면 회오리가 생깁니다).
+    (예: 회오리 활 — 활 / 원거리 / 범위 / 회오리 / 상태이상. 범위 태그 활 스킬인 산탄 사격·화살 비·만천화우를 쓰면 회오리가 생깁니다).
     서로 다른 고유를 함께 착용하면 감전 화염, 냉기 파편, 분신 복제 같은 시너지도 활성화됩니다.
     분신·복제 세트 조각은 1지역에서 사실상 나오지 않다가 지역이 오를수록 비중이 커집니다.</p>
     <div class="card"><h3>고유 110종 전수 검증</h3>
@@ -12121,7 +12250,7 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  optionRangeText,optionRangeOf,itemTierForRegion,canEquipSlot,firstJobName,
  allocateJobPassive,refundJobPassive,resetJobPassives,jobTotals,creditRegionClear,
  gainMastery,gainJobXp,unequipSlot,runCrossValidation,balanceReport,monsterScaleMul,
- JOB_DEFS,SKILL_VARIANTS,WEAPON_ART,SKILL_ART,
+ JOB_DEFS,SKILL_VARIANTS,WEAPON_ART,SKILL_ART,WEAPONS,skillCfg,
  castSkill,executeSkill,usePotion,useMpPotion,masteryGaugeInfo,updateMasteryGauges,syncCharges,resetCharges,maxCharges,cloneCount,replicateCount,isWall,isBlocked,
  PERF_MODES,applyPerfMode,perfStatusText,resetAutoThrottle,
  renderStats:()=>({renderCalls,renderFps,chunkDraws,tilePathBuilds,perfMode,autoStep,
