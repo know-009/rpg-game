@@ -9,7 +9,8 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>RPG</title>
-<meta name="theme-color" content="#171512">
+<meta name="theme-color" content="#10131c">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <meta name="description" content="RPG — 디아블로식 아이소메트릭 웹 RPG">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -878,6 +879,133 @@ input[type=range]{height:44px;touch-action:pan-x}
 .dbMeta{color:#d8c69c}
 @media (max-width:640px){.dbGrid{grid-template-columns:1fr}
  .dbTools{grid-template-columns:1fr}}
+
+/* ============================================================
+   2026-12-23 v21 도트 테마: 캐릭터·몬스터 스프라이트와 같은 규칙으로
+   UI 전체를 맞춘다. 단색 면, #10131c 굵은 외곽선, 금색 안쪽 테,
+   둥근 모서리·그라데이션·흐린 그림자 대신 각진 모서리와 단단한 그림자,
+   갈무리 픽셀 글꼴. (이 블록이 앞의 스타일을 덮는다)
+   ============================================================ */
+:root{--ink:#10131c;--bone:#f2ead2;--gold:#f2c94c;--gold-dim:#8a6a1d;
+ --line:#6d5b3d;--panel:#211e2a;--panel2:#17151f;--btn:#2e2a3a;
+ --muted:#b8ad94;--red:#d63a2f;--blue:#3d6fc2;--green:#57b86a}
+html,body{background:var(--ink);color:var(--bone);
+ font-family:Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+h1,h2,h3,.panel h1,.panel h2,.card h3{font-family:Galmuri14,Galmuri11,sans-serif}
+.panel h1{color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+.panel h2,.card h3{color:var(--bone);text-shadow:2px 2px 0 var(--ink)}
+.panel p{color:#e6dcc4}.small{color:var(--muted)}
+button{font-family:Galmuri11,"Apple SD Gothic Neo",sans-serif;color:var(--bone);
+ background:var(--btn);border:2px solid var(--ink);border-radius:3px;
+ box-shadow:inset 0 0 0 2px var(--line),inset 0 -4px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5);
+ text-shadow:1px 1px 0 #000}
+button:active{transform:translate(2px,2px);filter:brightness(1.18);
+ box-shadow:inset 0 0 0 2px var(--line),inset 0 -2px 0 rgba(0,0,0,.35),1px 1px 0 rgba(0,0,0,.5)}
+.tabs button.on,.chipRow button.on,.subTabs button.on,.filterSeg button.on,
+.jobGrid button.on,.currencyGrid button.on,.firstJobGrid button.on,
+.slotTabs button.on,.weaponSlotPick.on,.devGrid button.cur,
+.dummyPanel .dummyRow button.on,.passiveResults .resultAlloc,
+.skillDescCard .acts button.on,.updateBanner button{
+ background:#d9a83a;color:#1c1608;border-color:var(--ink);text-shadow:none;
+ box-shadow:inset 0 0 0 2px #ffe9a8,inset 0 -4px 0 rgba(0,0,0,.28),3px 3px 0 rgba(0,0,0,.5)}
+.weaponGrid button.armedOverwrite,#continueDelete.armedDelete,.sellBar button.armed{
+ background:#7e241c;color:#ffe9e2;border-color:var(--ink);
+ box-shadow:inset 0 0 0 2px #e88a72,3px 3px 0 rgba(0,0,0,.5)}
+/* HUD·패널 상자: 같은 이중 테두리 */
+#status,#regionBox,#topMenu,#toast,.panel,.dummyPanel,#perfBox,#editBar,
+.card,.item,.compareBox,.abilityExplain,.setRow,#bossWarn,.updateBanner,
+.weaponSlotPick,.bagStoreRow,.shopRow{
+ background:rgba(23,21,31,.95);border:2px solid var(--ink);border-radius:3px;
+ box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 rgba(0,0,0,.5);
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+#status{background:rgba(23,21,31,.88)}
+.panel{background:var(--panel)}
+.card,.item,.setRow,.bagStoreRow,.shopRow{background:var(--panel2)}
+#bossWarn{background:#4a1712;box-shadow:inset 0 0 0 2px var(--red),4px 4px 0 rgba(0,0,0,.5)}
+.overlay{background:rgba(8,8,14,.84)}
+.closeRow{background:var(--panel);border-bottom:2px solid var(--ink)}
+.tabs{background:var(--panel);border-bottom:2px solid var(--ink)}
+.equipDetail .item .acts{background:var(--panel2)}
+/* 게이지: 단색 + 칸막이 눈금 */
+.bar,.masteryBar,.meter{background:#0d0b12;border:2px solid var(--ink);border-radius:0;
+ box-shadow:inset 0 0 0 1px var(--line)}
+.bar i,.masteryFill,.meter i{
+ background-image:repeating-linear-gradient(90deg,transparent 0 7px,rgba(0,0,0,.38) 7px 8px)}
+#hpFill{background-color:var(--red)}#mpFill{background-color:var(--blue)}
+#xpFill,.meter i{background-color:var(--gold)}
+#bossFill{background-color:#e84a35}.masteryFill{background-color:#b07fd8}
+#hpFill.low{background-color:#e84a35}
+#hpBar.lowHp{border-color:var(--red);box-shadow:inset 0 0 0 1px #ffb3a3}
+/* 스킬·물약·자동타겟·조이스틱 */
+.skillBtn,#potionBtn,#mpPotionBtn{border:3px solid var(--ink);
+ box-shadow:inset 0 0 0 2px var(--line),inset 0 -6px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5);
+ text-shadow:1px 1px 0 #000}
+.skillBtn{background:var(--btn)}
+.skillClip{box-shadow:inset 0 0 0 3px rgba(242,201,76,.28)}
+#potionBtn{background:#7e241c;box-shadow:inset 0 0 0 2px #e88a72,inset 0 -6px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5)}
+#mpPotionBtn{background:#24406e;box-shadow:inset 0 0 0 2px #8fb4e8,inset 0 -6px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5)}
+.autoBtn{border-radius:3px;background:rgba(23,21,31,.92);border:2px solid var(--ink);
+ box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.autoBtn.on{background:var(--gold);color:#1c1608;text-shadow:none;
+ box-shadow:inset 0 0 0 1px #ffe9a8}
+#joyBase{background:rgba(16,19,28,.45);border:2px solid var(--ink);
+ box-shadow:inset 0 0 0 2px rgba(242,201,76,.4)}
+#joyKnob{background:#4a4458;border:2px solid var(--ink);
+ box-shadow:inset 0 0 0 2px var(--gold-dim),3px 3px 0 rgba(0,0,0,.5)}
+#waypointBtn,#townReturnBtn{background:#24406e;color:#dff2ff;
+ box-shadow:inset 0 0 0 2px #8fb4e8,inset 0 -4px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5)}
+/* 배지·태그·칸: 알약 대신 각진 도트 조각 */
+.badge,#passiveBadge,.tag,.skillBtn .chargePips,.skillBtn .manaTag,
+.skillBtn .lockTag,.cellBadge,.legendSwatch,.regionChips span{
+ border-radius:2px;border:1px solid var(--ink)}
+.badge,#passiveBadge{background:var(--gold);color:#1c1608;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.tag{background:var(--panel2);border-color:var(--line);color:#d8c69c}
+.skillBtn .chargePips{background:rgba(13,11,18,.92);border-color:var(--gold-dim);color:var(--gold)}
+.skillBtn .manaTag{background:#24406e;color:#cfe0ff}
+.skillBtn .lockTag{background:rgba(13,11,18,.92);color:var(--gold)}
+.equipCell,.storageCell,.setSlot{border-radius:3px;border:2px solid var(--ink);
+ background:var(--panel2);box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 rgba(0,0,0,.45)}
+.equipCell.rarity-normal,.storageCell.rarity-normal{background:#26242e;
+ box-shadow:inset 0 0 0 2px #9a958c,3px 3px 0 rgba(0,0,0,.45)}
+.equipCell.rarity-rare,.storageCell.rarity-rare{background:#3d3216;
+ box-shadow:inset 0 0 0 2px #f2d24b,3px 3px 0 rgba(0,0,0,.45)}
+.equipCell.rarity-unique,.storageCell.rarity-unique{background:#422a16;
+ box-shadow:inset 0 0 0 2px #e09a3d,3px 3px 0 rgba(0,0,0,.45)}
+.equipCell.isSet,.storageCell.isSet,.setSlot{background:#2e2440;
+ box-shadow:inset 0 0 0 2px #c99af0,3px 3px 0 rgba(0,0,0,.45)}
+.equipCell.selected,.storageCell.selected,.setSlot.selected{
+ outline:3px solid var(--gold);outline-offset:-3px}
+.equipCell.emptyCell,.storageCell.emptyCell,.setSlot.emptySlot{
+ background:rgba(0,0,0,.3);border-style:dashed;box-shadow:none}
+.cellBadge.equippedBadge{background:#2f6b35;color:#eaffea}
+.cellBadge.setBadge{background:#5b3a78;color:#f3e8ff}
+.item.selected{outline:3px solid var(--gold)}
+/* 입력·스크롤바·패시브 화면 */
+input[type=text],input[type=search],input[type=number],select,textarea.saveCode,
+.weaponSlotPick select,.dbTools select{
+ background:#12101a;color:var(--bone);border:2px solid var(--ink);border-radius:3px;
+ box-shadow:inset 0 0 0 1px var(--line);
+ font-family:Galmuri11,"Apple SD Gothic Neo",sans-serif}
+.panel::-webkit-scrollbar-thumb,.equipGridWrap::-webkit-scrollbar-thumb,
+.equipDetail::-webkit-scrollbar-thumb,.passiveResults::-webkit-scrollbar-thumb,
+.passiveDetail::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:0;
+ border:2px solid var(--ink)}
+#passiveOverlay{background:#14121c}
+.passiveHead,.passiveFoot{background:rgba(23,21,31,.97);border-color:var(--ink)}
+.passiveSearchBar,.passiveResults{background:rgba(23,21,31,.97);border-color:var(--ink)}
+.passiveDetail{background:rgba(23,21,31,.97);border-top:2px solid var(--ink);
+ box-shadow:inset 0 2px 0 var(--line)}
+.treeWrap{background:var(--panel2);border:2px solid var(--ink);border-radius:3px}
+.passiveMain .treeWrap{background:transparent;border:0;box-shadow:none}
+#passiveTree .edge{stroke:#4a4458}
+#passiveTree .edge.on{stroke:var(--gold)}
+#passiveTree .node{fill:var(--btn);stroke:var(--ink)}
+#passiveTree .node.avail{fill:#4a3d27;stroke:var(--gold)}
+#passiveTree .node.alloc{fill:var(--gold-dim);stroke:var(--gold)}
+#passiveTree text{fill:var(--bone);font-family:Galmuri11,sans-serif}
+#perfBox{font-family:Galmuri11,ui-monospace,monospace}
+body.editing [data-drag]{outline-color:var(--gold)}
+body.editing [data-drag]::after{background:var(--gold);border-radius:2px}
 </style>
 </head>
 <body>
@@ -965,7 +1093,7 @@ input[type=range]{height:44px;touch-action:pan-x}
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v20"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v21"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1104,7 +1232,7 @@ const BALANCE={
   missileMul:.55,homingMul:.7,slamMul:1.9,chargeMul:1.5,meteorMul:1.25,
   novaMul:1.1,poolMul:.4,beamMul:.55,barrageMul:.5,spiralMul:.45},
  perf:{fixedStep:1/60,maxFrame:.1,maxSteps:5,spatialCell:4,maxChainDepth:3,fpsCap:60,dprCap:2,
-       pixelShort:520, // 촘촘한 도트 렌더: 화면 짧은 변의 내부 픽셀 수 (낮을수록 가볍고 굵은 도트)
+       pixelShort:400, // 도트 렌더: 화면 짧은 변의 내부 픽셀 수 (낮을수록 가볍고 굵은 도트)
        maxSkillRepeats:48,maxQueue:260,maxProjectiles:420,maxParticles:420,maxTexts:90,
        maxEffects:300,maxGhosts:220,maxClones:24,maxDrops:240, // 동시 바닥 드롭 상한 (풀+정리 규칙으로 강제)
        dropPoolMax:320,maxQueueExecPerStep:16,
@@ -1765,11 +1893,11 @@ function resetMinimapCache(){
    월드는 짧은 변 pixelShort 픽셀로만 그리고 CSS로 확대한다. 후반에 엔티티가
    많아져도 채우는 픽셀 수가 화면 해상도와 무관하게 일정하게 묶인다. */
 const PERF_MODES={
- auto:   {label:"자동",     fpsCap:60,dprCap:2,   pixelShort:520,maxEffects:300,maxParticles:420,maxGhosts:220,hudIntervalMs:90, minimapIntervalMs:120},
- high:   {label:"선명한 도트",fpsCap:60,dprCap:3,  pixelShort:680,maxEffects:360,maxParticles:520,maxGhosts:260,hudIntervalMs:90, minimapIntervalMs:120},
- saver45:{label:"절전",     fpsCap:45,dprCap:1.5, pixelShort:430,maxEffects:220,maxParticles:320,maxGhosts:160,hudIntervalMs:120,minimapIntervalMs:150},
- saver30:{label:"최대 절전",fpsCap:30,dprCap:1.25,pixelShort:330,maxEffects:150,maxParticles:220,maxGhosts:110,hudIntervalMs:150,minimapIntervalMs:200}};
-const AUTO_STEPS=[{fpsCap:60,dprCap:2,pixelShort:520},{fpsCap:45,dprCap:1.5,pixelShort:430},{fpsCap:30,dprCap:1.25,pixelShort:330}];
+ auto:   {label:"자동",     fpsCap:60,dprCap:2,   pixelShort:400,maxEffects:240,maxParticles:340,maxGhosts:180,hudIntervalMs:90, minimapIntervalMs:120},
+ high:   {label:"선명한 도트",fpsCap:60,dprCap:3,  pixelShort:520,maxEffects:320,maxParticles:460,maxGhosts:240,hudIntervalMs:90, minimapIntervalMs:120},
+ saver45:{label:"절전",     fpsCap:45,dprCap:1.5, pixelShort:340,maxEffects:180,maxParticles:260,maxGhosts:130,hudIntervalMs:120,minimapIntervalMs:150},
+ saver30:{label:"최대 절전",fpsCap:30,dprCap:1.25,pixelShort:280,maxEffects:120,maxParticles:180,maxGhosts:90,hudIntervalMs:150,minimapIntervalMs:200}};
+const AUTO_STEPS=[{fpsCap:60,dprCap:2,pixelShort:400},{fpsCap:45,dprCap:1.5,pixelShort:340},{fpsCap:30,dprCap:1.25,pixelShort:280}];
 const PERF_MODE_KEY="jeontu-seongjang-rpg-perf-mode";
 let perfMode="auto";
 try{const saved=localStorage.getItem(PERF_MODE_KEY);
@@ -1828,7 +1956,7 @@ function resize(){const rawDPR=Math.max(1,fin(devicePixelRatio,1)||1);
  DPR=Math.min(rawDPR,BALANCE.perf.dprCap||2);
  W=Math.max(1,fin(innerWidth,1));H=Math.max(1,fin(innerHeight,1));
  /* 촘촘한 도트 렌더: 좌표계는 CSS px 그대로 두고 캔버스 내부 픽셀만 정한다.
-    짧은 변을 pixelShort(자동 520)에 맞추면 도트가 잘게 쪼개져 찌그러져 보이지 않고,
+    짧은 변을 pixelShort(자동 400)에 맞추면 도트가 잘게 쪼개져 찌그러져 보이지 않고,
     폰처럼 CSS 폭이 좁아도 기기 픽셀 한계까지 내부 해상도를 올려 밀도를 유지한다. */
  const target=Math.max(160,fin(BALANCE.perf.pixelShort,460)||460);
  PIXEL_FACTOR=clamp(Math.min(W,H)/target,1/rawDPR,4);
@@ -6071,8 +6199,10 @@ function update(dt){
  // 충전마다 쿨타임이 따로 돈다 (병렬 충전)
  syncCharges();
  for(let i=0;i<6;i++){
-   P.charges[i]=P.charges[i].map(v=>Math.max(0,v-dt));
-   P.cooldowns[i]=P.charges[i].some(v=>v<=0)?0:Math.min.apply(null,P.charges[i]);
+   const ch=P.charges[i];let ready=false,minCd=Infinity;
+   for(let j=0;j<ch.length;j++){ch[j]=Math.max(0,ch[j]-dt);
+     if(ch[j]<=0)ready=true;else if(ch[j]<minCd)minCd=ch[j]}
+   P.cooldowns[i]=ready||!ch.length?0:minCd;
  }
  // 마우스 왼쪽/오른쪽·스페이스바를 꾹 누르면 쿨타임이 끝나는 즉시 다시 시전
  for(let i=0;i<3;i++)if(heldSkill[i])castSkill(i,true);
@@ -6376,8 +6506,11 @@ function densifySprite(src){
 /* 픽셀 맵 스프라이트: 행 문자열 + 문자별 색. 같은 키는 한 번만 굽는다.
    원본 1도트를 단색 2x2 세부 도트로 쪼갠다. 명암은 맵에 직접 찍은
    D(그늘)·L(밝은면) 픽셀만으로 표현해 매끈한 AI식 그라데이션을 피한다. */
+const PIXEL_ROW_W=new WeakMap();
 function pixelSprite(key,rows,palette){
- const w=Math.max(...rows.map(r=>r.length)),h=rows.length;
+ let w=PIXEL_ROW_W.get(rows);
+ if(!w){w=0;for(const r of rows)if(r.length>w)w=r.length;PIXEL_ROW_W.set(rows,w)}
+ const h=rows.length;
  const spr=cachedSprite("px|"+key,w*SPRITE_DENSITY,h*SPRITE_DENSITY,g=>{
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
      const col=palette[rows[y][x]];if(!col)continue;
@@ -6387,12 +6520,17 @@ function pixelSprite(key,rows,palette){
  spr._density=SPRITE_DENSITY;return spr;
 }
 /* #rrggbb 색을 amt(-1~1)만큼 어둡게/밝게. 몬스터 종류색에서 명암 팔레트를 만든다. */
+const SHADE_CACHE=new Map();
 function shadeColor(hex,amt){
+ const ck=hex+"|"+amt;let hit=SHADE_CACHE.get(ck);
+ if(hit)return hit;
  const n=parseInt(String(hex).slice(1),16);
  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
  if(amt>=0){r+=(255-r)*amt;g+=(255-g)*amt;b+=(255-b)*amt}
  else{r*=1+amt;g*=1+amt;b*=1+amt}
- return "#"+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,"0")).join("");
+ hit="#"+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,"0")).join("");
+ if(SHADE_CACHE.size>600)SHADE_CACHE.clear();
+ SHADE_CACHE.set(ck,hit);return hit;
 }
 /* 픽셀 스프라이트를 바닥 중심(x,y)에 unit(CSS px/도트) 크기로 그린다.
    flip이면 좌우 반전. 그림자는 호출 쪽에서 따로 그린다. */
@@ -6459,15 +6597,15 @@ function buildTileChunk(cx,cy,reg,m){
  const stoneTheme=["cave","ruins","fortress","tower"].includes(theme);
  const voidPal=[shadeColor(pal[0],-.84),shadeColor(pal[0],-.74),shadeColor(pal[0],-.63)];
  const paths=new Map();
- const addQuad=(col,pts)=>{
+ const addQuad=(col,x1,y1,x2,y2,x3,y3,x4,y4)=>{
    let path=paths.get(col);
    if(!path){path=new Path2D();paths.set(col,path)}
-   const mx=(pts[0][0]+pts[1][0]+pts[2][0]+pts[3][0])/4;
-   const my=(pts[0][1]+pts[1][1]+pts[2][1]+pts[3][1])/4;
+   const mx=(x1+x2+x3+x4)/4,my=(y1+y2+y3+y4)/4;
    // 이웃 세부 도트와 틈이 생기지 않게 중심에서 살짝 넓혀 겹친다
-   const ex=pts.map(p=>[mx+(p[0]-mx)*1.045,my+(p[1]-my)*1.07]);
-   path.moveTo(ex[0][0],ex[0][1]);
-   for(let i=1;i<4;i++)path.lineTo(ex[i][0],ex[i][1]);
+   path.moveTo(mx+(x1-mx)*1.045,my+(y1-my)*1.07);
+   path.lineTo(mx+(x2-mx)*1.045,my+(y2-my)*1.07);
+   path.lineTo(mx+(x3-mx)*1.045,my+(y3-my)*1.07);
+   path.lineTo(mx+(x4-mx)*1.045,my+(y4-my)*1.07);
    path.closePath();
  };
  const tilePoint=(sx,sy,a,b)=>[sx+(a-b)*hw,sy+(a+b)*hh];
@@ -6477,7 +6615,7 @@ function buildTileChunk(cx,cy,reg,m){
    const sx=272*zoom+(x-x0-(y-y0))*hw,sy=24*zoom+(x-x0+(y-y0))*hh;
    if(explored&&(t===1||t===2||t===3))obstacles.push({x,y,t});
    if(explored)detailTiles.push({x,y,t,sx,sy});
-   const cells=explored?8:5;
+   const cells=explored?6:4;
    for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
      const a=-.5+(i+.5)/cells,b=-.5+(j+.5)/cells;
      const wx=x+(i+.5)/cells,wy=y+(j+.5)/cells;
@@ -6557,8 +6695,8 @@ function buildTileChunk(cx,cy,reg,m){
      }
      const a0=-.5+i/cells,a1=-.5+(i+1)/cells;
      const b0=-.5+j/cells,b1=-.5+(j+1)/cells;
-     addQuad(col,[tilePoint(sx,sy,a0,b0),tilePoint(sx,sy,a1,b0),
-       tilePoint(sx,sy,a1,b1),tilePoint(sx,sy,a0,b1)]);
+     addQuad(col,sx+(a0-b0)*hw,sy+(a0+b0)*hh,sx+(a1-b0)*hw,sy+(a1+b0)*hh,
+       sx+(a1-b1)*hw,sy+(a1+b1)*hh,sx+(a0-b1)*hw,sy+(a0+b1)*hh);
    }
  }
  for(const [col,path] of paths){g.fillStyle=col;g.fill(path)}
@@ -6809,8 +6947,11 @@ function drawBackgroundVoid(reg,ox,oy){
  ctx.save();
  ctx.fillStyle=pattern;
  if(pattern.setTransform&&window.DOMMatrix){
-   try{pattern.setTransform(new DOMMatrix().translate(
-     -((ox*.16)%128),-((oy*.16)%128)))}catch(e){}
+   const px=-Math.round((ox*.16)%128/4)*4,py=-Math.round((oy*.16)%128/4)*4;
+   if(px!==drawBackgroundVoid._px||py!==drawBackgroundVoid._py){
+     drawBackgroundVoid._px=px;drawBackgroundVoid._py=py;
+     try{pattern.setTransform(new DOMMatrix().translate(px,py))}catch(e){}
+   }
  }
  ctx.fillRect(0,0,W,H);
  ctx.restore();
@@ -6819,12 +6960,15 @@ function drawAmbientMotes(reg){
  if(!G.map)return;
  const theme=(reg&&reg.theme)||"meadow";
  const col=(reg&&reg.mote)||"#fff0a8";
- const n=theme==="snow"||theme==="volcano"?54:38;
+ const n=theme==="snow"||theme==="volcano"?40:28;
  const dot=Math.max(1.5,PIXEL_FACTOR*1.05);
+ if(!drawAmbientMotes._seeds){drawAmbientMotes._seeds=[];
+   for(let i=0;i<40;i++)drawAmbientMotes._seeds.push(
+     [bgHash(i,17,991),bgHash(i,43,991),bgHash(i,71,991)])}
  for(let i=0;i<n;i++){
-   const h1=bgHash(i,17,BG_THEME_SEED[theme]||211);
-   const h2=bgHash(i,43,BG_THEME_SEED[theme]||211);
-   const h3=bgHash(i,71,BG_THEME_SEED[theme]||211);
+   const h1=drawAmbientMotes._seeds[i][0];
+   const h2=drawAmbientMotes._seeds[i][1];
+   const h3=drawAmbientMotes._seeds[i][2];
    let x=h1*(W+80)-40,y=h2*(H+80)-40,alpha=.18+h3*.38;
    if(theme==="snow"){
      y=((y+G.time*(22+h3*30))%(H+80))-40;
@@ -6920,7 +7064,7 @@ function render(){
    if((t!==4&&t!==5)||!m.explored[pt.y*size+pt.x])continue;
    const sx=(pt.x-pt.y)*hw+ox,sy=(pt.x+pt.y)*hh+oy;
    if(sx<-90||sx>W+90||sy<-70||sy>H+70)continue;
-   ctx.fillStyle="#f0dfae";ctx.font=`bold ${Math.max(15*zoom,8.5*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+   ctx.fillStyle="#f0dfae";ctx.font=`bold ${Math.max(15*zoom,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    const portalLabel=t===4
      ?(G.mode==="tower"?(G.towerFloor>1?"◀ 이전 층":"◀ 탑 입구")
        :(G.region>0?"◀ 아래 지역":"◀ 마을"))
@@ -7049,7 +7193,7 @@ function render(){
        e._gradFlash.addColorStop(1,"rgba(255,246,194,0)");
      }
      ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=alpha;
-     ctx.translate(psx,psy-30*zoom);ctx.scale(rr,rr);
+     ctx.translate(psx,psy-20*zoom);ctx.scale(rr,rr);
      ctx.fillStyle=e._gradFlash;
      ctx.beginPath();ctx.arc(0,0,1,0,6.29);ctx.fill();
      ctx.restore();
@@ -7063,18 +7207,18 @@ function render(){
      // 휘두름 궤적: 겹친 도트 초승달
      const pal=fxPalette(e.weapon||"sword",e.els,a*.92);
      const ang=screenAngle(fin(e.angle))+(1-a)*.7;
-     fxCrescent(sx,sy-26*zoom,42*zoom,ang,pal,1.75,4.6);
-     fxCrescent(sx,sy-26*zoom,31*zoom,ang-.18,
+     fxCrescent(sx,sy-17*zoom,34*zoom,ang,pal,1.75,4.6);
+     fxCrescent(sx,sy-17*zoom,25*zoom,ang-.18,
        fxPalette(e.weapon||"sword",e.els,a*.55),1.45,3.1);
    }else if(e.kind==="bolt"){
      const s2x=(e.x2-e.y2)*hw+ox,s2y=(e.x2+e.y2)*hh+oy;
      const pal=fxPalette("staff",["lightning"],a);
-     let bx=sx,by=sy-26*zoom;
-     const tx2=s2x,ty2=s2y-26*zoom;
+     let bx=sx,by=sy-17*zoom;
+     const tx2=s2x,ty2=s2y-17*zoom;
      for(let i=1;i<=5;i++){
        const tt=i/5;
        const nx=sx+(tx2-sx)*tt+(i<5?Math.sin(G.time*37+i*2.7)*7*zoom:0);
-       const ny=sy-26*zoom+(ty2-(sy-26*zoom))*tt+(i<5?Math.cos(G.time*31+i*2.1)*5*zoom:0);
+       const ny=sy-17*zoom+(ty2-(sy-17*zoom))*tt+(i<5?Math.cos(G.time*31+i*2.1)*5*zoom:0);
        fxLine(bx,by+2*zoom,nx,ny+2*zoom,pal.shadow,2.5);
        fxLine(bx,by,nx,ny,pal.main,1.7);
        fxLine(bx,by,nx,ny,pal.core,.85);
@@ -7105,7 +7249,7 @@ function render(){
      const trailPal=fxPalette(pr.weapon,pr.els&&pr.els[0]?pr.els:[pr.color],.78);
      for(let i=1;i<pts;i++){
        const bx=(pr.trail[i*2]-pr.trail[i*2+1])*hw+ox;
-       const by=(pr.trail[i*2]+pr.trail[i*2+1])*hh+oy-30*zoom;
+       const by=(pr.trail[i*2]+pr.trail[i*2+1])*hh+oy-20*zoom;
        const t=i/pts,sz=.65+t*1.55;
        ctx.globalAlpha=t*.78;
        fxPx(bx,by,i%4===0?trailPal.core:i%2?trailPal.light:trailPal.main,sz);
@@ -7121,7 +7265,7 @@ function render(){
    ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle=p.color;
    const psz=Math.max(PIXEL_FACTOR*1.2,p.size);
    const pxx=Math.round(sx/PIXEL_FACTOR)*PIXEL_FACTOR;
-   const pyy=Math.round((sy-18*zoom-fin(p.rise))/PIXEL_FACTOR)*PIXEL_FACTOR;
+   const pyy=Math.round((sy-12*zoom-fin(p.rise))/PIXEL_FACTOR)*PIXEL_FACTOR;
    ctx.fillRect(pxx-psz/2,pyy-psz/2,psz,psz);
    if(psz>PIXEL_FACTOR*2.1){ // 큰 파편은 흰 코어와 십자 반짝임
      ctx.fillStyle="rgba(255,252,240,.92)";
@@ -7139,7 +7283,7 @@ function render(){
    const popScale=t.pop>0?1+.30*(t.pop/.14):1;
    const size=fin(t.size,14)*Math.max(1.32,PIXEL_FACTOR*.58)*textScale*popScale; // 도트 배율만큼 키운다
    const ty=sy-fin(t.yOffset,34)*zoom;
-   ctx.font=`bold ${size}px monospace`;ctx.globalAlpha=clamp(t.life*1.6,0,1);
+   ctx.font=`bold ${size}px Galmuri11,monospace`;ctx.globalAlpha=clamp(t.life*1.6,0,1);
    if(t.shadowAlpha>0&&G.texts.length<=60){ // 크리/레벨 offset 그림자
      ctx.fillStyle=`rgba(0,0,0,${t.shadowAlpha})`;
      ctx.fillText(t.text,sx,ty+fin(t.shadowY));
@@ -7176,7 +7320,7 @@ function render(){
      ctx.beginPath();ctx.moveTo(ex,ey-34*zoom+bob);
      ctx.lineTo(ex-13*zoom,ey-56*zoom+bob);ctx.lineTo(ex+13*zoom,ey-56*zoom+bob);
      ctx.closePath();ctx.stroke();ctx.fill();
-     ctx.font=`bold ${Math.max(16*zoom,8*PIXEL_FACTOR)}px monospace`;
+     ctx.font=`bold ${Math.max(16*zoom,8*PIXEL_FACTOR)}px Galmuri11,monospace`;
      ctx.strokeText(label,ex,ey-64*zoom+bob);ctx.fillText(label,ex,ey-64*zoom+bob);
    }
    const psx=(P.x-P.y)*hw+ox,psy=(P.x+P.y)*hh+oy; // 캐릭터 화면 좌표
@@ -7190,7 +7334,7 @@ function render(){
      ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(-13,-14);ctx.lineTo(-5,0);ctx.lineTo(-13,14);
      ctx.closePath();ctx.stroke();ctx.fill();
      ctx.restore();
-     ctx.font=`bold ${Math.max(14,7*PIXEL_FACTOR)}px monospace`;ctx.fillStyle="#ffd970";
+     ctx.font=`bold ${Math.max(14,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.fillStyle="#ffd970";
      ctx.strokeStyle="rgba(20,14,4,.9)";ctx.lineWidth=3;
      ctx.strokeText(label,ax,ay+32);ctx.fillText(label,ax,ay+32);
    }
@@ -7224,8 +7368,15 @@ function drawObstacle(s,t,reg,alpha=1,tx=0,ty=0){
  const towerTier=G.mode==="tower"?Math.min(6,Math.floor((Math.max(1,G.towerFloor)-1)/10)):0;
  const variant=Math.floor(bgHash(tx,ty,(BG_THEME_SEED[theme]||211)+t*97)*4);
  const dims=t===1?[40,36]:t===2?[36,44]:[36,28];
- const spr=cachedSprite("obs2|"+t+"|"+theme+"|"+variant+"|"+towerTier,
-   dims[0],dims[1],g=>drawObstacleShape(g,t,reg,variant,towerTier),true);
+ const okey="obs2|"+t+"|"+theme+"|"+variant+"|"+towerTier;
+ let spr=drawObstacle._cache&&drawObstacle._cache.get(okey);
+ if(!spr){
+   spr=cachedSprite(okey,dims[0],dims[1],
+     g=>drawObstacleShape(g,t,reg,variant,towerTier),true);
+   if(!drawObstacle._cache)drawObstacle._cache=new Map();
+   if(drawObstacle._cache.size>120)drawObstacle._cache.clear();
+   drawObstacle._cache.set(okey,spr);
+ }
  const unit=(t===1?2.08:t===2?2.16:2.2)*zoom;
  if(alpha<1)ctx.globalAlpha=alpha;
  drawPixelSprite(spr,s.x,s.y+(t===1?12:9)*zoom,unit,false);
@@ -7452,9 +7603,12 @@ function drawObstacleShape(g,t,reg,variant=0,towerTier=0){
    P(11,21,"#d8e2ec",1);P(17,21,"#d8e2ec",1);P(23,21,"#d8e2ec",1);
  }
 }
+const HEX_RGB=new Map();
 function hexA(hex,a){
- const n=parseInt(hex.slice(1),16);
- return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${clamp(fin(a),0,1)})`;
+ let rgb=HEX_RGB.get(hex);
+ if(!rgb){const n=parseInt(hex.slice(1),16);
+   rgb=[(n>>16)&255,(n>>8)&255,n&255];HEX_RGB.set(hex,rgb)}
+ return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(fin(a),0,1)})`;
 }
 /* 월드 방향각 -> 화면 방향각 (아이소메트릭 변환) */
 function screenAngle(angle){
@@ -7470,7 +7624,7 @@ function artColor(weapon,els,a){
    시전 동작(swing 0~1)도 무기마다 다르다. */
 function drawWeaponShape(x,y,sAng,weapon,swing,kind){
  const z=zoom,art=WEAPON_ART[weapon]||WEAPON_ART.sword;
- ctx.save();ctx.translate(x,y);ctx.scale(1.5,1.5);ctx.translate(-x,-y); // 큰 캐릭터에 맞춘 무기 크기
+ ctx.save();ctx.translate(x,y);ctx.scale(1.0,1.0);ctx.translate(-x,-y); // 캐릭터 크기에 맞춘 무기
  swing=Math.round(clamp(fin(swing),0,1)*4)/4; // 4단계 도트 동작
  const ca=Math.cos(sAng),sa=Math.sin(sAng);
  const hx=x+ca*10*z,hy=y-24*z+sa*6*z; // 손 위치
@@ -7596,35 +7750,40 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  ctx.globalAlpha=isPlayer?1:isClone?.92*alpha:.5*alpha;
  if(isClone){ // 분신 발밑 금색 링: 본체와 한눈에 구분
    ctx.strokeStyle=`rgba(255,217,112,${.85*alpha})`;ctx.lineWidth=2.2*zoom;
-   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,26*zoom,10*zoom,0,0,6.29);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,17*zoom,7*zoom,0,0,6.29);ctx.stroke();
    ctx.strokeStyle=`rgba(140,200,255,${.6*alpha})`;ctx.lineWidth=1.4*zoom;
-   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,33*zoom,13*zoom,0,0,6.29);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,22*zoom,9*zoom,0,0,6.29);ctx.stroke();
  }
- pixelShadow(s.x,s.y+3*zoom,26*zoom,.42);
+ pixelShadow(s.x,s.y+3*zoom,17*zoom,.42);
  const cloak=isClone?"#2e6bd8":kind==="ghost"?"#7d94a8":art.cloak;
  const trim=isClone?"#ffd970":kind==="ghost"?"#d7e4f0":art.trim;
- const spr=pixelSprite("fig|"+kind+"|"+primary,
-   FIGURE_PIXELS[primary],{
+ const figKey=kind+"|"+primary;
+ if(!drawFigure._cache)drawFigure._cache=new Map();
+ let spr=drawFigure._cache.get(figKey);
+ if(!spr){
+   spr=pixelSprite("fig|"+figKey,FIGURE_PIXELS[primary],{
    K:"#10131c",C:cloak,D:shadeColor(cloak,-.38),L:shadeColor(cloak,.38),
    S:isClone?"#cfe6ff":kind==="ghost"?"#e8f0f8":primary==="fist"?"#e8a06a":"#f0b98a",
    H:isClone?"#9fc2dd":kind==="ghost"?"#b8c8d4":art.hair,
    M:isClone?"#b9cfe2":"#c7d3e0",R:isClone?"#7d94b0":"#d63a2f",
    A:isClone?"#2c4a6b":kind==="ghost"?"#7d94a8":art.accent,
    B:"#6b4423",G:"#f2c94c",W:isClone?"#d7e4f0":"#ffffff"});
+   drawFigure._cache.set(figKey,spr);
+ }
  const sAng=screenAngle(fin(angle));
  const swing=castT===null||castT===undefined?0:Math.sin(clamp(fin(castT),0,1)*Math.PI);
  /* 시전 동작: 몸이 방향으로 살짝 기울고 내려앉는다 (계단형 2단계) */
  const lean=Math.round(swing*2)/2;
  drawPixelSprite(spr,x+Math.cos(sAng)*lean*3*zoom,
-   y+5*zoom+lean*2*zoom,3.55*zoom,Math.cos(sAng)<0);
+   y+5*zoom+lean*2*zoom,2.3*zoom,Math.cos(sAng)<0);
  // 검+방패 동시 착용이면 방패를 반대 손에 함께 그린다
  if(isPlayer&&P.loadout&&P.loadout.mode==="dual"&&primary!=="shield")
    drawWeaponShape(x,y,sAng+2.6,"shield",0,kind);
  drawWeaponShape(x,y,sAng,primary,swing,kind);
  if(isClone){
-   ctx.font=`bold ${Math.max(13*zoom,7*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+   ctx.font=`bold ${Math.max(13*zoom,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    ctx.fillStyle=`rgba(255,230,160,${alpha})`;
-   ctx.fillText("분신"+(chargeIdx?" "+chargeIdx:""),x,y-108*zoom);
+   ctx.fillText("분신"+(chargeIdx?" "+chargeIdx:""),x,y-70*zoom);
  }
  ctx.globalAlpha=1;
 }
@@ -7811,11 +7970,11 @@ function fxShield(cx,cy,scale,pal,alpha=1){
 /* 스킬 이펙트: 스킬 30종마다 모양이 다르다 (SKILL_ART.art 기준).
    a=남은 수명 비율(1->0), p=진행도(0->1). 분신 시전은 금테를 덧댄다. */
 function drawSkillEffect(e,s,a){
- const z=zoom,p=1-a,weapon=e.weapon||"sword";
+ const z=zoom*.8,p=1-a,weapon=e.weapon||"sword";
  const pal=fxPalette(weapon,e.els,a);
  const palSoft=fxPalette(weapon,e.els,a*.62);
  const sAng=screenAngle(fin(e.angle));
- const r=Math.max(1,fin(e.r,2))*32*z;
+ const r=Math.max(1,fin(e.r,2))*32*zoom;
  const seed=Math.floor(Math.abs(fin(e.x)*17+fin(e.y)*31+(e.art||"").length*13))%997;
  const groundRing=(rr,alpha=1,thick=1.15,rune=false)=>{
    const pp=alpha===1?pal:fxPalette(weapon,e.els,a*alpha);
@@ -8096,7 +8255,7 @@ function drawSkillEffect(e,s,a){
 function drawProjectileShape(pr,s){
  const z=zoom;
  const ang=Math.atan2((fin(pr.vx)+fin(pr.vy))*.5,fin(pr.vx)-fin(pr.vy));
- const y=s.y-32*z;
+ const y=s.y-21*z;
  const els=pr.els&&pr.els[0]?pr.els:(pr.color?[pr.color]:[]);
  const pal=fxPalette(pr.weapon,els,1);
  // 진행 반대쪽으로 흩어지는 도트 잔상
@@ -8104,7 +8263,7 @@ function drawProjectileShape(pr,s){
    const bx=s.x-Math.cos(ang)*i*8*z,by=y-Math.sin(ang)*i*4.5*z;
    fxPx(bx,by,i%2?pal.light:pal.main,1.35-i*.16);
  }
- ctx.save();ctx.translate(s.x,y);ctx.rotate(ang);ctx.scale(1.5,1.5);
+ ctx.save();ctx.translate(s.x,y);ctx.rotate(ang);ctx.scale(1.05,1.05);
  ctx.lineCap="square";ctx.lineJoin="miter";
  const R=(x,y2,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x*z,y2*z,w*z,h*z)};
  const dia=(cx,cy,rx,ry,col)=>{
@@ -8281,10 +8440,10 @@ function drawWaypoint(s){
  ctx.fillStyle="#eaf6ff";ctx.beginPath();
  ctx.moveTo(s.x,s.y-44*z+bob);ctx.lineTo(s.x+9*z,s.y-28*z+bob);ctx.lineTo(s.x,s.y-28*z+bob);
  ctx.closePath();ctx.fill();
- ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+ ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
  ctx.fillStyle="#cfe9ff";ctx.fillText("웨이포인트",s.x,s.y-52*z+bob);
  if(G.mode==="town"){
-   ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px monospace`;
+   ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;
    ctx.fillStyle="rgba(234,246,255,.92)";
    ctx.fillText("눌러서 지역 선택",s.x,s.y+18*z);
  }
@@ -8300,7 +8459,7 @@ function drawGate(s){ // 지역1 게이트: 돌기둥 + 아치 + 표지
    ctx.fillRect(x+15*z,y-58*z+i*12*z,9*z,1.6*z)}
  ctx.strokeStyle="rgba(169,196,154,.9)";ctx.lineWidth=2.4*z;
  ctx.beginPath();ctx.ellipse(x,y+2*z,22*z,7*z,0,0,6.29);ctx.stroke();
- ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+ ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
  ctx.fillStyle="#dff0d2";ctx.fillText("1지역 게이트",x,y-74*z);
 }
 function drawHearth(s){ // 마을 화로 장식
@@ -8314,7 +8473,7 @@ function drawHearth(s){ // 마을 화로 장식
  ctx.fillRect(x-3.5*z,y-7*z,7*z,7*z);ctx.fillRect(x-2*z,y-14*z*fl,4*z,8*z);
 }
 function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
- const z=zoom*1.35,x=s.x,y=s.y,bob=Math.sin(G.time*2.2)*1.5*z;
+ const z=zoom*.92,x=s.x,y=s.y,bob=Math.sin(G.time*2.2)*1.5*z;
  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+3*z,15*z,6*z,0,0,6.29);ctx.fill();
  ctx.fillStyle="#4a5a74";ctx.beginPath(); // 로브
  ctx.moveTo(x-11*z,y);ctx.lineTo(x-7*z,y-34*z+bob);ctx.lineTo(x+7*z,y-34*z+bob);ctx.lineTo(x+11*z,y);
@@ -8327,13 +8486,13 @@ function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
  ctx.strokeStyle="#8a764f";ctx.lineWidth=3*z;ctx.lineCap="round"; // 지팡이
  ctx.beginPath();ctx.moveTo(x+13*z,y);ctx.lineTo(x+16*z,y-46*z+bob);ctx.stroke();
  ctx.fillStyle="#ffd970";ctx.beginPath();ctx.arc(x+16*z,y-50*z+bob,4.5*z,0,6.29);ctx.fill();
- ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+ ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
  ctx.fillStyle="#ffe9a8";ctx.fillText("전직관",x,y-70*z+bob);
- ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
+ ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
  ctx.fillText(P.firstJob?"눌러서 전직·화폐 구매":"눌러서 1차 전직",x,y+18*z);
 }
 function drawTownChest(s){ // 마을 상자: 일반 4 + 고유 아이템 상자 + 세트 창고
- const z=zoom*1.3,x=s.x,y=s.y;
+ const z=zoom*1.0,x=s.x,y=s.y;
  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+3*z,22*z,7*z,0,0,6.29);ctx.fill();
  ctx.fillStyle="#6d4a2e";ctx.fillRect(x-20*z,y-24*z,40*z,24*z); // 몸통
  ctx.fillStyle="#7d5836";ctx.beginPath(); // 뚜껑
@@ -8346,9 +8505,9 @@ function drawTownChest(s){ // 마을 상자: 일반 4 + 고유 아이템 상자 
  ctx.fillStyle="#d9b84a";
  for(const dx of[-17,-10,10,17])ctx.fillRect(x+dx*z,y-21*z,3*z,3*z);
  ctx.fillStyle="rgba(255,240,200,.35)";ctx.fillRect(x-16*z,y-35*z,32*z,2.4*z);
- ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+ ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
  ctx.fillStyle="#ffe9a8";ctx.fillText("상자",x,y-44*z);
- ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
+ ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
  ctx.fillText("눌러서 열기",x,y+18*z);
 }
 /* 몬스터 픽셀 맵: 샘플(슬라임·해골·고블린·오크·거미·악마 보스) 기준으로
@@ -8369,7 +8528,7 @@ const MONSTER_PIXELS={
  scarecrow:[".......KKKKKKKKKK...........", ".....KKLLLLLLLLLLKK.........", "....KLLLLLLLLLLLLLLK........", ".....KKSSSSSSSSSSKK.........", "......KSSSSSSSSSSK..........", "......KSKKSKKSKKSK..........", "......KSSSSSSSSSSK..........", ".......KSSKKKKSSK...........", ".KKKKKKKKCCCCCCCCKKKKKKKK...", "KLLLLLLLLKCCCCCCKLLLLLLLLK..", ".KKKKKKKKKCCCCCCKKKKKKKKK...", ".........KCDDDCDK...........", ".........KCCCCCCK...........", ".........KCRCCCDK...........", ".........KCCCCCCK...........", "..........KBBBBK............", "..........KBBBBK............", ".........KBBBBBBK...........", "........KKKKKKKKKK.........."]
 };
 function drawMonster(s,m){
- const sc=m.scale*zoom;
+ const sc=m.scale*zoom*.65;
  const type=MONSTER_PIXELS[m.type]?m.type:"skeleton";
  const base=MONSTER_TYPES[m.type]||MONSTER_TYPES.skeleton;
  const bob=Math.round(Math.sin(G.time*6+m.id))*1.5*zoom; // 계단형 도트 움직임
@@ -8382,8 +8541,10 @@ function drawMonster(s,m){
  const accent=m.element?elementColor(m.element,1):
    type==="imp"?"#e07a35":type==="scorpion"?"#c23b2e":type==="mage"?"#c9a8f0":
    type==="spider"?"#e84a35":"#ffd970";
- const spr=pixelSprite("mon|"+type+"|"+(flash?1:0)+"|"+(m.element||""),
-   MONSTER_PIXELS[type],{
+ const sprKey=type+"|"+(flash?1:0)+"|"+(m.element||"");
+ let spr=m._sprKey===sprKey?m._spr:null;
+ if(!spr){
+   spr=pixelSprite("mon|"+sprKey,MONSTER_PIXELS[type],{
    K:"#10131c",C:main,D:shadeColor(main,-.4),L:shadeColor(main,.42),
    S:flash?"#fff6e0":type==="skeleton"?"#f2ead2":
      type==="brute"?"#8aa85a":type==="archer"?"#7ab648":
@@ -8391,6 +8552,8 @@ function drawMonster(s,m){
    E:flash?"#c23b2e":accent,A:flash?"#f7ecd2":accent,
    M:flash?"#fff6e0":"#b9c6d4",B:flash?"#f7ecd2":"#6b4423",
    R:"#d63a2f",W:"#ffffff",G:"#f2c94c"});
+   m._spr=spr;m._sprKey=sprKey;
+ }
  const unit=(type==="wolf"||type==="scorpion"?3.4:type==="spider"||type==="slime"?3.8:3.55)*sc;
  // 늑대·전갈 맵은 왼쪽을 보므로 플레이어가 오른쪽이면 뒤집는다
  const faceRight=((P.x-m.x)-(P.y-m.y))>0;
@@ -8419,7 +8582,7 @@ function drawMonster(s,m){
  drawPixelSprite(spr,x,y+5*zoom,unit,flip);
  const topY=y+5*zoom-spr.height*unit/(spr._density||1);
  if(m.isDummy||m.kind==="dummy"){
-   ctx.font=`bold ${Math.max(15*zoom,8*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+   ctx.font=`bold ${Math.max(15*zoom,8*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    ctx.fillStyle="#ffe9a8";ctx.fillText("허수아비 · DPS 테스트",x,topY-6*zoom);
    return;
  }
@@ -8428,7 +8591,7 @@ function drawMonster(s,m){
  if(m.kind!=="normal"){
    ctx.strokeStyle=m.kind==="boss"?PALETTE.blood:m.kind==="unique"?"#b07fd8":PALETTE.gold;ctx.lineWidth=2.4;
    ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,20*sc,8*sc,0,0,6.29);ctx.stroke();
-   ctx.font=`bold ${m.kind==="boss"?Math.max(19,9*PIXEL_FACTOR):Math.max(15,7.5*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+   ctx.font=`bold ${m.kind==="boss"?Math.max(19,9*PIXEL_FACTOR):Math.max(15,7.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    ctx.fillStyle=m.kind==="boss"?"#ff9a8a":m.kind==="unique"?"#d8b0f0":"#f2d98a";
    ctx.strokeStyle="rgba(10,8,4,.92)";ctx.lineWidth=3.4;ctx.strokeText(m.name,x,topY-8*zoom);ctx.fillText(m.name,x,topY-8*zoom);
  }
@@ -8492,7 +8655,7 @@ function drawDrop(s,d){
  if((important||nearLabel)&&G._dropLabels<BALANCE.drop.labelMax&&
     (d.kind==="currency"||d.kind==="potion"||d.kind==="mpPotion"||(d.item&&d.item.rarity!=="normal"))){
    G._dropLabels++;
-   ctx.font=`bold ${Math.max(14,7*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
+   ctx.font=`bold ${Math.max(14,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    ctx.fillStyle=jackpot?"#ffe9a8":d.kind==="currency"?"#d8c95c":d.kind==="potion"?"#ff9a8a":d.kind==="mpPotion"?"#9fc2ff":colors[d.item.rarity];
    const label=d.kind==="item"?(jackpot?"★ ":"")+d.item.name:d.name+((d.stack||1)>1?` ×${d.stack}`:"");
    ctx.strokeStyle="rgba(10,8,4,.92)";ctx.lineWidth=3.4;ctx.strokeText(label,s.x,s.y-22*zoom+bob);ctx.fillText(label,s.x,s.y-22*zoom+bob);
@@ -11654,15 +11817,15 @@ function perfSample(frameMs,rawDt){
    const fps=1/rawDt;
    PERF.fps=PERF.fps?PERF.fps*.9+fps*.1:fps;
  }
- // 자동 스로틀 (auto 전용): rawDt EWMA가 21ms를 3초 연속 넘으면 한 단계 낮춤.
- // 전환 간 최소 30초, 최대 2단계, 같은 세션에서 자동 복귀 없음.
+ // 자동 스로틀 (auto 전용): rawDt EWMA가 19ms를 1.5초 연속 넘으면 한 단계 낮춤.
+ // 전환 간 최소 8초, 최대 2단계, 같은 세션에서 자동 복귀 없음.
  if(perfMode==="auto"&&G.started&&!G.paused&&rawDt>0){
    const rawDtMs=Math.min(rawDt*1000,250);
    jankMs=jankMs*.9+rawDtMs*.1;
    const nowMs=performance.now();
-   if(jankMs>21){
+   if(jankMs>19){
      if(!jankOverSince)jankOverSince=nowMs;
-     else if(nowMs-jankOverSince>=3000&&nowMs-lastAutoStepAt>=30000&&autoStep<2){
+     else if(nowMs-jankOverSince>=1500&&nowMs-lastAutoStepAt>=8000&&autoStep<2){
        autoStep++;lastAutoStepAt=nowMs;jankOverSince=0;jankMs=0;
        applyAutoStep();
      }
