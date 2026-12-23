@@ -1168,6 +1168,69 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  background-color:#d9a83a;background-image:none;color:#1c1608;text-shadow:none;
  box-shadow:inset 0 0 0 2px #ffe9a8,inset 0 -4px 0 rgba(0,0,0,.28),3px 3px 0 rgba(0,0,0,.5)}
 ::selection{background:var(--gold);color:#1c1608}
+
+/* ============================================================
+   2026-12-23 메모 반영 3: 장비 설명이 가장 중요하다.
+   설명 칸을 화면에서 제일 크게, 글자도 제일 크게.
+   요약·판매·아이템 격자는 압축해 설명이 스크롤 없이
+   한눈에 들어오게 한다. (잉크·뼈·금 테마 유지)
+   ============================================================ */
+.equipMain2{gap:5px}
+.equipMain2 .equipSummary{font-size:12px;line-height:1.35;gap:3px 10px}
+.potionBuy{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.potionBuy button{min-height:30px;min-width:30px;padding:2px 6px;font-size:13px;font-weight:700}
+.equipMain2 .sellBar{gap:4px}
+.equipMain2 .sellBar button{min-height:38px;font-size:11px;line-height:1.25;padding:3px 2px}
+.equipMain2 .panelMsg{font-size:12px;line-height:1.4}
+.equipMain2 .equipGridWrap{flex:0 1 auto;max-height:122px;padding:6px 8px}
+.equipMain2 .equipBoxHead{font-size:11px;margin:0 0 5px;padding-bottom:3px}
+.equipMain2 .equipCell{min-height:54px;padding:4px 2px}
+.equipMain2 .cellIcon{font-size:15px}
+.equipMain2 .cellName{font-size:10.5px}
+.equipMain2 .cellMeta{font-size:9.5px}
+/* 설명 칸: 남은 세로를 전부 차지하는 주인공 */
+.equipDetailCol{flex:1 1 auto;min-height:0}
+.equipDetailCol .equipDetail{padding:8px 10px 12px}
+.equipDetail .item{padding:10px 12px;line-height:1.45}
+.equipDetail .itemName{display:block;font-size:21px;line-height:1.25}
+.equipDetail .itemMeta{display:block;font-size:12.5px;color:var(--muted,#b8ad94);
+ margin:2px 0 2px;line-height:1.4}
+.equipDetail .optHead{font-size:13px;margin:8px 0 6px}
+.equipDetail .optRow{font-size:16.5px;line-height:1.4;min-height:46px;
+ margin:0 0 6px;padding:8px 10px}
+.equipDetail .optRange{font-size:14px}
+.equipDetail .optTier{font-size:13px}
+.equipDetail .optRow .tag{font-size:11px}
+.equipDetail .abilityExplain{font-size:14.5px;line-height:1.55;padding:9px 11px}
+.equipDetail .setLine{font-size:15px;margin-top:8px;line-height:1.45}
+.equipDetail .setDesc{font-size:14px;line-height:1.55;color:#d8c69c}
+.equipDetail .synergyLine{font-size:14px;line-height:1.55;margin-top:6px}
+.equipDetail .abilityTags{font-size:13px;color:#ffd9a0;margin-top:6px;line-height:1.45}
+.equipDetail .itemCost{font-size:13px;color:var(--muted,#b8ad94);margin-top:6px}
+.equipDetail .tag{font-size:11.5px}
+.equipDetail .compareBox{padding:9px 11px}
+.equipDetail .cmpRow{font-size:14px;padding:3px 0;line-height:1.4}
+.equipActsBar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.equipActsBar button{flex:1 1 auto;min-height:48px;font-size:14.5px}
+@media(max-width:700px){
+ .equipMain2 .equipSummary{font-size:11.5px}
+ .equipMain2 .sellBar button{min-height:38px;font-size:10.5px}
+ .equipMain2 .equipGridWrap{flex-basis:auto;max-height:104px}
+ .equipMain2 .equipCell{min-height:50px}
+ .equipDetail .item{padding:9px 10px}
+ .equipDetail .itemName{font-size:19px}
+ .equipDetail .optRow{font-size:15.5px;min-height:44px;padding:7px 9px}
+ .equipDetail .optRange{font-size:13px}
+ .equipDetail .abilityExplain{font-size:14px}
+ .equipDetail .setLine{font-size:14.5px}
+ .equipDetail .setDesc,.equipDetail .synergyLine{font-size:13.5px}
+ .equipDetail .cmpRow{font-size:13.5px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .equipMain2 .equipGridWrap{flex-basis:auto;max-height:96px}
+ .equipDetail .itemName{font-size:18px}
+ .equipDetail .optRow{font-size:15px;min-height:42px}
+}
 </style>
 </head>
 <body>
@@ -1255,7 +1318,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v24"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v25"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1408,7 +1471,7 @@ const BALANCE={
        maxEffects:300,maxGhosts:220,maxClones:24,maxDrops:240, // 동시 바닥 드롭 상한 (풀+정리 규칙으로 강제)
        dropPoolMax:320,maxQueueExecPerStep:16,
        hudIntervalMs:90,minimapIntervalMs:120,skillBtnIntervalMs:50},
- audio:{maxVoices:4,masterVolume:.5,musicVolume:.16,sfxThrottleMs:45},
+ audio:{maxVoices:6,masterVolume:.5,musicVolume:.16,sfxThrottleMs:45},
  graphics:{paletteSize:8,trailPoints:7,damageSumWindow:.55}
 };
 const BALANCE_DEFAULT=JSON.parse(JSON.stringify(BALANCE)); // 개발자 모드 초기화용
@@ -2281,22 +2344,82 @@ addEventListener("keydown",()=>audioUnlock(true));
    같은 수치로 PCM을 합성해 WAV Data URI로 만들고 효과음별로 1회만 캐시한다.
    재생은 4~6개 요소 풀 상한 + 기존 스로틀을 그대로 지킨다. ---- */
 const FB_SR=22050;
-const FB_RECIPES={ // ["n",지연,길이,볼륨,필터Hz] / ["t",지연,시작Hz,끝Hz,길이,파형,볼륨]
+/* 효과음 레시피 단일 정본: WebAudio sfx()와 WAV 폴백이 같은 표를 쓴다.
+   ["n",지연,길이,볼륨,필터Hz] / ["t",지연,시작Hz,끝Hz,길이,파형,볼륨]
+   무기·속성·몬스터·보스마다 소리를 나눠 화면 이펙트와 맞춘다. */
+const SFX_RECIPES={
+ // 기본
  swing:[["n",0,.13,.10,2600]],
  hit:[["n",0,.07,.16,900],["t",0,150,70,.07,"triangle",.12]],
- crit:[["n",0,.1,.2,1800],["t",0,620,240,.12,"square",.07]],
+ crit:[["n",0,.1,.2,1800],["t",0,620,240,.12,"square",.07],["t",.02,1240,620,.08,"sine",.06]],
  hurt:[["t",0,190,80,.16,"sawtooth",.14]],
  block:[["t",0,840,520,.09,"square",.08],["n",0,.05,.08,3400]],
+ shield_hit:[["t",0,1046,784,.14,"sine",.09],["t",.03,1568,1175,.12,"sine",.05]],
  explosion:[["n",0,.42,.34,420],["t",0,92,34,.4,"sine",.3]],
+ quake:[["n",0,.34,.28,300],["t",0,74,38,.34,"sine",.26]],
+ ult:[["n",0,.5,.36,520],["t",0,110,36,.5,"sine",.32],["t",.05,880,220,.22,"square",.05]],
  levelup:[["t",0,523,0,.16,"triangle",.16],["t",.1,659,0,.16,"triangle",.16],
-          ["t",.2,784,0,.26,"triangle",.18]],
+          ["t",.2,784,0,.26,"triangle",.18],["t",.3,1046,0,.3,"sine",.1]],
  drop:[["t",0,988,0,.1,"sine",.12],["t",.07,1319,0,.16,"sine",.12]],
- potion:[["t",0,440,760,.2,"sine",.14]],
- portal:[["t",0,330,990,.45,"sine",.14]],
- death:[["t",0,220,55,.8,"sawtooth",.16]],
+ drop_rare:[["t",0,880,0,.1,"triangle",.13],["t",.08,1175,0,.12,"triangle",.13],["t",.16,1568,0,.2,"sine",.11]],
+ drop_unique:[["t",0,659,0,.14,"triangle",.15],["t",.1,880,0,.14,"triangle",.15],
+              ["t",.2,1319,0,.2,"triangle",.16],["t",.32,1760,0,.34,"sine",.12]],
+ coin:[["t",0,1568,0,.06,"square",.05],["t",.05,2093,0,.1,"square",.045]],
+ potion:[["t",0,440,760,.2,"sine",.14],["n",0,.12,.04,1800]],
+ portal:[["t",0,330,990,.45,"sine",.14],["t",.08,495,1485,.4,"sine",.06]],
+ waypoint:[["t",0,784,0,.16,"sine",.13],["t",.12,1046,0,.22,"sine",.13],["t",.24,1568,0,.3,"sine",.09]],
+ death:[["t",0,220,55,.8,"sawtooth",.16],["n",0,.5,.12,400]],
  ui:[["t",0,660,0,.06,"triangle",.07]],
- bosswarn:[["t",0,98,73,.38,"sawtooth",.16],["t",.18,147,110,.32,"triangle",.14]]
+ denied:[["t",0,196,147,.13,"square",.07]],
+ equip:[["n",0,.06,.1,2400],["t",.02,523,784,.12,"triangle",.1]],
+ sell:[["t",0,1319,0,.07,"square",.05],["t",.06,1760,0,.12,"square",.05]],
+ craft:[["n",0,.09,.12,3000],["t",.04,1046,1568,.16,"sine",.1]],
+ // 캐릭터·무기 시전 (직업마다 다르게 들린다)
+ cast_sword:[["n",0,.14,.13,3400],["t",0,1180,590,.11,"square",.035]],
+ cast_shield:[["t",0,392,196,.16,"square",.09],["n",0,.08,.1,1500]],
+ cast_bow:[["t",0,220,98,.12,"triangle",.12],["n",0,.07,.09,4600]],
+ cast_staff:[["t",0,659,1319,.22,"sine",.11],["t",.06,988,1976,.18,"sine",.06]],
+ cast_fist:[["n",0,.11,.15,800],["t",0,160,72,.11,"triangle",.13]],
+ dash:[["n",0,.16,.1,2000],["t",0,300,720,.14,"sine",.05]],
+ blink:[["t",0,1568,392,.16,"sine",.1],["t",.05,784,196,.14,"sine",.06]],
+ clone:[["t",0,880,1320,.18,"sine",.08],["t",.09,660,990,.18,"sine",.06]],
+ arrow_rain:[["n",0,.3,.16,3800],["n",.1,.26,.12,3000],["t",.05,180,90,.2,"triangle",.08]],
+ shield_slam:[["t",0,262,98,.3,"square",.13],["n",0,.28,.24,650]],
+ // 속성 이펙트
+ el_fire:[["n",0,.26,.16,620],["t",0,196,98,.22,"sawtooth",.05]],
+ el_ice:[["t",0,1568,2093,.2,"sine",.09],["n",0,.14,.07,5200]],
+ el_lightning:[["t",0,1568,392,.13,"square",.07],["n",0,.09,.12,4200]],
+ // 몬스터 (종류·등급마다 다르게 들린다)
+ hit_slime:[["t",0,392,147,.12,"sine",.13],["n",0,.06,.06,700]],
+ hit_bone:[["n",0,.06,.14,2800],["t",0,740,370,.07,"square",.05]],
+ hit_heavy:[["n",0,.1,.18,520],["t",0,110,55,.12,"triangle",.15]],
+ hit_dummy:[["n",0,.08,.13,1100],["t",0,196,98,.08,"triangle",.09]],
+ mon_melee:[["t",0,147,82,.14,"sawtooth",.07],["n",0,.08,.06,900]],
+ mon_arrow:[["n",0,.09,.08,4400],["t",0,330,165,.08,"triangle",.05]],
+ mon_bolt:[["t",0,523,1046,.16,"sine",.08],["t",.04,784,1568,.13,"sine",.045]],
+ mon_die:[["t",0,330,82,.24,"sawtooth",.1],["n",0,.14,.08,800]],
+ elite_die:[["t",0,262,65,.36,"sawtooth",.13],["n",0,.22,.12,600],["t",.08,523,131,.24,"square",.05]],
+ boss_hit:[["n",0,.09,.16,700],["t",0,98,55,.1,"triangle",.14]],
+ boss_die:[["n",0,.7,.34,380],["t",0,110,33,.75,"sawtooth",.18],["t",.18,392,98,.5,"square",.07]],
+ // 보스 능력 (예고·발동마다 다르게 들린다)
+ bosswarn:[["t",0,82,55,.5,"sawtooth",.17],["n",0,.42,.13,480],["t",.22,123,73,.42,"triangle",.14]],
+ boss_shot:[["t",0,440,880,.14,"square",.06],["n",0,.07,.07,2600]],
+ boss_slam:[["n",0,.45,.34,360],["t",0,82,33,.45,"sine",.3]],
+ boss_charge:[["n",0,.3,.14,1600],["t",0,98,196,.28,"sawtooth",.09]],
+ boss_summon:[["t",0,196,392,.3,"sawtooth",.09],["t",.12,147,294,.3,"sawtooth",.07]],
+ boss_nova:[["t",0,147,587,.34,"sine",.13],["n",0,.3,.12,1000]],
+ boss_teleport:[["t",0,1175,294,.2,"sine",.1],["t",.08,587,147,.18,"sine",.07]],
+ boss_pull:[["t",0,587,147,.42,"sine",.11],["n",0,.36,.07,900]],
+ boss_pool:[["t",0,247,123,.3,"sine",.1],["n",0,.24,.08,700]],
+ boss_beam:[["t",0,880,1760,.4,"sawtooth",.06],["t",.06,1320,2640,.34,"square",.035]],
+ boss_shield:[["t",0,523,784,.26,"sine",.1],["t",.08,784,1175,.24,"sine",.07]],
+ boss_enrage:[["t",0,98,65,.55,"sawtooth",.18],["n",0,.45,.15,520],["t",.16,147,73,.45,"square",.08]]
 };
+const FB_RECIPES=SFX_RECIPES;
+/* 자주 나는 소리는 스로틀을 길게 잡아 귀가 피로하지 않게 한다 */
+const SFX_THROTTLE={mon_melee:220,mon_arrow:180,mon_bolt:180,hit:55,hit_slime:70,
+ hit_bone:70,hit_heavy:80,boss_hit:70,el_fire:160,el_ice:160,el_lightning:160,
+ cast_bow:70,coin:90,drop:90};
 function fbWave(type,phase){ // phase: 0~1
  if(type==="square")return phase<.5?1:-1;
  if(type==="sawtooth")return phase*2-1;
@@ -2483,26 +2606,103 @@ function noiseBurst(dur,vol=.2,filterFreq=1200,delay=0){
 }
 function sfx(name){
  if(!AUDIO.enabled)return;
+ const recipe=SFX_RECIPES[name];if(!recipe)return;
  const now=performance.now();
- if(now-(AUDIO.lastAt[name]||0)<BALANCE.audio.sfxThrottleMs)return;
+ if(now-(AUDIO.lastAt[name]||0)<(SFX_THROTTLE[name]||BALANCE.audio.sfxThrottleMs))return;
  AUDIO.lastAt[name]=now;
  // WebAudio가 기본. 없거나 차단/중단 상태면 WAV <audio> 폴백으로 실제 재생
  if(!AUDIO.ctx||AUDIO.ctx.state!=="running"){fbPlay(name);return}
- if(name==="swing")noiseBurst(.13,.10,2600);
- else if(name==="hit"){noiseBurst(.07,.16,900);tone(150,.07,"triangle",.12,70)}
- else if(name==="crit"){noiseBurst(.1,.2,1800);tone(620,.12,"square",.07,240)}
- else if(name==="hurt")tone(190,.16,"sawtooth",.14,80);
- else if(name==="block"){tone(840,.09,"square",.08,520);noiseBurst(.05,.08,3400)}
- else if(name==="explosion"){noiseBurst(.42,.34,420);tone(92,.4,"sine",.3,34)}
- else if(name==="levelup"){tone(523,.16,"triangle",.16);tone(659,.16,"triangle",.16,0,.1);tone(784,.26,"triangle",.18,0,.2)}
- else if(name==="drop"){tone(988,.1,"sine",.12);tone(1319,.16,"sine",.12,0,.07)}
- else if(name==="potion")tone(440,.2,"sine",.14,760);
- else if(name==="portal")tone(330,.45,"sine",.14,990);
- else if(name==="death")tone(220,.8,"sawtooth",.16,55);
- else if(name==="ui")tone(660,.06,"triangle",.07);
- else if(name==="bosswarn"){tone(98,.38,"sawtooth",.16,73);tone(147,.32,"triangle",.14,110,.18)}
+ for(const p of recipe){
+  if(p[0]==="n")noiseBurst(p[2],p[3],p[4],p[1]);
+  else tone(p[2],p[4],p[5],p[6],p[3],p[1]);
+ }
 }
-const MUSIC_SCALE=[110,130.81,146.83,164.81,196,220,261.63,293.66];
+/* 무기·속성·스킬 종류에 맞는 시전음 (캐릭터 이펙트와 짝을 맞춘다) */
+function skillSfx(weapon,idx,type,els,chargeIdx){
+ if(chargeIdx>0)sfx("clone");
+ if(type==="ult"&&(weapon==="sword"||weapon==="fist"))sfx("blink");
+ else if(type==="move"&&weapon!=="bow")sfx("dash");
+ sfx("cast_"+(SFX_RECIPES["cast_"+weapon]?weapon:"sword"));
+ const el=els&&els[0];
+ if(el&&SFX_RECIPES["el_"+el])sfx("el_"+el);
+}
+/* ================================================================
+   배경음악: 배경 환경(마을·지역 테마·보스전)마다 음계·속도·악기·
+   환경 노이즈(바람/물/용암 울림)를 바꿔 합성한다. 음원 파일 없음.
+   root=기준음 Hz, scale=반음 음계, step=음표 간격(초), wave=주 악기,
+   pattern=음계 인덱스 진행, bassEvery=저음 주기, amb=환경 노이즈
+   [필터종류,Hz,볼륨], extra=환경 장식음(bird/drip/bubble/sparkle/bell/drum)
+   ================================================================ */
+const MUSIC_THEMES={
+ town:{root:261.63,scale:[0,2,4,7,9,12,14],step:.62,wave:"triangle",vol:.15,
+  pattern:[0,2,4,3,2,1,2,4],bassEvery:4,amb:["lowpass",500,.006],extra:null},
+ meadow:{root:293.66,scale:[0,2,4,7,9,12,14],step:.55,wave:"triangle",vol:.14,
+  pattern:[0,2,4,5,4,2,3,2],bassEvery:4,amb:["bandpass",900,.008],extra:"bird"},
+ forest:{root:220,scale:[0,3,5,7,10,12,15],step:.68,wave:"sine",vol:.15,
+  pattern:[0,2,3,2,4,3,2,1],bassEvery:4,amb:["bandpass",700,.01],extra:"bird"},
+ cave:{root:110,scale:[0,3,7,10,12,15,19],step:1.05,wave:"sine",vol:.14,
+  pattern:[0,2,4,2,1,3,2,0],bassEvery:2,amb:["lowpass",240,.02],extra:"drip"},
+ desert:{root:196,scale:[0,1,4,7,8,12,13],step:.72,wave:"triangle",vol:.13,
+  pattern:[0,2,3,2,4,3,2,1],bassEvery:4,amb:["bandpass",620,.02],extra:null},
+ snow:{root:329.63,scale:[0,2,4,7,11,12,16],step:.8,wave:"sine",vol:.12,
+  pattern:[4,3,2,3,5,4,3,2],bassEvery:4,amb:["bandpass",1800,.012],extra:"sparkle"},
+ volcano:{root:98,scale:[0,3,6,7,10,12,15],step:.5,wave:"sawtooth",vol:.07,
+  pattern:[0,1,2,3,2,1,4,3],bassEvery:2,amb:["lowpass",220,.045],extra:"drum"},
+ swamp:{root:146.83,scale:[0,3,5,7,10,12,15],step:.78,wave:"sine",vol:.14,
+  pattern:[0,2,1,3,2,4,3,2],bassEvery:4,amb:["lowpass",420,.018],extra:"bubble"},
+ ruins:{root:174.61,scale:[0,2,3,7,9,12,14],step:.9,wave:"triangle",vol:.13,
+  pattern:[0,3,2,4,3,1,2,0],bassEvery:4,amb:["bandpass",500,.008],extra:"bell"},
+ fortress:{root:130.81,scale:[0,3,5,7,10,12,15],step:.46,wave:"square",vol:.055,
+  pattern:[0,0,3,2,0,0,4,3],bassEvery:2,amb:["lowpass",350,.01],extra:"drum"},
+ tower:{root:164.81,scale:[0,2,3,7,8,11,12,15],step:.42,wave:"triangle",vol:.12,
+  pattern:[0,2,4,6,7,6,4,2],bassEvery:4,amb:["bandpass",800,.012],extra:"sparkle"},
+ boss:{root:87.31,scale:[0,3,6,10,12,15,18],step:.34,wave:"sawtooth",vol:.075,
+  pattern:[0,3,2,4,3,6,4,3],bassEvery:2,amb:["lowpass",300,.03],extra:"drum"}
+};
+function musicThemeKey(){
+ try{
+  if(typeof G==="undefined"||!G.started)return "town";
+  // 보스가 경고를 냈고 가까이 있으면 보스전 음악으로 바꾼다
+  const b=G.boss;
+  if(G.mode!=="town"&&b&&!b.dead&&b._warned&&
+     Math.hypot(P.x-b.x,P.y-b.y)<28)return "boss";
+  if(G.mode==="town")return "town";
+  if(G.mode==="tower")return "tower";
+  const reg=REGIONS[G.region];
+  return reg&&MUSIC_THEMES[reg.theme]?reg.theme:"meadow";
+ }catch(e){return "town"}
+}
+/* 환경 노이즈(바람·물·용암): 루프 노이즈 1개를 테마마다 필터만 바꿔 쓴다 */
+function musicAmbient(theme){
+ const c=AUDIO.ctx;if(!c)return;
+ try{
+  if(!AUDIO.ambSrc){
+   const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate);
+   const d=buf.getChannelData(0);
+   for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+   const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+   const f=c.createBiquadFilter();const g=c.createGain();g.gain.value=0;
+   src.connect(f);f.connect(g);g.connect(AUDIO.musicGain);src.start();
+   AUDIO.ambSrc=src;AUDIO.ambFilter=f;AUDIO.ambGain=g;
+  }
+  const amb=theme.amb||["lowpass",400,0],t=c.currentTime;
+  AUDIO.ambFilter.type=amb[0];
+  AUDIO.ambFilter.frequency.setTargetAtTime(amb[1],t,.6);
+  AUDIO.ambFilter.Q.value=.7;
+  AUDIO.ambGain.gain.setTargetAtTime(AUDIO.enabled?amb[2]:0,t,.6);
+ }catch(e){}
+}
+function musicNote(freq,dur,type,vol,slideTo,delay){
+ const c=AUDIO.ctx,t=AUDIO.nextNote+fin(delay);
+ try{
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(Math.max(20,freq),t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.06);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(AUDIO.musicGain);o.start(t);o.stop(t+dur+.05);
+ }catch(e){}
+}
 function scheduleMusic(){
  try{scheduleMusicInner()}catch(e){
    if(AUDIO.ctx)AUDIO.nextNote=AUDIO.ctx.currentTime+.3;
@@ -2516,28 +2716,37 @@ function scheduleMusicInner(){
  if(G.started&&G.paused){AUDIO.nextNote=Math.max(AUDIO.nextNote,AUDIO.ctx.currentTime+.2);return}
  // 백그라운드에서 밀린 음표는 버린다 (복귀 시 수백 개를 한 번에 예약하는 폭주 방지)
  if(AUDIO.nextNote<AUDIO.ctx.currentTime-.1)AUDIO.nextNote=AUDIO.ctx.currentTime+.05;
+ const key=musicThemeKey(),theme=MUSIC_THEMES[key];
+ if(AUDIO.musicTheme!==key){ // 환경이 바뀌면 새 테마로 갈아탄다
+   AUDIO.musicTheme=key;AUDIO.noteIdx=0;
+   AUDIO.nextNote=Math.min(AUDIO.nextNote,AUDIO.ctx.currentTime+.12);
+   musicAmbient(theme);
+ }
  let guard=0;
- while(AUDIO.nextNote<AUDIO.ctx.currentTime+.55&&guard++<4){
-   const delay=Math.max(0,AUDIO.nextNote-AUDIO.ctx.currentTime);
-   const idx=[0,2,4,3,5,4,2,1][AUDIO.noteIdx%8];
-   // 배경 루프: 낮은 드론 + 느린 아르페지오 (보이스 풀을 먹지 않게 musicGain 직행)
-   const c=AUDIO.ctx,t=AUDIO.nextNote;
-   const o=c.createOscillator(),g=c.createGain();
-   o.type="triangle";o.frequency.value=MUSIC_SCALE[idx];
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.08);
-   g.gain.exponentialRampToValueAtTime(.0001,t+1.7);
-   o.connect(g);g.connect(AUDIO.musicGain);o.start(t);o.stop(t+1.8);
-   if(AUDIO.noteIdx%4===0){
-     const o2=c.createOscillator(),g2=c.createGain();
-     o2.type="sine";o2.frequency.value=MUSIC_SCALE[0]/2;
-     g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.22,t+.2);
-     g2.gain.exponentialRampToValueAtTime(.0001,t+3.4);
-     o2.connect(g2);g2.connect(AUDIO.musicGain);o2.start(t);o2.stop(t+3.5);
+ while(AUDIO.nextNote<AUDIO.ctx.currentTime+.55&&guard++<5){
+   const i=AUDIO.noteIdx;
+   const semi=theme.scale[theme.pattern[i%theme.pattern.length]%theme.scale.length];
+   const freq=theme.root*Math.pow(2,semi/12);
+   musicNote(freq,theme.step*2.6,theme.wave,theme.vol);
+   if(theme.extra==="bell")musicNote(freq*2,theme.step*2,"sine",theme.vol*.35);
+   if(i%theme.bassEvery===0) // 낮은 드론 베이스
+     musicNote(theme.root/2,theme.step*theme.bassEvery*1.6,"sine",.2);
+   // 환경 장식음: 새·물방울·거품·반짝임·북
+   if(theme.extra==="bird"&&i%7===3){
+     const bf=theme.root*6;
+     musicNote(bf,.09,"sine",.035,bf*1.4);musicNote(bf*1.2,.11,"sine",.03,bf*.9,.13);
+   }else if(theme.extra==="drip"&&i%5===2){
+     musicNote(1568,.16,"sine",.05,1046);musicNote(2093,.2,"sine",.025,1568,.18);
+   }else if(theme.extra==="bubble"&&i%6===3){
+     musicNote(196,.18,"sine",.07,392);
+   }else if(theme.extra==="sparkle"&&i%4===2){
+     musicNote(theme.root*8,.3,"sine",.028);
+   }else if(theme.extra==="drum"){
+     musicNote(i%4===0?theme.root*.75:theme.root,0.16,"sine",.22,theme.root*.4);
    }
-   AUDIO.noteIdx++;AUDIO.nextNote+=.85;
+   AUDIO.noteIdx++;AUDIO.nextNote+=theme.step;
  }
 }
-
 /* ================================================================
    SECTOR 2C: PERF — 공간 해시 그리드 + 오브젝트 풀
    충돌/범위 질의는 근처 셀만 본다. 파티클·숫자·투사체·이펙트·
@@ -5267,7 +5476,7 @@ function skillDenied(idx,msg){
  const b=skillBtnEls[idx];
  if(b){b.classList.remove("denied");void b.offsetWidth;b.classList.add("denied");
    clearTimeout(b._deniedTimer);b._deniedTimer=setTimeout(()=>b.classList.remove("denied"),240)}
- sfx("ui");
+ sfx("denied");
  const now=performance.now();
  if(msg&&now-(G._deniedToastAt||0)>900){G._deniedToastAt=now;toast(msg,1.2)}
 }
@@ -5463,7 +5672,7 @@ function castSkill(slot,quiet){
  }else{
    P.castAnim=.3;P.castSkill=slot;P.castWeapon=desc.weapon;P.castIdx=idx;
  }
- sfx("swing");
+ skillSfx(desc.weapon,idx,type,skillElements(idx,desc.weapon),chargeIdx);
  const q={at:G.time,idx,slot,weapon:desc.weapon,type,angle,x:ox,y:oy,tx,ty,
   caster,cloneId,chargeIdx,repeat:0,depth:0};
  executeSkill(q);
@@ -5694,7 +5903,7 @@ function executeSkill(q){
    }else{
      areaDamage(cx,cy,radius,dmg,els,q.angle);
    }
-   if(q.type==="big"||q.type==="ult")sfx("explosion");
+   if(q.type==="ult")sfx("ult");else if(q.type==="big")sfx(weapon==="fist"||weapon==="shield"?"quake":"explosion");
    spawnVortex(cx,cy,radius); // 마력 회오리 등 범위 태그 스킬
    if(q.type==="special"&&abilityMatchesSkill("chain",tags)&&
       (P.stats.lightning||P.stats.chain>0||(variant&&variant.chainAdd))){
@@ -5717,6 +5926,7 @@ function areaDamage(cx,cy,radius,dmg,els,angle=0,depth=0){
  return hits;
 }
 function chainLightning(from,dmg,jumps,depth=0){
+ sfx("el_lightning");
  if(depth>=BALANCE.perf.maxChainDepth||!from||
     !Number.isFinite(from.x)||!Number.isFinite(from.y))return;
  dmg=Math.max(0,fin(dmg));
@@ -5824,7 +6034,7 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
    if(crit&&P.stats.critRefund)refundCooldown(P.stats.critRefund);
    recordDummyHit(amount,crit,G._skillKey||null);
    aggregateDamageText(m,amount,crit,combo);
-   sfx(crit?"crit":"hit");
+   sfx(crit?"crit":"hit_dummy");
    spawnParticles(m.x,m.y,els[0],crit?10:5);
    if(depth===0&&!G._procDepth){
      if(crit&&P.stats.critNova)procArea(m.x,m.y,2.8,P.stats.critNova,els);
@@ -5847,7 +6057,10 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
    P.mp=clamp(P.mp+amount*fin(P.stats.manaLeech),0,P.stats.maxMp);
  if(crit&&P.stats.critRefund)refundCooldown(P.stats.critRefund);
  aggregateDamageText(m,amount,crit,combo);
- sfx(crit?"crit":"hit");
+ sfx(crit?"crit":m.kind==="boss"?"boss_hit":
+   m.type==="slime"?"hit_slime":
+   (m.type==="skeleton"||m.type==="knight")?"hit_bone":
+   m.type==="brute"?"hit_heavy":"hit");
  spawnParticles(m.x,m.y,crit?"lightning":els[0],crit?12:5);
  for(const el of els){
    if(Math.random()>clamp(BALANCE.combat.elementChance+fin(P.stats.elementChancePct),0,1)&&el!=="fire")continue;
@@ -5882,6 +6095,7 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
 function killMonster(m){
  if(!m||m.dead||m.isDummy||m.kind==="dummy")return;
  m.dead=true;spawnParticles(m.x,m.y,m.element,18);
+ sfx(m.kind==="boss"?"boss_die":(m.kind==="rare"||m.kind==="unique")?"elite_die":"mon_die");
  const mul=m.kind==="boss"?90:m.kind==="unique"?28:m.kind==="rare"?9:1;
  const xpMul=Math.pow(BALANCE.growth.xpScalePerRegion,Math.min(G.scaleIdx,REGIONS.length-1))*
    Math.pow(BALANCE.growth.towerXpScale,Math.max(0,G.scaleIdx-(REGIONS.length-1)));
@@ -6037,6 +6251,7 @@ function hurtPlayer(amount,element){
    if(amount<=0){
      if(P.stats.hitShield)addShield(fin(P.stats.hitShield));
      if(P.stats.frostNova)procArea(P.x,P.y,2.8,P.stats.frostNova,["ice"]);
+     sfx("shield_hit");
      addText(P.x,P.y-1.2,"보호막","#9fc6d8",13);updateHUD();return}}
  if(P.stats.thornsPct>0){const near=nearestMonster(3.2);
    if(near)damageMonster(near,amount*fin(P.stats.thornsPct),[],Math.atan2(near.y-P.y,near.x-P.x),true,1)}
@@ -6049,6 +6264,7 @@ function hurtPlayer(amount,element){
    addText(P.x,P.y-1.6,"불멸 보호막","#a8ecff",14);
  }
  sfx((P.equipped["방패"]||P.stats.armorPct>.1)?"block":"hurt");
+ if(element&&SFX_RECIPES["el_"+element])sfx("el_"+element);
  addText(P.x,P.y-1.2,"-"+Math.round(amount),"#ff7a68",15);
  // 화염 피해 -> 마나 회복 시너지 (화염 장비 보유 시)
  if(element==="fire"&&P.stats.fire)P.mp=clamp(P.mp+amount*.5,0,P.stats.maxMp);
@@ -6161,9 +6377,13 @@ function bossState(m){
  }
  return m._bs;
 }
-function bossAnnounce(m,name){
+const BOSS_SFX={fan:"boss_shot",homing:"boss_shot",barrage:"boss_shot",spiral:"boss_shot",
+ slam:"boss_slam",meteor:"boss_slam",charge:"boss_charge",summon:"boss_summon",
+ nova:"boss_nova",teleport:"boss_teleport",pull:"boss_pull",pool:"boss_pool",
+ beam:"boss_beam",shield:"boss_shield"};
+function bossAnnounce(m,name,abId){
  addText(m.x,m.y-2.2,name,"#ff9a7a",16,{life:1.1,yOffset:52});
- sfx("bosswarn");
+ sfx(BOSS_SFX[abId]||"bosswarn");
 }
 function bossProjectile(m,angle,speed,mul,homing){
  addProjectile({x:m.x,y:m.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
@@ -6178,7 +6398,7 @@ function bossTelegraph(fx){
 function castBossAbility(m,ab){
  const B=BALANCE.bossSkill,st=bossState(m),tier=st.tier;
  const toPlayer=Math.atan2(P.y-m.y,P.x-m.x);
- bossAnnounce(m,ab.name);
+ bossAnnounce(m,ab.name,ab.id);
  if(ab.id==="fan"){ // 8갈래 + 단계마다 추가
    const n=8+Math.min(8,Math.floor(tier/2)),base=rand(0,6.28);
    for(let i=0;i<n;i++)bossProjectile(m,base+i/n*6.283,7.5,B.missileMul,false);
@@ -6261,7 +6481,7 @@ function bossTick(m,dt){
  // 광폭화: 체력 35% 이하에서 속도·공격력 상승, 능력 주기 단축
  if(!st.enraged&&m.hp>0&&m.hp<m.maxHp*.35){
    st.enraged=true;m.speed*=1.35;m.dmg*=1.25;st.cd=Math.min(st.cd,.6);
-   bossAnnounce(m,"광폭화!");G.shake=Math.min(10,G.shake+4);
+   bossAnnounce(m,"광폭화!","enrage");sfx("boss_enrage");G.shake=Math.min(10,G.shake+4);
    spawnParticles(m.x,m.y,"fire",24);
  }
  if(st.pull>0){ // 중력 끌어당김
@@ -6272,7 +6492,7 @@ function bossTick(m,dt){
    const c=st.charge;c.t-=dt;
    if(c.phase==="windup"){
      c.angle=Math.atan2(dy,dx); // 예고 중에는 조준을 따라간다
-     if(c.t<=0){c.phase="dash";c.t=.55;sfx("swing")}
+     if(c.t<=0){c.phase="dash";c.t=.55;sfx("boss_charge")}
      return true;
    }
    const spd=17+Math.min(7,st.tier*.6);
@@ -6322,7 +6542,7 @@ function updateBossFx(dt){
    if(fx.kind==="slam"){
      if(fx.t>=fx.delay&&!fx.hitDone){
        fx.hitDone=true;fx.life=.28;
-       sfx("explosion");G.shake=Math.min(10,G.shake+4);
+       sfx("boss_slam");G.shake=Math.min(10,G.shake+4);
        spawnParticles(fx.x,fx.y,fx.els&&fx.els[0],18);
        addEffect({kind:"ring",x:fx.x,y:fx.y,r:fx.r,life:.4,max:.4,els:fx.els});
        if(Math.hypot(P.x-fx.x,P.y-fx.y)<fx.r)
@@ -6429,11 +6649,13 @@ function update(dt){
    if(q.aftershock){G._skillKey=q.skillKey||G._skillKey;G._skillTags=q.skillTags||G._skillTags;
      areaDamage(q.x,q.y,BALANCE.combat.aftershockRadius*(1+fin(P.stats.areaPct)),q.dmg,q.els,0,q.depth||1);
      addEffect({kind:"ring",x:q.x,y:q.y,r:BALANCE.combat.aftershockRadius,life:.4,max:.4,els:q.els});
-     sfx("explosion");G.shake=Math.min(9,G.shake+2.5)}
+     sfx("quake");G.shake=Math.min(9,G.shake+2.5)}
    else if(q.delayedArea){const d=q.delayedArea; // 메테오·화살 비·방패 낙하 착탄
      G._skillKey=q.skillKey||G._skillKey;G._skillTags=q.skillTags||G._skillTags;
      areaDamage(d.x,d.y,d.radius,d.dmg,d.els,d.angle,q.depth||0);
-     sfx("explosion");G.shake=Math.min(9,G.shake+3)}
+     sfx(d.art==="arrowRain"?"arrow_rain":d.art==="shieldFall"?"shield_slam":"explosion");
+     if(d.els&&d.els[0]&&SFX_RECIPES["el_"+d.els[0]])sfx("el_"+d.els[0]);
+     G.shake=Math.min(9,G.shake+3)}
    else if(q.bowArrow){const b=q.bowArrow; // 속사: 시간차로 나가는 화살
      addProjectile({x:b.x,y:b.y,vx:Math.cos(b.angle)*b.speed,vy:Math.sin(b.angle)*b.speed,
       life:b.range/b.speed,dmg:b.dmg,els:b.els,from:"player",
@@ -6553,10 +6775,12 @@ function update(dt){
        else if(m.ranged&&d<3.6){mx=-dx*inv;my=-dy*inv}
        if(m.attackCd<=0&&((m.ranged&&d<8.5)||(!m.ranged&&d<BALANCE.monster.attackRange+fin(m.scale,1)*.35))){
          m.attackCd=BALANCE.monster.attackCd*rand(.85,1.2);
-         if(m.ranged)addProjectile({x:m.x,y:m.y,
+         if(m.ranged){sfx(m.type==="archer"?"mon_arrow":"mon_bolt");
+          addProjectile({x:m.x,y:m.y,
            vx:(inv?dx*inv:1)*8,vy:(inv?dy*inv:0)*8,life:1.4,
-           dmg:Math.max(0,fin(m.dmg)),els:m.element?[m.element]:[],from:"monster",color:m.element,shape:"orb",depth:0});
-         else hurtPlayer(m.dmg*rand(.85,1.15),m.element);
+           dmg:Math.max(0,fin(m.dmg)),els:m.element?[m.element]:[],from:"monster",color:m.element,shape:"orb",depth:0});}
+         else{sfx(m.kind==="boss"?"boss_slam":"mon_melee");
+          hurtPlayer(m.dmg*rand(.85,1.15),m.element)}
        }
      }else{
        if(!Number.isFinite(m.wander))m.wander=0;
@@ -6662,7 +6886,7 @@ function checkPortals(){
    const near=Math.hypot(P.x-m.waypoint.x,P.y-m.waypoint.y)<=2.0;
    if(near&&!G.progress.waypoints[G.region]){
      G.progress.waypoints[G.region]=true;
-     sfx("portal");
+     sfx("waypoint");
      toast(`웨이포인트 발견: ${G.region+1}지역 ${REGIONS[G.region].name} — 마을 웨이포인트에서 바로 올 수 있습니다.`,4);
      scheduleAutoSave();autoSaveNow();
    }
@@ -6711,7 +6935,9 @@ function pickupDrops(){
    const filterMode=d.kind==="item"?itemFilterMode(d.item):"show";
    if(filterMode==="hide"){G.drops[w++]=d;continue} // 숨긴 드랍은 줍지 않는다
    if(Number.isFinite(d.x)&&Number.isFinite(d.y)&&dx*dx+dy*dy<pr*pr){
-     sfx("drop");
+     sfx(d.kind==="currency"?"coin":
+       d.item&&d.item.rarity==="unique"?"drop_unique":
+       d.item&&d.item.rarity==="rare"?"drop_rare":"drop");
      if(d.kind==="potion"){P.potions+=d.stack||1;toast(`생명력 물약 ${d.stack||1}개 획득 (1)`)}
      else if(d.kind==="mpPotion"){P.mpPotions=(P.mpPotions||0)+(d.stack||1);toast(`마나 물약 ${d.stack||1}개 획득 (2)`)}
      else if(d.kind==="currency"&&P.currencies[d.currencyId]!==undefined){
@@ -10198,19 +10424,20 @@ function itemHTML(item,acts,equippedSlot){
  const synergyLines=bonus.synergies.map(s=>
    `<div class="synergyLine">활성 시너지 · ${s.name}: ${s.desc}</div>`).join("");
  const tierUp=item.tierUpUses||0;
- return `<div class="item${sel?" selected":""}${tierUp?` tierUp${tierUp}`:""}"><b class="r-${item.rarity}">${item.name}</b>
-  <span class="small">[${item.slot} · ${rarityLabel(item.rarity)} · 아이템 티어 ${item.itemTier||1}]${item.rarity==="unique"?` · 고유 등급 ${item.tier||uniqueTier(item.name,item.slot)} · 특수능력`:` · 옵션 ${item.options.length}개`}${tierUp?` · <b>티어 상승 ${tierUp}/${BALANCE.item.tierUpMaxUses}회 (테두리 표식)</b>`:""}${equippedSlot?" · 착용 중":""}${sel?" · 선택됨":""}</span>
-  ${setDef?`<div class="setLine"><b>${setDef.name}</b> · 착용 ${setCount}/${setDef.need}부위${setCount>=setDef.need?" · 핵심 개방":""}</div>
-   <div class="small">${setDef.desc}</div>`:""}
-  ${item.rarity==="unique"?`<div class="abilityLine">특수능력 · ${item.options.map(o=>(STAT_LABELS[o.stat]||[o.stat])[0]).join(" · ")}</div>
-   <div class="abilityTags">태그: ${(item.abilityTags&&item.abilityTags.length?item.abilityTags:item.tags).join(" / ")}</div>`:""}
+ /* 설명이 가장 중요하다: 이름 다음에 옵션을 바로 크게 보여 주고,
+    세트·시너지·태그는 옵션 아래, 장착 비교는 맨 아래(스크롤)로 둔다.
+    옵션 이름과 겹치는 중복 줄은 빼서 스크롤을 줄인다. */
+ return `<div class="item${sel?" selected":""}${tierUp?` tierUp${tierUp}`:""}"><b class="itemName r-${item.rarity}">${item.name}</b>
+  <span class="itemMeta">[${item.slot} · ${rarityLabel(item.rarity)} · 아이템 티어 ${item.itemTier||1}]${item.rarity==="unique"?` · 고유 등급 ${item.tier||uniqueTier(item.name,item.slot)} · 특수능력`:` · 옵션 ${item.options.length}개`}${tierUp?` · <b>티어 상승 ${tierUp}/${BALANCE.item.tierUpMaxUses}회</b>`:""}${equippedSlot?" · 착용 중":""}${sel?" · 선택됨":""}</span>
   ${acts?`<div class="acts">${acts}</div>`:""}
-  <div class="optHead">옵션</div>
-  ${item.options.some(o=>isSpecialOption(item,o))?`<div class="small abilityHint">특수능력을 누르면 발동 조건이 나옵니다.</div>`:""}
+  <div class="optHead">옵션 ${item.options.length}개${item.options.some(o=>isSpecialOption(item,o))?" · 특수능력을 누르면 설명":""}</div>
   ${optRows||'<p class="small">옵션이 없습니다.</p>'}
-  ${item.cost?`<span class="small">${item.cost}</span><br>`:""}
+  ${setDef?`<div class="setLine"><b>${setDef.name}</b> · 착용 ${setCount}/${setDef.need}부위${setCount>=setDef.need?" · 핵심 개방":""}</div>
+   <div class="setDesc">${setDef.desc}</div>`:""}
+  ${item.rarity==="unique"?`<div class="abilityTags">태그: ${(item.abilityTags&&item.abilityTags.length?item.abilityTags:item.tags).join(" / ")}</div>`
+   :item.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+  ${item.cost?`<div class="itemCost">${item.cost}</div>`:""}
   ${item.rarity==="unique"&&synergyLines?synergyLines:""}
-  ${item.rarity==="unique"?"":item.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
   ${sel&&equippedSlot===null?`<div class="optHead compareHead">장착 비교</div>`+itemCompareHTML(item):""}
   </div>`;
 }
@@ -10237,8 +10464,8 @@ function equipmentCellHTML(item,equippedSlot){
    <span class="cellMeta">첫 칸</span></button>`;
  const selected=G.selectedItemId===item.id;
  const meta=item.rarity==="unique"
-   ?`고유 · 티어 ${item.itemTier||1}`
-   :`${rarityLabel(item.rarity)} · 티어 ${item.itemTier||1} · 옵션 ${item.options.length}`;
+   ?`고유·T${item.itemTier||1}`
+   :`${rarityLabel(item.rarity)}·T${item.itemTier||1}·옵${item.options.length}`;
  const tierUp=item.tierUpUses||0;
  return `<button class="equipCell rarity-${item.rarity}${item.setId?" isSet":""}${equippedSlot?" isEquipped":""}${selected?" selected":""}${tierUp?` tierUp${tierUp}`:""}"
    data-equip-cell="${item.id}" aria-label="${item.name}, ${meta}${equippedSlot?", 착용 중":""}${item.setId?", 세트 아이템":""}${tierUp?`, 티어 상승 ${tierUp}회`:""}">
@@ -10335,8 +10562,9 @@ function renderPanel(){
      const items=P.bag.filter(it=>it.rarity===rarity);
      const gold=items.reduce((sum,it)=>sum+sellPrice(it),0);
      const armed=G.sellArm&&G.sellArm.rarity===rarity&&Date.now()-G.sellArm.at<4500;
-     return `<button data-sell-all="${rarity}" class="${armed?"armed":""}" ${items.length?"":"disabled"}>`+
-       `${armed?"한 번 더 누르면 판매 확정":rarityLabel(rarity)+" 전체 판매"} · ${items.length}개 · ${gold}골드</button>`;
+     return `<button data-sell-all="${rarity}" class="${armed?"armed":""}" ${items.length?"":"disabled"} `+
+       `aria-label="${rarityLabel(rarity)} 전체 판매 ${items.length}개 ${gold}골드">`+
+       `${armed?"한 번 더!<br>판매 확정":rarityLabel(rarity)+" 전체 판매<br>"+items.length+"개·"+gold+"G"}</button>`;
    }).join("");
    // 무기는 드롭다운 칸 하나에서 고르고(고르면 모아 둔 그 무기가 격자에 보인다),
    // 투구·갑옷·장갑·신발·목걸이·반지는 평소 끼는 부위라 버튼으로 한눈에 보인다.
@@ -10401,35 +10629,27 @@ function renderPanel(){
     </aside>
     <div class="equipMain2">
      <div class="equipSummary">
-      <span><b>${slot}</b> · 골드 <b>${P.gold}</b> · 생명력 물약(1) ${P.potions} · 마나 물약(2) ${P.mpPotions||0}</span>
+      <span><b>${slot}</b> · <b>${P.gold}</b>G</span>
+      <span class="potionBuy">생명(1) ${P.potions}<button id="buyPotion" aria-label="생명력 물약 구매 30골드" title="생명력 물약 구매 30골드">+</button></span>
+      <span class="potionBuy">마나(2) ${P.mpPotions||0}<button id="buyMpPotion" aria-label="마나 물약 구매 30골드" title="마나 물약 구매 30골드">+</button></span>
       ${setSummary?`<span class="setLine">세트 ${setSummary}</span>`:""}
       ${synergySummary?`<span class="synergyLine">시너지 ${synergySummary}</span>`:""}
      </div>
      <div class="sellBar">${sellButtons}</div>
      <p class="panelMsg" id="bagMsg">${G.bagMsg||(mode?`${modeName} 선택됨. 옵션을 누르거나 아래 사용 버튼을 누르십시오.`:"")}</p>
-     <div class="equipGridWrap"><div class="equipBoxHead">아이템 · 두 번 누르면 장착</div><div class="equipGrid" aria-label="${slot} 장비 격자">${gridCells}</div>
+     <div class="equipGridWrap"><div class="equipBoxHead">아이템 ${visibleItems.length}개 · 두 번 누르면 장착</div><div class="equipGrid" aria-label="${slot} 장비 격자">${gridCells}</div>
       ${bagItems.length?"":`<p class="small">${slot} 가방 장비가 없습니다. 몬스터를 잡으면 이 부위 장비가 등급순으로 쌓입니다.</p>`}
      </div>
      <div class="equipDetailCol">
       <div class="equipDetail">
-       <div class="equipBoxHead">설명</div>
        ${selected?itemHTML(selected,"",selectedEquippedSlot)
          :`<div class="card"><h3>${slot} 장비가 없습니다</h3><p class="small">격자의 첫 칸은 착용 중 장비 자리입니다. 장비를 주우면 등급 높은 순으로 다음 칸부터 표시됩니다.</p></div>`}
-       <details class="card" style="margin-top:10px">
-        <summary>직업 · 물약</summary>
-        <div class="detailsBody">
-         <p class="small">1차 직업 <b>${firstJobName()}</b> · 사용 무기 <b>${loadoutLabel()}</b>${P.currentJob?` · 후반 직업 ${JOB_DEFS[P.currentJob].jobName} Lv.${P.jobs[P.currentJob].level}`:""} · 사용 스킬은 전체 합쳐 최대 3개입니다. 직업 변경은 마을 전직관 NPC에게 말을 걸어 하십시오. 스킬 배치는 스킬 탭에서 바꿉니다.</p>
-         <div class="chipRow">
-          <button id="buyPotion">생명력 물약(1) 구매 (30골드)</button><button id="buyMpPotion">마나 물약(2) 구매 (30골드)</button>
-         </div>
-        </div>
-       </details>
       </div>
       <div class="equipActsBar" aria-label="장착과 판매">${selected?itemActs(selected):`<span class="actsHint">아이템을 고르십시오.</span>`}</div>
      </div>
     </div>
    </div>`;
-   const say=r=>{G.bagMsg=r.reason;renderPanel();updateHUD(true)};
+   const say=r=>{if(r&&r.ok)sfx("craft");G.bagMsg=r.reason;renderPanel();updateHUD(true)};
    body.querySelectorAll("[data-equip-slot]").forEach(b=>b.onclick=()=>{
      G.equipSlot=b.dataset.equipSlot;G.sellArm=null;G.bagMsg="";
      G.selectedItemId=null;renderPanel()});
@@ -10510,7 +10730,8 @@ function renderPanel(){
    body.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{
      const it=P.bag.find(i=>i.id==b.dataset.equip);
      if(it){G.selectedItemId=it.id;
-       G.bagMsg=equipItem(it)?`${it.name}을(를) 장착했습니다.`:"이 무기는 현재 1차 직업으로 장착할 수 없습니다.";
+       const okEq=equipItem(it);if(okEq)sfx("equip");
+       G.bagMsg=okEq?`${it.name}을(를) 장착했습니다.`:"이 무기는 현재 1차 직업으로 장착할 수 없습니다.";
        G._equipDetailReset=true}
      renderPanel();updateHUD(true)});
    body.querySelectorAll("[data-unequip]").forEach(b=>b.onclick=()=>{
@@ -10523,7 +10744,7 @@ function renderPanel(){
      const it=P.bag.find(i=>i.id==b.dataset.sell);
      if(!it)return;
      const gold=sellPrice(it),name=it.name;
-     P.gold+=gold;destroyItem(it);
+     P.gold+=gold;destroyItem(it);sfx("sell");
      G.bagMsg=`${name}을(를) ${gold}골드에 판매했습니다.`;G._equipDetailReset=true;
      scheduleAutoSave();renderPanel();updateHUD(true)});
    const bp=$("buyPotion");if(bp)bp.onclick=()=>{
@@ -11059,7 +11280,7 @@ function renderPanel(){
       </div></div>`).join("")}
     </div>
     <div class="card" style="margin-bottom:12px"><h3>사운드</h3>
-    <p>효과음과 배경음은 음원 파일 없이 WebAudio로 합성됩니다. 첫 터치에서 소리가 켜집니다.
+    <p>효과음과 배경음은 음원 파일 없이 WebAudio로 합성됩니다. 무기·속성·몬스터·보스마다 효과음이 다르고, 배경음은 마을·지역 환경(초원·동굴·화산 등)과 보스전에 맞춰 바뀝니다. 첫 터치에서 소리가 켜집니다.
     기기가 WebAudio를 지원하지 않거나 차단된 경우에도, 코드로 합성한 효과음을
     &lt;audio&gt; 폴백으로 재생합니다. 배경음은 WebAudio에서만 나옵니다.<br>
     <span class="small">오디오 상태: ${audioStateText()}</span></p>
