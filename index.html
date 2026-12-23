@@ -965,7 +965,7 @@ input[type=range]{height:44px;touch-action:pan-x}
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v17"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v18"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1180,16 +1180,17 @@ function loadoutMatchesFirstJob(mode,primary){
 /* ---- 무기·스킬 그래픽 정의 ----
    무기마다 색·복장·무기 모양이 다르고, 스킬 30종마다 시전 이펙트(art)와
    투사체 모양(shape)이 다르다. 렌더 섹터가 이 표만 읽어 그린다. */
+/* 색은 샘플보다 채도를 낮춘 손도트 팔레트: 형광·광택 없이 3단계 명암만 쓴다 */
 const WEAPON_ART={
- sword:{color:"#a9c6e8",dark:"#4a5a74",cloak:"#3d4658",trim:"#c8d6ea",
+ sword:{color:"#93a9bd",dark:"#46536a",cloak:"#4d5f78",trim:"#c3cdd2",hair:"#7d8fa3",accent:"#8a6a4a",
   icons:["⚔","⟳","➤","✦","⬇","✕"]},
- shield:{color:"#e0b36a",dark:"#6d5636",cloak:"#54452e",trim:"#e8cf9a",
+ shield:{color:"#c8a86a",dark:"#6d5636",cloak:"#5d6672",trim:"#d8c493",hair:"#a34a3e",accent:"#46587a",
   icons:["◉","◎","➤","⟳","⬢","⬇"]},
- bow:{color:"#a8d88a",dark:"#4d6636",cloak:"#3e4d30",trim:"#cfe8b0",
+ bow:{color:"#9db87e",dark:"#4d6636",cloak:"#5a6e45",trim:"#c9d4a8",hair:"#5a6e45",accent:"#7a5a34",
   icons:["➶","⋔","↩","☂","✧","◎"]},
- staff:{color:"#c9a8f0",dark:"#5d4a7a",cloak:"#463a5c",trim:"#e0ccff",
+ staff:{color:"#b39cc9",dark:"#5d4a7a",cloak:"#65527e",trim:"#cbb27a",hair:"#65527e",accent:"#8a6a3a",
   icons:["●","✹","❄","⟳","⚡","☄"]},
- fist:{color:"#f0a08a",dark:"#7a4034",cloak:"#5c3a30",trim:"#ffd0b8",
+ fist:{color:"#d89a7e",dark:"#7a4034",cloak:"#6b4a38",trim:"#c9a582",hair:"#2e2622",accent:"#9c4638",
   icons:["◉","⟳","➤","⬇","⬆","✕"]}
 };
 const SKILL_ART={
@@ -1328,15 +1329,15 @@ const TOWN={name:"마을",ground:"#67763f",ground2:"#72824a",wall:"#47512e"};
 const VILLAGE=TOWN;
 const MONSTER_TYPES={
  scarecrow:{name:"허수아비",hp:1,dmg:0,speed:0,scale:1.15,color:"#a8894f"},
- slime:{name:"슬라임",hp:.75,dmg:.7,speed:.8,scale:.85,color:"#6d7a4e"},
+ slime:{name:"슬라임",hp:.75,dmg:.7,speed:.8,scale:.9,color:"#5f8f8a"},
  wolf:{name:"늑대",hp:.85,dmg:.9,speed:1.45,scale:.9,color:"#6b6258"},
  skeleton:{name:"해골병",hp:1,dmg:1,speed:1,scale:1,color:"#b7ad96"},
  archer:{name:"궁수",hp:.8,dmg:.95,speed:.95,scale:.95,color:"#5d6b45",ranged:true},
- spider:{name:"거미",hp:.9,dmg:1.05,speed:1.25,scale:.95,color:"#4d4038"},
- brute:{name:"덩치",hp:2.1,dmg:1.45,speed:.72,scale:1.35,color:"#715844"},
+ spider:{name:"거미",hp:.9,dmg:1.05,speed:1.25,scale:1,color:"#5d4a63"},
+ brute:{name:"덩치",hp:2.1,dmg:1.45,speed:.72,scale:1.3,color:"#6d7a4a"},
  scorpion:{name:"전갈",hp:1,dmg:1.1,speed:1.35,scale:.95,color:"#8a6f42"},
- mage:{name:"마법사",hp:.85,dmg:1.25,speed:.9,scale:1,color:"#5b5570",ranged:true},
- imp:{name:"임프",hp:.8,dmg:1.15,speed:1.3,scale:.8,color:"#7d4a3a"},
+ mage:{name:"마법사",hp:.85,dmg:1.25,speed:.9,scale:1,color:"#65527e",ranged:true},
+ imp:{name:"임프",hp:.8,dmg:1.15,speed:1.3,scale:.85,color:"#96543e"},
  knight:{name:"기사",hp:1.7,dmg:1.3,speed:.92,scale:1.12,color:"#777d84"}
 };
 const RARE_NAMES=["피에 굶주린","굳건한","빠른","저주받은","거대한","맹독의","불타는","얼어붙은","번개치는","흡혈의"];
@@ -6314,8 +6315,9 @@ function cachedSprite(key,w,h,draw,dense){
  if(spriteCache.size>=400)spriteCache.delete(spriteCache.keys().next().value);
  spriteCache.set(key,c);return c;
 }
-/* 캔버스 스프라이트(장애물)를 EPX 모서리 보간으로 2배 밀도로 다시 굽는다.
-   대각선 경계가 계단으로 찌그러지지 않고, 체커 디더 명암이 질감을 만든다. */
+/* 캔버스 스프라이트(장애물)를 2배 밀도로 다시 굽는다.
+   모서리를 매끈하게 보간하거나 체커 디더로 그라데이션을 만들지 않는다:
+   손으로 찍은 도트처럼 계단 경계와 단색 면을 그대로 유지한다. */
 function densifySprite(src){
  const w=src.width,h=src.height;
  const data=src.getContext("2d").getImageData(0,0,w,h).data;
@@ -6336,7 +6338,7 @@ function densifySprite(src){
    for(const [v,dx,dy] of cells){
      if(!v)continue;
      const a=(v>>>24)&255;if(!a)continue;
-     const shade=1+(dy===0?.05:-.05)+(((x*2+dx)+(y*2+dy))%2===0?.035:-.035);
+     const shade=1; // 단색 유지 (자동 명암·디더 없음)
      const i=((y*2+dy)*out.width+(x*2+dx))*4;
      img.data[i]=Math.min(255,((v>>16)&255)*shade);
      img.data[i+1]=Math.min(255,((v>>8)&255)*shade);
@@ -6347,30 +6349,14 @@ function densifySprite(src){
  og.putImageData(img,0,0);out._density=SPRITE_DENSITY;return out;
 }
 /* 픽셀 맵 스프라이트: 행 문자열 + 문자별 색. 같은 키는 한 번만 굽는다.
-   원본 1도트를 EPX 보간+위/아래 명암+체커 디더로 2x2 세부 도트로 쪼갠다. */
+   원본 1도트를 단색 2x2 세부 도트로 쪼갠다. 명암은 맵에 직접 찍은
+   D(그늘)·L(밝은면) 픽셀만으로 표현해 매끈한 AI식 그라데이션을 피한다. */
 function pixelSprite(key,rows,palette){
  const w=Math.max(...rows.map(r=>r.length)),h=rows.length;
  const spr=cachedSprite("px|"+key,w*SPRITE_DENSITY,h*SPRITE_DENSITY,g=>{
-   const at=(x,y)=>(y<0||y>=h||x<0||x>=rows[y].length)?".":rows[y][x];
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-     const P=at(x,y),A=at(x,y-1),B=at(x+1,y),C=at(x-1,y),D=at(x,y+1);
-     let e1=P,e2=P,e3=P,e4=P;
-     if(C===A&&C!==D&&A!==B)e1=A;
-     if(A===B&&A!==C&&B!==D)e2=B;
-     if(D===C&&D!==B&&C!==A)e3=C;
-     if(B===D&&B!==A&&D!==C)e4=D;
-     const cells=[[e1,0,0],[e2,1,0],[e3,0,1],[e4,1,1]];
-     for(const [ch,dx,dy] of cells){
-       const col=palette[ch];if(!col)continue;
-       let c=col;
-       if(ch!=="K"&&col[0]==="#"){ // 외곽선은 단색 유지, 몸통만 명암·디더
-         let amt=(dy===0?.055:-.055)+(((x*2+dx)+(y*2+dy))%2===0?.04:-.04);
-         if(dy===0&&A!==ch)amt+=.10; // 윗 경계 하이라이트
-         if(dy===1&&D!==ch)amt-=.12; // 아랫 경계 그늘
-         c=shadeColor(col,amt);
-       }
-       g.fillStyle=c;g.fillRect(x*2+dx,y*2+dy,1,1);
-     }
+     const col=palette[rows[y][x]];if(!col)continue;
+     g.fillStyle=col;g.fillRect(x*2,y*2,2,2); // 단색 블록: 보간·디더 없음
    }
  });
  spr._density=SPRITE_DENSITY;return spr;
@@ -6451,9 +6437,9 @@ function buildTileChunk(cx,cy,reg,m){
      }
    };
    if(t===7){speck("rgba(190,230,255,.5)",9,1.8,.55);speck("rgba(0,0,0,.25)",6,1.4,.55)}
-   else if(t===10){speck("rgba(255,150,60,.65)",11,1,1);speck("rgba(0,0,0,.35)",8,1.3,.7)}
+   else if(t===10){speck("rgba(255,150,60,.45)",9,1,1);speck("rgba(0,0,0,.35)",8,1.3,.7)}
    else if(t===8){speck("rgba(0,0,0,.28)",9,1.7,.7);speck("rgba(255,240,210,.18)",6,1.4,.6)}
-   else if(t===4||t===5||t===9){speck("rgba(255,225,140,.4)",9,1,1);speck("rgba(0,0,0,.25)",6,1.4,.7)}
+   else if(t===4||t===5||t===9){speck("rgba(255,225,140,.26)",7,1,1);speck("rgba(0,0,0,.25)",6,1.4,.7)}
    else{
      speck("rgba(0,0,0,.20)",9,1,1);
      speck("rgba(255,255,235,.12)",7,1,1);
@@ -6807,8 +6793,8 @@ function render(){
  }
 }
 function elementColor(el,a=1){
- return el==="fire"?`rgba(217,106,53,${a})`:el==="ice"?`rgba(159,198,216,${a})`:
-        el==="lightning"?`rgba(216,201,92,${a})`:`rgba(220,205,170,${a})`;
+ return el==="fire"?`rgba(201,106,58,${a})`:el==="ice"?`rgba(157,184,196,${a})`:
+        el==="lightning"?`rgba(203,185,94,${a})`:`rgba(214,198,164,${a})`;
 }
 function drawObstacle(s,t,reg,alpha=1){
  // 픽셀 스프라이트 캐시: 지역/종류별 1회만 구워 재사용한다
@@ -6883,7 +6869,7 @@ function drawWeaponShape(x,y,sAng,weapon,swing,kind){
    ctx.beginPath();
    ctx.moveTo(hx+bx*3*z-by*6*z,hy+by*3*z+bx*6*z);
    ctx.lineTo(hx+bx*3*z+by*6*z,hy+by*3*z-bx*6*z);ctx.stroke();
-   ctx.fillStyle=kind==="clone"?"#cfe6ff":"#dfe8f2"; // 칼날
+   ctx.fillStyle=kind==="clone"?"#b9cfe2":"#c9d2d8"; // 칼날 (단색, 광택 없음)
    ctx.beginPath();
    ctx.moveTo(hx+bx*3*z-by*3.4*z,hy+by*3*z+bx*3.4*z);
    ctx.lineTo(hx+bx*30*z,hy+by*30*z);
@@ -6936,22 +6922,29 @@ function drawWeaponShape(x,y,sAng,weapon,swing,kind){
    const tx=x+ca*13*z,ty=y-(46+lift)*z+sa*6*z;
    ctx.strokeStyle="#6d5136";ctx.lineWidth=4.4*z;
    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.stroke();
-   ctx.strokeStyle=art.trim;ctx.lineWidth=2*z; // 오브를 감싸는 갈고리
+   ctx.strokeStyle="#3d2f1e";ctx.lineWidth=2*z; // 오브를 감싸는 갈고리
    ctx.beginPath();ctx.arc(tx,ty,8*z,2.4,5.6);ctx.stroke();
-   ctx.fillStyle=hexA(art.color,.35+.4*swing);
-   ctx.beginPath();ctx.arc(tx,ty,(9+swing*6)*z,0,6.29);ctx.fill();
+   const or_=(6+swing*4)*z; // 계단형 마름모 오브 (원·광택 없음)
+   ctx.fillStyle=hexA(art.color,.35+.35*swing);
+   ctx.fillRect(tx-or_,ty-or_*.45,or_*2,or_*.9);
+   ctx.fillRect(tx-or_*.55,ty-or_,or_*1.1,or_*2);
    ctx.fillStyle=art.color;
-   ctx.beginPath();ctx.arc(tx,ty,5*z,0,6.29);ctx.fill();
-   ctx.fillStyle="#fff";
-   ctx.beginPath();ctx.arc(tx-1.6*z,ty-1.6*z,1.8*z,0,6.29);ctx.fill();
+   ctx.fillRect(tx-3.4*z,ty-3.4*z,6.8*z,6.8*z);
+   ctx.fillStyle=hexA(art.dark,.9);
+   ctx.fillRect(tx,ty-3.4*z,3.4*z,6.8*z); // 오른쪽 절반만 그늘
  }else{ // fist: 두 주먹, 앞주먹이 뻗는다
    const ext=11+swing*17;
    const fx=x+ca*ext*z,fy=y-24*z+sa*ext*.55*z;
    const bx2=x-ca*9*z-sa*7*z,by2=y-20*z+ca*4*z;
    for(const [fx2,fy2,r] of [[bx2,by2,6],[fx,fy,7.5]]){
-     ctx.fillStyle=kind==="clone"?"#a8c4de":"#c9a582";
-     ctx.strokeStyle="#8a3b2e";ctx.lineWidth=2.4*z;
-     ctx.beginPath();ctx.arc(fx2,fy2,r*z,0,6.29);ctx.fill();ctx.stroke();
+     ctx.fillStyle=kind==="clone"?"#a8c4de":"#cfa37e";
+     ctx.strokeStyle="#4a2c1e";ctx.lineWidth=2.2*z;
+     ctx.beginPath(); // 각진 주먹 (원 대신 8각 계단형)
+     ctx.moveTo(fx2-r*.7*z,fy2-r*z);ctx.lineTo(fx2+r*.7*z,fy2-r*z);
+     ctx.lineTo(fx2+r*z,fy2-r*.3*z);ctx.lineTo(fx2+r*z,fy2+r*.6*z);
+     ctx.lineTo(fx2+r*.5*z,fy2+r*z);ctx.lineTo(fx2-r*.5*z,fy2+r*z);
+     ctx.lineTo(fx2-r*z,fy2+r*.6*z);ctx.lineTo(fx2-r*z,fy2-r*.3*z);
+     ctx.closePath();ctx.fill();ctx.stroke();
      ctx.strokeStyle="rgba(90,50,35,.8)";ctx.lineWidth=1.3*z;
      for(let i=-1;i<=1;i++){
        ctx.beginPath();
@@ -6965,15 +6958,19 @@ function drawWeaponShape(x,y,sAng,weapon,swing,kind){
    }
  }
 }
-/* 캐릭터 픽셀 맵 (16x19): 무기(직업)마다 머리장식이 다르고 몸통은 공유한다.
-   K=외곽선 C=복장 D=복장 그늘 L=장식 S=피부 M=금속 R=붉은 장식 A=강조색 B=신발 */
-const FIGURE_HEADS={
- sword:[".....KKKKKK.....", "....KCCCCCCK....", "...KCCCCCCCCK...", "...KCSSSSSSCK...", "...KCSKSSKSCK...", "....KSSSSSSK....", ".....KSSSSK....."],
- shield:[".......RR.......", "......KRRK......", ".....KMMMMK.....", "....KMMMMMMK....", "....KMSSSSMK....", "....KMSKKSMSK...", ".....KSSSSK....."],
- bow:["..........AA....", ".....KKKKKAA....", "....KCCCCCK.....", "...KCSSSSSSCK...", "...KCSKSSKSCK...", "....KSSSSSSK....", ".....KSSSSK....."],
- staff:["........KK......", ".......KCCK.....", "......KCCCCK....", ".....KCCCCCCK...", "...KKKKKKKKKKK..", "....KSSSSSSK....", ".....KSSSSK....."],
- fist:["....KKKKKKKK....", "...KSSSSSSSSK...", "...KRRRRRRRRK...", "...KSSSSSSSSK...", "...KSKSSSSKSK...", "....KSSSSSSK....", ".....KSSSSK....."]};
-const FIGURE_BODY=["..KKKCCCCCCKKK..", ".KCCKCLLLLCKCCK.", ".KCCKCCCCCCKCCK.", ".KSSKCDDDDCKSSK.", "..KKKCLLLLCKKK..", "....KCCCCCCK....", "...KCCCCCCCCK...", "...KCDCCCCDCK...", "...KCCK..KCCK...", "...KDDK..KDDK...", "..KBBBK..KBBBK..", "..KKKKK..KKKKK.."];
+/* 캐릭터 픽셀 맵 (22폭): 직업마다 머리·망토·복장이 다른 전용 실루엣.
+   샘플(검사·방패기사·궁수·마법사·권사)을 기준으로 하되, 대칭 장식과
+   광택 하이라이트를 줄이고 스카프 꼬리·망토·화살통 같은 비대칭 디테일과
+   단색 3단계 명암만 남겨 손도트 느낌으로 완화했다.
+   K=외곽선 C=복장 D=그늘 L=밝은면/장식 S=피부 H=머리/모자 M=금속
+   R=붉은 장식 A=망토/강조 B=갈색 G=금 W=연한 천 */
+const FIGURE_PIXELS={
+ sword:["......HH....HH........", ".....HHHH..HHHH.......", "....HHHHHHHHHHHH......", "...HHHHHHHHHHHHHH.....", "...HHHSSSSSSSSHHH.....", "...HHSSSSSSSSSSHH.....", "....SSSSKSSKSSSS......", "....SSSSSSSSSSSS......", ".....SSSSKKSSSS.......", "..LLLLLLLLLLLLLL......", ".LLLLWWWWWWWWLLLL.....", ".LLL.KCCCCCCCCK.......", ".LL..KCLCCCCCDK.......", "..KKKCCCCCCCCDKKK.....", ".KCCKCCCCCCCCDKCCK....", ".KCCKCGCCCCGCDKCCK....", ".KSSKCCCCCCCCDKSK.....", "..KKKBBBBBBBBKK.......", "....KBGGBBGGBBK.......", "....KDDDDDDDDDK.......", "...KDDDDK.KDDDDK......", "...KDDDK...KDDDK......", "...KDDK.....KDDK......", "..KBBBK.....KBBBK.....", "..KBBBBK....KBBBBK....", ".KKKKKKK....KKKKKK...."],
+ shield:["..........RRR.........", ".........RRRRR........", "........KRRRK.........", ".......KMMMMMK........", "......KMMMMMMMK.......", "......KMLMMMMDK.......", "......KMSSSSSMK.......", "......KMSKKSMSK.......", ".......KSSSSSK........", "....KKKMMMMMMMKKK.....", "..A.KMMKMLLLMDKMMK....", ".AAAKMMKMMMMMDKMMK....", ".AAAKMMKMMMMMDKMMK....", ".AAAKSSKMMMMMDKSSK....", ".AA..KKKMMMMMKKK......", ".AAA...KBBBBBBK.......", "..AA...KBGGBGBK.......", "..AA...KMMMMMMK.......", ".AAA..KMMMMMMMDK......", ".AA...KMMMK.KMMK......", "......KMMK...KMMK.....", ".....KMMMK...KMMMK....", ".....KDDDK...KDDDK....", "....KDDDDDK.KDDDDDK...", "....KKKKKKK.KKKKKKK..."],
+ bow:[".......KKKKKK.........", "......KCCCCCCK...B....", ".....KCCCCCCCCK.BB....", "....KCCSSSSSSCCKB.....", "....KCSSSSSSSCK.B.....", "....KCSKSSKSSCK.......", ".....KSSSSSSSK........", "......KSSSSSK.........", "..BB..KCCCCCCK........", ".BAA.KCCCCCCCCK.......", ".BAAKCLCCCCCCDK......", "..B.KCCCCCCCCDKKK.....", "....KCCCCCCCCDKCCK....", "....KCGCCCCGCDKSSK....", ".....KBBBBBBBBKK......", "....KBGBBGBGBBK.......", "....KDDDDDDDDDK.......", "...KDDDDK.KDDDDK......", "...KDDDK...KDDDK......", "...KDDK.....KDDK......", "..KBBBK.....KBBBK.....", "..KBBBBK....KBBBBK....", ".KKKKKKK....KKKKKK...."],
+ staff:["...........KK.........", "..........KCCK........", ".........KCCCCK.......", "........KCCCCCCK......", ".......KCCCCCCCCK.....", "....KKKKKKKKKKKKKK....", "...KCCCCCCCCCCCCCCK...", "....KKSSSSSSSSKK......", ".....KSSSSSSSSK.......", ".....KSKSSSSKSK.......", "......KSSSSSSK........", ".......KSSSSK.........", "....KKKCCCCCCKKK......", "...KCCKCLLLLCDKCCK....", "...KCCKCCCCCCCDKCCK...", "...KSSKCCCCCCCDKSSK...", "....KKKCGCCGCDKKK...", ".....KCCCCCCCCCDK.....", "....KCCCCCCCCCCCDK....", "....KCLCCCCCCCDDDK....", "...KCCCCCCCCCCCDDDK...", "...KCCCCKCCCCDDDDK...", "...KCCCK.KCCCDDDK.....", "..KCCCCK.KCCCCDDK.....", "..KBBBBK.KBBBBBK......", ".KKKKKKK.KKKKKKK......"],
+ fist:[".....HHH....HHH.......", "....HHHHHHHHHHHH......", "...HHHHHHHHHHHHHH.....", "...HHSSSSSSSSSSHH.....", "...KRRRRRRRRRRRRK..R..", "...KSSSSSSSSSSSK.RR...", "....SSKSSSSKSSS.......", "....SSSSSSSSSSS.......", ".....SSSKKKSSS........", "..KKKSSSSSSSSKKK......", ".KSSKCCSSSSCCKSSK.....", ".KSSKCCSDDSCCKSSK.....", "KSSSKCCSSSSCCKSSSK....", "KSSSKSSSSSSSSKSSSK....", ".KKKKBBBBBBBBKKKK.....", "....KBBBBBBBBBK.......", "....KRRRRRRRRRK.......", "...KRRRRK.KRRRRK......", "...KRRRK...KRRRK......", "...KRRK.....KRRK......", "..KSSSK.....KSSSK.....", "..KSSSSK....KSSSSK....", ".KKKKKKK....KKKKKK...."],
+};
 function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  const isPlayer=kind==="player",isClone=kind==="clone";
  const bob=isPlayer?Math.round(Math.sin(G.time*9))*1.6*zoom:0; // 계단형 도트 움직임
@@ -6988,17 +6985,23 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
    ctx.strokeStyle=`rgba(140,200,255,${.6*alpha})`;ctx.lineWidth=1.4*zoom;
    ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,22*zoom,9*zoom,0,0,6.29);ctx.stroke();
  }
- pixelShadow(s.x,s.y+3*zoom,15*zoom,.38);
+ pixelShadow(s.x,s.y+3*zoom,18*zoom,.38);
  const cloak=isClone?"#2c4a6b":kind==="ghost"?"#7d94a8":art.cloak;
  const trim=isClone?"#ffd970":kind==="ghost"?"#d7e4f0":art.trim;
  const spr=pixelSprite("fig|"+kind+"|"+primary,
-   FIGURE_HEADS[primary].concat(FIGURE_BODY),{
-   K:"#14100c",C:cloak,D:shadeColor(cloak,-.38),L:trim,
-   S:isClone?"#cfe6ff":kind==="ghost"?"#e8f0f8":"#e0b48c",
-   M:"#a8b0b8",R:"#c23b2e",A:art.color,B:"#4a3620"});
+   FIGURE_PIXELS[primary],{
+   K:"#14100c",C:cloak,D:shadeColor(cloak,-.34),L:trim,
+   S:isClone?"#cfe6ff":kind==="ghost"?"#e8f0f8":"#dfae84",
+   H:isClone?"#9fc2dd":kind==="ghost"?"#b8c8d4":art.hair,
+   M:"#a3abb2",R:isClone?"#7d94b0":"#a34a3e",
+   A:isClone?"#2c4a6b":kind==="ghost"?"#7d94a8":art.accent,
+   B:"#5d4630",G:"#c8a86a",W:isClone?"#d7e4f0":"#d8d2c2"});
  const sAng=screenAngle(fin(angle));
- drawPixelSprite(spr,x,y+4*zoom,3*zoom,Math.cos(sAng)<0);
  const swing=castT===null||castT===undefined?0:Math.sin(clamp(fin(castT),0,1)*Math.PI);
+ /* 시전 동작: 몸이 방향으로 살짝 기울고 내려앉는다 (계단형 2단계) */
+ const lean=Math.round(swing*2)/2;
+ drawPixelSprite(spr,x+Math.cos(sAng)*lean*3*zoom,
+   y+4*zoom+lean*1.5*zoom,2.6*zoom,Math.cos(sAng)<0);
  // 검+방패 동시 착용이면 방패를 반대 손에 함께 그린다
  if(isPlayer&&P.loadout&&P.loadout.mode==="dual"&&primary!=="shield")
    drawWeaponShape(x,y,sAng+2.6,"shield",0,kind);
@@ -7006,7 +7009,7 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  if(isClone){
    ctx.font=`bold ${Math.max(13*zoom,7*PIXEL_FACTOR)}px monospace`;ctx.textAlign="center";
    ctx.fillStyle=`rgba(255,230,160,${alpha})`;
-   ctx.fillText("분신"+(chargeIdx?" "+chargeIdx:""),x,y-56*zoom);
+   ctx.fillText("분신"+(chargeIdx?" "+chargeIdx:""),x,y-66*zoom);
  }
  ctx.globalAlpha=1;
 }
@@ -7018,15 +7021,33 @@ function drawSkillEffect(e,s,a){
  const sAng=screenAngle(fin(e.angle));
  const r=Math.max(1,fin(e.r,2))*32*z; // 월드 반경 -> 화면 px 근사
  ctx.lineCap="square";ctx.lineJoin="miter";
+ /* 이펙트도 매끈한 곡선 대신 짧은 직선 토막을 이어 붙인 계단형 도트로 그린다 */
  const groundRing=(rr,alpha,lw)=>{
    ctx.strokeStyle=col(alpha);ctx.lineWidth=lw*z;
-   ctx.beginPath();ctx.ellipse(s.x,s.y,rr,rr*.5,0,0,6.29);ctx.stroke();
+   const n=Math.max(10,Math.round(rr/(7*z)));
+   ctx.beginPath();
+   for(let i=0;i<=n;i++){
+     const t=i/n*6.283,px2=s.x+Math.cos(t)*rr,py2=s.y+Math.sin(t)*rr*.5;
+     if(i===0)ctx.moveTo(px2,py2);else ctx.lineTo(px2,py2);
+   }
+   ctx.stroke();
  };
  const crescent=(cx,cy,rr,ang,alpha,lw)=>{
+   const seg=7;
    ctx.strokeStyle=col(alpha);ctx.lineWidth=lw*z;
-   ctx.beginPath();ctx.arc(cx,cy,rr,ang-.95,ang+.95);ctx.stroke();
-   ctx.strokeStyle=`rgba(255,250,235,${alpha*.8})`;ctx.lineWidth=lw*.38*z;
-   ctx.beginPath();ctx.arc(cx,cy,rr,ang-.7,ang+.7);ctx.stroke();
+   ctx.beginPath();
+   for(let i=0;i<=seg;i++){
+     const t=ang-.95+1.9*i/seg,px2=cx+Math.cos(t)*rr,py2=cy+Math.sin(t)*rr;
+     if(i===0)ctx.moveTo(px2,py2);else ctx.lineTo(px2,py2);
+   }
+   ctx.stroke();
+   ctx.strokeStyle=`rgba(240,234,216,${alpha*.75})`;ctx.lineWidth=lw*.34*z;
+   ctx.beginPath();
+   for(let i=0;i<=seg;i++){
+     const t=ang-.68+1.36*i/seg,px2=cx+Math.cos(t)*rr,py2=cy+Math.sin(t)*rr;
+     if(i===0)ctx.moveTo(px2,py2);else ctx.lineTo(px2,py2);
+   }
+   ctx.stroke();
  };
  const radialShards=(n,len,alpha,up)=>{
    ctx.strokeStyle=col(alpha);ctx.lineWidth=2.6*z;
@@ -7059,8 +7080,8 @@ function drawSkillEffect(e,s,a){
      ctx.moveTo(cx+Math.cos(ang)*rr*.35,cy+Math.sin(ang)*rr*.35);
      ctx.lineTo(cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr);ctx.stroke();
    }
-   ctx.fillStyle=col(alpha*.8);
-   ctx.beginPath();ctx.arc(cx,cy,rr*.3,0,6.29);ctx.fill();
+   ctx.fillStyle=col(alpha*.85);
+   ctx.fillRect(cx-rr*.22,cy-rr*.22,rr*.44,rr*.44); // 네모난 중심 파편
  };
  if(e.clone){ // 분신이 쓴 스킬 표시: 금색 점선 링
    ctx.strokeStyle=`rgba(255,217,112,${a*.75})`;ctx.lineWidth=1.8*z;
@@ -7276,18 +7297,13 @@ function drawProjectileShape(pr,s){
    ctx.beginPath();ctx.arc(0,0,6.5*z,G.time*9,G.time*9+4.2);ctx.stroke();
    ctx.fillStyle=col(.9);
    ctx.beginPath();ctx.arc(0,0,3.6*z,0,6.29);ctx.fill();
- }else{ // 마력탄/몬스터 탄: 빛나는 구 + 반짝임
-   ctx.fillStyle=col(.3);
-   ctx.beginPath();ctx.arc(0,0,11*z,0,6.29);ctx.fill();
+ }else{ // 마력탄/몬스터 탄: 계단형 마름모 덩어리 (구·광택·반짝임 없음)
+   ctx.fillStyle=col(.28);
+   ctx.fillRect(-10*z,-4*z,20*z,8*z);ctx.fillRect(-5*z,-9*z,10*z,18*z);
    ctx.fillStyle=col(1);
-   ctx.beginPath();ctx.arc(0,0,6*z,0,6.29);ctx.fill();
-   ctx.fillStyle="rgba(255,255,255,.95)";
-   ctx.beginPath();ctx.arc(-2*z,-2*z,2.2*z,0,6.29);ctx.fill();
-   ctx.strokeStyle=col(.85);ctx.lineWidth=1.6*z;
-   const tw=9*z+Math.sin(G.time*14+fin(pr.x)*3)*3*z;
-   ctx.beginPath();
-   ctx.moveTo(-tw,0);ctx.lineTo(tw,0);ctx.moveTo(0,-tw);ctx.lineTo(0,tw);
-   ctx.stroke();
+   ctx.fillRect(-6*z,-3*z,12*z,6*z);ctx.fillRect(-3*z,-6*z,6*z,12*z);
+   ctx.fillStyle="rgba(240,234,216,.9)";
+   ctx.fillRect(-2*z,-2*z,3.4*z,3.4*z);
  }
  ctx.restore();
  if(pr.clone){ // 분신이 쏜 투사체 표시
@@ -7416,20 +7432,23 @@ function drawTownChest(s){ // 마을 상자: 일반 4 + 고유 아이템 상자 
  ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
  ctx.fillText("눌러서 열기",x,y+18*z);
 }
-/* 몬스터 픽셀 맵: 종류마다 실루엣이 다르다 (슬라임·늑대·거미·전갈은 전용 형태).
-   K=외곽선 C=몸통 D=그늘 L=밝은면 S=피부/뼈 E=눈/속성 A=강조 M=금속 B=나무 R=붉은 장식 W=반짝임 */
+/* 몬스터 픽셀 맵: 샘플(슬라임·해골·고블린·오크·거미·악마 보스)을 기준으로
+   종류마다 실루엣이 다르다. 광택 하이라이트와 과한 대칭 장식을 줄이고
+   단색 3단계 명암·비대칭 디테일만 남겼다.
+   K=외곽선 C=몸통 D=그늘 L=밝은면 S=피부/뼈 E=눈/속성 A=강조 M=금속 B=나무 R=붉은 장식 W=뼈/연한색 */
 const MONSTER_PIXELS={
- slime:["......KKKKKK......", "....KKLLLLLLKK....", "...KLLCCCCCCCCK...", "..KLCWCCCCCCCCDK..", "..KCCCCCCCCCCCDK..", ".KCCKKCCCCCCKKCDK.", ".KCCKKCCCCCCKKCDK.", ".KCCCCCKKKKCCCDDK.", ".KCCCCCCCCCCCCDDK.", "..KCCCCCCCCCCDDK..", "...KKKKKKKKKKKK..."],
- wolf:["..KK..................", ".KCCK....KKKKKK.......", ".KCCCKKKCCCCCCCKK.....", "..KCCCCCCCCCCCCCCK....", "K.KCCCCCCCCCCCCCCCK...", "KKKCCEKCCCCCCCCCDDK...", ".KCCCCCCCCCCCCCCDDK...", "..KCCCCCCCCCCCCDDK....", "...KCCK..KCCK..KCDK...", "...KDDK..KDDK...KK....", "...KDDK..KDDK.........", "..KKKKK.KKKKK........."],
- spider:[".K......KKKK......K.", "..K....KCCCCK....K..", "...K..KCCCCCCK..K...", "K...KKCCEECCKK...K..", ".K.KCCCCCCCCCCK.K...", "..KCCCLCCCCLCCCK....", "K.KCCCCCCCCCCCCK.K..", ".K.KCDCCCCCCCDCK.K..", "..K.KCCCCCCCCK.K....", ".K...KKKKKKKK...K...", "K......K..K......K.."],
- scorpion:["..................KK..", ".................KAAK.", "..KK............KAAK..", ".KCCK..........KAAK...", "KCCCCK...KKKKKKKAK....", "KCECCKKKCCCCCCCK......", ".KCCCCCCCCCCCCCK......", "..KCCCCCCCCCCCDK......", ".K.KCCK.KCCK.KCDK.....", "K...KDK..KDK...KK.....", "....KKK..KKK.........."],
- skeleton:[".....KKKKKK.......", "....KSSSSSSK......", "....KSKSSKSK..M...", "....KSSSSSSK.M....", ".....KSKKSK.M.....", "......KKKK..M.....", "..KKKSSSSSSKKK....", ".KSSKSKSKSKSKSSK..", ".KSSKSSSSSSKSSK...", ".KSSKSKSKSKSKSSK..", "..KKKSSSSSSKKK....", "....KSSSSSSK......", "....KDKSSKDK......", "....KSSK.KSSK.....", "....KSK...KSK.....", "....KSK...KSK.....", "...KSSK...KSSK....", "...KKKK...KKKK...."],
- archer:[".....KKKKKK...B...", "....KCCCCCCK.B....", "...KCSSSSSSCKB....", "...KCSKSSKSCKB....", "....KSSSSSSK.B....", ".....KSSSSK..B....", "..KKKCCCCCCKKKB...", ".KCCKCLLLLCKCCK...", ".KCCKCCCCCCKSSK...", ".KSSKCDDDDCK.K....", "..KKKCCCCCCKK.....", "....KCCCCCCK......", "...KCCCCCCCCK.....", "...KCCK..KCCK.....", "...KDDK..KDDK.....", "..KBBBK..KBBBK....", "..KKKKK..KKKKK...."],
- mage:["........KK........", ".......KCCK...A...", "......KCCCCK.AAA..", ".....KCCCCCCK.A...", "...KKKKKKKKKKKB...", "....KSSSSSSK..B...", "....KSKSSKSK..B...", ".....KSSSSK...B...", "..KKKCCCCCCKKKB...", ".KCCKCLLLLCKCCK...", ".KCCKCCCCCCKSSK...", ".KSSKCDDDDCK.K....", "..KKKCCCCCCKK.....", "....KCCCCCCK......", "...KCCCCCCCCK.....", "...KCCK..KCCK.....", "...KDDK..KDDK.....", "..KBBBK..KBBBK....", "..KKKKK..KKKKK...."],
- knight:[".......RR.........", "......KRRK........", ".....KMMMMK...M...", "....KMMMMMMK.M....", "....KMKMMKMKM.....", "....KMMMMMMK......", "..KKKMMMMMMKKK....", ".KMMKMLLLLMKMMK...", "KMMMKMMMMMMKSSK...", "KMLMKMDMMDMK.K....", "KMMMKMMMMMMKK.....", ".KKKKMMMMMMK......", "....KMMMMMMK......", "...KMMMMMMMMK.....", "...KMMK..KMMK.....", "...KDDK..KDDK.....", "..KMMMK..KMMMK....", "..KKKKK..KKKKK...."],
- brute:["....KKKKKKKK......", "...KSSSSSSSSK.....", "...KSKSSSSKSK..B..", "...KSSSSSSSSK.BB..", "....KSSSSSSK..B...", "..KKKCCCCCCKKK....", ".KCCKCCCCCCCCK....", "KCCCKCLLLLCKCCK...", "KCCCKCCCCCCKCCK...", "KSSSKCDDDDCKSSK...", "KSSSKCCCCCCK.K....", ".KKKKCCCCCCKK.....", "....KCCCCCCK......", "...KCCCCCCCCK.....", "...KCCK..KCCK.....", "...KDDK..KDDK.....", "..KBBBK..KBBBK....", "..KKKKK..KKKKK...."],
- imp:["..KK........KK....", ".KAAK.KKKK.KAAK...", "..KAAKCCCCKAAK....", "...KCSSSSSSCK.....", "...KCECSSCECK.....", "....KSSSSSSK......", ".KK.KCCCCCCK.KK...", "KCCKKCLLLLCKKCCK..", "KCCCKCCCCCCKCCCK..", ".KK.KCDDDDCK.KK...", "....KCCCCCCK..A...", "...KCCCCCCCCKAA...", "...KCCK..KCCK.....", "...KDDK..KDDK.....", "..KAAAK..KAAAK....", "..KKKKK..KKKKK...."],
- scarecrow:[".....KKKKKK.......", "....KLLLLLLK......", "...KLLLLLLLLK.....", "....KSSSSSSK......", "....KSKSSKSK......", ".....KSSSSK.......", ".KKKKKCCCCKKKKK...", "KLLLLKCCCCKLLLLK..", ".KKKKKCCCCKKKKK...", ".....KCDDCK.......", ".....KCCCCK.......", ".....KCCCCK.......", "......KBBK........", "......KBBK........", "......KBBK........", ".....KBBBBK.......", "....KKKKKKKK......"]};
+ slime:["..........KKKK..........", "........KKCCCCKK........", "......KKCCCCCCCCKK......", ".....KCLLCCCCCCCCCK.....", "....KCLLCCCCCCCCCDK.....", "...KCCCCCCCCCCCCCDDK....", "...KCCCCCCCCCCCCCDDK....", "..KCCCCCCCCCCCCCCDDDK...", "..KCCCKCCCCCCKCDDDDDK...", "..KCCCKCCCCCCKCDDDDDK...", "..KCCCCCCCCCCCCCDDDDK..", "..KCCCCCCCCCCCCDDDDDK...", ".KCCCCCCCCCCCCDDDDDDDK..", ".KCCCCCCCCCCCCDDDDDDDK..", "KKKKKKKKKKKKKKKKKKKKKKKK"],
+ skeleton:[".....KKKKKKKK...........", "....KCCCCCCCCK..........", "...KCCCCCCCCCCK.........", "...KCCWWWWWWCCK.........", "...KCWWKWWKWWCK..KKK....", "...KCWWWWWWWWCK.KMMMK...", "....KCWWKKWWCK..KMLMK...", ".....KCCCCCCK...KMMMK...", "..KKKKWWWWWWKKK.KMDMK...", ".KWWKWWKWWKWWKWWKMMMK...", ".KWWKWWWWWWWWKWW.KKK....", ".KWWKWWKWWKWWKWW........", "..KKKWWWWWWWWKKK........", "....KWWKWWKWWK..........", "....KWWK..KWWK..........", "....KWK....KWK..........", "...KWWK....KWWK.........", "...KKKK....KKKK........."],
+ archer:["..KK..............KK....", ".KSSK............KSSK...", ".KSSSK..KKKKKK..KSSSK...", "..KSSKKCCCCCCKKSSK......", "...KCSSSSSSSSSCK........", "...KSESSSSSSSESK........", "....KSSSSSSSSK..........", ".....KSSKKSSK...........", "..KKKCCCCCCCCKKK...B....", ".KCCKCLCCCCCDKCCK.B.....", ".KCCKCCCCCCCCDKSSKB.....", ".KSSKCCCCCCCCDK.K.......", "..KKKBBBBBBBBKK.........", "....KDDDDDDDDDK.........", "...KDDDDK.KDDDDK........", "...KDDDK...KDDDK........", "..KBBBK.....KBBBK.......", "..KKKKK.....KKKKK......."],
+ brute:[".....KKKKKKKKKK.........", "....KSSSSSSSSSSK........", "...KSSSSSSSSSSSSK.......", "...KSKSSSSSSKSK.........", "...KSSSSSSSSSSK.........", "....KSSKWWKSSK..........", "..KKKKSSSSSSKKKK........", ".KMMMKCCCCCCKMMMK.......", "KMMMMKCLCCCDKMMMMK......", "KMMMKCCCCCCCDKMMMK......", "KSSSKCCCCCCCDKSSSK......", "KSSSKCGCCCCGDKSSSK......", ".KKKKBBBBBBBBKKKK.......", "....KBGGBBGGBBK.........", "....KDDDDDDDDDDK........", "...KDDDDDK.KDDDDDK......", "...KDDDDK...KDDDDK......", "...KDDDK.....KDDDK......", "..KBBBK.......KBBBK.....", "..KKKKK.......KKKKK....."],
+ spider:[".K......KKKKKK......K...", "..K....KCCCCCCK....K....", "...K..KCCCCCCCCK..K.....", "K...KKCCEECCEECCKK...K...", ".K.KCCCCCCCCCCCCCCK.K...", "..KCCCLCCCCCCCCLCCCK....", "K.KCCCCCCCCCCCCCCCCK.K..", ".K.KCDCCCCCCCCCCCDCK.K..", "..K.KCCCCCCCCCCCCK.K....", ".K...KKCCCCCCCCKK...K...", "K......KKKKKKKK......K.."],
+ wolf:["..KK......................", ".KCCK.....KKKKKKKK........", ".KCCCKKKKCCCCCCCCCKK......", "..KCCCCCCCCCCCCCCCCCK.....", ".KCCCCCCCCCCCCCCCCCCCK....", "KKCCEKCCCCCCCCCCCCDDDK....", ".KCCCCCCCCCCCCCCCCDDK.....", "..KCCCCCCCCCCCCCCDDK......", "...KCCK..KCCK..KCCK.......", "...KDDK..KDDK..KDDK.......", "...KDDK..KDDK...KK........", "..KKKKK.KKKKK............."],
+ scorpion:["....................KK....", "...................KAAK...", "..................KAAK....", "..KK.............KAAK.....", ".KCCK...........KAK.......", "KCCCCK....KKKKKKKAK.......", "KCECCKKKKCCCCCCCK.........", ".KCCCCCCCCCCCCCCK.........", "..KCCCCCCCCCCCCDK.........", ".K.KCCK.KCCK.KCCK.........", "K...KDK..KDK...KDK........", "....KKK..KKK...KKK........"],
+ mage:["...........KK.............", "..........KCCK.....A......", ".........KCCCCK...AAA.....", "........KCCCCCCK...A......", ".....KKKKKKKKKKKKK.B......", "....KCCCCCCCCCCCCKB.......", ".....KKSSSSSSSSKK.B.......", "......KSSSSSSSSK..B.......", "......KSKSSSSKSK..........", ".......KSSSSSSK...........", "..KKKKCCCCCCCCKKKK........", ".KCCCKCLLLLLCDKCCCK.......", ".KCCCKCCCCCCCCDKCCK.......", ".KSSSKCCCCCCCCDKSSK.......", "..KKKKCGCCCCGCDKKK........", ".....KCCCCCCCCCDK.........", "....KCCCCCCCCCCCDK........", "....KCLCCCCCCCDDDK........", "...KCCCCCCCCCCCDDDK.......", "...KCCCCKCCCCDDDDK.......", "...KCCCK.KCCCDDDK.........", "..KBBBBK.KBBBBBK.........", ".KKKKKKK.KKKKKKK........."],
+ knight:["..........RRR.............", ".........RRRRR............", "........KRRRK.............", ".......KMMMMMK............", "......KMMMMMMMK....M......", "......KMLMMMMDK...MM......", "......KMKMMKMKM..M........", "......KMMMMMMMK.M.........", "....KKKMMMMMMMKKK.........", "..A.KMMKMLLLMDKMMK........", ".AA.KMMKMMMMMDKMMK........", ".AAAKMMKMMMMMDKMMK........", ".AA.KSSKMMMMMDKSSK........", ".AA..KKKMMMMMKKK..........", ".AAA...KBBBBBBK...........", "..AA...KMMMMMMK...........", "..AA..KMMMMMMMDK..........", ".AAA..KMMMK.KMMK..........", "......KMMK...KMMK.........", ".....KMMMK...KMMMK........", ".....KDDDK...KDDDK........", "....KKKKKK...KKKKKK......."],
+ imp:["..KKK..........KKK........", ".KAAAK.KKKKKK.KAAAK.......", "..KAAKCCCCCCCCKAAK........", "...KCSSSSSSSSSCK..........", "...KCESSSESSSECK..........", "....KSSSSSSSSK............", ".....KSSKKSSK.............", ".KK.KCCCCCCCCK.KK.........", "KCCKKCLCCCCCDKKCCK........", "KCCCKCCCCCCCCDKCCCK.......", ".KK.KCCCCCCCCDK.KK..A.....", "....KBBBBBBBBK.....AA.....", "...KDDDDK.KDDDDK...A......", "...KDDDK...KDDDK..........", "..KAAAK.....KAAAK.........", "..KKKKK.....KKKKK........."],
+ scarecrow:["......KKKKKKKK............", ".....KLLLLLLLLK...........", "....KLLLLLLLLLLK..........", ".....KKSSSSSSKK...........", "......KSSSSSSK............", "......KSKSSKSK............", ".......KSSSSK.............", ".KKKKKKKCCCCKKKKKKK.......", "KLLLLLLKCCCCKLLLLLLK......", ".KKKKKKKCCCCKKKKKKK.......", ".......KCDDCDK............", ".......KCCCCCK............", ".......KCCCCCK............", "........KBBBK.............", "........KBBBK.............", ".......KBBBBBK............", "......KKKKKKKKK..........."],
+};
 function drawMonster(s,m){
  const sc=m.scale*zoom;
  const type=MONSTER_PIXELS[m.type]?m.type:"skeleton";
@@ -7447,14 +7466,37 @@ function drawMonster(s,m){
  const spr=pixelSprite("mon|"+type+"|"+(flash?1:0)+"|"+(m.element||""),
    MONSTER_PIXELS[type],{
    K:"#14100c",C:main,D:shadeColor(main,-.38),L:shadeColor(main,.34),
-   S:flash?"#fff6e0":type==="skeleton"?"#e8e0c8":"#c9a582",
+   S:flash?"#fff6e0":type==="skeleton"?"#e2d8bc":
+     type==="brute"||type==="archer"?"#8aa35e":
+     type==="imp"?"#c98a68":"#cfa37e",
    E:flash?"#c23b2e":accent,A:flash?"#f7ecd2":accent,
    M:flash?"#fff6e0":"#a8b0b8",B:flash?"#f7ecd2":"#7a5a34",
    R:"#c23b2e",W:"#ffffff"});
- const unit=(type==="wolf"||type==="scorpion"||type==="spider"?2.45:2.7)*sc;
+ const unit=(type==="wolf"||type==="scorpion"||type==="spider"?2.35:2.5)*sc;
  // 늑대·전갈 맵은 왼쪽을 보므로 플레이어가 오른쪽이면 뒤집는다
  const faceRight=((P.x-m.x)-(P.y-m.y))>0;
  const flip=(type==="wolf"||type==="scorpion")?faceRight:faceRight;
+ if(m.kind==="boss"){ // 보스: 등 뒤 날개 + 뿔 실루엣 (단색, 광택 없음)
+   const bw=30*sc,bh=spr.height*unit/(spr._density||1);
+   ctx.fillStyle=flash?"#e8d8c8":"#4a2c30";
+   ctx.beginPath(); // 왼쪽 날개
+   ctx.moveTo(x-8*sc,y+4*zoom-bh*.72);ctx.lineTo(x-bw,y+4*zoom-bh*.98);
+   ctx.lineTo(x-bw*.82,y+4*zoom-bh*.55);ctx.lineTo(x-bw*.95,y+4*zoom-bh*.38);
+   ctx.lineTo(x-bw*.6,y+4*zoom-bh*.3);ctx.lineTo(x-8*sc,y+4*zoom-bh*.34);
+   ctx.closePath();ctx.fill();
+   ctx.beginPath(); // 오른쪽 날개
+   ctx.moveTo(x+8*sc,y+4*zoom-bh*.72);ctx.lineTo(x+bw,y+4*zoom-bh*.98);
+   ctx.lineTo(x+bw*.82,y+4*zoom-bh*.55);ctx.lineTo(x+bw*.95,y+4*zoom-bh*.38);
+   ctx.lineTo(x+bw*.6,y+4*zoom-bh*.3);ctx.lineTo(x+8*sc,y+4*zoom-bh*.34);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle=flash?"#f7ecd2":"#d8c9a8"; // 뿔
+   ctx.beginPath();
+   ctx.moveTo(x-11*sc,y+4*zoom-bh*.9);ctx.lineTo(x-17*sc,y+4*zoom-bh*1.12);
+   ctx.lineTo(x-6*sc,y+4*zoom-bh*.96);ctx.closePath();ctx.fill();
+   ctx.beginPath();
+   ctx.moveTo(x+11*sc,y+4*zoom-bh*.9);ctx.lineTo(x+17*sc,y+4*zoom-bh*1.12);
+   ctx.lineTo(x+6*sc,y+4*zoom-bh*.96);ctx.closePath();ctx.fill();
+ }
  drawPixelSprite(spr,x,y+5*zoom,unit,flip);
  const topY=y+5*zoom-spr.height*unit/(spr._density||1);
  if(m.isDummy||m.kind==="dummy"){
@@ -7480,11 +7522,12 @@ function drawMonster(s,m){
    ctx.fillStyle="rgba(0,0,0,.45)"; // 칸막이 눈금 (도트 체력바)
    for(let tx=x-w/2+8;tx<x+w/2-2;tx+=8)ctx.fillRect(tx,barY,1.4,5);
  }
- const icon=(dx,col)=>{ctx.fillStyle="#14100c";ctx.fillRect(x+dx*sc-4,y-32*sc-4,9,9);
-   ctx.fillStyle=col;ctx.fillRect(x+dx*sc-2.5,y-32*sc-2.5,6,6)};
- if(m.burn>0)icon(11,"#e07a35");
- if(m.slow>0)icon(-11,"#bfe0ee");
- if(m.shock>0)icon(0,"#e8d95c");
+ const halfW=spr.width*unit/(spr._density||1)/2;
+ const icon=(dx,col)=>{ctx.fillStyle="#14100c";ctx.fillRect(x+dx-4,topY+10*zoom-4,9,9);
+   ctx.fillStyle=col;ctx.fillRect(x+dx-2.5,topY+10*zoom-2.5,6,6)};
+ if(m.burn>0)icon(halfW+3,"#d97a3a");
+ if(m.slow>0)icon(-halfW-3,"#a9c8d4");
+ if(m.shock>0)icon(0,"#d8c95c");
 }
 function drawDrop(s,d){
  if(d.kind==="item"&&itemFilterMode(d.item)==="hide")return; // 아이템 필터: 숨김
