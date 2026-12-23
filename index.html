@@ -759,6 +759,9 @@ input[type=range]{height:44px;touch-action:pan-x}
 #minimap{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;background:transparent;border-radius:0}
 .storageCell.lockedCell{opacity:.42;border-style:dashed;border-color:#6d604c;background:rgba(0,0,0,.25)}
 .collectHead{margin:14px 0 4px;font-size:15px}
+.uniqueCatRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.uniqueCatRow label{font-weight:700}
+.uniqueCatRow select{flex:1 1 220px;min-height:44px;font-size:15px}
 .setRows{display:grid;gap:10px;margin:8px 0}
 .setRow{border:1px solid #5d4e36;border-radius:9px;padding:8px 10px;background:rgba(0,0,0,.22)}
 .setRowHead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:7px}
@@ -918,7 +921,7 @@ input[type=range]{height:44px;touch-action:pan-x}
  <div id="updateBanner" class="updateBanner" hidden></div>
  <div id="continueBox"></div>
  <div class="weaponGrid" id="weaponSelect"></div>
- <p class="small">마을 상자에는 직업별 상자 6개와 일반 상자 4개(각 5×10칸), 고유 아이템 수집 상자와 세트 아이템 창고가 있습니다. 전직관에게서는 아이템 제작 화폐도 골드로 살 수 있습니다. 북서쪽 게이트로 1지역 초원에 들어가고, 지역이 오를수록 몬스터가 강해지는 대신 드랍률과 아이템 티어가 좋아집니다. 사용할 스킬은 전체 합쳐 최대 3개까지 꺼낼 수 있고, 무기 숙련도가 1/5/10/15/20/30에 닿으면 스킬이 하나씩 열립니다.</p>
+ <p class="small">마을 상자에는 일반 상자 4개(각 5×10칸), 고유 아이템 상자와 세트 아이템 창고가 있습니다. 고유 아이템을 일반 상자에 넣으면 고유 아이템 상자로 들어가고, 고유 상자에서는 무기·방어구·장신구·세트·부위 등 분류별로 골라 볼 수 있습니다. 전직관에게서는 아이템 제작 화폐도 골드로 살 수 있습니다. 북서쪽 게이트로 1지역 초원에 들어가고, 지역이 오를수록 몬스터가 강해지는 대신 드랍률과 아이템 티어가 좋아집니다. 사용할 스킬은 전체 합쳐 최대 3개까지 꺼낼 수 있고, 무기 숙련도가 1/5/10/15/20/30에 닿으면 스킬이 하나씩 열립니다.</p>
  <p class="small">이동: 왼쪽 조이스틱 또는 WASD · 스킬 최대 3개: 마우스 왼쪽 버튼 · 마우스 오른쪽 버튼 · 스페이스바 (꾹 누르면 쿨타임마다 연속 시전, 화면 버튼도 가능) · 스킬 배치는 메뉴의 스킬 탭에서 바꿀 수 있습니다 · 스킬은 조이스틱 방향으로 나가고(키보드·마우스 사용 시 마우스 쪽), 스킬 버튼 아래 타겟 토글을 켜면 그 스킬만 가장 가까운 적에게 자동 조준합니다 · 물약: 1 생명력 · 2 마나 · 메뉴: ESC 또는 오른쪽 위 메뉴 버튼. 마을 전직관·상자·웨이포인트 석상을 직접 누르면 사용할 수 있습니다. 나무·바위는 걸리지 않고 지나갈 수 있습니다(벽만 막습니다).</p>
 </div></div>
 
@@ -959,7 +962,7 @@ input[type=range]{height:44px;touch-action:pan-x}
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v14"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v15"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -976,6 +979,7 @@ const BALANCE={
   bowFanCount:8, // 다중 사격: 넓게 퍼지는 화살 수 (연속 사격 기본 4갈래와 구분)
   ult:{cd:10,mana:40,mult:3.6,radius:6.4,range:13,count:8,speed:15}},
  combat:{hitstop:.035,shake:5,knockback:2.4,autoAimRange:14,cloneDamagePenalty:.07,
+         leechMaxHpPctPerSec:.10, // 생명력 흡수 상한: 최대 생명력의 10%/초까지만 회복 (초과분 소멸)
          burnDps:.45,burnSec:3,slowRate:.45,slowSec:2.5,shockChain:3,shockRate:.55,
          elementChance:.38,aftershockMult:.65,aftershockRadius:3.2},
  monster:{hp:56,damage:9,speed:1.65,aggro:15,attackRange:1.25,attackCd:1.05,xp:14,gold:6,
@@ -1051,7 +1055,8 @@ const BALANCE={
   caps:{areaPct:.32,projectiles:1,crit:.28,armorPct:.32,speedPct:.32,cooldownPct:.22,
         damagePct:.95,projPct:.95,meleePct:.7,attackPct:.65,spellPct:.65,
         moveSpeedPct:.35,attackSpeedPct:.35,manaLeech:.2}},
- item:{maxOptions:5,rarityValueMult:{normal:1,rare:1.35},
+ item:{maxOptions:5,maxSameOption:2, // 옵션 변경으로는 같은 옵션이 한 아이템에 최대 2개까지
+  rarityValueMult:{normal:1,rare:1.35},
   // 아이템 티어 1~5: 지역 2개마다 한 티어. 옵션 최소~최대 범위가 티어마다 달라진다.
   // tierMult=일반/레어 옵션 범위 배율, uniqueTierMult=고유 특수능력 범위 배율(완만하게)
   tiers:[{tier:1,regions:[1,2],recLv:[1,17],mult:1.00,uniqueMult:1.00},
@@ -1366,7 +1371,7 @@ const PASSIVE_THEMES=[
 ];
 /* ---- 화폐 7종 ---- */
 const CURRENCIES=[
- {id:"change",name:"옵션 변경 화폐",desc:"옵션을 눌러 그 옵션 1개를 다른 옵션으로 변경 (고정 옵션 불가)"},
+ {id:"change",name:"옵션 변경 화폐",desc:"옵션을 눌러 그 옵션 1개를 다른 옵션으로 변경 (고정 옵션 불가 · 같은 옵션은 한 아이템에 최대 2개까지 나올 수 있음)"},
  {id:"range",name:"능력 범위 설정 화폐",desc:"사용 버튼을 누르면 수치가 있는 옵션 전부가 각자 티어 범위 안에서 다시 굴러갑니다"},
  {id:"lock",name:"옵션 고정 화폐",desc:"옵션을 눌러 그 옵션 1개 고정 (고정 후 변경·삭제·범위 재설정 불가)"},
  {id:"remove",name:"옵션 삭제 화폐",desc:"사용 버튼을 누르면 삭제 가능한 옵션 중 랜덤하게 1개가 삭제됩니다"},
@@ -1655,7 +1660,10 @@ const ABILITY_DESC={
  regenHp:"초당 생명력 재생이 표시된 수치만큼 늘어납니다.",
  regenMp:"초당 마나 재생이 표시된 수치만큼 늘어납니다."};
 function abilityDescText(stat){
- return ABILITY_DESC[stat]||`${(STAT_LABELS[stat]||[stat])[0]} — ${abilityTriggerText(stat)}`;
+ const base=ABILITY_DESC[stat]||`${(STAT_LABELS[stat]||[stat])[0]} — ${abilityTriggerText(stat)}`;
+ if(stat==="leech")
+  return base+` 단, 흡수 회복에는 제한이 있어 최대 생명력의 ${Math.round(BALANCE.combat.leechMaxHpPctPerSec*100)}%/초까지만 회복되고 초과분은 사라집니다.`;
+ return base;
 }
 /* 현재 시전 중인 스킬 태그와 특수능력 발동 태그가 겹치는지 (매칭 판정) */
 const ABILITY_MATCH_TAGS={
@@ -1822,7 +1830,7 @@ const P={x:60,y:60,vx:0,vy:0,face:0,level:BALANCE.player.startLevel,xp:0,xpNext:
  variants:{sword:[null,null,null,null,null,null],shield:[null,null,null,null,null,null],
   bow:[null,null,null,null,null,null],staff:[null,null,null,null,null,null],
   fist:[null,null,null,null,null,null]}, // 숙련도 31+ 스킬별 A/B 변형
- jobs:null,currentJob:null,firstJob:null,storage:null, // 1차 직업(전직관)·마을 상자 10칸
+ jobs:null,currentJob:null,firstJob:null,storage:null, // 1차 직업(전직관)·마을 상자
  itemFilter:{normal:"show",rare:"show"}, // 아이템 필터: show/hide/autosell
  autoTarget:[false,false,false], // 스킬 슬롯별 자동 타겟 ON/OFF (기본 OFF=조이스틱/커서 방향)
  shieldPool:0, // jobs는 freshJobs()로 초기화 (아래)
@@ -2817,7 +2825,7 @@ function makeItem(rarity,slotOverride,regionIdx){
 }
 /* 고유 아이템 정의: 일반 능력치가 아니라 조건부 발동·전환·규칙 변경 특수능력.
    오버밸런스 핵심은 세트 보너스로 분리하고, 조각 자체에는 작은 발동 능력만 둔다. */
-function uniqueDef(slot,name){
+function uniqueBaseDef(slot,name){
  const setId=uniqueSetId(slot,name),set=setId?UNIQUE_SETS[setId]:null;
  const options=[],tags=(SLOT_TAGS[slot]||[]).concat([slot]);
  let cost="대가: 특수능력 조건을 맞추지 못하면 약함";
@@ -2870,36 +2878,90 @@ function uniqueDef(slot,name){
    addOptions([{stat:"moveTrail",range:[.35,.60]},{stat:"critRefund",range:[.06,.14]}]);
    cost="대가: 이동과 치명타가 없으면 핵심 능력을 쓰기 어려움";
  }
- // 부위별 서명 능력: 같은 세트·같은 규칙이라도 부위와 이름마다 능력이 달라
- // 똑같은 능력 조합의 고유 아이템이 남지 않게 한다.
- // 서명 범위는 부위 배율로, 서명 선택은 이름 해시로 갈라진다.
- const SIGNATURES={
-  "검":[{stat:"meleeNova",range:[.25,.50]},{stat:"critNova",range:[.20,.42]},{stat:"killNova",range:[.18,.38]},{stat:"hitBolt",range:[.12,.26]}],
-  "방패":[{stat:"hitShield",range:[8,18]},{stat:"frostNova",range:[.18,.38]},{stat:"thornsPct",range:[.15,.32]},{stat:"lowHpShield",range:[25,55]}],
-  "활":[{stat:"projShard",range:[.15,.32]},{stat:"hitBolt",range:[.14,.30]},{stat:"critNova",range:[.16,.34]},{stat:"statusSpread",range:[.06,.14]}],
-  "지팡이":[{stat:"statusSpread",range:[.08,.18]},{stat:"hitBolt",range:[.14,.30]},{stat:"frostNova",range:[.14,.30]},{stat:"fullMpDmg",range:[.04,.10]}],
-  "너클":[{stat:"meleeNova",range:[.35,.65]},{stat:"killNova",range:[.20,.42]},{stat:"critRefund",range:[.04,.09]},{stat:"moveTrail",range:[.10,.22]}],
-  "투구":[{stat:"critNova",range:[.20,.42]},{stat:"fullMpDmg",range:[.05,.12]},{stat:"killNova",range:[.15,.32]},{stat:"hitBolt",range:[.10,.22]}],
-  "갑옷":[{stat:"frostNova",range:[.18,.38]},{stat:"hitShield",range:[8,18]},{stat:"thornsPct",range:[.18,.38]},{stat:"overhealShield",range:[.10,.22]}],
-  "장갑":[{stat:"critRefund",range:[.03,.08]},{stat:"meleeNova",range:[.25,.50]},{stat:"critNova",range:[.18,.38]},{stat:"killCdRefund",range:[.05,.12]}],
-  "신발":[{stat:"moveTrail",range:[.14,.28]},{stat:"critRefund",range:[.04,.09]},{stat:"killCdRefund",range:[.06,.14]},{stat:"frostNova",range:[.12,.26]}],
-  "목걸이":[{stat:"fullMpDmg",range:[.05,.12]},{stat:"critNova",range:[.20,.42]},{stat:"statusSpread",range:[.05,.12]},{stat:"killNova",range:[.14,.30]}],
-  "반지":[{stat:"killNova",range:[.20,.42]},{stat:"critNova",range:[.20,.42]},{stat:"hitBolt",range:[.11,.24]},{stat:"fullMpDmg",range:[.045,.10]}]
- };
- const SLOT_SIG_MUL={"검":1,"방패":1.03,"활":.97,"지팡이":1.06,"너클":1.12,"투구":.94,
-  "갑옷":1.09,"장갑":.91,"신발":1.15,"목걸이":.88,"반지":1.18};
- {
-   const cands=SIGNATURES[slot]||[];
-   let hash=0;for(const ch of name)hash=(hash*31+ch.codePointAt(0))>>>0;
-   const mul=SLOT_SIG_MUL[slot]||1;
+ return{options,tags,cost,setId,set};
+}
+/* 부위별 서명 능력: 같은 세트·같은 규칙이라도 부위와 이름마다 능력이 달라
+   똑같은 능력 조합(능력 종류 집합)의 고유 아이템이 하나도 남지 않게 한다.
+   수치 범위만 다르고 능력 종류가 같은 조합도 중복으로 본다.
+   서명 선택은 110종 전체를 순서대로 배정하면서 이미 쓰인 조합을 피하므로,
+   반사 방패와 무적 방패처럼 이름만 다른 아이템도 서로 다른 능력을 갖는다. */
+const UNIQUE_SIGNATURES={
+ "검":[{stat:"meleeNova",range:[.25,.50]},{stat:"critNova",range:[.20,.42]},{stat:"killNova",range:[.18,.38]},{stat:"hitBolt",range:[.12,.26]},{stat:"statusSpread",range:[.06,.14]},{stat:"moveTrail",range:[.12,.24]},{stat:"critRefund",range:[.04,.09]},{stat:"killCdRefund",range:[.06,.14]},{stat:"projShard",range:[.15,.32]}],
+ "방패":[{stat:"hitShield",range:[8,18]},{stat:"frostNova",range:[.18,.38]},{stat:"thornsPct",range:[.15,.32]},{stat:"lowHpShield",range:[25,55]},{stat:"overhealShield",range:[.10,.22]},{stat:"killHeal",range:[6,16]},{stat:"castShield",range:[8,18]},{stat:"manaShield",range:[.20,.42]},{stat:"statusSpread",range:[.06,.14]},{stat:"meleeNova",range:[.22,.45]}],
+ "활":[{stat:"projShard",range:[.15,.32]},{stat:"hitBolt",range:[.14,.30]},{stat:"critNova",range:[.16,.34]},{stat:"statusSpread",range:[.06,.14]},{stat:"killNova",range:[.15,.32]},{stat:"moveTrail",range:[.10,.22]},{stat:"critRefund",range:[.04,.09]},{stat:"frostNova",range:[.14,.30]},{stat:"fullMpDmg",range:[.04,.10]}],
+ "지팡이":[{stat:"statusSpread",range:[.08,.18]},{stat:"hitBolt",range:[.14,.30]},{stat:"frostNova",range:[.14,.30]},{stat:"fullMpDmg",range:[.04,.10]},{stat:"critNova",range:[.18,.38]},{stat:"killNova",range:[.15,.32]},{stat:"manaShield",range:[.20,.42]},{stat:"castShield",range:[8,18]},{stat:"projShard",range:[.15,.32]}],
+ "너클":[{stat:"meleeNova",range:[.35,.65]},{stat:"killNova",range:[.20,.42]},{stat:"critRefund",range:[.04,.09]},{stat:"moveTrail",range:[.10,.22]},{stat:"critNova",range:[.18,.38]},{stat:"hitBolt",range:[.11,.24]},{stat:"killCdRefund",range:[.06,.14]},{stat:"statusSpread",range:[.06,.14]},{stat:"frostNova",range:[.14,.30]}],
+ "투구":[{stat:"critNova",range:[.20,.42]},{stat:"fullMpDmg",range:[.05,.12]},{stat:"killNova",range:[.15,.32]},{stat:"hitBolt",range:[.10,.22]},{stat:"statusSpread",range:[.06,.14]},{stat:"castShield",range:[8,18]},{stat:"manaShield",range:[.20,.42]},{stat:"frostNova",range:[.14,.30]},{stat:"critRefund",range:[.04,.09]}],
+ "갑옷":[{stat:"frostNova",range:[.18,.38]},{stat:"hitShield",range:[8,18]},{stat:"thornsPct",range:[.18,.38]},{stat:"overhealShield",range:[.10,.22]},{stat:"lowHpShield",range:[25,55]},{stat:"killHeal",range:[6,16]},{stat:"castShield",range:[8,18]},{stat:"manaShield",range:[.20,.42]},{stat:"statusSpread",range:[.06,.14]}],
+ "장갑":[{stat:"critRefund",range:[.03,.08]},{stat:"meleeNova",range:[.25,.50]},{stat:"critNova",range:[.18,.38]},{stat:"killCdRefund",range:[.05,.12]},{stat:"hitBolt",range:[.11,.24]},{stat:"killNova",range:[.15,.32]},{stat:"statusSpread",range:[.06,.14]},{stat:"moveTrail",range:[.10,.22]},{stat:"projShard",range:[.14,.30]}],
+ "신발":[{stat:"moveTrail",range:[.14,.28]},{stat:"critRefund",range:[.04,.09]},{stat:"killCdRefund",range:[.06,.14]},{stat:"frostNova",range:[.12,.26]},{stat:"statusSpread",range:[.06,.14]},{stat:"killNova",range:[.14,.30]},{stat:"critNova",range:[.16,.34]},{stat:"hitBolt",range:[.10,.22]},{stat:"meleeNova",range:[.20,.42]}],
+ "목걸이":[{stat:"fullMpDmg",range:[.05,.12]},{stat:"critNova",range:[.20,.42]},{stat:"statusSpread",range:[.05,.12]},{stat:"killNova",range:[.14,.30]},{stat:"hitBolt",range:[.10,.22]},{stat:"manaShield",range:[.20,.42]},{stat:"castShield",range:[8,18]},{stat:"frostNova",range:[.14,.30]},{stat:"critRefund",range:[.04,.09]}],
+ "반지":[{stat:"killNova",range:[.20,.42]},{stat:"critNova",range:[.20,.42]},{stat:"hitBolt",range:[.11,.24]},{stat:"fullMpDmg",range:[.045,.10]},{stat:"statusSpread",range:[.06,.14]},{stat:"frostNova",range:[.14,.30]},{stat:"manaShield",range:[.20,.42]},{stat:"critRefund",range:[.04,.09]},{stat:"projShard",range:[.14,.30]}]
+};
+const SLOT_SIG_MUL={"검":1,"방패":1.03,"활":.97,"지팡이":1.06,"너클":1.12,"투구":.94,
+ "갑옷":1.09,"장갑":.91,"신발":1.15,"목걸이":.88,"반지":1.18};
+/* 이름과 어울리는 서명을 먼저 시도한다 (반사=상태이상 전염, 무적=보호막 계열) */
+const UNIQUE_SIGNATURE_PREF={"반사 방패":"statusSpread","무적 방패":"castShield",
+ "무적 갑옷":"manaShield","반사 갑옷":"overhealShield"};
+/* 부위 후보만으로 조합이 겹치면(예: 화염 계열이 많은 경우) 이 공통 후보까지 넓혀
+   능력 종류 조합이 반드시 갈라지게 한다 */
+const UNIQUE_SIGNATURE_EXTRA=[
+ {stat:"meleeNova",range:[.22,.45]},{stat:"castShield",range:[8,18]},
+ {stat:"overhealShield",range:[.10,.22]},{stat:"killHeal",range:[6,16]},
+ {stat:"moveTrail",range:[.10,.22]},{stat:"killCdRefund",range:[.06,.14]},
+ {stat:"lowHpShield",range:[25,55]},{stat:"hitShield",range:[8,18]},
+ {stat:"thornsPct",range:[.15,.32]},{stat:"manaShield",range:[.20,.42]},
+ {stat:"frostNova",range:[.14,.30]},{stat:"statusSpread",range:[.06,.14]},
+ {stat:"critNova",range:[.18,.38]},{stat:"killNova",range:[.15,.32]},
+ {stat:"hitBolt",range:[.11,.24]},{stat:"projShard",range:[.14,.30]},
+ {stat:"fullMpDmg",range:[.04,.10]},{stat:"critRefund",range:[.04,.09]}];
+let _uniqueSignatureCache=null;
+function uniqueSignatureFor(slot,name){
+ if(!_uniqueSignatureCache){
+  _uniqueSignatureCache={};
+  const used=new Set(); // 이미 배정된 능력 종류 조합
+  for(const s of UNIQUE_SLOTS)for(const n of UNIQUE_ITEMS[s]){
+   const baseStats=uniqueBaseDef(s,n).options.map(o=>o.stat);
+   const cands=UNIQUE_SIGNATURES[s]||[];
+   let hash=0;for(const ch of n)hash=(hash*31+ch.codePointAt(0))>>>0;
+   const pref=UNIQUE_SIGNATURE_PREF[n];
+   const ordered=[];
+   if(pref){const pc=cands.find(c=>c.stat===pref);if(pc)ordered.push(pc)}
    for(let k=0;k<cands.length;k++){
-     const cand=cands[(hash+k)%cands.length];
-     if(options.some(x=>x.stat===cand.stat))continue;
-     addOptions([{stat:cand.stat,
-       range:cand.range.map(v=>Math.round(v*mul*1000)/1000)}]);
-     break;
+    const cand=cands[(hash+k)%cands.length];
+    if(!ordered.some(c=>c.stat===cand.stat))ordered.push(cand);
    }
+   for(let k=0;k<UNIQUE_SIGNATURE_EXTRA.length;k++){
+    const cand=UNIQUE_SIGNATURE_EXTRA[(hash+k)%UNIQUE_SIGNATURE_EXTRA.length];
+    if(!ordered.some(c=>c.stat===cand.stat))ordered.push(cand);
+   }
+   let chosen=null;
+   for(const cand of ordered){
+    if(baseStats.includes(cand.stat))continue;
+    const sig=baseStats.concat([cand.stat]).sort().join("|");
+    if(used.has(sig))continue; // 능력 종류가 같은 조합은 건너뛴다
+    used.add(sig);chosen=cand;break;
+   }
+   if(!chosen){ // 후보가 모자란 경우의 폴백 (전수 검증이 중복을 잡아낸다)
+    chosen=ordered.find(c=>!baseStats.includes(c.stat))||null;
+    if(chosen)used.add(baseStats.concat([chosen.stat]).sort().join("|"));
+   }
+   if(chosen){
+    const mul=SLOT_SIG_MUL[s]||1;
+    _uniqueSignatureCache[s+"|"+n]={stat:chosen.stat,
+     range:chosen.range.map(v=>Math.round(v*mul*1000)/1000)};
+   }
+  }
  }
+ const sig=_uniqueSignatureCache[slot+"|"+name];
+ return sig?{stat:sig.stat,range:sig.range.slice()}:null;
+}
+function uniqueDef(slot,name){
+ const base=uniqueBaseDef(slot,name);
+ const options=base.options,tags=base.tags,cost=base.cost;
+ const setId=base.setId,set=base.set;
+ const sig=uniqueSignatureFor(slot,name);
+ if(sig&&!options.some(x=>x.stat===sig.stat))options.push(sig);
  const finalOptions=options.slice(0,5);
  // 특수능력 태그: 무기면 무기명(+활은 원거리)을 앞에 두고, 능력별 태그를 잇는다.
  // 예) 회오리 활 = 활 / 원거리 / 범위 / 회오리 / 상태이상
@@ -3105,12 +3167,19 @@ function applyCurrency(kindId,item,optIdx){
      if(opt.fixed)return{ok:false,reason:"고유 아이템의 고정 옵션은 변경할 수 없습니다. 수치만 다시 굴릴 수 있습니다."};
      if(opt.locked)return{ok:false,reason:"고정된 옵션은 변경할 수 없습니다."};
      const pool=opt.special?SPECIAL_POOL:AFFIX_POOL;
-     const candidates=pool.filter(d=>d.stat!==opt.stat&&!item.options.some(o=>o.stat===d.stat));
+     // 옵션 변경으로는 이미 있는 옵션과 같은 옵션이 또 나올 수 있다.
+     // 단, 같은 옵션은 한 아이템에 최대 2개까지만 허용한다.
+     const others=item.options.filter((o,i)=>i!==optIdx);
+     const sameCount=stat=>others.filter(o=>o.stat===stat).length;
+     const candidates=pool.filter(d=>d.stat!==opt.stat&&
+       sameCount(d.stat)<BALANCE.item.maxSameOption);
      if(!candidates.length)return{ok:false,reason:"변경할 수 있는 다른 옵션이 없습니다."};
      const def=weightedPickDefs(candidates,item.slot,1)[0]; // 부위 가중치 적용
+     const dupCount=sameCount(def.stat);
      item.options[optIdx]=makeOption(def,{special:opt.special,
        tier:opt.tier||item.itemTier,rarity:item.rarity});
-     result=`옵션 변경: ${optionLabel(item.options[optIdx])} (${optionRangeText(item,item.options[optIdx])})`;
+     result=`옵션 변경: ${optionLabel(item.options[optIdx])} (${optionRangeText(item,item.options[optIdx])})`+
+       (dupCount?` — 같은 옵션 ${dupCount+1}개 (최대 ${BALANCE.item.maxSameOption}개까지)`:"");
    }else if(kindId==="lock"){
      if(opt.fixed)return{ok:false,reason:"고유 아이템 옵션은 이미 고정돼 있습니다."};
      if(opt.locked)return{ok:false,reason:"이미 고정된 옵션입니다."};
@@ -3177,12 +3246,13 @@ function currencyTotal(){
    이후 비용 없이 언제든 전직. 직업 레벨은 직업마다 따로 오르고
    직업 패시브 포인트를 준다. 전직하면 현재 직업 패시브만 활성화되고
    다른 직업 패시브는 잠기되 초기화되지 않는다. */
-/* 마을 상자: 직업별 6 + 일반 4 (각 5x10=50칸) + 고유 아이템 수집 상자 + 세트 아이템 창고.
+/* 마을 상자: 일반 4 (각 5x10=50칸) + 고유 아이템 상자 + 세트 아이템 창고.
+   직업별 상자는 없앴다. 고유 아이템은 고유 상자 위치에 들어가고,
+   고유 상자에서는 분류별로 골라 볼 수 있다.
    고유 수집 상자는 110종을 이름별로 한 번씩 모아 수집 현황을 보여 주고,
    세트 창고는 세트마다 한 줄씩 슬롯(ㅁㅁㅁㅁㅁ)으로 보관 현황을 보여 준다. */
 function freshStorage(){
- const boxes=Object.entries(FIRST_JOBS).map(([key,def])=>
-   ({id:"job-"+key,name:`${def.jobName} 상자`,kind:"job",jobKey:key,items:[]}));
+ const boxes=[];
  for(let i=1;i<=4;i++)boxes.push({id:"general-"+i,name:`일반 상자 ${i}`,kind:"general",jobKey:null,items:[]});
  boxes.push({id:"unique-collection",name:"고유 아이템 상자",kind:"unique",jobKey:null,items:[]});
  boxes.push({id:"set-warehouse",name:"세트 아이템 창고",kind:"set",jobKey:null,items:[]});
@@ -3193,14 +3263,68 @@ const STORAGE_CAP=50; // 5x10
 function storageCap(box){
  return box&&box.kind==="unique"?110:box&&box.kind==="set"?60:STORAGE_CAP;
 }
-/* 구저장(상자 10개)도 아이템을 잃지 않게 현재 구조로 맞춘다 */
+/* 구저장 상자가 지금 구조의 어느 상자인지 판정한다.
+   직업별 상자(job-*)와 알 수 없는 상자는 null을 돌려 아이템 재배치 대상이 된다. */
+function storageBoxIdOf(old,index){
+ if(!old||typeof old!=="object")return null;
+ const known=["general-1","general-2","general-3","general-4",
+  "unique-collection","set-warehouse"];
+ if(known.includes(old.id))return old.id;
+ if(old.kind==="unique"||old.name==="고유 아이템 상자")return "unique-collection";
+ if(old.kind==="set"||old.name==="세트 아이템 창고")return "set-warehouse";
+ const m=/^일반 상자\s*([1-4])$/.exec(old.name||"");
+ if(m)return "general-"+m[1];
+ if(old.kind==="general"&&index>=0&&index<4)return "general-"+(index+1);
+ return null; // 직업별 상자 등 없어진 상자
+}
+/* 구저장(직업별 상자 포함)도 아이템을 잃지 않게 현재 구조로 맞춘다.
+   없어진 직업 상자의 고유 아이템은 고유 상자로, 세트 아이템은 세트 창고로,
+   나머지는 일반 상자로 옮기고, 넘치면 가방으로 돌려보낸다.
+   일반 상자에 있던 고유 아이템도 고유 상자 위치로 옮긴다
+   (같은 이름이 이미 수집돼 있으면 중복분은 일반 상자에 남는다). */
 function ensureStorage(){
  const fresh=freshStorage();
  if(!Array.isArray(P.storage)){P.storage=fresh;return P.storage}
- fresh.forEach((box,i)=>{
-   const old=P.storage.find(b=>b&&b.id===box.id)||P.storage[i];
-   if(old&&Array.isArray(old.items))box.items=old.items.slice(0,storageCap(box));
+ const byId=new Map(),orphans=[];
+ P.storage.forEach((old,i)=>{
+   if(!old||!Array.isArray(old.items))return;
+   const id=storageBoxIdOf(old,i);
+   if(id&&!byId.has(id))byId.set(id,old);
+   else orphans.push(...old.items);
  });
+ for(const box of fresh){
+   const old=byId.get(box.id);
+   if(!old)continue;
+   box.items=old.items.slice(0,storageCap(box));
+   if(old.items.length>box.items.length)
+     orphans.push(...old.items.slice(box.items.length));
+ }
+ const uniqueBox=fresh.find(b=>b.kind==="unique");
+ const setBox=fresh.find(b=>b.kind==="set");
+ const generals=fresh.filter(b=>b.kind==="general");
+ const collected=it=>uniqueBox.items.some(x=>x&&x.slot===it.slot&&x.name===it.name);
+ // 일반 상자에 있던 고유 아이템을 고유 상자로 이동
+ for(const box of generals){
+   box.items=box.items.filter(it=>{
+     if(it&&it.rarity==="unique"&&!collected(it)&&
+        uniqueBox.items.length<storageCap(uniqueBox)){
+       uniqueBox.items.push(it);return false;
+     }
+     return true;
+   });
+ }
+ const putGeneral=it=>{
+   const b=generals.find(x=>x.items.length<STORAGE_CAP);
+   if(b)b.items.push(it);
+   else if(Array.isArray(P.bag))P.bag.push(it); // 넘치면 가방으로 (유실 없음)
+ };
+ for(const it of orphans){
+   if(!it)continue;
+   if(it.rarity==="unique"&&!collected(it)&&
+      uniqueBox.items.length<storageCap(uniqueBox))uniqueBox.items.push(it);
+   else if(it.setId&&setBox.items.length<storageCap(setBox))setBox.items.push(it);
+   else putGeneral(it);
+ }
  P.storage=fresh;return P.storage;
 }
 function sanitizeItemFilter(raw){
@@ -3842,9 +3966,13 @@ function importSaveCode(code){
      });
    }else{
      if(rarity==="unique")rarity="rare"; // 알 수 없는 고유 이름은 레어로 안전하게 변환
-     const seen=new Set();
+     const seenCount={}; // 옵션 변경으로 생긴 같은 옵션은 최대 2개까지 보존한다
      options=raw.options
-       .filter(o=>o&&STAT_LABELS[o.stat]&&Number.isFinite(o.value)&&!seen.has(o.stat)&&seen.add(o.stat))
+       .filter(o=>{
+         if(!o||!STAT_LABELS[o.stat]||!Number.isFinite(o.value))return false;
+         seenCount[o.stat]=(seenCount[o.stat]||0)+1;
+         return seenCount[o.stat]<=BALANCE.item.maxSameOption;
+       })
        .slice(0,BALANCE.item.maxOptions)
        .map(o=>({stat:o.stat,value:clamp(o.value,-10,10000),locked:!!o.locked,
          fixed:false,special:!!o.special,count:!!o.count,linked:true,
@@ -3875,14 +4003,16 @@ function importSaveCode(code){
    if(!UNIQUE_SLOTS.includes(slot)&&slot!=="반지1"&&slot!=="반지2")continue;
    const it=revive(data.equipped[slot]);if(it)P.equipped[slot]=it;
  }
- // 마을 상자: 구조는 항상 새로 만들고 아이템만 되살린다 (상자별 상한 적용).
- // 구저장은 상자 10개뿐이라 뒤의 고유 수집·세트 창고는 빈 상태로 시작한다.
- P.storage=freshStorage();
- if(Array.isArray(data.storage))
-   data.storage.slice(0,P.storage.length).forEach((rawBox,i)=>{
-     if(rawBox&&Array.isArray(rawBox.items))
-       P.storage[i].items=rawBox.items.map(revive).filter(Boolean).slice(0,storageCap(P.storage[i]));
-   });
+ // 마을 상자: 아이템만 되살리고 구조는 ensureStorage가 현재 구조로 맞춘다.
+ // 직업별 상자가 있던 구저장도 고유는 고유 상자로, 나머지는 일반 상자/가방으로
+ // 옮겨져 아이템을 잃지 않는다.
+ P.storage=Array.isArray(data.storage)
+   ?data.storage.map(rawBox=>rawBox&&Array.isArray(rawBox.items)
+     ?{id:rawBox.id,kind:rawBox.kind,name:rawBox.name,
+       items:rawBox.items.map(revive).filter(Boolean)}
+     :{id:null,kind:null,name:"",items:[]})
+   :freshStorage();
+ ensureStorage();
  G.progress=sanitizeProgress(data.progress);
  G.regionState={};
  buildSkillButtons();recomputeStats();
@@ -4063,8 +4193,9 @@ function runUniqueSelfTest(){
    try{
      const def=uniqueDef(slot,name);
      const item=makeUnique(slot,name,0,0); // 지역0=티어1 기준으로 생성해 현재 지역 티어와 무관하게 검증
-     const sig=def.options.map(o=>o.stat+":"+(o.range?o.range.join("~"):o.count||1)).sort().join("|");
-     if(abilitySigs.has(sig))problems.push(`능력 조합이 ${abilitySigs.get(sig)}와 동일합니다`);
+     // 수치 범위만 다르고 능력 종류가 같은 조합도 동일 조합으로 본다
+     const sig=def.options.map(o=>o.stat).sort().join("|");
+     if(abilitySigs.has(sig))problems.push(`능력 종류 조합이 ${abilitySigs.get(sig)}와 동일합니다`);
      else abilitySigs.set(sig,slot+" "+name);
      if(def.options.length<2)problems.push("특수능력이 부족합니다(빈 껍데기)");
      if(!def.cost)problems.push("대가 표기가 없습니다");
@@ -4241,6 +4372,16 @@ function balanceReport(){
           ["clone","replicate","projectiles","noMana"].includes(o.stat));
       })),
    detail:Object.values(UNIQUE_SETS).map(s=>`${s.name} ${s.need}부위`).join(" · ")},
+  {name:"생명력 흡수 제한 (최대 생명력 기준 초당 상한)",
+   ok:BALANCE.combat.leechMaxHpPctPerSec>0&&BALANCE.combat.leechMaxHpPctPerSec<=.2,
+   detail:`흡수 회복은 최대 생명력의 ${Math.round(BALANCE.combat.leechMaxHpPctPerSec*100)}%/초까지만 적용되고 초과분은 사라집니다 (몰아쳐도 상한까지만 회복)`},
+  {name:"옵션 변경 같은 옵션 최대 2개 · 마을 상자 구성",
+   ok:BALANCE.item.maxSameOption===2&&
+      freshStorage().every(b=>b.kind!=="job")&&
+      freshStorage().filter(b=>b.kind==="general").length===4&&
+      freshStorage().some(b=>b.kind==="unique")&&
+      freshStorage().some(b=>b.kind==="set"),
+   detail:`옵션 변경으로는 같은 옵션이 한 아이템에 최대 ${BALANCE.item.maxSameOption}개까지 나올 수 있고, 마을 상자는 일반 4개·고유 아이템 상자·세트 창고로 이뤄져 있습니다 (직업별 상자 없음)`},
   {name:"보스 특수능력 (층이 오를수록 종류 증가·주기 단축)",
    ok:bossAbilitiesFor(0).length>=2&&
       bossAbilitiesFor(9).length>bossAbilitiesFor(0).length&&
@@ -4825,6 +4966,24 @@ function addShield(amount){
  amount=Math.max(0,fin(amount));
  if(amount>0)P.shieldPool=clamp(fin(P.shieldPool)+amount,0,shieldCap());
 }
+/* 생명력 흡수 제한: 최대 생명력의 일정 비율/초까지만 흡수 회복된다.
+   토큰 버킷 방식이라 한 번에 몰아쳐도 상한(최대 생명력×비율)까지만 차고,
+   그 뒤로는 초당 상한만큼씩만 다시 찬다. 초과 흡수는 사라지며
+   초과 회복 보호막 전환도 제한을 통과한 양에만 적용된다. */
+function leechHeal(rawAmount){
+ const amount=Math.max(0,fin(rawAmount));
+ if(!amount||!P.stats||!(P.stats.maxHp>0))return 0;
+ const capPerSec=P.stats.maxHp*BALANCE.combat.leechMaxHpPctPerSec;
+ const now=fin(G.time);
+ if(!Number.isFinite(G._leechBucket)){G._leechBucket=capPerSec;G._leechAt=now}
+ const elapsed=Math.max(0,now-fin(G._leechAt,now));
+ G._leechBucket=Math.min(capPerSec,fin(G._leechBucket)+capPerSec*elapsed);
+ G._leechAt=now;
+ const allowed=Math.min(amount,G._leechBucket);
+ G._leechBucket-=allowed;
+ if(allowed>0)healWithOverheal(allowed);
+ return allowed;
+}
 function healWithOverheal(amount){
  amount=Math.max(0,fin(amount));
  if(!amount||!P.stats)return;
@@ -5232,7 +5391,7 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
  const kb=BALANCE.combat.knockback*(1+fin(P.stats.knockbackPct))/(m.kind==="boss"?8:m.kind==="unique"?3.5:m.kind==="rare"?2.2:1);
  if(!isWall(m.x+Math.cos(angle)*kb*.12,m.y+Math.sin(angle)*kb*.12)){
    m.vx+=Math.cos(angle)*kb;m.vy+=Math.sin(angle)*kb}
- if(P.stats.leech)healWithOverheal(amount*fin(P.stats.leech));
+ if(P.stats.leech)leechHeal(amount*fin(P.stats.leech)); // 최대 생명력 기준 초당 상한 적용
  if(P.stats.manaLeech&&!P.stats.noMana)
    P.mp=clamp(P.mp+amount*fin(P.stats.manaLeech),0,P.stats.maxMp);
  if(crit&&P.stats.critRefund)refundCooldown(P.stats.critRefund);
@@ -7094,7 +7253,7 @@ function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
  ctx.font=`${Math.max(10,11*z)}px sans-serif`;ctx.fillStyle="rgba(255,233,168,.92)";
  ctx.fillText(P.firstJob?"눌러서 전직·화폐 구매":"눌러서 1차 전직",x,y+18*z);
 }
-function drawTownChest(s){ // 마을 상자: 직업별 6 + 일반 4 + 고유 수집 + 세트 창고
+function drawTownChest(s){ // 마을 상자: 일반 4 + 고유 아이템 상자 + 세트 창고
  const z=zoom,x=s.x,y=s.y;
  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+3*z,22*z,7*z,0,0,6.29);ctx.fill();
  ctx.fillStyle="#6d4a2e";ctx.fillRect(x-20*z,y-24*z,40*z,24*z); // 몸통
@@ -7985,7 +8144,7 @@ function buildGameDb(){
    const weighted=dbWeightedSlots(d.stat);
    push({id:"affix:"+d.stat,cat:"affix",name:label,sub:`일반 옵션 · ${d.stat}`,
     desc:abilityDescText(d.stat),tags:d.tags,slots:UNIQUE_SLOTS.slice(),
-    meta:[`등장: 모든 부위 일반(옵션 ${BALANCE.item.optionCount.normal[0]}~${BALANCE.item.optionCount.normal[1]}개)·레어(${BALANCE.item.optionCount.rare[0]}~${BALANCE.item.optionCount.rare[1]}개) 장비, 한 아이템에 같은 옵션 중복 없음`,
+    meta:[`등장: 모든 부위 일반(옵션 ${BALANCE.item.optionCount.normal[0]}~${BALANCE.item.optionCount.normal[1]}개)·레어(${BALANCE.item.optionCount.rare[0]}~${BALANCE.item.optionCount.rare[1]}개) 장비, 드랍 시에는 같은 옵션 중복 없음 · 옵션 변경으로는 같은 옵션이 최대 ${BALANCE.item.maxSameOption}개까지 나올 수 있음`,
      `수치 범위 (일반 기준): ${tierRanges}`,
      `레어 장비는 범위가 ×${BALANCE.item.rarityValueMult.rare}로 넓어집니다`,
      weighted.length?`자주 붙는 부위: ${weighted.join(" · ")} (그 외 부위 가중치 ×1)`
@@ -8036,6 +8195,8 @@ function buildGameDb(){
      meta.push(`공통 패시브만으로는 ${formatStatValue(stat,BALANCE.passive.caps[stat])}까지 (상한)`);
    if(BALANCE.caps[stat]!==undefined)
      meta.push(`최종 사용 상한: ${formatStatValue(stat,BALANCE.caps[stat])}`);
+   if(stat==="leech")
+     meta.push(`흡수 제한: 최대 생명력의 ${Math.round(BALANCE.combat.leechMaxHpPctPerSec*100)}%/초까지만 회복 (초과분 소멸)`);
    if(P.stats&&Number.isFinite(P.stats[stat]))
      meta.push(`현재 내 수치: ${kind==="flag"?(P.stats[stat]>0?"부여됨":"없음"):formatStatValue(stat,P.stats[stat])}`);
    push({id:"stat:"+stat,cat:"stat",name:label,sub:`스탯 · ${stat}`,
@@ -8901,8 +9062,8 @@ function renderPanel(){
      scheduleAutoSave();renderPanel();updateHUD(true)});
  }
  else if(G.panelTab==="chest"){
-   // 마을 상자: 직업별 6 + 일반 4(각 5x10) + 고유 아이템 수집 상자 + 세트 아이템 창고.
-   // 화살표/드롭다운으로 상자를 고른다.
+   // 마을 상자: 일반 4(각 5x10) + 고유 아이템 상자 + 세트 아이템 창고.
+   // 화살표/드롭다운으로 상자를 고른다. 고유 아이템은 고유 상자 위치에 들어간다.
    ensureStorage();
    G.storageIdx=clamp(Math.floor(fin(G.storageIdx)),0,P.storage.length-1);
    const box=P.storage[G.storageIdx],cap=storageCap(box);
@@ -8915,17 +9076,38 @@ function renderPanel(){
        <span class="cellMeta">${it.slot} · 티어 ${it.itemTier||1}${tierUp?` · ↑${tierUp}`:""}</span></button>`;
    };
    let gridHTML="",headNote="",countText=`${box.items.length}/${cap}`;
+   // 고유 상자 분류 선택 (전체·무기·방어구·장신구·세트·수집 상태·부위별)
+   const UNIQUE_CATS=[["all","전체"],["weapon","무기 (검·방패·활·지팡이·너클)"],
+     ["armor","방어구 (투구·갑옷·장갑·신발)"],["accessory","장신구 (목걸이·반지)"],
+     ["set","세트 소속"],["noset","세트 없음"],
+     ["collected","수집 완료"],["uncollected","미수집"]]
+     .concat(UNIQUE_SLOTS.map(slot=>["slot:"+slot,slot+"만"]));
+   if(!UNIQUE_CATS.some(([k])=>k===G.uniqueChestCat))G.uniqueChestCat="all";
+   const uniqueCatMatch=(slot,name,owned)=>{
+     const cat=G.uniqueChestCat;
+     if(cat==="all")return true;
+     if(cat==="weapon")return WEAPON_SLOTS_ALL.includes(slot);
+     if(cat==="armor")return ["투구","갑옷","장갑","신발"].includes(slot);
+     if(cat==="accessory")return ["목걸이","반지"].includes(slot);
+     if(cat==="set")return !!uniqueSetId(slot,name);
+     if(cat==="noset")return !uniqueSetId(slot,name);
+     if(cat==="collected")return owned.has(slot+"|"+name);
+     if(cat==="uncollected")return !owned.has(slot+"|"+name);
+     if(cat.startsWith("slot:"))return slot===cat.slice(5);
+     return true;
+   };
    if(box.kind==="unique"){
-     // 고유 수집: 110종 전체를 부위별로 보여 주고, 모은 것은 밝게·못 모은 것은 흐리게 표시
+     // 고유 수집: 분류별로 골라 보고, 모은 것은 밝게·못 모은 것은 흐리게 표시
      const owned=new Map(box.items.map(it=>[it.slot+"|"+it.name,it]));
-     countText=`수집 ${owned.size}/110`;
-     headNote=`<b>고유 아이템 상자</b>입니다. 고유 아이템을 넣어 이름별로 수집합니다.
-      같은 이름은 한 번만 수집할 수 있고, 수집한 칸을 누르면 정보와 꺼내기 버튼이 보입니다.`;
-     gridHTML=UNIQUE_SLOTS.map(slot=>{
-       const got=UNIQUE_ITEMS[slot].filter(n=>owned.has(slot+"|"+n)).length;
-       return `<h3 class="collectHead">${slotIcon(slot)} ${slot} 고유 (${got}/10)</h3>`+
+     let shown=0,shownGot=0;
+     const groups=UNIQUE_SLOTS.map(slot=>{
+       const names=UNIQUE_ITEMS[slot].filter(n=>uniqueCatMatch(slot,n,owned));
+       if(!names.length)return "";
+       const got=names.filter(n=>owned.has(slot+"|"+n)).length;
+       shown+=names.length;shownGot+=got;
+       return `<h3 class="collectHead">${slotIcon(slot)} ${slot} 고유 (${got}/${names.length})</h3>`+
         `<div class="storageGrid" aria-label="${slot} 고유 아이템 수집 현황">`+
-        UNIQUE_ITEMS[slot].map(name=>{
+        names.map(name=>{
           const it=owned.get(slot+"|"+name);
           return it?cellHTML(it)
             :`<button class="storageCell lockedCell" disabled aria-label="미수집 ${name}">
@@ -8934,6 +9116,22 @@ function renderPanel(){
               <span class="cellMeta">미수집</span></button>`;
         }).join("")+"</div>";
      }).join("");
+     countText=`수집 ${owned.size}/110 · 표시 ${shownGot}/${shown}`;
+     headNote=`<b>고유 아이템 상자</b>입니다. 고유 아이템을 넣어 이름별로 수집합니다.
+      같은 이름은 한 번만 수집할 수 있고, 수집한 칸을 누르면 정보와 꺼내기 버튼이 보입니다.
+      아래 <b>분류</b>에서 무기·방어구·장신구·세트·부위별로 골라 볼 수 있습니다.`;
+     gridHTML=`<div class="uniqueCatRow"><label for="uniqueChestCat">분류</label>
+      <select id="uniqueChestCat" aria-label="고유 아이템 분류 선택">
+       ${UNIQUE_CATS.map(([k,label])=>{
+         let total=0,got=0;
+         for(const slot of UNIQUE_SLOTS)for(const n of UNIQUE_ITEMS[slot]){
+           const saveCat=G.uniqueChestCat;G.uniqueChestCat=k;
+           const m=uniqueCatMatch(slot,n,owned);G.uniqueChestCat=saveCat;
+           if(m){total++;if(owned.has(slot+"|"+n))got++}
+         }
+         return `<option value="${k}" ${k===G.uniqueChestCat?"selected":""}>${label} · 수집 ${got}/${total}</option>`;
+       }).join("")}
+      </select></div>`+(groups||'<p class="small">이 분류에 해당하는 고유 아이템이 없습니다.</p>');
    }else if(box.kind==="set"){
      // 세트 창고: 세트마다 한 줄, 슬롯 ㅁㅁㅁㅁㅁ 형태로 보관 현황을 쭉 보여 준다
      headNote=`<b>세트 아이템 창고</b>입니다. 세트 아이템만 넣을 수 있고, 세트마다 한 줄로
@@ -8957,8 +9155,9 @@ function renderPanel(){
         <div class="setSlots">${cells}</div></div>`;
      }).join("")+"</div>";
    }else{
-     headNote=`직업별 상자 6개와 일반 상자 4개는 각 <b>5×10칸</b>이고,
+     headNote=`일반 상자 4개는 각 <b>5×10칸</b>이고,
       뒤쪽에 <b>고유 아이템 상자</b>(수집)와 <b>세트 아이템 창고</b>가 있습니다.
+      <b>고유 아이템을 일반 상자에 넣으면 고유 아이템 상자로 들어갑니다.</b>
       화살표나 드롭다운으로 상자를 고르십시오. 착용 중 장비는 넣을 수 없습니다.`;
      const cells=[];
      for(let i=0;i<STORAGE_CAP;i++){
@@ -8969,14 +9168,24 @@ function renderPanel(){
      gridHTML=`<div class="storageGrid" aria-label="${box.name} 5x10 격자">${cells.join("")}</div>`;
    }
    const storedSel=box.items.find(it=>it.id===G.storageSelId)||null;
-   const canDeposit=it=>box.kind==="unique"?it.rarity==="unique"
-     :box.kind==="set"?!!it.setId:true;
+   const uniqueBox=P.storage.find(b=>b.kind==="unique");
+   const canDeposit=it=>{
+     if(box.kind==="unique"){
+       if(it.rarity!=="unique")return false;
+       const owned=new Map((uniqueBox?uniqueBox.items:[]).map(x=>[x.slot+"|"+x.name,x]));
+       return uniqueCatMatch(it.slot,it.name,owned);
+     }
+     if(box.kind==="set")return !!it.setId;
+     return true;
+   };
    const bagList=sortEquipment(P.bag.filter(canDeposit));
    const bagRows=bagList.map(it=>
      `<div class="bagStoreRow"><span><b class="r-${it.rarity}">${it.name}</b>
       <span class="small">[${it.slot} · ${rarityLabel(it.rarity)} · 티어 ${it.itemTier||1}${it.tierUpUses?` · 티어 상승 ${it.tierUpUses}회`:""}]</span><br>
       <span class="small">${it.options.map(o=>optionLabel(o)).join(" · ")}</span></span>
-      <button data-deposit="${it.id}" ${box.items.length>=cap?"disabled":""}>넣기</button></div>`).join("");
+      <button data-deposit="${it.id}" ${(box.kind==="general"&&it.rarity==="unique"
+        ?(uniqueBox&&uniqueBox.items.length>=storageCap(uniqueBox))
+        :box.items.length>=cap)?"disabled":""}>넣기</button></div>`).join("");
    body.innerHTML=`
     <p>${headNote}</p>
     <div class="storageHead">
@@ -9002,8 +9211,9 @@ function renderPanel(){
       <div class="acts"><button data-withdraw="${storedSel.id}">가방으로 꺼내기</button></div></div>`
      :`<p class="small">상자 칸을 누르면 아이템 정보와 꺼내기 버튼이 보입니다.</p>`}
     <div class="card" style="margin-top:12px"><h3>가방에서 ${box.name}에 넣기 (${bagList.length}개)</h3>
-     ${box.kind==="unique"?'<p class="small">고유 아이템만 넣을 수 있습니다.</p>'
-       :box.kind==="set"?'<p class="small">세트 아이템만 넣을 수 있습니다.</p>':""}
+     ${box.kind==="unique"?'<p class="small">선택한 분류에 맞는 고유 아이템만 보입니다. 분류를 전체로 바꾸면 전부 볼 수 있습니다.</p>'
+       :box.kind==="set"?'<p class="small">세트 아이템만 넣을 수 있습니다.</p>'
+       :'<p class="small">고유 아이템을 넣으면 고유 아이템 상자로 이동합니다.</p>'}
      ${bagRows||'<p class="small">넣을 수 있는 아이템이 가방에 없습니다.</p>'}
     </div>`;
    const moveBox=d=>{
@@ -9013,6 +9223,9 @@ function renderPanel(){
    $("storageNext").onclick=()=>moveBox(1);
    $("storageSelect").onchange=e=>{
      G.storageIdx=+e.target.value;G.storageSelId=null;G.storageMsg="";renderPanel()};
+   const catSel=$("uniqueChestCat");
+   if(catSel)catSel.onchange=e=>{
+     G.uniqueChestCat=e.target.value;G.storageSelId=null;G.storageMsg="";renderPanel()};
    body.querySelectorAll("[data-storage-cell]").forEach(b=>b.onclick=()=>{
      G.storageSelId=+b.dataset.storageCell;G.storageMsg="";renderPanel()});
    body.querySelectorAll("[data-storage-opt]").forEach(b=>b.onclick=()=>{
@@ -9023,19 +9236,24 @@ function renderPanel(){
      const idx=P.bag.findIndex(it=>it.id==b.dataset.deposit);
      if(idx<0)return;
      const it=P.bag[idx];
-     if(box.items.length>=cap){G.storageMsg="상자가 가득 찼습니다.";renderPanel();return}
-     if(box.kind==="unique"&&it.rarity!=="unique"){
+     // 고유 아이템은 고유 상자 위치에 들어간다 (일반 상자에서 넣어도 이동)
+     const routed=box.kind==="general"&&it.rarity==="unique"&&uniqueBox;
+     const target=routed?uniqueBox:box;
+     const targetCap=storageCap(target);
+     if(target.items.length>=targetCap){G.storageMsg="상자가 가득 찼습니다.";renderPanel();return}
+     if(target.kind==="unique"&&it.rarity!=="unique"){
        G.storageMsg="고유 아이템 상자에는 고유 아이템만 넣을 수 있습니다.";renderPanel();return}
-     if(box.kind==="unique"&&box.items.some(x=>x.slot===it.slot&&x.name===it.name)){
+     if(target.kind==="unique"&&target.items.some(x=>x.slot===it.slot&&x.name===it.name)){
        G.storageMsg=`${it.name}은(는) 이미 수집했습니다. 같은 이름은 한 번만 수집할 수 있습니다.`;
        renderPanel();return}
-     if(box.kind==="set"&&!it.setId){
+     if(target.kind==="set"&&!it.setId){
        G.storageMsg="세트 아이템 창고에는 세트 아이템만 넣을 수 있습니다.";renderPanel();return}
      P.bag.splice(idx,1);
-     box.items.push(it);G.storageSelId=it.id;
-     G.storageMsg=box.kind==="unique"
-       ?`${it.name} 수집 완료! (${new Set(box.items.map(x=>x.slot+"|"+x.name)).size}/110)`
-       :`${it.name}을(를) ${box.name}에 넣었습니다. (${box.items.length}/${cap})`;
+     target.items.push(it);G.storageSelId=it.id;
+     if(routed)G.storageIdx=P.storage.indexOf(uniqueBox); // 들어간 위치를 바로 보여 준다
+     G.storageMsg=target.kind==="unique"
+       ?`${it.name} 수집 완료! 고유 아이템 상자에 들어갔습니다. (${new Set(target.items.map(x=>x.slot+"|"+x.name)).size}/110)`
+       :`${it.name}을(를) ${target.name}에 넣었습니다. (${target.items.length}/${targetCap})`;
      scheduleAutoSave();renderPanel();updateHUD(true)});
    body.querySelectorAll("[data-withdraw]").forEach(b=>b.onclick=()=>{
      const idx=box.items.findIndex(it=>it.id==b.dataset.withdraw);
@@ -9664,7 +9882,7 @@ function renderPanel(){
      사용 스킬은 전체 합쳐 최대 3개까지만 꺼낼 수 있고, 스킬 탭에서 무기별 스킬창을 드롭다운으로 볼 수 있습니다.
      숙련도 1/5/10/15/20/30에서 스킬이 열리고 31~50에서는 스킬마다 A 집중/B 확산 변형을 고릅니다.
      같은 무기로 10개 지역 보스를 모두 처치하면 후반 직업을 얻습니다. 정보 탭의 직업 화면에서 확인하십시오.</p></div>
-    <div class="card"><h3>마을 상자·전직관·아이템 티어</h3><p>마을 상자는 직업별 상자 6개와 일반 상자 4개(각 5×10칸), 고유 아이템 110종을 이름별로 모으는 고유 아이템 상자, 세트마다 한 줄 슬롯으로 보여 주는 세트 아이템 창고로 이뤄져 있습니다.
+    <div class="card"><h3>마을 상자·전직관·아이템 티어</h3><p>마을 상자는 일반 상자 4개(각 5×10칸), 고유 아이템 110종을 이름별로 모으는 고유 아이템 상자, 세트마다 한 줄 슬롯으로 보여 주는 세트 아이템 창고로 이뤄져 있습니다. 고유 아이템은 일반 상자에 넣어도 고유 상자로 들어가며, 고유 상자에서는 분류별로 골라 볼 수 있습니다. 생명력 흡수는 최대 생명력의 10%/초까지만 회복되고, 옵션 변경으로는 같은 옵션이 한 아이템에 최대 2개까지 나올 수 있습니다.
      상자를 누르면 화살표나 드롭다운으로 상자를 고를 수 있습니다. 전직관에게서는 제작 화폐를 골드로 살 수 있습니다.
      아이템 티어는 지역 구간에 따라 1~5로 나뉘고, 능력별 최소~최대 범위가 티어마다 다릅니다.
      능력 범위 설정 화폐는 수치 옵션 전부를 각자 티어 안에서 다시 굴리고, 옵션 삭제 화폐는 랜덤 1개를 지우며,
@@ -10352,7 +10570,7 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  enterTown,generateTownMap,enterVillage,generateVillage,travelWaypoint,
  startReturnChannel,stageIdx,floorNo,recLevel,recLevelRange,regionTier,
  xpPenaltyMult,damageTakenMult,xpFloorMul,uniqueTier,uniqueTierWeight,
- dropFloorMul,optionQualityMul,topUniqueWeightMul,isTopUniqueWeapon,damageMonster,gainXp,
+ dropFloorMul,optionQualityMul,topUniqueWeightMul,isTopUniqueWeapon,damageMonster,leechHeal,gainXp,
  resetDummySession,recordDummyHit,dummyMetrics,setDummyResist,resetDummyWithCooldowns,
  formatChargePips,spawnLevelUpVfx,passiveConnected,isNewPassiveNode,hurtPlayer,addText,aggregateDamageText,update,render,
  checkPortals,killMonster,aliveCount,
