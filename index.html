@@ -1399,6 +1399,30 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  #potionBtn{bottom:calc(144px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #mpPotionBtn{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* v29: 장비 첫 화면(착용 현황·합산 스테이터스) + 아이템 우상단 버튼 */
+.itemHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.itemHeadMain{min-width:0;flex:1 1 180px}
+.itemTopActs{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end;margin-left:auto;flex:0 0 auto}
+.itemTopActs button{white-space:nowrap;padding:6px 8px;font-size:12px;min-height:36px}
+.itemHead .itemMeta{display:block;word-break:keep-all}
+.equipOverview{padding:2px}
+.equipOvHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.equipOvHead h3{margin:4px 0}
+.equipOvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.equipOvCard{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;
+ padding:9px 10px;border-radius:10px;min-height:74px;width:100%}
+.equipOvCard .ovSlot{font-size:12px;opacity:.8}
+.equipOvCard .ovOpts{font-size:12px;line-height:1.45;opacity:.92;word-break:keep-all}
+.equipOvCard.empty{opacity:.65}
+.statGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px}
+.statRow{display:flex;justify-content:space-between;gap:10px;padding:4px 2px;
+ border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.statRow b{text-align:right;white-space:nowrap}
+@media (max-width:560px){
+ .equipOvGrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+ .statGrid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -1486,13 +1510,13 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v28"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v29"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
       remainAlert:10,obstacleRate:.055,revealRadius:10,bossRespawnSec:600,
       bossWarnRadius:20,bossWarnSec:3}, // 보스 경고: 이 거리 안으로 처음 들어오면 배너+효과음
- player:{hp:230,mp:120,speed:5.4,damage:27,crit:.08,critDamage:1.7,regenHp:.8,regenMp:4.5,
+ player:{hp:230,mp:120,speed:5.4,damage:27,crit:.08,critDamage:1.7,regenHp:.8,regenMp:4.5,potionMax:5, // 물약은 종류마다 최대 5개까지만 소지 (구매·획득·불러오기 공통)
          startLevel:1,startMastery:1,maxLevel:100,masteryMax:50,deathXpLoss:.10},
  skill:{ // 종류별 수치. 스킬 이름/태그는 DATA 섹터, 수치는 여기.
   proj:{cd:.6,mana:6,mult:1.0,range:11,speed:15,count:2},
@@ -1509,7 +1533,8 @@ const BALANCE={
    {cd:3.0,mana:12,mult:.85,range:11,speed:16,count:3,spread:.14,retreat:4.6}, // 후퇴 사격: 뒤로 물러나며 발사 (착지 피해 없음)
    {cd:6.0,mana:24,mult:.8,range:12,radius:5.2,waves:3,waveGap:.45}, // 화살 비: 목표 지점에 3차례
    {cd:4.0,mana:18,mult:2.1,range:14,speed:19,count:1,spread:.07}, // 관통 사격: 굵은 화살 1발 관통
-   {cd:10,mana:40,mult:.42,range:13,speed:13.5,count:10,spread:.16}], // 만천화우: 유도 화살 10발
+   {cd:10,mana:40,mult:.42,range:13,speed:13.5,count:10,spread:.16}, // 만천화우: 유도 화살 10발
+   {cd:8,mana:30,mult:1.5,range:12,radius:3.8}], // 결계 화살: 무기 고유 스킬 (숙련도 30)
   ult:{cd:10,mana:40,mult:3.6,radius:6.4,range:13,count:8,speed:15}},
  combat:{hitstop:.035,shake:5,knockback:2.4,autoAimRange:14,cloneDamagePenalty:.07,
          leechMaxHpPctPerSec:.10, // 생명력 흡수 상한: 최대 생명력의 10%/초까지만 회복 (초과분 소멸)
@@ -1563,7 +1588,7 @@ const BALANCE={
  // 같은 경로로 7지역쯤 스킬 6개를 다 배우고, 변형(31+)은 10지역·무한 탑에서 올린다.
  growth:{xpBase:400,xpRate:1.08,xpScalePerRegion:1.5,towerXpScale:1.22,goldScalePerRegion:1.20,
   passivePerLevel:1},
- mastery:{unlock:[1,5,10,15,20,30],variantUnlock:31,variantTierEvery:4,variantMaxTier:5,
+ mastery:{unlock:[1,5,10,15,20,30,30],variantUnlock:31,variantTierEvery:4,variantMaxTier:5,
   xpPerKill:.011,units:{normal:1,rare:3,unique:6,boss:16},
   regionClearBonus:2.0,dualGainMul:.7}, // 지역 첫 보스 처치 보너스 포함, 10지역 클리어 시 30.4 (model 검증)
  job:{maxLevel:20,startPoints:2,xpBase:60,xpRate:1.28,pointPerLevel:1,
@@ -1588,7 +1613,7 @@ const BALANCE={
   caps:{areaPct:.32,projectiles:1,crit:.28,armorPct:.32,speedPct:.32,cooldownPct:.22,
         damagePct:.95,projPct:.95,meleePct:.7,attackPct:.65,spellPct:.65,
         moveSpeedPct:.35,attackSpeedPct:.35,manaLeech:.2}},
- item:{maxOptions:5,maxSameOption:2, // 옵션 변경으로는 같은 옵션이 한 아이템에 최대 2개까지
+ item:{maxOptions:5,maxSameOption:3, // 능력 추가·옵션 변경·이식으로 같은 옵션이 한 아이템에 최대 3개까지 (무기·방패 포함)
   rarityValueMult:{normal:1,rare:1.35},
   // 아이템 티어 1~5: 지역 2개마다 한 티어. 옵션 최소~최대 범위가 티어마다 달라진다.
   // tierMult=일반/레어 옵션 범위 배율, uniqueTierMult=고유 특수능력 범위 배율(완만하게)
@@ -1604,18 +1629,38 @@ const BALANCE={
   ranges:{damagePct:[.05,.14],hp:[20,85],mp:[12,50],crit:[.015,.07],critDamagePct:[.1,.32],
    areaPct:[.03,.12],speedPct:[.03,.11],armorPct:[.03,.09],leech:[.01,.045],
    projPct:[.05,.16],cooldownPct:[.03,.14],mpRegenPct:[.08,.28],
-   chain:[1,3],manaPct:[.06,.14],cloneCdPct:[.04,.12],
+   chain:[1,3],manaPct:[-.12,-.04],cloneCdPct:[.04,.12],
    attackPct:[.05,.14],spellPct:[.05,.14],meleePct:[.05,.15],
-   moveSpeedPct:[.03,.12],attackSpeedPct:[.03,.12],manaLeech:[.01,.05]},
+   moveSpeedPct:[.03,.12],attackSpeedPct:[.03,.12],manaLeech:[.01,.05],
+   // v29: 드랍률·고정 피해·방어력 (전부 수치 범위 표기)
+   dropPct:[.03,.12],physDmg:[5,14],spellDmg:[5,14],elemDmg:[4,12],
+   armorFlat:[8,24],fire:[4,12],ice:[4,12],lightning:[4,12],
+   // 능력 추가 전용 풀(EXTRA_ABILITY_POOL) 수치 범위 — 빠진 옵션 없이 전부
+   movePct:[.05,.16],areaDmgPct:[.05,.16],eliteDmgPct:[.06,.18],
+   bossDmgPct:[.06,.18],executePct:[.08,.22],lowHpDmgPct:[.08,.22],
+   statusDmgPct:[.06,.18],elementChancePct:[.05,.15],knockbackPct:[.1,.35],
+   pickupPct:[.15,.5],thornsPct:[.1,.35],killHeal:[4,14],killMp:[3,10],
+   killCdRefund:[.05,.18],regenHp:[.4,1.6],regenMp:[.4,1.6],shield:[15,55],
+   dmgMult:[.02,.07],critNova:[.25,.6],killNova:[.25,.6],hitBolt:[.15,.4],
+   frostNova:[.2,.5],meleeNova:[.25,.6],projShard:[.18,.45],
+   castShield:[6,20],hitShield:[6,20],overhealShield:[.1,.3],
+   manaShield:[.12,.35],fullMpDmg:[.05,.15],lowHpShield:[30,90],
+   moveTrail:[.15,.4],statusSpread:[.06,.2],levelDmg:[.001,.004],
+   critRefund:[.03,.1]},
   // 부위별 옵션 가중치 (기본 1): 신발=이동 속도, 장갑=공격 속도,
   // 방어구(투구·갑옷·장갑·신발)=방어력·생명력, 반지·목걸이=흡수·쿨타임 등 특수능력 쪽
   slotWeights:{
-   "신발":{moveSpeedPct:7,speedPct:3,armorPct:3,hp:3},
-   "장갑":{attackSpeedPct:7,crit:3,armorPct:3,hp:3},
-   "투구":{armorPct:5,hp:5,mp:2},
-   "갑옷":{armorPct:6,hp:6},
-   "반지":{leech:6,manaLeech:6,cooldownPct:6,crit:3,mpRegenPct:3},
-   "목걸이":{leech:5,manaLeech:5,cooldownPct:5,mpRegenPct:4,critDamagePct:3}},
+   "검":{physDmg:6,elemDmg:3,attackPct:3,crit:2},
+   "방패":{armorFlat:9,armorPct:5,hp:3,physDmg:3},
+   "활":{physDmg:6,projPct:4,elemDmg:3,crit:2},
+   "지팡이":{spellDmg:7,elemDmg:4,spellPct:3,mp:2},
+   "너클":{physDmg:6,meleePct:4,attackSpeedPct:3},
+   "신발":{moveSpeedPct:7,speedPct:3,armorPct:3,hp:3,dropPct:2},
+   "장갑":{attackSpeedPct:7,leech:7,crit:3,armorPct:3,hp:3,dropPct:2},
+   "투구":{armorPct:5,hp:5,mp:2,armorFlat:3,dropPct:2},
+   "갑옷":{armorPct:6,hp:6,armorFlat:4,dropPct:2},
+   "반지":{leech:7,manaLeech:6,cooldownPct:6,crit:3,mpRegenPct:3,dropPct:2},
+   "목걸이":{manaLeech:5,cooldownPct:5,mpRegenPct:4,critDamagePct:3,dropPct:2}},
   // 레어 반지·목걸이는 이 확률로 옵션 1칸이 특수능력(속성·회오리 등)으로 바뀐다
   jewelrySpecialChance:.4},
  unique:{setNeed:{clone:4,replicate:4,projectile:3,time:3,element:3,immortal:4}}, // 오버밸런스 핵심 능력은 세트 완성 시 개방
@@ -1632,15 +1677,22 @@ const BALANCE={
   baseCount:2,countPerTier:.5,maxCount:8, // 보유 능력 수 = 2 + 단계/2 (최대 8)
   baseCd:4.6,cdPerTier:.18,minCd:1.7,firstDelay:2.2,aggroRange:19,
   missileMul:.55,homingMul:.7,slamMul:1.9,chargeMul:1.5,meteorMul:1.25,
-  novaMul:1.1,poolMul:.4,beamMul:.55,barrageMul:.5,spiralMul:.45},
+  novaMul:1.1,poolMul:.4,beamMul:.55,barrageMul:.5,spiralMul:.45,
+  chargeWindup:.45,chargeSpeed:21,chargeTurn:3.4,chargeSec:.85, // 몸통박치기: 예고선이 캐릭터를 빠르게 좇고 돌진 중에도 방향을 꺾어 추격
+  manaDrainPct:.35,curseSec:5,curseAtkMul:1.45,curseMoveMul:.55,
+  cloneHpPct:.28,cloneDmgPct:.6,cloneMax:2,enrageSec:6,enrageSpeedMul:1.35,enrageDmgMul:1.18},
+ shieldWall:{life:7,tickSec:.6,tickMult:.18,explodeArmorMul:2.2,
+  explodeDamageMul:.85,radius:2.3,triggerRadius:2.8, // 방패벽 폭발은 방어력으로 스케일링
+  defenseAttackMul:.5}, // 방패 스킬 피해에 방어력의 50%를 공격력으로 더한다
  perf:{fixedStep:1/60,maxFrame:.1,maxSteps:5,spatialCell:4,maxChainDepth:3,fpsCap:60,dprCap:2,
        pixelShort:400, // 도트 렌더: 화면 짧은 변의 내부 픽셀 수 (낮을수록 가볍고 굵은 도트)
        maxSkillRepeats:48,maxQueue:260,maxProjectiles:420,maxParticles:420,maxTexts:90,
        maxEffects:300,maxGhosts:220,maxClones:24,maxDrops:240, // 동시 바닥 드롭 상한 (풀+정리 규칙으로 강제)
        dropPoolMax:320,maxQueueExecPerStep:16,
        hudIntervalMs:90,minimapIntervalMs:120,skillBtnIntervalMs:50},
- audio:{maxVoices:6,masterVolume:.5,musicVolume:.16,sfxThrottleMs:45},
- graphics:{paletteSize:8,trailPoints:7,damageSumWindow:.55}
+ audio:{maxVoices:6,masterVolume:.5,musicVolume:.5,sfxVolume:.5,sfxThrottleMs:45}, // 배경음·전투음 따로 조절 (0~1)
+ graphics:{paletteSize:8,trailPoints:7,damageSumWindow:.55},
+ shake:{max:4.5,scale:.55,decay:.82,repeatWindowMs:140,repeatFactor:.35} // 반복 발동해도 누적·증폭되지 않게 상한+감쇠
 };
 const BALANCE_DEFAULT=JSON.parse(JSON.stringify(BALANCE)); // 개발자 모드 초기화용
 
@@ -1648,42 +1700,43 @@ const BALANCE_DEFAULT=JSON.parse(JSON.stringify(BALANCE)); // 개발자 모드 �
    SECTOR 1: DATA — 스킬/지역/몬스터/패시브/고유 아이템 목록.
    목록 수정은 여기만 고친다. (명세서의 data/*.json 역할)
    ================================================================ */
-const SKILL_TYPES=["proj","aoe","move","big","special","ult"];
-const SKILL_ICONS=["➶","◎","»","✹","◆","☄"];
+const SKILL_TYPES=["proj","aoe","move","big","special","ult","big"]; // 7번째 = 무기 고유 스킬
+const SKILL_ICONS=["➶","◎","»","✹","◆","☄","✦"];
 /* 스킬 수치 조회: 활은 전용 표(BALANCE.skill.bow)를, 나머지는 종류별 공용 수치를 쓴다. */
 function skillCfg(weapon,idx){
  return weapon==="bow"?BALANCE.skill.bow[idx]:BALANCE.skill[SKILL_TYPES[idx]];
 }
 const WEAPONS={
- sword:{name:"검",desc:"검격과 회전, 순간이동 베기. 초승달 검기와 X자 베기가 특징입니다.",
-  skills:["검격","회전 베기","돌진 베기","검기 폭발","강타","순간이동 베기"],
-  tags:[["공격","투사체","원거리","검"],["공격","범위","근접","검"],["공격","이동","근접","검"],["공격","범위","검"],["공격","근접","검"],["공격","이동","범위","근접","검"]]},
- shield:{name:"방패",desc:"던지고 밀고 내리찍는 공격형 방패. 여진과 궁합이 좋습니다.",
-  skills:["방패 던지기","방패 충격파","방패 돌진","방패 회전","방패 치기","방패 낙하"],
-  tags:[["공격","투사체","원거리","방패"],["공격","범위","근접","방패"],["공격","이동","근접","방패"],["공격","범위","근접","방패"],["공격","근접","방패"],["공격","이동","범위","여진","방패"]]},
- bow:{name:"활",desc:"속사·산탄·관통·유도 화살만 쏘는 순수 원거리 무기입니다. 근접 스킬이 없습니다.",
-  skills:["속사","산탄 사격","후퇴 사격","화살 비","관통 사격","만천화우"],
-  tags:[["공격","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","이동","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","투사체","관통","원거리","활"],["공격","투사체","범위","유도","원거리","활"]]},
- staff:{name:"지팡이",desc:"마력탄, 회오리, 메테오. 불과 얼음과 번개를 섞는 중심입니다.",
-  skills:["마력탄","마력 폭발","얼음 스킬","마력 회오리","연쇄 마력","메테오"],
-  tags:[["주문","투사체","지팡이"],["주문","범위","지팡이"],["주문","이동","냉기","지팡이"],["주문","범위","회오리","지팡이"],["주문","연쇄","번개","지팡이"],["주문","범위","화염","지팡이"]]},
- fist:{name:"맨손",desc:"너클을 끼는 맨손 파이터. 기공파와 순간이동 난타로 붙어서 부숩니다.",
-  skills:["기공파","회전 킥","순간이동 펀치","지진 펀치","어퍼컷","연속 순간이동 난타"],
-  tags:[["공격","투사체","원거리","주먹"],["공격","범위","근접","주먹"],["공격","이동","근접","주먹"],["공격","범위","여진","근접","주먹"],["공격","근접","주먹"],["공격","이동","범위","근접","주먹"]]}
+ sword:{name:"검",desc:"검격과 회전, 순간이동 베기. 초승달 검기와 X자 베기가 특징입니다. 고유 스킬은 검진 전개입니다.",
+  skills:["검격","회전 베기","돌진 베기","검기 폭발","강타","순간이동 베기","검진 전개"],
+  tags:[["공격","투사체","원거리","검"],["공격","범위","근접","검"],["공격","이동","근접","검"],["공격","범위","검"],["공격","근접","검"],["공격","이동","범위","근접","검"],["공격","범위","근접","검진","검"]]},
+ shield:{name:"방패",desc:"던지고 밀고 내리찍는 공격형 방패. 여진과 궁합이 좋습니다. 고유 스킬은 방패벽입니다. 방어력이 공격력으로 쓰입니다.",
+  skills:["방패 던지기","방패 충격파","방패 돌진","방패 회전","방패 치기","방패 낙하","방패벽"],
+  tags:[["공격","투사체","원거리","방패"],["공격","범위","근접","방패"],["공격","이동","근접","방패"],["공격","범위","근접","방패"],["공격","근접","방패"],["공격","이동","범위","여진","방패"],["공격","범위","여진","방패벽","방패"]]},
+ bow:{name:"활",desc:"속사·산탄·관통·유도 화살만 쏘는 순수 원거리 무기입니다. 근접 스킬이 없습니다. 고유 스킬은 결계 화살입니다.",
+  skills:["속사","산탄 사격","후퇴 사격","화살 비","관통 사격","만천화우","결계 화살"],
+  tags:[["공격","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","이동","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","투사체","관통","원거리","활"],["공격","투사체","범위","유도","원거리","활"],["공격","투사체","범위","원거리","결계","활"]]},
+ staff:{name:"지팡이",desc:"마력탄, 회오리, 메테오. 불과 얼음과 번개를 섞는 중심입니다. 고유 스킬은 삼원소 진입니다.",
+  skills:["마력탄","마력 폭발","얼음 스킬","마력 회오리","연쇄 마력","메테오","삼원소 진"],
+  tags:[["주문","투사체","지팡이"],["주문","범위","지팡이"],["주문","이동","냉기","지팡이"],["주문","범위","회오리","지팡이"],["주문","연쇄","번개","지팡이"],["주문","범위","화염","지팡이"],["주문","범위","화염","냉기","번개","삼원소","지팡이"]]},
+ fist:{name:"맨손",desc:"너클을 끼는 맨손 파이터. 기공파와 순간이동 난타로 붙어서 부숩니다. 고유 스킬은 잔상 연격진입니다.",
+  skills:["기공파","회전 킥","순간이동 펀치","지진 펀치","어퍼컷","연속 순간이동 난타","잔상 연격진"],
+  tags:[["공격","투사체","원거리","주먹"],["공격","범위","근접","주먹"],["공격","이동","근접","주먹"],["공격","범위","여진","근접","주먹"],["공격","근접","주먹"],["공격","이동","범위","근접","주먹"],["공격","범위","근접","여진","잔상","주먹"]]}
 };
 
 /* 스킬 설명 (스킬 탭 표시용). 수치는 BALANCE.skill에서 함께 보여 준다. */
 const SKILL_DESCS={
- sword:["초승달 검기를 날립니다.","주변을 회전하며 베어 범위 피해를 줍니다.","앞으로 돌진하며 베고 착지 지점을 칩니다.","목표 지점에 검기를 폭발시킵니다.","앞을 강하게 내리찍는 근접 강타입니다.","목표 지점으로 순간이동해 크게 베어 냅니다."],
- shield:["방패를 던져 투사체 피해를 줍니다.","주변에 충격파를 일으킵니다.","방패를 앞세워 돌진하고 착지 지점을 칩니다.","방패를 회전시켜 주변을 칩니다.","앞의 적을 방패로 강하게 치는 근접 공격입니다.","목표 지점에 방패와 함께 떨어져 여진을 일으킵니다."],
+ sword:["초승달 검기를 날립니다.","주변을 회전하며 베어 범위 피해를 줍니다.","앞으로 돌진하며 베고 착지 지점을 칩니다.","목표 지점에 검기를 폭발시킵니다.","앞을 강하게 내리찍는 근접 강타입니다.","목표 지점으로 순간이동해 크게 베어 냅니다.","고유 스킬. 앞쪽에 검 다섯 자루의 검진을 일렬로 세워 일정 시간 반복해서 베어 냅니다. 치명타 폭발·근접 충격파·회오리 생성 옵션과 시너지가 납니다."],
+ shield:["방패를 던져 투사체 피해를 줍니다.","주변에 충격파를 일으킵니다.","방패를 앞세워 돌진하고 착지 지점을 칩니다.","방패를 회전시켜 주변을 칩니다.","앞의 적을 방패로 강하게 치는 근접 공격입니다.","목표 지점에 방패와 함께 떨어져 여진을 일으킵니다.","고유 스킬. 목표 지점에 방패벽을 1자로 세웁니다. 벽은 일정 시간 작은 피해를 주고, 여진 피해나 다른 스킬이 벽에 닿으면 폭발합니다. 폭발 피해는 방어력으로 계산됩니다. 방패 고유 아이템의 번개 방패벽 옵션이 있으면 벽이 번개처럼 지그재그로 뻗어 나갑니다."],
  bow:["화살 3발을 시간차로 연속 발사합니다. 한 방향으로 곧게 날아갑니다. 투사체 추가만큼 발사 수가 늘어납니다.",
   "화살 7발을 넓은 부채꼴로 한꺼번에 쏩니다. 사거리는 짧습니다. 가까운 무리를 한 번에 덮습니다.",
   "뒤로 물러나며 화살 3발을 쏩니다. 착지 지점을 치지 않습니다. 거리 벌리기 전용입니다. 여진 효과는 추가 화살로 바뀝니다.",
   "목표 지점에 화살 비를 3차례 내립니다. 파도마다 범위 피해를 줍니다. 투사체 추가 2개마다 파도가 1회 늘어납니다.",
   "굵은 화살 1발을 곧게 쏩니다. 적을 뚫고 지나갑니다. 사거리가 가장 깁니다. 투사체 추가만큼 갈래가 늘어납니다.",
-  "유도 화살 10발을 부채꼴로 쏩니다. 화살마다 가까운 적을 따라갑니다. 투사체 추가만큼 화살이 늘어납니다."],
- staff:["마력탄을 날립니다.","주변에 마력을 폭발시킵니다.","냉기 기운으로 이동하며 주변을 얼립니다.","목표 지점에 마력 회오리를 일으킵니다.","연쇄 번개를 일으키는 마력탄을 쏩니다.","목표 지점에 메테오를 떨어뜨립니다."],
- fist:["기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","회전 킥으로 주변을 칩니다.","순간이동 펀치로 적에게 붙어 칩니다.","지면을 내리쳐 지진과 여진을 일으킵니다.","앞의 적을 올려치는 근접 강타입니다.","목표 지점으로 순간이동해 연속 난타를 퍼붓습니다."]
+  "유도 화살 10발을 부채꼴로 쏩니다. 화살마다 가까운 적을 따라갑니다. 투사체 추가만큼 화살이 늘어납니다.",
+  "고유 스킬. 목표 지점에 화살 결계를 세워 일정 시간 화살이 반복해서 떨어집니다. 투사체 추가·파편·회오리 생성 옵션과 시너지가 납니다."],
+ staff:["마력탄을 날립니다.","주변에 마력을 폭발시킵니다.","냉기 기운으로 이동하며 주변을 얼립니다.","목표 지점에 마력 회오리를 일으킵니다.","연쇄 번개를 일으키는 마력탄을 쏩니다.","목표 지점에 메테오를 떨어뜨립니다.","고유 스킬. 목표 지점에 삼원소 진을 세워 화염·냉기·번개 피해가 차례로 반복됩니다. 화염·얼음·번개 데미지 옵션과 상태이상 전염·회오리 생성 옵션과 시너지가 납니다."],
+ fist:["기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","회전 킥으로 주변을 칩니다.","순간이동 펀치로 적에게 붙어 칩니다.","지면을 내리쳐 지진과 여진을 일으킵니다.","앞의 적을 올려치는 근접 강타입니다.","목표 지점으로 순간이동해 연속 난타를 퍼붓습니다.","고유 스킬. 목표 지점에 잔상 연격진을 세워 잔상이 반복해서 때리고 여진을 일으킵니다. 이동 잔상·여진·근접 충격파 옵션과 시너지가 납니다."]
 };
 /* ---- 1차 직업 (마을 전직관 NPC) ----
    전직해야 그 직업의 무기만 장착·사용할 수 있다. 무기 드랍은 랜덤이라
@@ -1717,33 +1770,33 @@ function loadoutMatchesFirstJob(mode,primary){
 }
 
 /* ---- 무기·스킬 그래픽 정의 ----
-   무기마다 색·복장·무기 모양이 다르고, 스킬 30종마다 시전 이펙트(art)와
+   무기마다 색·복장·무기 모양이 다르고, 스킬 35종마다 시전 이펙트(art)와
    투사체 모양(shape)이 다르다. 렌더 섹터가 이 표만 읽어 그린다. */
 /* 샘플 기준 팔레트: 직업마다 한눈에 구분되는 진한 단색 + 금색 장식. 그라데이션·광택 없이 3단계 명암만 쓴다 */
 const WEAPON_ART={
  sword:{color:"#5ab0ff",dark:"#173a75",cloak:"#2456a6",trim:"#f2c94c",hair:"#2b3a67",accent:"#d63a2f",
-  icons:["⚔","⟳","➤","✦","⬇","✕"]},
+  icons:["⚔","⟳","➤","✦","⬇","✕","✦"]},
  shield:{color:"#f2c94c",dark:"#6b4a12",cloak:"#8a97a8",trim:"#f2c94c",hair:"#d63a2f",accent:"#a51f2d",
-  icons:["◉","◎","➤","⟳","⬢","⬇"]},
+  icons:["◉","◎","➤","⟳","⬢","⬇","▦"]},
  bow:{color:"#a5e85e",dark:"#1b4d24",cloak:"#2e7d32",trim:"#f2e39a",hair:"#2e7d32",accent:"#e86a3a",
-  icons:["➶","⋔","↩","☂","➤","☄"]},
+  icons:["➶","⋔","↩","☂","➤","☄","◎"]},
  staff:{color:"#c49aff",dark:"#45256e",cloak:"#6a3fa0",trim:"#f2c94c",hair:"#6a3fa0",accent:"#f2c94c",
-  icons:["●","✹","❄","⟳","⚡","☄"]},
+  icons:["●","✹","❄","⟳","⚡","☄","✦"]},
  fist:{color:"#ffb03a",dark:"#8a2a1a",cloak:"#e07a2e",trim:"#d63a2f",hair:"#22202a",accent:"#d63a2f",
-  icons:["◉","⟳","➤","⬇","⬆","✕"]}
+  icons:["◉","⟳","➤","⬇","⬆","✕","✕"]}
 };
 const SKILL_ART={
  sword:[{art:"slash",shape:"swordWave"},{art:"spinSlash"},{art:"dashSlash"},
-  {art:"swordBurst"},{art:"heavySlash"},{art:"blinkSlash"}],
+  {art:"swordBurst"},{art:"heavySlash"},{art:"blinkSlash"},{art:"swordBurst"}],
  shield:[{art:"shieldThrow",shape:"shieldDisc"},{art:"shockwave"},
-  {art:"shieldCharge"},{art:"orbitShield"},{art:"shieldBash",shape:"shieldDisc"},{art:"shieldFall"}],
+  {art:"shieldCharge"},{art:"orbitShield"},{art:"shieldBash",shape:"shieldDisc"},{art:"shieldFall"},{art:"shockwave"}],
  bow:[{art:"arrowShot",shape:"arrow"},{art:"arrowFan",shape:"arrow"},
   {art:"leapShot",shape:"arrow"},{art:"arrowRain"},
-  {art:"pierceShot",shape:"bigArrow"},{art:"homingArrow",shape:"arrow"}],
+  {art:"pierceShot",shape:"bigArrow"},{art:"homingArrow",shape:"arrow"},{art:"arrowRain"}],
  staff:[{art:"magicBolt",shape:"orb"},{art:"magicNova"},{art:"frostNova"},
-  {art:"vortexArt"},{art:"chainOrb",shape:"orb"},{art:"meteor"}],
+  {art:"vortexArt"},{art:"chainOrb",shape:"orb"},{art:"meteor"},{art:"vortexArt"}],
  fist:[{art:"kiWave",shape:"ki"},{art:"spinKick"},{art:"blinkPunch"},
-  {art:"quake"},{art:"uppercut"},{art:"barrage"}]
+  {art:"quake"},{art:"uppercut"},{art:"barrage"},{art:"quake"}]
 };
 const CLONE_REP_RE=/분신|복제/; // 분신·복제는 고유 등급 아이템에서만, 낮은 확률로
 /* ---- 직업 패시브 (직업당 15개, 5티어 x 3) ----
@@ -1763,7 +1816,7 @@ const JOB_DEFS={
   {name:"검기 확장",effects:{areaPct:.10,projPct:.08}},
   {name:"처형",effects:{executePct:.35}},
   {name:"순간 검격",effects:{movePct:.25,cooldownPct:.06}},
-  {name:"화염 검격",effects:{fire:1,damagePct:.08}},
+  {name:"화염 검격",effects:{fire:10,damagePct:.08}},
   {name:"검격 분열",effects:{projectiles:1,damagePct:-.05}},
   {name:"무형 검격",effects:{homing:1,projPct:.15}},
   {name:"피의 검",effects:{leech:.04,crit:.05,killCdRefund:.3}},
@@ -1777,7 +1830,7 @@ const JOB_DEFS={
   {name:"충격 흡수",effects:{shield:80,regenHp:.8}},
   {name:"반격 태세",effects:{thornsPct:.25}},
   {name:"대지 울림",effects:{aftershock:1}},
-  {name:"냉각 방패",effects:{ice:1,armorPct:.05}},
+  {name:"냉각 방패",effects:{ice:10,armorPct:.05}},
   {name:"보스 저지",effects:{bossDmgPct:.3,armorPct:.04}},
   {name:"회복 방패",effects:{killHeal:12,regenHp:1.2}},
   {name:"낙하 충격",effects:{movePct:.3,aftershock:1}},
@@ -1795,7 +1848,7 @@ const JOB_DEFS={
   {name:"바람 걸음",effects:{speedPct:.09}},
   {name:"유도 화살",effects:{homing:1,projPct:.1}},
   {name:"관통 화살",effects:{pierce:1}},
-  {name:"번개 화살",effects:{lightning:1,chain:2}},
+  {name:"번개 화살",effects:{lightning:10,chain:2}},
   {name:"화살 비 강화",effects:{areaPct:.18,areaDmgPct:.2}},
   {name:"처형 사격",effects:{executePct:.3,critDamagePct:.3}},
   {name:"연속 화살",effects:{cloneCdPct:.18,cooldownPct:.06}},
@@ -1806,13 +1859,13 @@ const JOB_DEFS={
   {name:"마력 증폭",effects:{spellPct:.14,mp:30}},
   {name:"마나 흐름",effects:{mpRegenPct:.25,regenMp:1}},
   {name:"속성 친화",effects:{elementChancePct:.15}},
-  {name:"화염 마력",effects:{fire:1,spellPct:.08}},
-  {name:"냉기 마력",effects:{ice:1,areaPct:.06}},
-  {name:"번개 마력",effects:{lightning:1,chain:2}},
+  {name:"화염 마력",effects:{fire:12,spellPct:.08}},
+  {name:"냉기 마력",effects:{ice:12,areaPct:.06}},
+  {name:"번개 마력",effects:{lightning:12,chain:2}},
   {name:"연쇄 강화",effects:{chain:3,spellPct:.1}},
   {name:"회오리 핵",effects:{vortex:1,areaPct:.1}},
   {name:"마나 방벽",effects:{shield:100,mp:40}},
-  {name:"삼속성",effects:{fire:1,ice:1,lightning:1,elementChancePct:.2,spellPct:.15}},
+  {name:"삼속성",effects:{fire:10,ice:10,lightning:10,elementChancePct:.2,spellPct:.15}},
   {name:"메테오 강화",effects:{areaDmgPct:.35,cooldownPct:-.05}},
   {name:"마나 흡수",effects:{killMp:8,leech:.02}},
   {name:"대마법사",effects:{dmgMult:.3,spellPct:.2}},
@@ -1939,17 +1992,20 @@ const PASSIVE_THEMES=[
 ];
 /* ---- 화폐 7종 ---- */
 const CURRENCIES=[
- {id:"change",name:"옵션 변경 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개가 다른 옵션으로 변경됩니다 (고유 아이템·고정 옵션 제외 · 같은 옵션은 한 아이템에 최대 2개까지)"},
- {id:"range",name:"능력 범위 설정 화폐",desc:"사용 버튼을 누르면 고정되지 않은 수치 옵션 전부가 각자 티어 범위 안에서 다시 굴러갑니다 (고정·고유 고정 옵션은 수치도 그대로)"},
+ {id:"change",name:"옵션 변경 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개가 다른 옵션으로 변경됩니다 (고유 아이템·고정 옵션 제외 · 같은 옵션은 한 아이템에 최대 3개까지 · 무기·방패도 마찬가지)"},
+ {id:"range",name:"능력 범위 설정 화폐",desc:"사용 버튼을 누르면 수치 옵션 전부가 각자 티어 범위 안에서 다시 굴러갑니다. 고유 아이템은 이 수치 변경만 가능합니다 (다른 제작 화폐는 고유에 사용 불가). 고정 화폐로 잠근 옵션만 제외됩니다"},
  {id:"lock",name:"옵션 고정 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개가 고정됩니다 (고정 후에는 변경·삭제·추출·범위 재설정·티어 상승 모두 불가)"},
  {id:"remove",name:"옵션 삭제 화폐",desc:"사용 버튼을 누르면 삭제 가능한 옵션 중 랜덤하게 1개가 삭제됩니다 (고정 옵션 제외)"},
- {id:"special",name:"능력 추가 화폐",desc:"일반 장비를 옵션 3개 레어로 변신 · 레어 장비에 특수 능력 1개 추가"},
+ {id:"special",name:"능력 추가 화폐",desc:"일반 장비를 옵션 3개 레어로 변신 · 레어 장비에 옵션 1개 추가. 이동 속도·공격 속도·드랍률 상승 같은 일반 옵션부터 특수능력까지 전부 나올 수 있고, 같은 옵션은 최대 3개까지 붙습니다"},
  {id:"extract",name:"옵션 추출 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개를 골라 아이템을 없애고 그 옵션을 이식용 화폐로 변환합니다 (고정·고유 고정 옵션 제외)"},
  {id:"tierup",name:"티어 상승 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 아이템 최고 티어보다 한 티어 더 오를 수 있는 옵션은 하나뿐입니다 (예: T5 아이템 옵션 하나만 T6까지). 한 아이템에 총 2번까지, 고정·고유 고정 옵션 제외"}
 ];
 /* ---- 옵션 풀 (순수 데이터; 수치 범위는 BALANCE.item.ranges) ----
    랜덤은 동일 확률 원칙. 개수 옵션(분신·복제·투사체·여진)은
    BALANCE.countRoll로 높을수록 확률이 낮다. */
+/* 부위 규칙: slots가 있으면 그 부위만, excludeSlots가 있으면 그 부위 제외.
+   드랍률 상승은 무기 제외 전 부위, 생명력 흡수는 장갑·반지만,
+   물리/주문/원소 데미지는 무기만, 방어력(고정)은 방패·투구·갑옷만 등장한다. */
 const AFFIX_POOL=[ // 일반 옵션 (태그는 효과가 실제로 적용되는 스킬 태그와 맞춘다)
  {stat:"damagePct",tags:["공격","주문"]},{stat:"attackPct",tags:["공격"]},
  {stat:"spellPct",tags:["주문"]},{stat:"meleePct",tags:["근접","공격"]},
@@ -1957,33 +2013,89 @@ const AFFIX_POOL=[ // 일반 옵션 (태그는 효과가 실제로 적용되는 
  {stat:"crit",tags:["치명타"]},{stat:"critDamagePct",tags:["치명타"]},
  {stat:"areaPct",tags:["범위"]},{stat:"speedPct",tags:["이동","속도"]},
  {stat:"moveSpeedPct",tags:["이동","속도"]},{stat:"attackSpeedPct",tags:["공격 속도","쿨타임"]},
- {stat:"armorPct",tags:["방어"]},{stat:"leech",tags:["흡혈","생명력"]},
+ {stat:"armorPct",tags:["방어"]},
+ {stat:"leech",tags:["흡혈","생명력"],slots:["장갑","반지"]},
  {stat:"manaLeech",tags:["마나 흡수","마나"]},
  {stat:"projPct",tags:["투사체","원거리"]},{stat:"cooldownPct",tags:["쿨타임"]},
- {stat:"cloneCdPct",tags:["분신","쿨타임"]},{stat:"mpRegenPct",tags:["마나"]}
+ {stat:"cloneCdPct",tags:["분신","쿨타임"]},{stat:"mpRegenPct",tags:["마나"]},
+ {stat:"dropPct",tags:["드랍률"],excludeSlots:WEAPON_SLOTS_ALL},
+ {stat:"physDmg",tags:["공격","물리"],slots:WEAPON_SLOTS_ALL},
+ {stat:"spellDmg",tags:["주문"],slots:WEAPON_SLOTS_ALL},
+ {stat:"elemDmg",tags:["원소","화염","냉기","번개"],slots:WEAPON_SLOTS_ALL},
+ {stat:"armorFlat",tags:["방어","방패벽"],slots:["방패","투구","갑옷"]},
+ {stat:"fire",tags:["화염","상태이상"]},{stat:"ice",tags:["냉기","상태이상"]},
+ {stat:"lightning",tags:["번개","상태이상"]}
 ];
-const SPECIAL_POOL=[ // 특수 옵션 (특수 옵션 생성 화폐)
- // 분신·복제는 여기에 없다: 고유 등급 아이템에서만 등장한다
+const SPECIAL_POOL=[ // 특수 옵션 (능력 추가 화폐·레어 장신구)
+ // 분신·복제는 여기에 없다: 고유 세트를 모아야 열린다
  {stat:"fire",tags:["화염","상태이상"]},{stat:"ice",tags:["냉기","상태이상"]},
  {stat:"lightning",tags:["번개","상태이상"]},
  {stat:"projectiles",count:true,tags:["투사체"]},{stat:"aftershock",count:true,tags:["여진","이동"]},
  {stat:"chain",tags:["번개","연쇄"]},{stat:"vortex",tags:["범위","회오리"]},
- {stat:"noMana",tags:["마나 삭제","생명력"]}
+ {stat:"noMana",tags:["마나 삭제","생명력"]},
+ {stat:"homing",tags:["투사체","원거리","유도"]},
+ {stat:"pierce",tags:["투사체","원거리","관통"]}
 ];
+/* 능력 추가 전용 풀: STAT_LABELS에 있는 능력 중 일반/특수 풀에 없던 것을
+   전부 모았다. 능력 추가 화폐는 AFFIX+SPECIAL+이 풀을 합쳐 뽑으므로
+   이동 속도·공격 속도·드랍률부터 발동 능력까지 빠짐없이 나올 수 있다.
+   제외는 분신·복제(고유 세트 핵심)와 번개 방패벽(방패 고유 전용)뿐이다. */
+const EXTRA_ABILITY_POOL=[
+ {stat:"movePct",tags:["이동","공격"]},{stat:"areaDmgPct",tags:["범위"]},
+ {stat:"eliteDmgPct",tags:["공격","주문"]},{stat:"bossDmgPct",tags:["공격","주문"]},
+ {stat:"executePct",tags:["공격","주문"]},{stat:"lowHpDmgPct",tags:["공격","주문"]},
+ {stat:"statusDmgPct",tags:["상태이상"]},{stat:"elementChancePct",tags:["상태이상"]},
+ {stat:"knockbackPct",tags:["공격"]},{stat:"pickupPct",tags:["획득"]},
+ {stat:"thornsPct",tags:["방어","반사"]},{stat:"killHeal",tags:["처치","생명력"]},
+ {stat:"killMp",tags:["처치","마나"]},{stat:"killCdRefund",tags:["처치","쿨타임"]},
+ {stat:"regenHp",tags:["생명력"]},{stat:"regenMp",tags:["마나"]},
+ {stat:"shield",tags:["방어","보호막"]},{stat:"dmgMult",tags:["공격","주문"]},
+ {stat:"manaPct",tags:["마나","쿨타임"]},
+ {stat:"critNova",tags:["치명타","폭발"]},{stat:"killNova",tags:["처치","폭발"]},
+ {stat:"hitBolt",tags:["번개","연쇄"]},{stat:"frostNova",tags:["냉기","상태이상"]},
+ {stat:"meleeNova",tags:["근접"]},{stat:"projShard",tags:["투사체","원거리"]},
+ {stat:"castShield",tags:["보호막"]},{stat:"hitShield",tags:["방어","보호막"]},
+ {stat:"overhealShield",tags:["생명력","보호막"]},
+ {stat:"manaShield",tags:["마나","방어","보호막"]},
+ {stat:"fullMpDmg",tags:["마나"]},{stat:"lowHpShield",tags:["생명력","보호막"]},
+ {stat:"moveTrail",tags:["이동","속도"]},{stat:"statusSpread",tags:["상태이상"]},
+ {stat:"levelDmg",tags:["공격","주문"]},{stat:"critRefund",tags:["치명타","쿨타임"]}
+];
+/* 능력 추가 가능 옵션 전체 (중복 제거). 최종 보고·DB·검증이 이 목록을 쓴다. */
+function abilityAddPool(){
+ const seen=new Set(),out=[];
+ for(const d of AFFIX_POOL.concat(SPECIAL_POOL,EXTRA_ABILITY_POOL)){
+  if(seen.has(d.stat))continue;seen.add(d.stat);out.push(d);
+ }
+ return out;
+}
+function slotAllowed(def,slot){
+ if(!def||!slot)return true;
+ if(Array.isArray(def.slots))return def.slots.includes(slot);
+ if(Array.isArray(def.excludeSlots))return !def.excludeSlots.includes(slot);
+ return true;
+}
+function statSlotAllowed(stat,slot){
+ const def=abilityAddPool().find(d=>d.stat===stat);
+ return def?slotAllowed(def,slot):true;
+}
 /* 스탯 표시 이름/형식 (pct=백분율, flat=정수, count=개수, flag=부여) */
 const STAT_LABELS={
  damagePct:["피해","pct"],projPct:["투사체 피해","pct"],areaPct:["스킬 범위","pct"],
  speedPct:["이동·공격 속도","pct"],moveSpeedPct:["이동 속도","pct"],
  attackSpeedPct:["공격 속도","pct"],attackPct:["공격력","pct"],
- armorPct:["방어력 (받는 피해 감소)","pct"],manaLeech:["마나 흡수","pct"],
+ armorPct:["방어력 % (받는 피해 감소)","pct"],armorFlat:["방어력","flat"],
+ dropPct:["드랍률 상승","pct"],physDmg:["물리 데미지","flat"],
+ spellDmg:["주문 데미지","flat"],elemDmg:["원소 데미지","flat"],
+ shieldWallLightning:["번개 방패벽 (모양 변경)","flag"],manaLeech:["마나 흡수","pct"],
  cooldownPct:["쿨타임 감소","pct"],cloneCdPct:["분신 쿨타임 감소","pct"],crit:["치명타 확률","pct"],
  critDamagePct:["치명타 피해","pct"],leech:["생명력 흡수","pct"],
  mpRegenPct:["마나 재생","pct"],manaPct:["마나 소모","pct"],
  hp:["생명력","flat"],mp:["마나","flat"],chain:["감전 연쇄","count"],
  clone:["분신","count"],replicate:["행동 복제","count"],
  projectiles:["투사체 추가","count"],aftershock:["여진","count"],
- fire:["화염 속성 부여","flag"],ice:["냉기 속성 부여","flag"],
- lightning:["번개 속성 부여","flag"],vortex:["회오리 생성","flag"],
+ fire:["화염 데미지","flat"],ice:["얼음 데미지","flat"],
+ lightning:["번개 데미지","flat"],vortex:["회오리 생성","flag"],
  noMana:["마나 삭제 (생명력으로 시전)","flag"],
  meleePct:["근접 피해","pct"],spellPct:["주문력","pct"],movePct:["이동 스킬 피해","pct"],
  areaDmgPct:["범위 스킬 피해","pct"],eliteDmgPct:["레어·고유 몬스터 피해","pct"],
@@ -2040,7 +2152,7 @@ const UNIQUE_SETS={
   bonus:{3:{cooldownPct:.22,moveTrail:.30},4:{cooldownPct:.13,speedPct:.06}}},
  element:{name:"삼속성 세트",need:3,tags:["화염","냉기","번개","상태이상","세트"],
   desc:"3부위: 화염·냉기·번개를 모두 부여하고 상태이상 적에게 강해짐",
-  bonus:{3:{fire:1,ice:1,lightning:1,elementChancePct:.20,statusDmgPct:.25}}},
+  bonus:{3:{fire:10,ice:10,lightning:10,elementChancePct:.20,statusDmgPct:.25}}},
  immortal:{name:"불멸 세트",need:4,tags:["생명력","흡혈","방어","세트"],
   desc:"3부위: 큰 보호막과 초과 회복 전환 · 4부위: 마나 삭제와 저체력 보호막",
   bonus:{3:{shield:160,hitShield:18,overhealShield:.35},
@@ -2138,7 +2250,17 @@ const ABILITY_TAGS={
  lowHpShield:["생명력","보호막"],castShield:["보호막"],manaShield:["마나","방어","보호막"],
  fullMpDmg:["마나"],killCdRefund:["처치","쿨타임"],critRefund:["치명타","쿨타임"],
  cloneCdPct:["분신","쿨타임"],manaPct:["마나"],levelDmg:["공격","주문"],
- noMana:["마나 삭제","생명력"],speedPct:["이동","속도"],armorPct:["방어"],hp:["생명력"]};
+ noMana:["마나 삭제","생명력"],speedPct:["이동","속도"],armorPct:["방어"],hp:["생명력"],
+ dropPct:["드랍률"],physDmg:["공격","물리"],spellDmg:["주문"],elemDmg:["원소"],
+ armorFlat:["방어","방패벽"],shieldWallLightning:["방패벽","번개"],
+ moveSpeedPct:["이동","속도"],attackSpeedPct:["공격 속도"],damagePct:["공격","주문"],
+ attackPct:["공격"],spellPct:["주문"],meleePct:["근접"],projPct:["투사체"],
+ areaPct:["범위"],crit:["치명타"],critDamagePct:["치명타"],cooldownPct:["쿨타임"],
+ mp:["마나"],mpRegenPct:["마나"],regenMp:["마나"],killMp:["처치","마나"],
+ areaDmgPct:["범위"],movePct:["이동"],eliteDmgPct:["공격"],bossDmgPct:["공격"],
+ executePct:["공격"],lowHpDmgPct:["공격"],statusDmgPct:["상태이상"],
+ elementChancePct:["상태이상"],knockbackPct:["공격"],pickupPct:["획득"],
+ dmgMult:["공격","주문"],regenHp:["생명력"],shield:["보호막"]};
 const ABILITY_TRIGGER={
  vortex:"범위·회오리 태그 스킬을 쓰면 그 자리에 회오리 생성",
  statusSpread:"상태이상을 걸 때 주변 적에게 전염",
@@ -2150,13 +2272,17 @@ const ABILITY_TRIGGER={
  homing:"투사체 태그 스킬에 유도 적용",pierce:"투사체 태그 스킬에 관통 적용",
  aftershock:"이동·여진 태그 스킬을 쓰면 여진 발생",
  chain:"연쇄·번개·투사체 태그 스킬을 쓰면 감전 연쇄",
- fire:"공격·주문 스킬에 화염 속성 부여",ice:"공격·주문 스킬에 냉기 속성 부여",
- lightning:"공격·주문 스킬에 번개 속성 부여",
+ fire:"공격·주문 스킬에 화염 데미지 추가",ice:"공격·주문 스킬에 얼음 데미지 추가",
+ lightning:"공격·주문 스킬에 번개 데미지 추가",
  projectiles:"투사체 태그 스킬의 투사체 수 증가",
  leech:"명중 피해의 일부를 생명력으로 흡수",manaLeech:"명중 피해의 일부를 마나로 흡수",
  killHeal:"적 처치 시 생명력 회복",killCdRefund:"적 처치 시 쿨타임 감소",
  critRefund:"치명타 시 쿨타임 감소",thornsPct:"피격 시 피해 반사",
- hitShield:"피격 시 보호막 생성",castShield:"스킬 시전 시 보호막 생성"};
+ hitShield:"피격 시 보호막 생성",castShield:"스킬 시전 시 보호막 생성",
+ dropPct:"몬스터 드랍률 상승 (무기 제외 부위)",physDmg:"공격 스킬에 물리 데미지 추가",
+ spellDmg:"주문 스킬에 주문 데미지 추가",elemDmg:"모든 스킬에 원소 데미지 추가",
+ armorFlat:"방어력 증가 · 방패 스킬은 방어력을 공격력으로 사용",
+ shieldWallLightning:"방패벽이 번개처럼 지그재그로 뻗어 나감 (방패 고유 전용)"};
 function abilityTriggerText(stat){return ABILITY_TRIGGER[stat]||"상시 적용"}
 /* 특수능력을 눌렀을 때 보여 주는 자세한 설명: 무엇을 하는지 + 발동 조건.
    수치는 실제 전투 코드(17-combat/18-update) 기준이다. */
@@ -2174,9 +2300,9 @@ const ABILITY_DESC={
  pierce:"투사체 태그 스킬의 투사체가 적을 맞혀도 사라지지 않고 뚫고 지나갑니다. 투사체가 아닌 스킬에는 적용되지 않습니다.",
  aftershock:"발동 조건: 이동 또는 여진 태그 스킬을 사용할 때, 그 자리에 표시된 개수만큼 여진이 뒤이어 터져 추가 피해를 줍니다. 이동·여진 태그가 없는 스킬로는 발동하지 않습니다. 활 후퇴 사격은 여진 대신 그만큼 화살을 더 쏩니다.",
  chain:"발동 조건: 연쇄·번개·투사체 태그 스킬을 사용할 때 감전 연쇄가 튀는 횟수가 표시된 개수만큼 늘어납니다.",
- fire:"모든 공격·주문 스킬에 화염 속성이 붙습니다. 맞은 적은 3초간 화상을 입어 지속 피해를 받습니다. 감전된 적에게 화염이 닿으면 감전 폭발로 피해가 크게 늘어납니다.",
- ice:"모든 공격·주문 스킬에 냉기 속성이 붙습니다. 맞은 적은 확률로 2.5초간 둔화되어 느려집니다. 둔화된 적에게 번개가 닿으면 피해가 늘어납니다.",
- lightning:"모든 공격·주문 스킬에 번개 속성이 붙습니다. 맞은 적은 확률로 감전되고, 감전은 주변 적에게 연쇄 번개로 튈 수 있습니다.",
+ fire:"모든 공격·주문 스킬에 표시된 수치만큼 화염 데미지가 더해집니다. 맞은 적은 3초간 화상을 입어 지속 피해를 받습니다. 감전된 적에게 화염이 닿으면 감전 폭발로 피해가 크게 늘어납니다.",
+ ice:"모든 공격·주문 스킬에 표시된 수치만큼 얼음 데미지가 더해집니다. 맞은 적은 확률로 2.5초간 둔화되어 느려집니다. 둔화된 적에게 번개가 닿으면 피해가 늘어납니다.",
+ lightning:"모든 공격·주문 스킬에 표시된 수치만큼 번개 데미지가 더해집니다. 맞은 적은 확률로 감전되고, 감전은 주변 적에게 연쇄 번개로 튈 수 있습니다.",
  projectiles:"투사체 태그 스킬을 사용할 때 나가는 투사체가 표시된 개수만큼 늘어납니다. 투사체가 아닌 스킬에는 적용되지 않습니다.",
  clone:"스킬을 누를 때마다 본체 옆에 분신이 생겨 같은 스킬을 한 번 더 사용합니다. 분신마다 쿨타임이 따로 돕니다. 고유 세트를 모아야 열리는 핵심 능력입니다.",
  replicate:"스킬을 사용할 때마다 같은 자리에서 표시된 횟수만큼 행동이 복제되어 다시 시전됩니다. 고유 세트를 모아야 열리는 핵심 능력입니다.",
@@ -2223,10 +2349,16 @@ const ABILITY_DESC={
  armorPct:"받는 피해가 표시된 비율만큼 줄어듭니다.",
  hp:"최대 생명력이 표시된 수치만큼 늘어납니다. 음수면 그만큼 줄어드는 대가입니다.",
  mp:"최대 마나가 표시된 수치만큼 늘어납니다.",
- manaPct:"스킬 마나 소모량이 표시된 비율만큼 늘어납니다. 높을수록 손해인 수치입니다.",
+ manaPct:"스킬 마나 소모량이 표시된 비율만큼 바뀝니다. 음수면 그만큼 마나를 덜 씁니다.",
  mpRegenPct:"마나 재생 속도가 표시된 비율만큼 빨라집니다.",
  regenHp:"초당 생명력 재생이 표시된 수치만큼 늘어납니다.",
- regenMp:"초당 마나 재생이 표시된 수치만큼 늘어납니다."};
+ regenMp:"초당 마나 재생이 표시된 수치만큼 늘어납니다.",
+ dropPct:"몬스터가 아이템·화폐·물약을 떨어뜨릴 확률이 표시된 비율만큼 늘어납니다. 무기 부위에는 붙지 않고 그 외 모든 부위에 등장합니다.",
+ physDmg:"공격 태그 스킬 피해에 표시된 수치만큼 물리 데미지가 더해집니다. 무기 부위에 등장합니다.",
+ spellDmg:"주문 태그 스킬 피해에 표시된 수치만큼 주문 데미지가 더해집니다. 무기 부위에 등장합니다.",
+ elemDmg:"모든 스킬 피해에 표시된 수치만큼 원소 데미지가 더해집니다. 무기 부위에 등장합니다.",
+ armorFlat:"방어력이 표시된 수치만큼 늘어납니다. 받는 피해가 줄고, 방패 스킬을 쓸 때는 방어력의 일부가 공격력으로 더해지며 방패벽 폭발 피해도 방어력으로 계산됩니다. 방패·투구·갑옷에 등장합니다.",
+ shieldWallLightning:"방패 고유 아이템 전용 옵션입니다. 방패벽 스킬의 벽이 1자가 아니라 번개처럼 지그재그로 뻗어 나가며, 여진 피해나 다른 스킬이 닿으면 폭발합니다. 폭발 피해는 방어력으로 계산됩니다."};
 function abilityDescText(stat){
  const base=ABILITY_DESC[stat]||`${(STAT_LABELS[stat]||[stat])[0]} — ${abilityTriggerText(stat)}`;
  if(stat==="leech")
@@ -2320,6 +2452,18 @@ function setFxOpt(key,on){
  if(key==="shake"&&!on&&typeof G!=="undefined")G.shake=0;
  try{localStorage.setItem(FX_OPTS_KEY,JSON.stringify(FX_OPTS))}catch(e){}
  renderDirty=true;
+}
+/* 화면 흔들림은 더하지 않는다: 강한 한 번만 반영하고 상한(BALANCE.shake.max)을
+   넘지 않으며, 짧은 시간 안에 반복 발동하면 더 약하게만 반영한다.
+   분신·복제·여진이 몰아쳐도 화면이 점점 크게 흔들리지 않는다. */
+let _lastShakeAt=-1e9;
+function addShake(amount){
+ if(!FX_OPTS.shake||typeof G==="undefined")return;
+ const S=BALANCE.shake,now=performance.now();
+ let v=Math.max(0,fin(amount))*S.scale;
+ if(now-_lastShakeAt<S.repeatWindowMs)v*=S.repeatFactor;
+ _lastShakeAt=now;
+ G.shake=Math.min(S.max,Math.max(fin(G.shake),v));
 }
 let perfMode="auto";
 try{const saved=localStorage.getItem(PERF_MODE_KEY);
@@ -2420,15 +2564,15 @@ const P={x:60,y:60,vx:0,vy:0,face:0,level:BALANCE.player.startLevel,xp:0,xpNext:
  loadout:{mode:"single",primary:"sword",secondary:null,
   picks:{sword:[0,1,5],shield:[0,1,5]},
   skillPicks:[{weapon:"sword",idx:0},{weapon:"sword",idx:1},{weapon:"sword",idx:5}]}, // 전체 합쳐 최대 3개만 꺼낸다
- variants:{sword:[null,null,null,null,null,null],shield:[null,null,null,null,null,null],
-  bow:[null,null,null,null,null,null],staff:[null,null,null,null,null,null],
-  fist:[null,null,null,null,null,null]}, // 숙련도 31+ 스킬별 A/B 변형
+ variants:{sword:[null,null,null,null,null,null,null],shield:[null,null,null,null,null,null,null],
+  bow:[null,null,null,null,null,null,null],staff:[null,null,null,null,null,null,null],
+  fist:[null,null,null,null,null,null,null]}, // 숙련도 31+ 스킬별 A/B 변형
  jobs:null,currentJob:null,firstJob:null,storage:null, // 1차 직업(전직관)·마을 상자
  itemFilter:{normal:"show",rare:"show"}, // 아이템 필터: show/hide/autosell
  autoTarget:[false,false,false], // 스킬 슬롯별 자동 타겟 ON/OFF (기본 OFF=조이스틱/커서 방향)
  shieldPool:0, // jobs는 freshJobs()로 초기화 (아래)
  passivePoints:BALANCE.passive.startPoints,passives:{},startNodes:[], // passives: {노드id:true}
- bag:[],equipped:{},cooldowns:[0,0,0,0,0,0],charges:[[],[],[],[],[],[]],
+ bag:[],equipped:{},cooldowns:[0,0,0,0,0,0,0],charges:[[],[],[],[],[],[],[]],
  castAnim:0,castSkill:0,castWeapon:"sword",castIdx:0,hurtFlash:0,stats:null};
 const keys={},joy={active:false,id:null,x:0,y:0,mag:0};
 /* 꾹 누르고 있는 스킬 입력 (0=마우스 왼쪽, 1=마우스 오른쪽, 2=스페이스바) */
@@ -2450,10 +2594,34 @@ function toast(msg,sec=2.6){const t=$("toast");t.textContent=msg;t.style.opacity
    런타임 합성한 경량 WAV Data URI를 <audio> 요소 풀로 재생하는
    폴백으로 타격 등 핵심 효과음이 실제로 나게 한다.
    ================================================================ */
-const AUDIO={ctx:null,master:null,musicGain:null,enabled:true,volume:BALANCE.audio.masterVolume,
+const AUDIO={ctx:null,master:null,musicGain:null,sfxGain:null,enabled:true,
+ volume:BALANCE.audio.sfxVolume,sfxVolume:BALANCE.audio.sfxVolume,
+ musicVolume:BALANCE.audio.musicVolume,
  voices:0,lastAt:{},musicTimer:0,nextNote:0,noteIdx:0,unlocked:false,failed:0,noiseBuf:null,
  blocked:false,needUnlock:false,fbPool:[],fbCache:{},fbPrime:undefined,
  fbUnlocked:false,fbFail:0,fbBroken:false};
+/* 배경음과 전투음(효과음)을 따로 조절한다. 기기에 저장된다. */
+const AUDIO_VOL_KEY="jeontu-seongjang-rpg-audio-vol";
+try{const sv=JSON.parse(localStorage.getItem(AUDIO_VOL_KEY)||"null");
+ if(sv){if(Number.isFinite(sv.sfx))AUDIO.sfxVolume=clamp(sv.sfx,0,1);
+        if(Number.isFinite(sv.music))AUDIO.musicVolume=clamp(sv.music,0,1);
+        AUDIO.volume=AUDIO.sfxVolume}}catch(e){}
+function audioSaveVolumes(){
+ try{localStorage.setItem(AUDIO_VOL_KEY,
+   JSON.stringify({sfx:AUDIO.sfxVolume,music:AUDIO.musicVolume}))}catch(e){}
+}
+function audioSetSfxVolume(v){
+ AUDIO.sfxVolume=clamp(fin(v,.5),0,1);AUDIO.volume=AUDIO.sfxVolume;
+ if(AUDIO.sfxGain)AUDIO.sfxGain.gain.value=AUDIO.sfxVolume;
+ for(const el of AUDIO.fbPool)if(!el._priming)el.volume=AUDIO.sfxVolume;
+ audioSaveVolumes();
+}
+function audioSetMusicVolume(v){
+ AUDIO.musicVolume=clamp(fin(v,.5),0,1);
+ if(AUDIO.musicGain)
+   AUDIO.musicGain.gain.value=BALANCE.audio.musicVolume*AUDIO.musicVolume*2;
+ audioSaveVolumes();
+}
 /* 피클 미니앱/iOS WebView 방어: AudioContext 미지원·생성 실패·resume 거부가
    나도 예외를 밖으로 던지지 않는다. 그 경우 효과음은 WAV 폴백으로 재생하고,
    폴백마저 실패하면 무음으로 게임이 계속 돌아간다. */
@@ -2479,11 +2647,14 @@ function audioUnlock(gesture){
   if(!AC){AUDIO.failed=3;return}
   const c=new AC();
   const comp=c.createDynamicsCompressor();
-  const master=c.createGain();master.gain.value=AUDIO.enabled?AUDIO.volume:0;
+  const master=c.createGain();master.gain.value=AUDIO.enabled?1:0;
   master.connect(comp);comp.connect(c.destination);
-  const musicGain=c.createGain();musicGain.gain.value=BALANCE.audio.musicVolume;
+  const musicGain=c.createGain();
+  musicGain.gain.value=BALANCE.audio.musicVolume*AUDIO.musicVolume*2;
   musicGain.connect(master);
-  AUDIO.ctx=c;AUDIO.master=master;AUDIO.musicGain=musicGain;
+  const sfxGain=c.createGain();sfxGain.gain.value=AUDIO.sfxVolume;
+  sfxGain.connect(master);
+  AUDIO.ctx=c;AUDIO.master=master;AUDIO.musicGain=musicGain;AUDIO.sfxGain=sfxGain;
   AUDIO.unlocked=true;AUDIO.nextNote=c.currentTime+.1;
   try{c.onstatechange=()=>{AUDIO.blocked=c.state!=="running"}}catch(e){}
   if(!AUDIO.musicTimer)AUDIO.musicTimer=setInterval(scheduleMusic,240);
@@ -2500,11 +2671,9 @@ function audioStateText(){
  return AUDIO.failed>=3?"폴백 대기(첫 터치)":"대기(첫 터치 전)";
 }
 function audioSetEnabled(on){AUDIO.enabled=on;
- try{if(AUDIO.master)AUDIO.master.gain.value=on?AUDIO.volume:0}catch(e){}
+ try{if(AUDIO.master)AUDIO.master.gain.value=on?1:0}catch(e){}
  if(on)audioUnlock(true);else fbStopAll();}
-function audioSetVolume(v){AUDIO.volume=clamp(v,0,1);
- try{if(AUDIO.master&&AUDIO.enabled)AUDIO.master.gain.value=AUDIO.volume}catch(e){}
- for(const el of AUDIO.fbPool)if(!el._priming)el.volume=AUDIO.volume;}
+function audioSetVolume(v){audioSetSfxVolume(v)} // 옛 호출 호환: 전투음 볼륨
 addEventListener("pointerdown",()=>audioUnlock(true),{passive:true});
 addEventListener("touchstart",()=>audioUnlock(true),{passive:true});
 addEventListener("keydown",()=>audioUnlock(true));
@@ -2749,7 +2918,7 @@ function tone(freq,dur,type="sine",vol=.2,slideTo=0,delay=0,dest){
   if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,fin(slideTo,440)*rand(.94,1.06)),t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g);g.connect(dest||AUDIO.master);o.start(t);o.stop(t+dur+.03);
+  o.connect(g);g.connect(dest||AUDIO.sfxGain||AUDIO.master);o.start(t);o.stop(t+dur+.03);
   o.onended=voiceEnd;
  }catch(e){voiceEnd()}
 }
@@ -2768,7 +2937,7 @@ function noiseBurst(dur,vol=.2,filterFreq=1200,delay=0){
   const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=fin(filterFreq,1200)*rand(.9,1.1);f.Q.value=.8;
   const g=c.createGain();g.gain.setValueAtTime(vol,t);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  src.connect(f);f.connect(g);g.connect(AUDIO.master);
+  src.connect(f);f.connect(g);g.connect(AUDIO.sfxGain||AUDIO.master);
   src.start(t);src.stop(t+dur+.03);src.onended=voiceEnd;
  }catch(e){voiceEnd()}
 }
@@ -3536,7 +3705,7 @@ function affixWeight(slot,stat){
  return w&&Number.isFinite(w[stat])?w[stat]:1;
 }
 function weightedPickDefs(pool,slot,count){
- const rest=pool.slice(),out=[];
+ const rest=pool.filter(d=>slotAllowed(d,slot)),out=[]; // 부위 규칙 (드랍률 무기 제외·생흡 장갑/반지 등)
  while(rest.length&&out.length<count){
    let total=0;for(const d of rest)total+=affixWeight(slot,d.stat);
    let r=Math.random()*total,idx=rest.length-1;
@@ -3562,7 +3731,7 @@ function makeItem(rarity,slotOverride,regionIdx){
  // 레어 반지·목걸이는 특수능력 쪽이 자주 붙는다: 일정 확률로 1칸이 특수능력으로 바뀐다
  if(rarity==="rare"&&(slot==="반지"||slot==="목걸이")&&
     Math.random()<BALANCE.item.jewelrySpecialChance){
-   const sp=choice(SPECIAL_POOL);
+   const sp=choice(SPECIAL_POOL.filter(d=>slotAllowed(d,slot)));
    options[options.length-1]=makeOption(sp,{special:true,tier:itemTier,rarity});
  }
  const item={id:uid++,name:`${names[rarity]} ${slot}`,slot,rarity,ilvl:tier.ilvl,
@@ -3614,6 +3783,15 @@ function uniqueBaseDef(slot,name){
    }
    if(options.length<2)addOptions([
      {stat:"critNova",range:[.35,.70]},{stat:"killNova",range:[.30,.60]}]);
+ }
+ // 무기 고유는 고정 피해 수치를, 방패 고유는 방어력을 함께 가진다.
+ // 방패벽 모양 변경(번개 방패벽)은 방패 고유 중 충격·낙하·던지기 방패에만 붙는다.
+ if(slot==="검"||slot==="활"||slot==="너클")addOptions([{stat:"physDmg",range:[6,14]}]);
+ else if(slot==="지팡이")addOptions([{stat:"spellDmg",range:[6,14]}]);
+ else if(slot==="방패"){
+   addOptions([{stat:"armorFlat",range:[10,22]}]);
+   if(["충격 방패","낙하 방패","던지기 방패"].includes(name))
+     addOptions([{stat:"shieldWallLightning"}]);
  }
  // 이름별 개성: 순간 신발(쿨타임 환급 중심)과 무한 신발(잔상·치명 환급 중심)은 서로 다르다
  if(name==="순간 신발"){
@@ -3816,52 +3994,66 @@ function applyCurrency(kindId,item,optIdx){
  let result=null;
  if(kindId==="special"){
    if(item.rarity==="unique")
-     return{ok:false,reason:"고유 아이템은 특수능력이 고정돼 있어 능력 추가 화폐를 사용할 수 없습니다."};
+     return{ok:false,reason:"고유 아이템은 능력 추가를 사용할 수 없습니다. 고유는 능력 범위 설정 화폐로 수치 변경만 가능합니다."};
    if(item.rarity==="rare"&&item.options.length>=BALANCE.item.maxOptions)
      return{ok:false,reason:`레어 옵션은 최대 ${BALANCE.item.maxOptions}개입니다.`};
-   const specialCandidates=SPECIAL_POOL.filter(d=>!item.options.some(o=>o.stat===d.stat));
-   if(!specialCandidates.length)return{ok:false,reason:"추가할 수 있는 특수 능력이 없습니다."};
+   // 능력 추가 풀 전체: 일반 옵션(이동·공격 속도·드랍률 등)+특수능력+발동 능력.
+   // 부위 규칙을 지키고, 같은 옵션은 최대 3개까지 허용한다 (무기·방패 포함).
+   const sameCount=stat=>item.options.filter(o=>o.stat===stat).length;
+   const candidates=abilityAddPool().filter(d=>
+     slotAllowed(d,item.slot)&&sameCount(d.stat)<BALANCE.item.maxSameOption);
+   if(!candidates.length)return{ok:false,reason:"추가할 수 있는 옵션이 없습니다."};
    const beforeName=item.name,beforeCount=item.options.length;
    const added=[];
-   const specialDef=weightedPickDefs(specialCandidates,item.slot,1)[0];
-   const specialOpt=makeOption(specialDef,{special:true,tier:item.itemTier,rarity:"rare"});
-   item.options.push(specialOpt);added.push(optionLabel(specialOpt));
+   const def=weightedPickDefs(candidates,item.slot,1)[0];
+   const isSpecial=!AFFIX_POOL.some(d=>d.stat===def.stat);
+   const addedOpt=makeOption(def,{special:isSpecial,tier:item.itemTier,rarity:"rare"});
+   item.options.push(addedOpt);added.push(optionLabel(addedOpt));
    if(item.rarity==="normal"){
      // 일반 1~2옵션 + 능력 추가 = 옵션 3개 레어로 변신한다 (티어는 그대로).
-     const normalCandidates=weightedPickDefs(AFFIX_POOL.filter(d=>
-       !item.options.some(o=>o.stat===d.stat)),item.slot,3);
-     while(item.options.length<3&&normalCandidates.length){
-       const o=makeOption(normalCandidates.pop(),{tier:item.itemTier,rarity:"rare"});
+     while(item.options.length<3){
+       const fill=weightedPickDefs(abilityAddPool().filter(d=>
+         slotAllowed(d,item.slot)&&
+         item.options.filter(o=>o.stat===d.stat).length<BALANCE.item.maxSameOption),
+         item.slot,1)[0];
+       if(!fill)break;
+       const o=makeOption(fill,{special:!AFFIX_POOL.some(d=>d.stat===fill.stat),
+         tier:item.itemTier,rarity:"rare"});
        item.options.push(o);added.push(optionLabel(o));
      }
      item.rarity="rare";item.name=`희귀 ${item.slot}`;
      result=`${beforeName}이(가) 레어로 변신했습니다. 옵션 ${beforeCount}개 → ${item.options.length}개 · 추가: ${added.join(" · ")}`;
    }else{
-     result=`${item.name}에 특수 능력 추가: ${added.join(" · ")} (옵션 ${item.options.length}/${BALANCE.item.maxOptions})`;
+     const dup=sameCount(def.stat);
+     result=`${item.name}에 능력 추가: ${added.join(" · ")} (옵션 ${item.options.length}/${BALANCE.item.maxOptions}${dup>1?` · 같은 옵션 ${dup}개 (최대 ${BALANCE.item.maxSameOption}개)`:""})`;
    }
  }else if(kindId==="range"){
    // 능력 범위 설정: 수치가 있는 옵션 전부가 각자 티어 범위 안에서 다시 굴러간다.
    // 고정된 옵션(고정 화폐로 잠근 옵션·고유 고정 옵션)은 수치도 바꿀 수
    // 없어 제외하고, 부여(플래그) 옵션도 그대로 둔다.
+   // 고유 아이템도 수치 변경은 된다: 고유 고정(fixed) 옵션도 다시 굴린다.
+   // 제외는 고정 화폐로 잠근(locked) 옵션과 부여(플래그) 옵션뿐이다.
    const targets=item.options.filter(o=>
-     !o.locked&&!o.fixed&&(STAT_LABELS[o.stat]||[])[1]!=="flag");
+     !o.locked&&(STAT_LABELS[o.stat]||[])[1]!=="flag");
    if(!targets.length)
-     return{ok:false,reason:"다시 굴릴 수 있는 수치 옵션이 없습니다. (고정·부여 옵션 제외)"};
+     return{ok:false,reason:"다시 굴릴 수 있는 수치 옵션이 없습니다. (잠근 옵션·부여 옵션 제외)"};
    for(const o of targets)o.value=rollInRange(o,optionRangeOf(item,o));
-   result="능력 범위 재설정 완료"; // 결과 안내는 짧게만 남긴다
+   result=item.rarity==="unique"?"고유 아이템 수치 변경 완료 (능력 범위 재설정)":"능력 범위 재설정 완료";
  }else if(kindId==="remove"){
    // 옵션 삭제: 사용 버튼을 누르면 삭제 가능한 옵션 중 랜덤 1개가 삭제된다.
    const candidates=item.options
      .map((o,i)=>({o,i})).filter(({o})=>!o.locked&&!o.fixed);
    if(!candidates.length)
      return{ok:false,reason:item.rarity==="unique"
-       ?"고유 아이템의 고정 옵션은 삭제할 수 없습니다."
+       ?"고유 아이템은 옵션 삭제가 안 됩니다. 수치 변경(능력 범위 설정)만 가능합니다."
        :"삭제할 수 있는 옵션이 없습니다. (고정 옵션 제외)"};
    const pick=choice(candidates);
    const removed=optionLabel(pick.o);
    item.options.splice(pick.i,1);
    result=`옵션 랜덤 삭제: ${removed} (남은 옵션 ${item.options.length}개)`;
  }else if(kindId==="tierup"){
+   if(item.rarity==="unique")
+     return{ok:false,reason:"고유 아이템은 티어 상승이 안 됩니다. 수치 변경(능력 범위 설정)만 가능합니다."};
    // 티어 상승: 한 아이템에 총 2번까지, 한 번에 옵션 중 랜덤 1개만 한 단계 오른다.
    // 화폐로 올린 티어는 아이템 최고 티어보다 한 티어 더 갈 수 있지만,
    // 최고 티어를 넘는 옵션은 아이템당 하나만 허용한다
@@ -3916,19 +4108,19 @@ function applyCurrency(kindId,item,optIdx){
  }else if(kindId==="change"){
    // 옵션 변경: 전체 옵션 중 랜덤 1개만 변경. 고유 아이템과 고정 옵션 제외.
    if(item.rarity==="unique")
-     return{ok:false,reason:"고유 아이템은 옵션이 고정돼 있어 변경할 수 없습니다."};
+     return{ok:false,reason:"고유 아이템은 옵션 변경이 안 됩니다. 수치 변경(능력 범위 설정)만 가능합니다."};
    const targets=item.options.map((o,i)=>({o,i}))
      .filter(({o})=>!o.locked&&!o.fixed);
    if(!targets.length)
      return{ok:false,reason:"변경할 수 있는 옵션이 없습니다. (고정 옵션 제외)"};
    const pick=choice(targets),target=pick.o,idx=pick.i;
-   const pool=target.special?SPECIAL_POOL:AFFIX_POOL;
+   const pool=target.special?abilityAddPool():AFFIX_POOL;
    // 옵션 변경으로는 이미 있는 옵션과 같은 옵션이 또 나올 수 있다.
-   // 단, 같은 옵션은 한 아이템에 최대 2개까지만 허용한다.
+   // 단, 같은 옵션은 한 아이템에 최대 3개까지만 허용한다 (무기·방패 포함).
    const others=item.options.filter((o,i)=>i!==idx);
    const sameCount=stat=>others.filter(o=>o.stat===stat).length;
    const candidates=pool.filter(d=>d.stat!==target.stat&&
-     sameCount(d.stat)<BALANCE.item.maxSameOption);
+     slotAllowed(d,item.slot)&&sameCount(d.stat)<BALANCE.item.maxSameOption);
    if(!candidates.length)return{ok:false,reason:"변경할 수 있는 다른 옵션이 없습니다."};
    const def=weightedPickDefs(candidates,item.slot,1)[0]; // 부위 가중치 적용
    const dupCount=sameCount(def.stat);
@@ -3940,7 +4132,7 @@ function applyCurrency(kindId,item,optIdx){
  }else if(kindId==="lock"){
    // 옵션 고정: 전체 옵션 중 랜덤 1개만 고정.
    if(item.rarity==="unique")
-     return{ok:false,reason:"고유 아이템 옵션은 이미 고정돼 있습니다."};
+     return{ok:false,reason:"고유 아이템은 옵션 고정이 필요 없습니다. 수치 변경(능력 범위 설정)만 가능합니다."};
    const targets=item.options.filter(o=>!o.locked&&!o.fixed);
    if(!targets.length)
      return{ok:false,reason:"고정할 수 있는 옵션이 없습니다. (이미 전부 고정됨)"};
@@ -3948,6 +4140,8 @@ function applyCurrency(kindId,item,optIdx){
    target.locked=true;
    result=`옵션 고정: ${optionLabel(target)} (이제 변경·삭제·추출·범위 재설정·티어 상승 불가)`;
  }else if(kindId==="extract"){
+   if(item.rarity==="unique")
+     return{ok:false,reason:"고유 아이템은 옵션 추출이 안 됩니다. 수치 변경(능력 범위 설정)만 가능합니다."};
    // 옵션 추출: 전체 옵션 중 랜덤 1개만 추출. 고정 옵션 제외.
    const targets=item.options.filter(o=>!o.locked&&!o.fixed&&
      o.stat!=="clone"&&o.stat!=="replicate");
@@ -3964,7 +4158,7 @@ function applyCurrency(kindId,item,optIdx){
    result=`${itemName}을(를) 없애고 ${graft.name}를 만들었습니다. 가방에서 다른 아이템에 이식할 수 있습니다.`;
  }
  if(result===null)return{ok:false,reason:"사용할 수 없습니다."};
- P.currencies[kindId]--;
+ if(!G.devInfinite)P.currencies[kindId]--;
  if(item.options)refreshItem(item);
  recomputeStats();scheduleAutoSave();
  return{ok:true,reason:result};
@@ -3975,13 +4169,17 @@ function applyGraft(graftIdx,item){
  if(!graft)return{ok:false,reason:"이식용 화폐가 없습니다."};
  if(!item||!Array.isArray(item.options))return{ok:false,reason:"이식할 아이템을 선택하십시오."};
  if(item.rarity==="unique")
-   return{ok:false,reason:"고유 아이템은 옵션이 고정돼 있어 이식할 수 없습니다."};
+   return{ok:false,reason:"고유 아이템은 이식이 안 됩니다. 수치 변경(능력 범위 설정)만 가능합니다."};
  if(graft.stat==="clone"||graft.stat==="replicate")
    return{ok:false,reason:"분신·복제는 세트 보너스라 이식할 수 없습니다."};
- const existing=item.options.find(o=>o.stat===graft.stat);
- if(existing){
-   if(existing.locked||existing.fixed)
-     return{ok:false,reason:"같은 옵션 자리가 고정돼 있어 덮어쓸 수 없습니다."};
+ if(!statSlotAllowed(graft.stat,item.slot))
+   return{ok:false,reason:`${formatStat(graft.stat,graft.value)} 옵션은 ${item.slot} 부위에 붙을 수 없습니다. (드랍률은 무기 제외, 생명력 흡수는 장갑·반지, 물리/주문/원소 데미지는 무기)`};
+ const sameOpts=item.options.filter(o=>o.stat===graft.stat);
+ const existing=sameOpts.length>=BALANCE.item.maxSameOption
+   ?sameOpts.find(o=>!o.locked&&!o.fixed):null;
+ if(sameOpts.length>=BALANCE.item.maxSameOption&&!existing)
+   return{ok:false,reason:`같은 옵션이 이미 ${BALANCE.item.maxSameOption}개이고 전부 고정돼 있어 이식할 수 없습니다.`};
+ if(existing){ // 같은 옵션이 이미 3개면 그중 하나를 덮어쓴다
    existing.value=graft.value;
    existing.tier=graft.tier||existing.tier||item.itemTier;
    if(Array.isArray(graft.range))existing.range=graft.range.slice();
@@ -3996,7 +4194,7 @@ function applyGraft(graftIdx,item){
      item.rarity="rare";item.name=`희귀 ${item.slot}`; // 옵션 3개부터는 레어 등급
    }
  }
- P.grafts.splice(graftIdx,1);
+ if(!G.devInfinite)P.grafts.splice(graftIdx,1);
  refreshItem(item);recomputeStats();
  return{ok:true,reason:`${item.name}에 ${formatStat(graft.stat,graft.value)} 이식 완료 (고정 옵션으로 붙습니다)`};
 }
@@ -4161,7 +4359,7 @@ function normalizeSkillPicks(loadout,rawPicks){
  const push=(weapon,idx)=>{
    idx=Math.floor(fin(idx,-1));
    const key=weapon+"|"+idx;
-   if(!weapons.includes(weapon)||idx<0||idx>5||seen.has(key)||out.length>=3)return;
+   if(!weapons.includes(weapon)||idx<0||idx>6||seen.has(key)||out.length>=3)return;
    seen.add(key);out.push({weapon,idx});
  };
  if(Array.isArray(rawPicks))for(const p of rawPicks)
@@ -4210,14 +4408,14 @@ function setLoadout(mode,primary,opts){
    mapped=[];const used=new Set();
    for(let i=0;i<count;i++){
      let idx=idxAt(i);
-     if(used.has(idx))idx=[0,1,5,2,3,4].find(v=>!used.has(v));
+     if(used.has(idx))idx=[0,1,5,2,3,4,6].find(v=>!used.has(v));
      used.add(idx);mapped.push({weapon:next.primary,idx});
    }
  }
  next.skillPicks=normalizeSkillPicks(next,mapped);
  P.loadout=next;
  P.weapon=P.loadout.primary;
- P.cooldowns=[0,0,0,0,0,0];resetCharges();
+ P.cooldowns=[0,0,0,0,0,0,0];resetCharges();
  buildSkillButtons();updateHUD(true);scheduleAutoSave();
  return loadoutLabel();
 }
@@ -4243,9 +4441,9 @@ function variantOf(weapon,idx){
   chainAdd:Math.floor(fin(def.chainPerTier))*tier};
 }
 function setVariant(weapon,idx,choice){
- if(!WEAPONS[weapon]||idx<0||idx>5)return{ok:false,reason:"없는 스킬입니다."};
+ if(!WEAPONS[weapon]||idx<0||idx>6)return{ok:false,reason:"없는 스킬입니다."};
  if(!P.variants||!Array.isArray(P.variants[weapon]))
-   (P.variants=P.variants||{})[weapon]=[null,null,null,null,null,null];
+   (P.variants=P.variants||{})[weapon]=[null,null,null,null,null,null,null];
  // 숙련도 31 전에도 미리 골라 둘 수 있다. 효과는 숙련도 31부터 적용되며,
  // variantOf가 그 전에는 null을 돌려주므로 미리 선택해도 미리 강해지지 않는다.
  P.variants[weapon][idx]=(choice==="A"||choice==="B")?choice:null;
@@ -4259,7 +4457,7 @@ function setVariant(weapon,idx,choice){
    :`${WEAPONS[weapon].skills[idx]} 변형 해제 완료 — ${when}`};
 }
 function toggleSkillPick(weapon,idx){
- if(!activeWeapons().includes(weapon)||idx<0||idx>5)
+ if(!activeWeapons().includes(weapon)||idx<0||idx>6)
    return{ok:false,reason:"현재 운용 중인 무기의 스킬만 꺼낼 수 있습니다."};
  P.loadout.skillPicks=normalizeSkillPicks(P.loadout,P.loadout.skillPicks);
  const picks=P.loadout.skillPicks;
@@ -4269,18 +4467,18 @@ function toggleSkillPick(weapon,idx){
    if(picks.length<=1)
      return{ok:false,reason:"사용 스킬은 최소 1개는 있어야 합니다. 다른 스킬을 먼저 추가한 뒤 해제하십시오."};
    picks.splice(at,1);
-   P.cooldowns=[0,0,0,0,0,0];resetCharges();buildSkillButtons();
+   P.cooldowns=[0,0,0,0,0,0,0];resetCharges();buildSkillButtons();
    scheduleAutoSave();
    return{ok:true,reason:`${name} 해제 (사용 스킬 ${picks.length}/3: ${picks.map(p=>WEAPONS[p.weapon].skills[p.idx]).join(" · ")})`};
  }
  if(picks.length<3){
    picks.push({weapon,idx});
-   P.cooldowns=[0,0,0,0,0,0];resetCharges();buildSkillButtons();
+   P.cooldowns=[0,0,0,0,0,0,0];resetCharges();buildSkillButtons();
    scheduleAutoSave();
    return{ok:true,reason:`${name} 추가 (사용 스킬 ${picks.length}/3: ${picks.map(p=>WEAPONS[p.weapon].skills[p.idx]).join(" · ")})`};
  }
  const removed=picks.shift();picks.push({weapon,idx});
- P.cooldowns=[0,0,0,0,0,0];resetCharges();buildSkillButtons();
+ P.cooldowns=[0,0,0,0,0,0,0];resetCharges();buildSkillButtons();
  scheduleAutoSave();
  return{ok:true,reason:`${WEAPONS[removed.weapon].skills[removed.idx]} → ${name} 교체 (사용 스킬: ${picks.map(p=>WEAPONS[p.weapon].skills[p.idx]).join(" · ")})`};
 }
@@ -4305,11 +4503,11 @@ function assignSkillToSlot(slot,weapon,idx){
    if(picks.length<=1)
      return{ok:false,reason:"사용 스킬은 최소 1개는 있어야 합니다. 다른 스킬을 먼저 추가한 뒤 비우십시오."};
    const removed=picks.splice(slot,1)[0];
-   P.cooldowns=[0,0,0,0,0,0];resetCharges();buildSkillButtons();
+   P.cooldowns=[0,0,0,0,0,0,0];resetCharges();buildSkillButtons();
    scheduleAutoSave();
    return{ok:true,reason:`${WEAPONS[removed.weapon].skills[removed.idx]} 해제 (사용 스킬 ${picks.length}/3)`};
  }
- if(!activeWeapons().includes(weapon)||idx<0||idx>5)
+ if(!activeWeapons().includes(weapon)||idx<0||idx>6)
    return{ok:false,reason:"현재 운용 중인 무기의 스킬만 지정할 수 있습니다."};
  const name=WEAPONS[weapon].skills[idx];
  if(slot>=picks.length){ // 빈 입력에 고르면 뒤에 추가된다
@@ -4317,7 +4515,7 @@ function assignSkillToSlot(slot,weapon,idx){
    if(other>=0)
      return{ok:true,reason:`${name}은(는) 이미 ${SKILL_INPUTS[other].label}에 지정돼 있습니다.`};
    picks.push({weapon,idx});
-   P.cooldowns=[0,0,0,0,0,0];resetCharges();buildSkillButtons();
+   P.cooldowns=[0,0,0,0,0,0,0];resetCharges();buildSkillButtons();
    scheduleAutoSave();
    return{ok:true,reason:`${SKILL_INPUTS[picks.length-1].label} → ${name} 지정 (사용 스킬 ${picks.length}/3)`};
  }
@@ -4327,7 +4525,7 @@ function assignSkillToSlot(slot,weapon,idx){
  if(other>=0){ // 이미 다른 입력에 지정된 스킬이면 두 입력끼리 맞바꾼다
    const tmp=picks[slot];picks[slot]=picks[other];picks[other]=tmp;
  }else picks[slot]={weapon,idx}; // 새 스킬이면 그 입력의 스킬만 교체
- P.cooldowns=[0,0,0,0,0,0];resetCharges();buildSkillButtons();
+ P.cooldowns=[0,0,0,0,0,0,0];resetCharges();buildSkillButtons();
  scheduleAutoSave();
  return{ok:true,reason:`${input} → ${name} 지정 (사용 스킬: ${picks.map((p,i)=>`${SKILL_INPUTS[i].label} ${WEAPONS[p.weapon].skills[p.idx]}`).join(" · ")})`};
 }
@@ -4359,7 +4557,7 @@ function gainMastery(weapon,units,mul){
    toast("숙련도 30 — 스킬을 다 배웠습니다. 변형 숙련도는 현재 위치가 10지역 또는 무한 탑일 때만 오릅니다.",4);
  }
  P.mastery[weapon]=after;
- for(let i=0;i<6;i++)
+ for(let i=0;i<7;i++)
    if(before<skillReq(i)&&after>=skillReq(i))
      toast(`${WEAPONS[weapon].name} 숙련도 ${skillReq(i)} — 스킬 '${WEAPONS[weapon].skills[i]}' 개방!`,3.5);
  if(before<BALANCE.mastery.variantUnlock&&after>=BALANCE.mastery.variantUnlock)
@@ -4491,9 +4689,9 @@ function sanitizeLoadout(raw,fallbackWeapon){
 function sanitizeVariants(raw){
  const out={};
  for(const k in WEAPONS){
-   out[k]=[null,null,null,null,null,null];
+   out[k]=[null,null,null,null,null,null,null];
    if(raw&&Array.isArray(raw[k]))
-     for(let i=0;i<6;i++)if(raw[k][i]==="A"||raw[k][i]==="B")out[k][i]=raw[k][i];
+     for(let i=0;i<7;i++)if(raw[k][i]==="A"||raw[k][i]==="B")out[k][i]=raw[k][i];
  }
  return out;
 }
@@ -4532,7 +4730,8 @@ function recomputeStats(){
   killHeal:0,killMp:0,killCdRefund:0,regenHp:0,regenMp:0,shield:0,dmgMult:0,homing:0,pierce:0,
   critNova:0,killNova:0,hitBolt:0,frostNova:0,meleeNova:0,projShard:0,
   castShield:0,hitShield:0,overhealShield:0,manaShield:0,fullMpDmg:0,lowHpShield:0,
-  moveTrail:0,statusSpread:0,levelDmg:0,critRefund:0};
+  moveTrail:0,statusSpread:0,levelDmg:0,critRefund:0,
+  dropPct:0,physDmg:0,spellDmg:0,elemDmg:0,armorFlat:0,shieldWallLightning:0,defense:0};
  const apply=o=>{for(const k in o){const v=o[k];
    if(Number.isFinite(v))s[k]=(fin(s[k])+v)}}; // NaN 옵션이 전체 스탯으로 번지지 않게
  apply(passiveTotals().capped); // 공통 패시브 (상한 적용)
@@ -4555,6 +4754,9 @@ function recomputeStats(){
  s.speed=Math.max(1.2,fin(s.speed,BALANCE.player.speed)*
    (1+fin(s.speedPct)+fin(s.moveSpeedPct))); // 이동 속도는 이동에만 적용
  s.critDamage=Math.max(1,fin(s.critDamage,BALANCE.player.critDamage)*(1+fin(s.critDamagePct)));
+ // 방어력 합계: 고정 방어력 + 방어력%(100% = 방어력 120으로 환산).
+ // 방패 스킬 공격력과 방패벽 폭발이 이 수치를 쓴다.
+ s.defense=Math.max(0,fin(s.armorFlat)+fin(s.armorPct)*120);
  if(!Number.isFinite(s.damage))s.damage=BALANCE.player.damage;
  if(!Number.isFinite(s.speed))s.speed=BALANCE.player.speed;
  P.stats=s;
@@ -4656,7 +4858,7 @@ function importSaveCode(code){
  P.level=clamp(Math.floor(fin(data.level,1))||1,1,BALANCE.player.maxLevel);
  P.xp=Math.max(0,fin(data.xp));
  P.xpNext=Math.round(BALANCE.growth.xpBase*Math.pow(BALANCE.growth.xpRate,P.level-1));
- P.gold=Math.max(0,Math.floor(fin(data.gold)));P.potions=Math.max(0,Math.floor(fin(data.potions)));P.mpPotions=Math.max(0,Math.floor(fin(data.mpPotions,3)));
+ P.gold=Math.max(0,Math.floor(fin(data.gold)));P.potions=clamp(Math.floor(fin(data.potions)),0,BALANCE.player.potionMax);P.mpPotions=clamp(Math.floor(fin(data.mpPotions,3)),0,BALANCE.player.potionMax); // 물약 최대 5개
  if(WEAPONS[data.weapon])P.weapon=data.weapon;
  if(data.mastery)for(const k in P.mastery)P.mastery[k]=clamp(fin(data.mastery[k],BALANCE.player.startMastery),0,BALANCE.player.masteryMax);
  P.loadout=sanitizeLoadout(data.loadout,P.weapon);P.weapon=P.loadout.primary;
@@ -4730,7 +4932,7 @@ function importSaveCode(code){
      });
    }else{
      if(rarity==="unique")rarity="rare"; // 알 수 없는 고유 이름은 레어로 안전하게 변환
-     const seenCount={}; // 옵션 변경으로 생긴 같은 옵션은 최대 2개까지 보존한다
+     const seenCount={}; // 옵션 변경으로 생긴 같은 옵션은 최대 3개까지 보존한다
      options=raw.options
        .filter(o=>{
          if(!o||!STAT_LABELS[o.stat]||!Number.isFinite(o.value))return false;
@@ -4750,7 +4952,7 @@ function importSaveCode(code){
      if(rarity==="normal"&&options.length>2)rarity="rare";
      const minOptions=rarity==="rare"?3:1;
      const candidates=shuffledCopy(AFFIX_POOL.filter(d=>
-       !options.some(o=>o.stat===d.stat)));
+       slotAllowed(d,slot)&&!options.some(o=>o.stat===d.stat)));
      while(options.length<minOptions&&candidates.length)
        options.push(makeOption(candidates.pop(),{tier:itemTier,rarity}));
      name=`${rarity==="rare"?"희귀":"낡은"} ${slot}`;
@@ -5119,10 +5321,13 @@ function balanceReport(){
       affixWeight("장갑","attackSpeedPct")>=5&&
       ["투구","갑옷","장갑","신발"].every(slot=>
         affixWeight(slot,"armorPct")>=3&&affixWeight(slot,"hp")>=3)&&
+      affixWeight("장갑","leech")>=5&&affixWeight("반지","leech")>=5&&
+      statSlotAllowed("leech","장갑")&&statSlotAllowed("leech","반지")&&
+      !statSlotAllowed("leech","목걸이")&&
       ["반지","목걸이"].every(slot=>
-        affixWeight(slot,"leech")>=5&&affixWeight(slot,"manaLeech")>=5&&
-        affixWeight(slot,"cooldownPct")>=5),
-   detail:`신발 이동 속도 ×${affixWeight("신발","moveSpeedPct")} · 장갑 공격 속도 ×${affixWeight("장갑","attackSpeedPct")} · 방어구 방어력/생명력 가중 · 반지·목걸이 생명력 흡수/마나 흡수/재사용 대기시간 가중, 레어 장신구는 ${Math.round(BALANCE.item.jewelrySpecialChance*100)}%로 특수능력 1칸`},
+        affixWeight(slot,"manaLeech")>=5&&affixWeight(slot,"cooldownPct")>=5)&&
+      !statSlotAllowed("dropPct","검")&&statSlotAllowed("dropPct","신발"),
+   detail:`신발 이동 속도 ×${affixWeight("신발","moveSpeedPct")} · 장갑 공격 속도 ×${affixWeight("장갑","attackSpeedPct")} · 방어구 방어력/생명력 가중 · 장갑·반지 생명력 흡수 등장(목걸이 제외) · 드랍률 상승은 무기 제외 전 부위 · 반지·목걸이 마나 흡수/재사용 대기시간 가중, 레어 장신구는 ${Math.round(BALANCE.item.jewelrySpecialChance*100)}%로 특수능력 1칸`},
   {name:"장비 등급 옵션 수 (일반 1~2 · 레어 3~5 · 고유 특수능력)",
    ok:BALANCE.item.optionCount.normal[0]===1&&BALANCE.item.optionCount.normal[1]===2&&
       BALANCE.item.optionCount.rare[0]===3&&BALANCE.item.optionCount.rare[1]===5&&
@@ -5139,13 +5344,13 @@ function balanceReport(){
   {name:"생명력 흡수 제한 (최대 생명력 기준 초당 상한)",
    ok:BALANCE.combat.leechMaxHpPctPerSec>0&&BALANCE.combat.leechMaxHpPctPerSec<=.2,
    detail:`흡수 회복은 최대 생명력의 ${Math.round(BALANCE.combat.leechMaxHpPctPerSec*100)}%/초까지만 적용되고 초과분은 사라집니다 (몰아쳐도 상한까지만 회복)`},
-  {name:"옵션 변경 같은 옵션 최대 2개 · 마을 상자 구성",
-   ok:BALANCE.item.maxSameOption===2&&
+  {name:"능력 추가·옵션 변경 같은 옵션 최대 3개 · 마을 상자 구성",
+   ok:BALANCE.item.maxSameOption===3&&
       freshStorage().every(b=>b.kind!=="job")&&
       freshStorage().filter(b=>b.kind==="general").length===4&&
       freshStorage().some(b=>b.kind==="unique")&&
       freshStorage().some(b=>b.kind==="set"),
-   detail:`옵션 변경으로는 같은 옵션이 한 아이템에 최대 ${BALANCE.item.maxSameOption}개까지 나올 수 있고, 마을 상자는 일반 4개·고유 아이템 상자·세트 창고로 이뤄져 있습니다 (직업별 상자 없음)`},
+   detail:`능력 추가·옵션 변경으로는 같은 옵션이 한 아이템에 최대 ${BALANCE.item.maxSameOption}개까지 (무기·방패 포함, 능력 추가 풀 ${abilityAddPool().length}종 전부) 나올 수 있고, 마을 상자는 일반 4개·고유 아이템 상자·세트 창고로 이뤄져 있습니다 (직업별 상자 없음)`},
   {name:"보스 특수능력 (층이 오를수록 종류 증가·주기 단축)",
    ok:bossAbilitiesFor(0).length>=2&&
       bossAbilitiesFor(9).length>bossAbilitiesFor(0).length&&
@@ -5239,10 +5444,11 @@ function runCrossValidation(){
     statsDiff(beforeWeapon,statsSnapshot()).max<eps,
     `최대 스탯 차이 ${statsDiff(beforeWeapon,statsSnapshot()).max} · 운용 ${loadoutLabel()}`);
   // 2b) 활 스킬 전면 개편: 6개 전부 투사체·원거리, 근접 태그 없음
-  check("활 스킬 6개 전부 원거리 (근접 스킬 없음)",
-    WEAPONS.bow.skills.length===6&&WEAPONS.bow.tags.every(t=>
+  check("활 스킬 7개 전부 원거리 (근접 스킬 없음, 고유 스킬 포함)",
+    WEAPONS.bow.skills.length===7&&WEAPONS.bow.tags.every(t=>
       t.includes("투사체")&&t.includes("원거리")&&!t.includes("근접"))&&
-    BALANCE.skill.bow.length===6&&BALANCE.skill.bow.every(c=>c.cd>0&&c.range>=8),
+    BALANCE.skill.bow.length===7&&BALANCE.skill.bow.every(c=>c.cd>0&&c.range>=8)&&
+    Object.values(WEAPONS).every(w=>w.skills.length===7),
     WEAPONS.bow.skills.join(" · "));
   // 3) 공통 패시브 초기화/재투자
   const withPassive=statsSnapshot();
@@ -5691,10 +5897,10 @@ function replicateCount(){
 }
 function maxCharges(){return 1+cloneCount()}
 function syncCharges(){
- if(!Array.isArray(P.charges))P.charges=[[],[],[],[],[],[]];
- if(!Array.isArray(P.cooldowns))P.cooldowns=[0,0,0,0,0,0];
+ if(!Array.isArray(P.charges))P.charges=[[],[],[],[],[],[],[]];
+ if(!Array.isArray(P.cooldowns))P.cooldowns=[0,0,0,0,0,0,0];
  const max=maxCharges();
- for(let i=0;i<6;i++){
+ for(let i=0;i<7;i++){
    let arr=Array.isArray(P.charges[i])?P.charges[i].map(v=>Math.max(0,fin(v))):[];
    if(arr.length>max){arr.sort((a,b)=>a-b);arr.length=max} // 분신이 줄면 가장 빨리 차는 충전부터 남긴다
    while(arr.length<max)arr.push(0); // 분신이 늘면 새 충전은 바로 사용 가능
@@ -5702,12 +5908,13 @@ function syncCharges(){
    P.cooldowns[i]=arr.some(v=>v<=0)?0:Math.min.apply(null,arr);
  }
 }
-function resetCharges(){P.charges=[[],[],[],[],[],[]];syncCharges()}
+function resetCharges(){P.charges=[[],[],[],[],[],[],[]];syncCharges()}
 function skillFullCd(desc,cfg,chargeIdx){
  const varCd=desc&&desc.variant?desc.variant.cdMul:1;
  let cd=cfg.cd*varCd*(1-clamp(fin(P.stats.cooldownPct),0,BALANCE.caps.cooldownPct))*
    (1-clamp(fin(P.stats.speedPct),0,.5)*.5)/
    (1+clamp(fin(P.stats.attackSpeedPct),0,1)); // 공격 속도는 쿨타임을 줄인다
+ if(fin(P.curseAtkUntil)>fin(G.time))cd*=BALANCE.bossSkill.curseAtkMul; // 보스 공격 속도 저주
  if(chargeIdx>0)cd*=1-clamp(fin(P.stats.cloneCdPct),0,.7); // 분신 충전 전용 쿨타임 감소
  return Math.max(.05,cd);
 }
@@ -5891,6 +6098,13 @@ function executeSkill(q){
  const els=skillElements(idx,weapon);
  let dmg=Math.max(0,fin(P.stats.damage)*fin(cfg.mult));
  if(variant)dmg*=variant.dmgMul;
+ // 고정 피해 수치: 물리(공격 태그)·주문(주문 태그)·원소(전부) 데미지를 배율만큼 더한다
+ const flatDmg=(tags.includes("공격")?fin(P.stats.physDmg):0)+
+   (tags.includes("주문")?fin(P.stats.spellDmg):0)+fin(P.stats.elemDmg);
+ dmg+=flatDmg*fin(cfg.mult)*(variant?variant.dmgMul:1);
+ // 방패는 방어력을 공격력으로 쓴다
+ if(weapon==="shield")
+   dmg+=fin(P.stats.defense)*BALANCE.shieldWall.defenseAttackMul*fin(cfg.mult);
  if(tags.includes("근접"))dmg*=1+fin(P.stats.meleePct);
  if(tags.includes("공격"))dmg*=1+fin(P.stats.attackPct); // 공격력은 공격 태그 스킬에만
  if(tags.includes("주문"))dmg*=1+fin(P.stats.spellPct); // 주문력은 주문 태그 스킬에만
@@ -5930,6 +6144,12 @@ function executeSkill(q){
  const scatter=(q.chargeIdx||0)+(q.repeat||0); // 분신/복제마다 착탄점을 살짝 흩는다
  const scatterPos=(cx,cy)=>scatter?{
    x:cx+Math.cos(scatter*2.4)*.75,y:cy+Math.sin(scatter*2.4)*.75}:{x:cx,y:cy};
+ if(idx===6){ // 무기 고유 스킬 (숙련도 30): 검진·방패벽·결계 화살·삼원소 진·잔상 연격진
+   castSignatureSkill(weapon,ox,oy,q,dmg,els,tags,areaMul,spawnVortex,addArt);
+   addShake(2.2);
+   G._skillKey=_prevSkillKey;G._skillTags=_prevSkillTags;
+   return;
+ }
  if(weapon==="bow"){
    /* 활 전면 개편: 6개 전부 화살을 쏘는 원거리 스킬이다.
       몸 주변 범위 피해도, 착지 지점 근접 피해도 없다.
@@ -6016,7 +6236,7 @@ function executeSkill(q){
      addArt(ox,oy,3,.66);
      spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.6*areaMul);
    }
-   G.shake=Math.min(9,G.shake+(idx===5?5:idx===3?3:1.2));
+   addShake(idx===5?5:idx===3?3:1.2);
    G._skillKey=_prevSkillKey;G._skillTags=_prevSkillTags;
    return;
  }
@@ -6106,10 +6326,162 @@ function executeSkill(q){
    if((q.type==="ult"||q.type==="big")&&afterAdd>0&&(q.depth||0)<BALANCE.perf.maxChainDepth&&tags.includes("이동")&&G.queue.length<BALANCE.perf.maxQueue)
      G.queue.push({at:G.time+.25,aftershock:true,x:cx,y:cy,dmg:dmg*BALANCE.combat.aftershockMult,els,depth:(q.depth||0)+1,skillKey:G._skillKey,skillTags:tags});
  }
- G.shake=Math.min(9,G.shake+(q.type==="ult"?5:q.type==="big"?3:1.2));
+ addShake(q.type==="ult"?5:q.type==="big"?3:1.2);
  G._skillKey=_prevSkillKey;G._skillTags=_prevSkillTags;
 }
+/* ---- 무기 고유 스킬 존 + 방패벽 ----
+   검진 전개(검)·결계 화살(활)·삼원소 진(지팡이)·잔상 연격진(너클)은
+   일정 시간 반복 피해를 주는 존을 세우고, 방패벽(방패)은 1자 벽을 세운다.
+   방패 고유의 번개 방패벽 옵션이 있으면 벽이 번개처럼 지그재그로 뻗는다.
+   방패벽은 여진 피해나 다른 스킬 타격이 닿으면 폭발하며, 폭발 피해는
+   방어력(BALANCE.shieldWall.explodeArmorMul)으로 계산된다. */
+function castSignatureSkill(weapon,ox,oy,q,dmg,els,tags,areaMul,spawnVortex,addArt){
+ const tx=fin(q.tx,ox+Math.cos(q.angle)*6),ty=fin(q.ty,oy+Math.sin(q.angle)*6);
+ const dd=Math.hypot(tx-ox,ty-oy),range=12;
+ const cx=dd>range?ox+(tx-ox)/dd*range:tx,cy=dd>range?oy+(ty-oy)/dd*range:ty;
+ if(!Array.isArray(G.sigZones))G.sigZones=[];
+ if(weapon==="shield"){spawnShieldWall(ox,oy,cx,cy,q.angle,dmg,els);addArt(cx,cy,3,.6);return}
+ const kind=weapon==="sword"?"swordArray":weapon==="bow"?"arrowWard":
+   weapon==="staff"?"triElement":"afterimage";
+ const zone={kind,weapon,x:cx,y:cy,angle:q.angle,r:3.6*areaMul,
+   life:5,tick:0,tickCount:0,dmg,els:els.slice(),
+   skillKey:G._skillKey,skillTags:tags};
+ if(kind==="swordArray"){ // 검진: 앞쪽 일렬 다섯 자루
+   zone.segments=[];
+   for(let i=-2;i<=2;i++)
+     zone.segments.push({x:cx-Math.sin(q.angle)*i*1.5,y:cy+Math.cos(q.angle)*i*1.5});
+ }
+ G.sigZones.push(zone);
+ if(G.sigZones.length>8)G.sigZones.splice(0,G.sigZones.length-8);
+ addArt(cx,cy,zone.r,.66);spawnVortex(cx,cy,zone.r);
+ sfx(weapon==="staff"?"el_lightning":weapon==="bow"?"arrow_rain":"quake");
+}
+function spawnShieldWall(ox,oy,tx,ty,angle,dmg,els){
+ if(!Array.isArray(G.shieldWalls))G.shieldWalls=[];
+ const lightning=fin(P.stats.shieldWallLightning)>0;
+ const segments=[];
+ if(lightning){ // 번개처럼 뻗어 나가는 지그재그 벽 (시전자에서 목표 방향으로)
+   for(let i=0;i<8;i++){
+     const along=1.2+i*1.15,side=(i%2?1:-1)*1.25*(i===0?.3:1);
+     segments.push({x:ox+Math.cos(angle)*along-Math.sin(angle)*side,
+                    y:oy+Math.sin(angle)*along+Math.cos(angle)*side});
+   }
+ }else{ // 기본: 목표 지점에 1자 벽
+   for(let i=-3;i<=3;i++)
+     segments.push({x:tx-Math.sin(angle)*i*1.15,y:ty+Math.cos(angle)*i*1.15});
+ }
+ const wall={x:tx,y:ty,angle,segments,lightning,life:BALANCE.shieldWall.life,
+   tick:0,dmg,els:els.slice(),skillKey:G._skillKey,skillTags:G._skillTags};
+ G.shieldWalls.push(wall);
+ if(G.shieldWalls.length>4)G.shieldWalls.splice(0,G.shieldWalls.length-4);
+ addText(tx,ty-1.4,lightning?"번개 방패벽!":"방패벽!","#ffd970",15,{yOffset:44});
+ sfx("shield_slam");
+}
+function explodeShieldWall(wall){
+ if(!wall||wall._exploded)return;wall._exploded=true;
+ G.shieldWalls=(G.shieldWalls||[]).filter(w=>w!==wall);
+ const dmg=fin(P.stats.defense)*BALANCE.shieldWall.explodeArmorMul+
+   fin(P.stats.damage)*BALANCE.shieldWall.explodeDamageMul;
+ G._noWallTrigger=(G._noWallTrigger||0)+1;
+ try{
+  for(const seg of wall.segments){
+    areaDamage(seg.x,seg.y,BALANCE.shieldWall.radius,dmg,wall.els,wall.angle,1);
+    addEffect({kind:"ring",x:seg.x,y:seg.y,r:BALANCE.shieldWall.radius,life:.4,max:.4,els:wall.els});
+    spawnParticles(seg.x,seg.y,wall.lightning?"lightning":null,8);
+  }
+ }finally{G._noWallTrigger--}
+ sfx("explosion");addShake(3);
+ addText(wall.x,wall.y-1.6,"방패벽 폭발!","#ffd970",16,{yOffset:48});
+}
+function triggerShieldWalls(x,y,radius){
+ if(G._noWallTrigger||!Array.isArray(G.shieldWalls)||!G.shieldWalls.length)return;
+ for(const wall of G.shieldWalls.slice()){
+   if(wall.segments.some(seg=>Math.hypot(seg.x-x,seg.y-y)<=
+      BALANCE.shieldWall.triggerRadius+fin(radius)))
+     explodeShieldWall(wall);
+ }
+}
+function updateSigZones(dt){
+ if(Array.isArray(G.sigZones)&&G.sigZones.length){
+  for(const z of G.sigZones){
+   z.life-=dt;z.tick-=dt;
+   if(z.tick<=0&&z.life>0){
+     z.tick=.5;z.tickCount++;
+     G._skillKey=z.skillKey||G._skillKey;G._skillTags=z.skillTags||G._skillTags;
+     if(z.kind==="swordArray"){
+       for(const seg of z.segments)
+         areaDamage(seg.x,seg.y,1.7,z.dmg*.34,z.els,z.angle,1);
+     }else if(z.kind==="triElement"){
+       const el=["fire","ice","lightning"][z.tickCount%3];
+       areaDamage(z.x,z.y,z.r,z.dmg*.4,[el],0,1);
+       addEffect({kind:"ring",x:z.x,y:z.y,r:z.r,life:.35,max:.35,els:[el]});
+     }else if(z.kind==="afterimage"){
+       areaDamage(z.x,z.y,z.r,z.dmg*.36,z.els,0,1);
+       if(z.tickCount%2===0) // 잔상 연격진은 여진도 일으킨다
+         G.queue.push({at:G.time+.15,aftershock:true,x:z.x,y:z.y,
+           dmg:z.dmg*BALANCE.combat.aftershockMult,els:z.els,depth:1,
+           skillKey:z.skillKey,skillTags:z.skillTags});
+       addGhost({x:z.x+rand(-1.5,1.5),y:z.y+rand(-1.5,1.5),angle:z.angle,
+         life:.3,max:.3,skill:0,weapon:"fist",idx:6,clone:false});
+     }else{ // arrowWard 결계 화살
+       areaDamage(z.x,z.y,z.r,z.dmg*.38,z.els,0,1);
+       addEffect({kind:"skill",art:"arrowRain",x:z.x,y:z.y,angle:z.angle,
+         r:z.r,life:.5,max:.5,els:z.els,weapon:"bow",idx:6,clone:false,tx:z.x,ty:z.y});
+     }
+   }
+  }
+  G.sigZones=G.sigZones.filter(z=>z.life>0);
+ }
+ if(Array.isArray(G.shieldWalls)&&G.shieldWalls.length){
+  for(const wall of G.shieldWalls.slice()){
+   wall.life-=dt;wall.tick-=dt;
+   if(wall.life<=0){explodeShieldWall(wall);continue}
+   if(wall.tick<=0){
+     wall.tick=BALANCE.shieldWall.tickSec;
+     G._noWallTrigger=(G._noWallTrigger||0)+1;
+     try{for(const seg of wall.segments)
+       areaDamage(seg.x,seg.y,1.5,wall.dmg*BALANCE.shieldWall.tickMult,wall.els,wall.angle,1);
+     }finally{G._noWallTrigger--}
+   }
+  }
+ }
+}
+function drawSigZones(ox,oy,hw,hh){
+ const toScr=(x,y)=>[(x-y)*hw+ox,(x+y)*hh+oy];
+ if(Array.isArray(G.sigZones))for(const z of G.sigZones){
+   const[sx,sy]=toScr(z.x,z.y);
+   if(sx<-260||sx>innerWidth+260||sy<-260||sy>innerHeight+260)continue;
+   const col=z.kind==="triElement"?"rgba(196,154,255,.85)":
+     z.kind==="arrowWard"?"rgba(165,232,94,.85)":
+     z.kind==="afterimage"?"rgba(255,176,58,.85)":"rgba(90,176,255,.85)";
+   ctx.strokeStyle=col;ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(sx,sy,z.r*hw,z.r*hh,0,0,6.29);ctx.stroke();
+   ctx.fillStyle=col.replace(".85",".12");
+   ctx.beginPath();ctx.ellipse(sx,sy,z.r*hw,z.r*hh,0,0,6.29);ctx.fill();
+   if(z.segments)for(const seg of z.segments){
+     const[px,py]=toScr(seg.x,seg.y);
+     ctx.fillStyle="#d8ecff";ctx.fillRect(px-2,py-26,4,26);
+     ctx.fillStyle="#f2c94c";ctx.fillRect(px-5,py-8,10,3);
+   }
+ }
+ if(Array.isArray(G.shieldWalls))for(const wall of G.shieldWalls){
+   ctx.lineCap="square";
+   for(let i=0;i<wall.segments.length;i++){
+     const seg=wall.segments[i],[sx,sy]=toScr(seg.x,seg.y);
+     if(sx<-160||sx>innerWidth+160||sy<-160||sy>innerHeight+160)continue;
+     if(i>0){const[px,py]=toScr(wall.segments[i-1].x,wall.segments[i-1].y);
+       ctx.strokeStyle=wall.lightning?"rgba(255,230,120,.9)":"rgba(200,215,235,.75)";
+       ctx.lineWidth=wall.lightning?3:5;
+       ctx.beginPath();ctx.moveTo(px,py-18);ctx.lineTo(sx,sy-18);ctx.stroke();}
+     ctx.fillStyle=wall.lightning?"#ffe678":"#c8d7eb";
+     ctx.fillRect(sx-9,sy-34,18,34);
+     ctx.fillStyle="#f2c94c";ctx.fillRect(sx-9,sy-34,18,4);
+     ctx.fillStyle="#6b4a12";ctx.fillRect(sx-2,sy-26,4,18);
+   }
+ }
+}
 function areaDamage(cx,cy,radius,dmg,els,angle=0,depth=0){
+ triggerShieldWalls(cx,cy,radius); // 여진·범위 스킬이 닿으면 방패벽 폭발
  let hits=0;
  for(const m of queryMonsters(cx,cy,radius+1.2)){
    const d=Math.hypot(m.x-cx,m.y-cy);
@@ -6192,7 +6564,7 @@ function resetDummyWithCooldowns(){ // 초기화 (쿨 포함): 마을에서만
  if(G.mode!=="town")return;
  resetDummySession(false);
  syncCharges();
- for(let i=0;i<6;i++){P.charges[i]=P.charges[i].map(()=>0);P.cooldowns[i]=0}
+ for(let i=0;i<7;i++){P.charges[i]=P.charges[i].map(()=>0);P.cooldowns[i]=0}
  if(P.stats){P.hp=P.stats.maxHp;if(!P.stats.noMana)P.mp=P.stats.maxMp}
  updateSkillButtons(true);updateHUD(true);
  toast("허수아비 DPS 측정과 쿨타임을 초기화했습니다.");
@@ -6201,6 +6573,9 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
  if(!m||m.dead||!Number.isFinite(m.x)||!Number.isFinite(m.y))return;
  amount=Math.max(0,fin(amount));
  if(!Array.isArray(els))els=[];
+ // 화염·얼음·번개 데미지 옵션 수치만큼 실제 피해에 더한다 (직접 타격만, 연쇄·발동 중복 방지)
+ if(depth===0)for(const el of els)
+   if(el==="fire"||el==="ice"||el==="lightning")amount+=Math.max(0,fin(P.stats[el]));
  if(!Number.isFinite(angle))angle=0;
  if(!Number.isFinite(m.hp))m.hp=fin(m.maxHp,1);
  let crit=Math.random()<clamp(fin(P.stats.crit),0,1);
@@ -6271,6 +6646,7 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
    }
  }
  if(depth===0&&!G._procDepth&&!m.dead){
+   triggerShieldWalls(m.x,m.y,1.2); // 추가 스킬 타격으로 방패벽 폭발
    if(crit&&P.stats.critNova)procArea(m.x,m.y,2.8,P.stats.critNova,els);
    else if(P.stats.hitBolt&&abilityMatchesSkill("hitBolt")&&Math.random()<.16){
      G._procDepth=(G._procDepth||0)+1;
@@ -6342,18 +6718,19 @@ function rollDrops(m){
  const levelBonus=Math.min(BALANCE.drop.levelUniqueCap,
    Math.max(0,P.level-1)*BALANCE.drop.levelUniquePerLevel);
  // 고유: 일반 tier.dropUniq, 레어 x8, 고유 몬스터 x20, 보스 35% 고정
- const uniqueChance=boss?BALANCE.drop.bossUnique
-   :Math.min(.3,tier.dropUniq*(uniq?20:rare?8:1)+levelBonus);
+ const dropMul=1+clamp(fin(P.stats.dropPct),0,2); // 드랍률 상승 옵션
+ const uniqueChance=boss?Math.min(.95,BALANCE.drop.bossUnique*dropMul)
+   :Math.min(.3,(tier.dropUniq*(uniq?20:rare?8:1)+levelBonus)*dropMul);
  if(Math.random()<uniqueChance)
    dropItem(m,randomUnique(boss,G.scaleIdx,G.mode==="tower"?G.towerFloor:0));
- else if(Math.random()<Math.min(.92,tier.dropItem+(rare?.35:uniq?.5:0))){
+ else if(Math.random()<Math.min(.95,(tier.dropItem+(rare?.35:uniq?.5:0))*dropMul)){
    const q=Math.random();
    dropItem(m,makeItem(q<tier.dropRare?"rare":"normal",undefined,r));
  }
- if(Math.random()<BALANCE.drop.potion){const mpPot=Math.random()<.5;addDrop({x:m.x+rand(-.5,.5),y:m.y+rand(-.5,.5),kind:mpPot?"mpPotion":"potion",name:mpPot?"마나 물약":"생명력 물약"})}
+ if(Math.random()<BALANCE.drop.potion*dropMul){const mpPot=Math.random()<.5;addDrop({x:m.x+rand(-.5,.5),y:m.y+rand(-.5,.5),kind:mpPot?"mpPotion":"potion",name:mpPot?"마나 물약":"생명력 물약"})}
  // 화폐 7종 동일 확률. 보스는 확정 개수, 레어/고유 몬스터는 추가 확률.
  const currencyRolls=boss?BALANCE.drop.bossCurrencyCount:
-   (Math.random()<BALANCE.drop.currency+((rare||uniq)?BALANCE.drop.eliteCurrencyBonus:0)?1:0);
+   (Math.random()<(BALANCE.drop.currency+((rare||uniq)?BALANCE.drop.eliteCurrencyBonus:0))*dropMul?1:0);
  for(let i=0;i<currencyRolls;i++){
    const cur=choice(CURRENCIES);
    addDrop({x:m.x+rand(-.5,.5),y:m.y+rand(-.5,.5),kind:"currency",currencyId:cur.id,name:cur.name});
@@ -6438,7 +6815,7 @@ function hurtPlayer(amount,element){
  G.lastHurtAt=G.time;
  if(G.returnChannel){G.returnChannel=null;toast("피격해 마을 귀환이 취소됐습니다.",2);updateHUD(true)}
  amount=Math.max(0,fin(amount))*damageTakenMult()*
-   (1-clamp(P.stats.armorPct,-.3,BALANCE.caps.armorPct));
+   (1-clamp(fin(P.stats.armorPct)+fin(P.stats.armorFlat)/(fin(P.stats.armorFlat)+260),-.3,BALANCE.caps.armorPct));
  if(P.shieldPool>0){const absorbed=Math.min(P.shieldPool,amount);
    P.shieldPool-=absorbed;amount-=absorbed;
    if(amount<=0){
@@ -6448,7 +6825,7 @@ function hurtPlayer(amount,element){
      addText(P.x,P.y-1.2,"보호막","#9fc6d8",13);updateHUD();return}}
  if(P.stats.thornsPct>0){const near=nearestMonster(3.2);
    if(near)damageMonster(near,amount*fin(P.stats.thornsPct),[],Math.atan2(near.y-P.y,near.x-P.x),true,1)}
- P.hp-=amount;P.hurtFlash=.25;G.shake=Math.min(10,G.shake+3);
+ P.hp-=amount;P.hurtFlash=.25;addShake(3);
  if(P.stats.hitShield)addShield(fin(P.stats.hitShield));
  if(P.stats.frostNova)procArea(P.x,P.y,2.8,P.stats.frostNova,["ice"]);
  if(P.stats.lowHpShield&&P.hp>0&&P.stats.maxHp>0&&P.hp/P.stats.maxHp<=.35&&
@@ -6550,7 +6927,12 @@ const BOSS_ABILITIES=[ // desc는 DB 표시용 설명 (수치는 BALANCE.bossSki
  {id:"barrage",name:"부채꼴 연사",desc:"플레이어 방향 부채꼴로 탄을 여러 파 연사합니다."},
  {id:"pool",name:"독 장판",desc:"밟으면 지속 피해를 받는 독 장판을 깝니다."},
  {id:"beam",name:"회전 광선",desc:"보스가 멈춰 서서 회전하는 광선을 쏩니다."},
- {id:"shield",name:"보호막 전개",desc:"최대 생명력에 비례한 피해 흡수 보호막을 전개합니다."}];
+ {id:"shield",name:"보호막 전개",desc:"최대 생명력에 비례한 피해 흡수 보호막을 전개합니다."},
+ {id:"clone",name:"보스 복제",desc:"체력과 공격력이 낮은 보스 분신을 소환합니다. 분신부터 처치하십시오."},
+ {id:"enrage",name:"광폭화",desc:"일정 시간 이동 속도와 공격력이 크게 오릅니다."},
+ {id:"manaDrain",name:"마나 흡수",desc:"캐릭터 마나를 빼앗아 보스가 회복합니다. 거리를 벌리십시오."},
+ {id:"curseAtk",name:"공격 속도 저주",desc:"일정 시간 스킬 쿨타임이 길어집니다."},
+ {id:"curseMove",name:"이동 속도 저주",desc:"일정 시간 이동 속도가 느려집니다."}];
 function bossTier(){return Math.max(0,Math.floor(fin(G.scaleIdx)))}
 function bossAbilitiesFor(tier){
  const B=BALANCE.bossSkill;
@@ -6573,7 +6955,8 @@ function bossState(m){
 const BOSS_SFX={fan:"boss_shot",homing:"boss_shot",barrage:"boss_shot",spiral:"boss_shot",
  slam:"boss_slam",meteor:"boss_slam",charge:"boss_charge",summon:"boss_summon",
  nova:"boss_nova",teleport:"boss_teleport",pull:"boss_pull",pool:"boss_pool",
- beam:"boss_beam",shield:"boss_shield"};
+ beam:"boss_beam",shield:"boss_shield",clone:"boss_summon",enrage:"boss_enrage",
+ manaDrain:"boss_pull",curseAtk:"boss_pool",curseMove:"boss_pool"};
 function bossAnnounce(m,name,abId){
  m._attackT=.35;m._faceAngle=Math.atan2(P.y-m.y,P.x-m.x); // 보스 공격 프레임 재생
  addText(m.x,m.y-2.2,name,"#ff9a7a",16,{life:1.1,yOffset:52});
@@ -6605,7 +6988,7 @@ function castBossAbility(m,ab){
      t:0,delay:Math.max(.9,1.7-tier*.05),dmg:m.dmg*B.slamMul,
      els:m.element?[m.element]:[]});
  }else if(ab.id==="charge"){ // 예고 후 엄청 빠르게 몸통박치기
-   st.charge={phase:"windup",t:.65,angle:toPlayer,hitDone:false};
+   st.charge={phase:"windup",t:B.chargeWindup,angle:toPlayer,hitDone:false};
  }else if(ab.id==="spiral"){ // 회전하며 탄을 뿜는 나선 탄막
    st.spiral={t:2.2,angle:rand(0,6.28),shot:0,
      dir:Math.random()<.5?-1:1};
@@ -6665,6 +7048,39 @@ function castBossAbility(m,ab){
  }else if(ab.id==="shield"){ // 피해 흡수 보호막
    st.shield=Math.max(st.shield,m.maxHp*(.06+Math.min(.08,tier*.008)));
    addEffect({kind:"ring",x:m.x,y:m.y,r:2.2,life:.6,max:.6,els:[]});
+ }else if(ab.id==="clone"){ // 보스 복제: 약한 분신 소환 (동시 상한)
+   const clones=G.monsters.filter(x=>!x.dead&&x._bossClone).length;
+   if(clones<B.cloneMax){
+     const a=rand(0,6.28);
+     G.monsters.push({id:uid++,x:clamp(m.x+Math.cos(a)*3,2,G.map.size-3),
+       y:clamp(m.y+Math.sin(a)*3,2,G.map.size-3),vx:0,vy:0,type:m.type,
+       kind:"unique",name:m.name+"의 분신",element:m.element,
+       hp:m.maxHp*B.cloneHpPct,maxHp:m.maxHp*B.cloneHpPct,
+       dmg:m.dmg*B.cloneDmgPct,scale:fin(m.scale,1)*.92,
+       speed:fin(m.speed)*1.15,ranged:false,attackCd:.5,
+       burn:0,slow:0,shock:0,flash:0,wander:rand(0,6.28),dead:false,_bossClone:true});
+     spawnParticles(m.x,m.y,m.element,20);
+   }
+ }else if(ab.id==="enrage"){ // 광폭화: 일정 시간 빨라지고 강해진다 (중첩 없음, 시간만 갱신)
+   if(!st.tempEnrage){m.speed*=B.enrageSpeedMul;m.dmg*=B.enrageDmgMul}
+   st.tempEnrage=B.enrageSec;
+   spawnParticles(m.x,m.y,"fire",24);addShake(3);
+ }else if(ab.id==="manaDrain"){ // 마나 흡수
+   const dist=Math.hypot(P.x-m.x,P.y-m.y);
+   if(dist<17&&!P.stats.noMana){
+     const drained=Math.min(P.mp,P.stats.maxMp*B.manaDrainPct);
+     P.mp-=drained;m.hp=Math.min(m.maxHp,m.hp+drained*2);
+     addText(P.x,P.y-1.6,`마나 -${Math.round(drained)}`,"#9fc2ff",15,{yOffset:48});
+     toast("보스가 마나를 빼앗았습니다!",2.2);
+   }
+ }else if(ab.id==="curseAtk"){ // 공격 속도 저주
+   P.curseAtkUntil=G.time+B.curseSec;
+   addText(P.x,P.y-1.6,"공격 속도 저주!","#c49aff",15,{yOffset:48});
+   toast(`공격 속도 저주 ${B.curseSec}초 — 스킬 쿨타임이 길어집니다.`,2.4);
+ }else if(ab.id==="curseMove"){ // 이동 속도 저주
+   P.curseMoveUntil=G.time+B.curseSec;
+   addText(P.x,P.y-1.6,"이동 속도 저주!","#c49aff",15,{yOffset:48});
+   toast(`이동 속도 저주 ${B.curseSec}초 — 이동이 느려집니다.`,2.4);
  }
 }
 /* 보스 틱: 채널링/돌진 중이면 true를 돌려 일반 이동을 막는다 */
@@ -6675,8 +7091,12 @@ function bossTick(m,dt){
  // 광폭화: 체력 35% 이하에서 속도·공격력 상승, 능력 주기 단축
  if(!st.enraged&&m.hp>0&&m.hp<m.maxHp*.35){
    st.enraged=true;m.speed*=1.35;m.dmg*=1.25;st.cd=Math.min(st.cd,.6);
-   bossAnnounce(m,"광폭화!","enrage");sfx("boss_enrage");G.shake=Math.min(10,G.shake+4);
+   bossAnnounce(m,"광폭화!","enrage");sfx("boss_enrage");addShake(4);
    spawnParticles(m.x,m.y,"fire",24);
+ }
+ if(st.tempEnrage>0){ // 광폭화 시간 만료 시 원래 속도·공격력으로
+   st.tempEnrage-=dt;
+   if(st.tempEnrage<=0){m.speed/=B.enrageSpeedMul;m.dmg/=B.enrageDmgMul}
  }
  if(st.pull>0){ // 중력 끌어당김
    st.pull-=dt;
@@ -6685,17 +7105,21 @@ function bossTick(m,dt){
  if(st.charge){
    const c=st.charge;c.t-=dt;
    if(c.phase==="windup"){
-     c.angle=Math.atan2(dy,dx); // 예고 중에는 조준을 따라간다
-     if(c.t<=0){c.phase="dash";c.t=.55;sfx("boss_charge")}
+     c.angle=Math.atan2(dy,dx); // 빨간 예고선이 캐릭터를 엄청 빠르게 좇아온다
+     if(c.t<=0){c.phase="dash";c.t=B.chargeSec;sfx("boss_charge")}
      return true;
    }
-   const spd=17+Math.min(7,st.tier*.6);
+   // 돌진 중에도 캐릭터 쪽으로 방향을 꺾어 추격한다 (못 찾아 멈추지 않는다)
+   const want=Math.atan2(dy,dx);
+   let diff=((want-c.angle+Math.PI*3)%(Math.PI*2))-Math.PI;
+   c.angle+=clamp(diff,-B.chargeTurn*dt,B.chargeTurn*dt);
+   const spd=B.chargeSpeed+Math.min(7,st.tier*.6);
    tryMove(m,Math.cos(c.angle)*spd*dt,Math.sin(c.angle)*spd*dt);
    if(Math.random()<dt*30)spawnParticles(m.x,m.y,m.element,2);
-   if(!c.hitDone&&d<1.7){c.hitDone=true;
+   if(!c.hitDone&&d<2.0){c.hitDone=true;
      hurtPlayer(m.dmg*B.chargeMul,m.element);
      tryMove(P,Math.cos(c.angle)*1.6,Math.sin(c.angle)*1.6);
-     G.shake=Math.min(10,G.shake+5)}
+     addShake(5)}
    if(c.t<=0)st.charge=null;
    return true;
  }
@@ -6736,7 +7160,7 @@ function updateBossFx(dt){
    if(fx.kind==="slam"){
      if(fx.t>=fx.delay&&!fx.hitDone){
        fx.hitDone=true;fx.life=.28;
-       sfx("boss_slam");G.shake=Math.min(10,G.shake+4);
+       sfx("boss_slam");addShake(4);
        spawnParticles(fx.x,fx.y,fx.els&&fx.els[0],18);
        addEffect({kind:"ring",x:fx.x,y:fx.y,r:fx.r,life:.4,max:.4,els:fx.els});
        if(Math.hypot(P.x-fx.x,P.y-fx.y)<fx.r)
@@ -6792,9 +7216,10 @@ function drawBossFx(ox,oy,hw,hh){
      ctx.strokeStyle="rgba(140,210,255,.85)";ctx.lineWidth=3;
      ctx.beginPath();ctx.ellipse(sx,sy-26*zoom,44*zoom,52*zoom,0,0,6.29);ctx.stroke();
    }
-   if(m._bs.charge&&m._bs.charge.phase==="windup"){ // 돌진 예고선
+   if(m._bs.charge&&m._bs.charge.phase==="windup"){ // 돌진 예고선: 캐릭터를 좇아 캐릭터 위치까지
      const a=m._bs.charge.angle;
-     const [ex,ey]=toScr(m.x+Math.cos(a)*11,m.y+Math.sin(a)*11);
+     const len=Math.max(6,Math.hypot(P.x-m.x,P.y-m.y)+2);
+     const [ex,ey]=toScr(m.x+Math.cos(a)*len,m.y+Math.sin(a)*len);
      ctx.strokeStyle="rgba(255,70,50,.75)";ctx.lineWidth=16*zoom;
      ctx.lineCap="square";ctx.beginPath();
      ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
@@ -6843,13 +7268,13 @@ function update(dt){
    if(q.aftershock){G._skillKey=q.skillKey||G._skillKey;G._skillTags=q.skillTags||G._skillTags;
      areaDamage(q.x,q.y,BALANCE.combat.aftershockRadius*(1+fin(P.stats.areaPct)),q.dmg,q.els,0,q.depth||1);
      addEffect({kind:"ring",x:q.x,y:q.y,r:BALANCE.combat.aftershockRadius,life:.4,max:.4,els:q.els});
-     sfx("quake");G.shake=Math.min(9,G.shake+2.5)}
+     sfx("quake");addShake(2.5)}
    else if(q.delayedArea){const d=q.delayedArea; // 메테오·화살 비·방패 낙하 착탄
      G._skillKey=q.skillKey||G._skillKey;G._skillTags=q.skillTags||G._skillTags;
      areaDamage(d.x,d.y,d.radius,d.dmg,d.els,d.angle,q.depth||0);
      sfx(d.art==="arrowRain"?"arrow_rain":d.art==="shieldFall"?"shield_slam":"explosion");
      if(d.els&&d.els[0]&&SFX_RECIPES["el_"+d.els[0]])sfx("el_"+d.els[0]);
-     G.shake=Math.min(9,G.shake+3)}
+     addShake(3)}
    else if(q.bowArrow){const b=q.bowArrow; // 속사: 시간차로 나가는 화살
      addProjectile({x:b.x,y:b.y,vx:Math.cos(b.angle)*b.speed,vy:Math.sin(b.angle)*b.speed,
       life:b.range/b.speed,dmg:b.dmg,els:b.els,from:"player",
@@ -6893,7 +7318,8 @@ function update(dt){
    if(wl>1e-6){
      wx/=wl;wy/=wl;
      P.face=Math.atan2(wy,wx);
-     const spd=fin(P.stats.speed,BALANCE.player.speed)*speedMul;
+     const spd=fin(P.stats.speed,BALANCE.player.speed)*speedMul*
+       (fin(P.curseMoveUntil)>fin(G.time)?BALANCE.bossSkill.curseMoveMul:1); // 보스 이동 속도 저주
      const beforeX=P.x,beforeY=P.y;
      tryMove(P,wx*spd*dt,wy*spd*dt);
      if(P.stats.moveTrail){
@@ -6910,7 +7336,7 @@ function update(dt){
  P.castAnim=Math.max(0,fin(P.castAnim)-dt);P.hurtFlash=Math.max(0,fin(P.hurtFlash)-dt);
  // 충전마다 쿨타임이 따로 돈다 (병렬 충전)
  syncCharges();
- for(let i=0;i<6;i++){
+ for(let i=0;i<7;i++){
    const ch=P.charges[i];let ready=false,minCd=Infinity;
    for(let j=0;j<ch.length;j++){ch[j]=Math.max(0,ch[j]-dt);
      if(ch[j]<=0)ready=true;else if(ch[j]<minCd)minCd=ch[j]}
@@ -6954,7 +7380,7 @@ function update(dt){
    if(!Number.isFinite(m.hp))m.hp=fin(m.maxHp,1);
    m.flash=Math.max(0,fin(m.flash)-dt);m.attackCd=fin(m.attackCd)-dt;
    m._attackT=Math.max(0,fin(m._attackT)-dt);m._moving=false;
-   if(m.burn>0){m.burn-=dt;m.hp-=fin(P.stats.damage)*BALANCE.combat.burnDps*dt;
+   if(m.burn>0){m.burn-=dt;m.hp-=(fin(P.stats.damage)+Math.max(0,fin(P.stats.fire)))*BALANCE.combat.burnDps*dt;
      if(Math.random()<dt*8)spawnParticles(m.x,m.y,"fire",1);
      if(m.hp<=0){killMonster(m);continue}}
    m.slow=Math.max(0,fin(m.slow)-dt);m.shock=Math.max(0,fin(m.shock)-dt);
@@ -6996,7 +7422,7 @@ function update(dt){
    }
  }
  rebuildSpatial();
- updateBossFx(dt);
+ updateBossFx(dt);updateSigZones(dt);
  // 투사체 (벡터 Trail은 숫자 배열로 기록해 점마다 객체를 만들지 않는다)
  for(const pr of G.projectiles){
    if(!Number.isFinite(pr.x)||!Number.isFinite(pr.y)||
@@ -7056,7 +7482,7 @@ function update(dt){
  for(const g of G.ghosts)g.life=fin(g.life)-dt;
  compactPool(G.ghosts,"ghost",
    g=>g.life>0&&Number.isFinite(g.x)&&Number.isFinite(g.y));
- G.shake=fin(G.shake)*.86;
+ G.shake=Math.min(BALANCE.shake.max,fin(G.shake))*BALANCE.shake.decay; if(G.shake<.02)G.shake=0;
  sanitizePlayer();
  updateHUD();updateSkillButtons();
 }
@@ -7138,8 +7564,14 @@ function pickupDrops(){
      sfx(d.kind==="currency"?"coin":
        d.item&&d.item.rarity==="unique"?"drop_unique":
        d.item&&d.item.rarity==="rare"?"drop_rare":"drop");
-     if(d.kind==="potion"){P.potions+=d.stack||1;toast(`생명력 물약 ${d.stack||1}개 획득 (1)`)}
-     else if(d.kind==="mpPotion"){P.mpPotions=(P.mpPotions||0)+(d.stack||1);toast(`마나 물약 ${d.stack||1}개 획득 (2)`)}
+     if(d.kind==="potion"){
+       const gain=Math.min(d.stack||1,Math.max(0,BALANCE.player.potionMax-P.potions));
+       if(gain<=0){G.drops[w++]=d;continue} // 가득 차면 바닥에 남긴다
+       P.potions+=gain;toast(`생명력 물약 ${gain}개 획득 (1) · ${P.potions}/${BALANCE.player.potionMax}`)}
+     else if(d.kind==="mpPotion"){
+       const gain=Math.min(d.stack||1,Math.max(0,BALANCE.player.potionMax-(P.mpPotions||0)));
+       if(gain<=0){G.drops[w++]=d;continue}
+       P.mpPotions=(P.mpPotions||0)+gain;toast(`마나 물약 ${gain}개 획득 (2) · ${P.mpPotions}/${BALANCE.player.potionMax}`)}
      else if(d.kind==="currency"&&P.currencies[d.currencyId]!==undefined){
        P.currencies[d.currencyId]+=d.stack||1;
        toast(`${d.name} ${d.stack||1}개 획득 — 가방에서 아이템에 사용할 수 있습니다`);
@@ -7163,13 +7595,13 @@ function pickupDrops(){
 function usePotion(){
  if(P.potions<=0){toast("생명력 물약이 없습니다");return}
  if(P.hp>=P.stats.maxHp){toast("생명력이 가득합니다");return}
- P.potions--;P.hp=clamp(P.hp+P.stats.maxHp*.45,0,P.stats.maxHp);sfx("potion");toast("생명력 물약 사용 (1)");updateHUD(true);
+ if(!G.devInfinite)P.potions--;P.hp=clamp(P.hp+P.stats.maxHp*.45,0,P.stats.maxHp);sfx("potion");toast("생명력 물약 사용 (1)");updateHUD(true);
 }
 function useMpPotion(){
  if((P.mpPotions||0)<=0){toast("마나 물약이 없습니다");return}
  if(P.stats.noMana){toast("마나가 없어 마나 물약을 쓸 수 없습니다");return}
  if(P.mp>=P.stats.maxMp){toast("마나가 가득합니다");return}
- P.mpPotions--;P.mp=clamp(P.mp+P.stats.maxMp*.45,0,P.stats.maxMp);sfx("potion");toast("마나 물약 사용 (2)");updateHUD(true);
+ if(!G.devInfinite)P.mpPotions--;P.mp=clamp(P.mp+P.stats.maxMp*.45,0,P.stats.maxMp);sfx("potion");toast("마나 물약 사용 (2)");updateHUD(true);
 }
 
 /* ================================================================
@@ -10099,7 +10531,8 @@ function render(){
  tilePathBuilds=0;chunkDraws=0;
  if(!G.map){ctx.fillStyle="#10150f";ctx.fillRect(0,0,W,H);return}
  const camX=(P.x-P.y)*TW/2*zoom,camY=(P.x+P.y)*TH/2*zoom;
- const shx=FX_OPTS.shake?rand(-G.shake,G.shake):0,shy=FX_OPTS.shake?rand(-G.shake,G.shake):0;
+ const shakeAmp=FX_OPTS.shake?Math.min(BALANCE.shake.max,fin(G.shake)):0;
+ const shx=shakeAmp?rand(-shakeAmp,shakeAmp):0,shy=shakeAmp?rand(-shakeAmp,shakeAmp):0;
  const ox=W/2-camX+shx,oy=H/2-camY+shy+30;
  const reg=G.mode==="town"?TOWN:REGIONS[G.region],m=G.map,size=m.size;
  drawBackgroundVoid(reg,ox,oy); // 맵 밖도 테마색 도트 어둠으로 채운다
@@ -10252,6 +10685,7 @@ function render(){
      P.castAnim>0?1-P.castAnim/.35:null,0);
  }
  drawBossFx(ox,oy,hw,hh); // 보스 예고 범위·장판·광선
+ drawSigZones(ox,oy,hw,hh); // 무기 고유 스킬 존·방패벽
  // 이펙트
  for(const e of G.effects){
    const sx=(e.x-e.y)*hw+ox,sy=(e.x+e.y)*hh+oy;
@@ -11101,7 +11535,7 @@ function fxShield(cx,cy,scale,pal,alpha=1){
  for(const [dx,dy] of [[-11,-8],[11,-8],[-12,7],[12,7],[0,-16],[0,15]])
    fxPx(cx+dx*z,cy+dy*z,pal.accent,.95);
 }
-/* 스킬 이펙트: 스킬 30종마다 모양이 다르다 (SKILL_ART.art 기준).
+/* 스킬 이펙트: 스킬 35종마다 모양이 다르다 (SKILL_ART.art 기준).
    a=남은 수명 비율(1->0), p=진행도(0->1). 분신 시전은 금테를 덧댄다. */
 function drawSkillEffect(e,s,a){
  const z=zoom*.8,p=1-a,weapon=e.weapon||"sword";
@@ -12576,6 +13010,8 @@ function dbStatSources(){
    if(!src[stat].includes(where))src[stat].push(where)};
  for(const d of AFFIX_POOL)add(d.stat,"일반 옵션");
  for(const d of SPECIAL_POOL)add(d.stat,"특수 옵션");
+ for(const d of EXTRA_ABILITY_POOL)add(d.stat,"능력 추가");
+ for(const d of abilityAddPool())add(d.stat,"능력 추가 화폐");
  for(const slot of UNIQUE_SLOTS)for(const name of UNIQUE_ITEMS[slot])
    for(const o of uniqueDef(slot,name).options)add(o.stat,"고유 아이템");
  for(const id in UNIQUE_SETS)for(const need in UNIQUE_SETS[id].bonus)
@@ -12606,9 +13042,10 @@ function buildGameDb(){
    const tierRanges=BALANCE.item.tiers.map(t=>
      `T${t.tier} ${dbRangeText(d.stat,scaledOptionRange(d,t.tier,"normal"))}`).join(" · ");
    const weighted=dbWeightedSlots(d.stat);
+   const allowedSlots=UNIQUE_SLOTS.filter(slot=>slotAllowed(d,slot));
    push({id:"affix:"+d.stat,cat:"affix",name:label,sub:`일반 옵션 · ${d.stat}`,
-    desc:abilityDescText(d.stat),tags:d.tags,slots:UNIQUE_SLOTS.slice(),
-    meta:[`등장: 모든 부위 일반(옵션 ${BALANCE.item.optionCount.normal[0]}~${BALANCE.item.optionCount.normal[1]}개)·레어(${BALANCE.item.optionCount.rare[0]}~${BALANCE.item.optionCount.rare[1]}개) 장비, 드랍 시에는 같은 옵션 중복 없음 · 옵션 변경으로는 같은 옵션이 최대 ${BALANCE.item.maxSameOption}개까지 나올 수 있음`,
+    desc:abilityDescText(d.stat),tags:d.tags,slots:allowedSlots,
+    meta:[`등장 부위: ${allowedSlots.join(" · ")} · 일반(옵션 ${BALANCE.item.optionCount.normal[0]}~${BALANCE.item.optionCount.normal[1]}개)·레어(${BALANCE.item.optionCount.rare[0]}~${BALANCE.item.optionCount.rare[1]}개) 장비, 드랍 시에는 같은 옵션 중복 없음 · 능력 추가·옵션 변경으로는 같은 옵션이 최대 ${BALANCE.item.maxSameOption}개까지 나올 수 있음 (무기·방패 포함)`,
      `수치 범위 (일반 기준): ${tierRanges}`,
      `레어 장비는 범위가 ×${BALANCE.item.rarityValueMult.rare}로 넓어집니다`,
      weighted.length?`자주 붙는 부위: ${weighted.join(" · ")} (그 외 부위 가중치 ×1)`
@@ -12627,12 +13064,25 @@ function buildGameDb(){
      rangeMeta,`발동: ${abilityTriggerText(d.stat)}`,
      "분신·복제는 특수 옵션에 없습니다. 고유 세트를 모아야 열립니다"]});
  }
+ /* --- 능력 추가 전용 옵션 (일반/특수 풀에 없던 발동·유틸 능력 전부) --- */
+ for(const d of EXTRA_ABILITY_POOL){
+   const label=STAT_LABELS[d.stat][0];
+   const allowedSlots=UNIQUE_SLOTS.filter(slot=>slotAllowed(d,slot));
+   push({id:"special:"+d.stat,cat:"special",name:label,sub:`능력 추가 옵션 · ${d.stat}`,
+    desc:abilityDescText(d.stat),tags:d.tags,slots:allowedSlots,
+    meta:[`등장: 능력 추가 화폐로 레어 장비에 추가 가능 (같은 옵션 최대 ${BALANCE.item.maxSameOption}개) · 등장 부위: ${allowedSlots.join(" · ")}`,
+     `수치 범위: ${dbRangeText(d.stat,scaledOptionRange(d,1,"rare"))} (티어가 오르면 넓어짐)`,
+     `발동: ${abilityTriggerText(d.stat)}`]});
+ }
  /* --- 부위별 옵션표 --- */
  for(const slot of UNIQUE_SLOTS){
-   const weighted=AFFIX_POOL.map(d=>({d,w:affixWeight(slot,d.stat)}))
+   const weighted=AFFIX_POOL.filter(d=>slotAllowed(d,slot))
+     .map(d=>({d,w:affixWeight(slot,d.stat)}))
      .filter(x=>x.w>1).sort((a,b)=>b.w-a.w)
      .map(x=>`${STAT_LABELS[x.d.stat][0]} ×${x.w}`);
-   const rest=AFFIX_POOL.filter(d=>affixWeight(slot,d.stat)<=1)
+   const rest=AFFIX_POOL.filter(d=>slotAllowed(d,slot)&&affixWeight(slot,d.stat)<=1)
+     .map(d=>STAT_LABELS[d.stat][0]);
+   const abilityAddHere=abilityAddPool().filter(d=>slotAllowed(d,slot))
      .map(d=>STAT_LABELS[d.stat][0]);
    const isWeapon=WEAPON_SLOTS_ALL.includes(slot);
    push({id:"slot:"+slot,cat:"slot",name:`${slot} 부위 옵션표`,
@@ -12644,6 +13094,7 @@ function buildGameDb(){
     meta:[weighted.length?`자주 붙는 일반 옵션: ${weighted.join(" · ")}`
        :"자주 붙는 일반 옵션 없음 (전 옵션 동일 가중치)",
      `그 외 등장 가능한 일반 옵션 (전부): ${rest.join(" · ")}`,
+     `능력 추가 화폐로 붙을 수 있는 옵션 전부 (${abilityAddHere.length}종, 같은 옵션 최대 ${BALANCE.item.maxSameOption}개): ${abilityAddHere.join(" · ")}`,
      (slot==="반지"||slot==="목걸이")
        ?`특수 옵션: 레어일 때 ${Math.round(BALANCE.item.jewelrySpecialChance*100)}% 확률로 1칸이 ${SPECIAL_POOL.map(d=>STAT_LABELS[d.stat][0]).join(" · ")} 중 하나로 바뀜`
        :"특수 옵션: 능력 추가 화폐로 레어 장비에 추가 가능",
@@ -12666,7 +13117,7 @@ function buildGameDb(){
    push({id:"stat:"+stat,cat:"stat",name:label,sub:`스탯 · ${stat}`,
     desc:abilityDescText(stat),tags:ABILITY_TAGS[stat]||[],meta});
  }
- /* --- 스킬 30종 + 변형 --- */
+ /* --- 스킬 35종 (무기마다 6종 + 고유 스킬 1종) + 변형 --- */
  for(const wk in WEAPONS){
    const w=WEAPONS[wk];
    w.skills.forEach((name,i)=>{
@@ -12828,8 +13279,28 @@ function auditGameDb(){
  for(const d of AFFIX_POOL)
    check(!!BALANCE.item.ranges[d.stat],
      `수치 범위가 없는 일반 옵션: ${STAT_LABELS[d.stat][0]} (${d.stat})`);
+ // 능력 추가 전수 대조: STAT_LABELS 중 분신·복제·번개 방패벽만 제외하고 전부 가능해야 한다
+ const abilityStats=new Set(abilityAddPool().map(d=>d.stat));
+ for(const stat in STAT_LABELS){
+   if(["clone","replicate","shieldWallLightning"].includes(stat)){
+     check(!abilityStats.has(stat),`능력 추가에 있으면 안 되는 옵션: ${stat}`);continue;
+   }
+   check(abilityStats.has(stat),`능력 추가에서 빠진 옵션: ${STAT_LABELS[stat][0]} (${stat})`);
+ }
+ for(const d of abilityAddPool()){
+   check(!!STAT_LABELS[d.stat],`이름이 없는 능력 추가 옵션: ${d.stat}`);
+   check(!!ABILITY_DESC[d.stat],`설명이 없는 능력 추가 옵션: ${d.stat}`);
+   const kind=STAT_LABELS[d.stat][1];
+   check(kind==="flag"||kind==="count"||!!BALANCE.item.ranges[d.stat],
+     `수치 범위가 없는 능력 추가 옵션: ${d.stat}`);
+ }
+ check(!statSlotAllowed("dropPct","검")&&statSlotAllowed("dropPct","신발"),
+   "드랍률 부위 규칙이 틀렸습니다 (무기 제외 전 부위)");
+ check(statSlotAllowed("leech","장갑")&&statSlotAllowed("leech","반지")&&
+   !statSlotAllowed("leech","목걸이"),"생명력 흡수 부위 규칙이 틀렸습니다 (장갑·반지)");
+ check(BALANCE.item.maxSameOption===3,"같은 옵션 최대 개수가 3개가 아닙니다");
  check(db.entries.filter(e=>e.cat==="unique").length===110,"고유 아이템이 110종이 아닙니다");
- check(db.entries.filter(e=>e.cat==="skill").length===30,"스킬이 30종이 아닙니다");
+ check(db.entries.filter(e=>e.cat==="skill").length===35,"스킬이 35종이 아닙니다");
  check(db.entries.filter(e=>e.cat==="slot").length===UNIQUE_SLOTS.length,"부위표가 부위 수와 다릅니다");
  for(const ab of BOSS_ABILITIES)check(!!ab.desc,`설명이 없는 보스 능력: ${ab.name}`);
  for(const c of CURRENCIES)
@@ -12872,7 +13343,7 @@ function renderDbPanel(body){
   <div class="card" style="margin-bottom:12px"><h3>DB 무결성 검사 ${audit.pass}/${audit.total} 통과</h3>
   ${audit.failures.length
     ?`<ul class="checkList">${audit.failures.map(f=>`<li class="fail">✗ ${escapeHTML(f)}</li>`).join("")}</ul>`
-    :`<p class="small">모든 능력에 이름·설명·수치 범위가 있고, 고유 110종·스킬 30종·부위표가 정본과 일치합니다.</p>`}
+    :`<p class="small">모든 능력에 이름·설명·수치 범위가 있고, 고유 110종·스킬 35종·부위표가 정본과 일치합니다.</p>`}
   <p><button id="dbExportBtn">DB 전체를 JSON 파일로 내보내기</button></p></div>
   <div class="dbTools">
    <input type="search" id="dbSearch" placeholder="이름·설명·태그·부위 검색 (예: 쿨타임, 회오리, 신발)"
@@ -13021,9 +13492,10 @@ function itemHTML(item,acts,equippedSlot){
  /* 설명이 가장 중요하다: 이름 다음에 옵션을 바로 크게 보여 주고,
     세트·시너지·태그는 옵션 아래, 장착 비교는 맨 아래(스크롤)로 둔다.
     옵션 이름과 겹치는 중복 줄은 빼서 스크롤을 줄인다. */
- return `<div class="item${sel?" selected":""}${tierUp?` tierUp${tierUp}`:""}"><b class="itemName r-${item.rarity}">${item.name}</b>
-  <span class="itemMeta">[${item.slot} · ${rarityLabel(item.rarity)} · 아이템 티어 ${item.itemTier||1}]${item.rarity==="unique"?` · 고유 등급 ${item.tier||uniqueTier(item.name,item.slot)} · 특수능력`:` · 옵션 ${item.options.length}개`}${tierUp?` · <b>티어 상승 ${tierUp}/${BALANCE.item.tierUpMaxUses}회</b>`:""}${equippedSlot?" · 착용 중":""}${sel?" · 선택됨":""}</span>
-  ${acts?`<div class="acts">${acts}</div>`:""}
+ return `<div class="item${sel?" selected":""}${tierUp?` tierUp${tierUp}`:""}">
+  <div class="itemHead"><div class="itemHeadMain"><b class="itemName r-${item.rarity}">${item.name}</b>
+  <span class="itemMeta">[${item.slot} · ${rarityLabel(item.rarity)} · 아이템 티어 ${item.itemTier||1}]${item.rarity==="unique"?` · 고유 등급 ${item.tier||uniqueTier(item.name,item.slot)} · 특수능력`:` · 옵션 ${item.options.length}개`}${tierUp?` · <b>티어 상승 ${tierUp}/${BALANCE.item.tierUpMaxUses}회</b>`:""}${equippedSlot?" · 착용 중":""}${sel?" · 선택됨":""}</span></div>
+  ${acts?`<div class="acts itemTopActs">${acts}</div>`:""}</div>
   <div class="optHead">옵션 ${item.options.length}개${item.options.some(o=>isSpecialOption(item,o))?" · 특수능력을 누르면 설명":""}</div>
   ${optRows||'<p class="small">옵션이 없습니다.</p>'}
   ${setDef?`<div class="setLine"><b>${setDef.name}</b> · 착용 ${setCount}/${setDef.need}부위${setCount>=setDef.need?" · 핵심 개방":""}</div>
@@ -13079,6 +13551,7 @@ function openPanel(tab){
    openPassiveFullscreen(panelOpen);
    return;
  }
+ if(tab==="bag")G.equipOverview=true; // 장비 첫 화면은 착용 현황·스탯
  G.panelTab=tab;G.paused=true;renderDirty=true;
  $("panelOverlay").classList.add("open");renderPanel();
 }
@@ -13087,6 +13560,78 @@ function closePanel(){
  $("panelOverlay").classList.remove("open");
  if(G.started&&!G.passiveOpen)G.paused=false;
  renderDirty=true;scheduleAutoSave();
+}
+/* ---- 장비 첫 화면: 착용 아이템 + 합산 스테이터스 ---- */
+function equippedStatSum(){
+ const sum={};
+ for(const key of Object.keys(P.equipped||{})){
+   const it=P.equipped[key];if(!it||!it.stats)continue;
+   for(const stat of Object.keys(it.stats))
+     sum[stat]=fin(sum[stat])+fin(it.stats[stat]);
+ }
+ return sum;
+}
+function statRowsHTML(stats,onlyNonzero){
+ const order=["damagePct","attackPct","spellPct","meleePct","physDmg","spellDmg",
+  "elemDmg","fire","ice","lightning","crit","critDamagePct","attackSpeedPct",
+  "cooldownPct","areaPct","projPct","leech","manaLeech","hp","mp","armorFlat",
+  "armorPct","shield","moveSpeedPct","speedPct","dropPct","clone","replicate",
+  "projectiles","aftershock","chain","vortex","homing","pierce"];
+ const seen=new Set(),rows=[];
+ const push=(stat,value)=>{
+   if(seen.has(stat)||!STAT_LABELS[stat])return;seen.add(stat);
+   if(onlyNonzero&&Math.abs(fin(value))<1e-9)return;
+   rows.push(`<div class="statRow"><span>${STAT_LABELS[stat][0]}</span><b>${formatStat(stat,value)}</b></div>`);
+ };
+ for(const stat of order)push(stat,stats[stat]);
+ for(const stat of Object.keys(STAT_LABELS))push(stat,stats[stat]);
+ return rows.join("");
+}
+function equipOverviewHTML(){
+ const slots=["검","방패","활","지팡이","너클","투구","갑옷","장갑","신발","목걸이","반지1","반지2"];
+ const sum=equippedStatSum(),st=P.stats;
+ const cards=slots.map(slot=>{
+   const it=P.equipped[slot];
+   const baseSlot=slot.startsWith("반지")?"반지":slot;
+   if(!it)return `<button class="equipOvCard empty" data-ov-slot="${baseSlot}">
+     <span class="ovSlot">${slotIcon(baseSlot)} ${slot}</span><b>착용 없음</b>
+     <span class="small">눌러서 부위 보기</span></button>`;
+   return `<button class="equipOvCard rarity-${it.rarity}" data-ov-slot="${baseSlot}" data-ov-item="${it.id}">
+     <span class="ovSlot">${slotIcon(baseSlot)} ${slot} · ${rarityLabel(it.rarity)} · T${it.itemTier||1}</span>
+     <b class="r-${it.rarity}">${it.name}</b>
+     <span class="ovOpts">${it.options.map(o=>optionLabel(o)).join(" · ")||"옵션 없음"}</span></button>`;
+ }).join("");
+ const shieldNote=activeWeapons().includes("shield")
+   ?` · 방패 방어력 공격력 환산 +${Math.round(fin(st.defense)*BALANCE.shieldWall.defenseAttackMul)}`:"";
+ return `<div class="equipOverview">
+  <div class="equipOvHead"><h3>착용 중인 아이템</h3>
+   <button id="equipDetailBtn">부위별 장비·제작 보기</button></div>
+  <div class="equipOvGrid">${cards}</div>
+  <div class="card" style="margin-top:12px"><h3>최종 스테이터스 (파밍 목표)</h3>
+   <div class="statGrid">
+    <div class="statRow"><span>공격력</span><b>${Math.round(fin(st.damage))}${shieldNote}</b></div>
+    <div class="statRow"><span>물리 / 주문 / 원소 데미지</span><b>+${Math.round(fin(st.physDmg))} / +${Math.round(fin(st.spellDmg))} / +${Math.round(fin(st.elemDmg))}</b></div>
+    <div class="statRow"><span>화염 / 얼음 / 번개 데미지</span><b>+${Math.round(fin(st.fire))} / +${Math.round(fin(st.ice))} / +${Math.round(fin(st.lightning))}</b></div>
+    <div class="statRow"><span>방어력</span><b>${Math.round(fin(st.defense))} (고정 ${Math.round(fin(st.armorFlat))} · 받는 피해 -${Math.round(clamp(fin(st.armorPct)+fin(st.armorFlat)/(fin(st.armorFlat)+260),0,BALANCE.caps.armorPct)*100)}%)</b></div>
+    <div class="statRow"><span>생명력 / 마나</span><b>${Math.round(fin(st.maxHp))} / ${st.noMana?"마나 삭제":Math.round(fin(st.maxMp))}</b></div>
+    <div class="statRow"><span>생명력 흡수 (생흡)</span><b>${(fin(st.leech)*100).toFixed(1)}%</b></div>
+    <div class="statRow"><span>마나 흡수</span><b>${(fin(st.manaLeech)*100).toFixed(1)}%</b></div>
+    <div class="statRow"><span>이동속도</span><b>${fin(st.speed).toFixed(2)} (이동 속도 +${Math.round(fin(st.moveSpeedPct)*100)}% · 속도 +${Math.round(fin(st.speedPct)*100)}%)</b></div>
+    <div class="statRow"><span>공격 속도 / 쿨타임 감소</span><b>+${Math.round(fin(st.attackSpeedPct)*100)}% / -${Math.round(clamp(fin(st.cooldownPct),0,BALANCE.caps.cooldownPct)*100)}%</b></div>
+    <div class="statRow"><span>치명타 / 치명타 피해</span><b>${Math.round(clamp(fin(st.crit),0,BALANCE.caps.crit)*100)}% / ×${fin(st.critDamage).toFixed(2)}</b></div>
+    <div class="statRow"><span>분신 / 복제</span><b>${Math.floor(fin(st.clone))}개 / ${Math.floor(fin(st.replicate))}개</b></div>
+    <div class="statRow"><span>투사체 추가 / 여진 / 연쇄</span><b>+${Math.floor(fin(st.projectiles))} / ${Math.floor(fin(st.aftershock))} / ${Math.floor(fin(st.chain))}</b></div>
+    <div class="statRow"><span>범위</span><b>+${Math.round(fin(st.areaPct)*100)}%</b></div>
+    <div class="statRow"><span>드랍률 상승</span><b>+${Math.round(fin(st.dropPct)*100)}%</b></div>
+   </div>
+   <h4 style="margin:12px 0 6px">그 밖의 능력 (전부)</h4>
+   <div class="statGrid">${statRowsHTML(st,true)||'<p class="small">추가 능력이 없습니다.</p>'}</div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>착용한 아이템 능력치의 합</h3>
+   <p class="small">패시브·직업·세트 보너스를 빼고, 지금 착용한 아이템 옵션만 더한 값입니다.</p>
+   <div class="statGrid">${statRowsHTML(sum,true)||'<p class="small">착용한 아이템이 없습니다.</p>'}</div>
+  </div>
+ </div>`;
 }
 function renderPanel(){
  const panelEl=document.querySelector("#panelOverlay .panel");
@@ -13129,7 +13674,20 @@ function renderPanel(){
      const r=travelWaypoint(dest==="town"||dest==="tower"?dest:+dest);
      if(!r.ok){const el=$("wpMsg");if(el)el.textContent=r.reason}});
  }
+
  else if(G.panelTab==="bag"){
+   if(G.equipOverview){ // 장비 첫 화면: 착용 현황 + 합산 스테이터스
+     body.innerHTML=equipOverviewHTML();
+     const detailBtn=$("equipDetailBtn");
+     if(detailBtn)detailBtn.onclick=()=>{G.equipOverview=false;renderPanel()};
+     body.querySelectorAll("[data-ov-slot]").forEach(b=>b.onclick=()=>{
+       G.equipOverview=false;G.equipSlot=b.dataset.ovSlot;
+       if(WEAPON_SLOTS_ALL.includes(b.dataset.ovSlot))G.weaponSlot=b.dataset.ovSlot;
+       G.selectedItemId=b.dataset.ovItem?+b.dataset.ovItem:null;
+       G.bagMsg="";renderPanel()});
+     if(panelEl)panelEl.scrollTop=0;
+     return;
+   }
    if(!UNIQUE_SLOTS.includes(G.equipSlot))G.equipSlot="투구";
    const slot=G.equipSlot;
    const mode=G.currencyMode;
@@ -13177,14 +13735,17 @@ function renderPanel(){
    }).join("");
    const gridCells=equippedEntries.map(([eqSlot,it])=>equipmentCellHTML(it,eqSlot)).join("")+
      bagItems.map(it=>equipmentCellHTML(it,null)).join("");
+   // 장착/착용 해제/판매는 아이템 이름 옆 우상단, 화폐 사용은 아래 바
+   const itemTopActs=it=>{
+     if(!it)return"";
+     if(selectedEquippedSlot)return`<button data-unequip="${selectedEquippedSlot}">착용 해제</button>`;
+     if(canEquipSlot(it.slot))
+       return`<button data-equip="${it.id}">장착</button><button data-sell="${it.id}">판매 (${sellPrice(it)}골드)</button>`;
+     return`<button disabled>${P.firstJob?`${firstJobName()} 무기 아님 · 전직 필요`:"무직 · 전직 필요"}</button><button data-sell="${it.id}">판매 (${sellPrice(it)}골드)</button>`;
+   };
    const itemActs=it=>{
      if(!it)return"";
      let acts="";
-     if(selectedEquippedSlot)acts+=`<button data-unequip="${selectedEquippedSlot}">착용 해제</button>`;
-     else if(canEquipSlot(it.slot))
-       acts+=`<button data-equip="${it.id}">장착</button><button data-sell="${it.id}">판매 (${sellPrice(it)}골드)</button>`;
-     else
-       acts+=`<button disabled>${P.firstJob?`${firstJobName()} 무기 아님 · 전직 필요`:"무직 · 전직 필요"}</button><button data-sell="${it.id}">판매 (${sellPrice(it)}골드)</button>`;
      // 아이템 단위 화폐는 사용 버튼을 눌러야 적용된다
      if(mode==="change")acts+=`<button data-currency-item="change|${it.id}">옵션 변경 사용 (랜덤 1개)</button>`;
      if(mode==="lock")acts+=`<button data-currency-item="lock|${it.id}">옵션 고정 사용 (랜덤 1개)</button>`;
@@ -13207,8 +13768,8 @@ function renderPanel(){
    // 한 줄 바에 압축한다. 그 공간은 아이템 목록과 옵션 설명에 돌린다.
    const utilBar=`<div class="equipUtilBar" aria-label="골드와 물약, 일괄 판매">
       <span class="utilGold"><b>${P.gold}</b>G</span>
-      <span class="potionBuy">생명(1) ${P.potions}<button id="buyPotion" aria-label="생명력 물약 구매 30골드" title="생명력 물약 구매 30골드">+</button></span>
-      <span class="potionBuy">마나(2) ${P.mpPotions||0}<button id="buyMpPotion" aria-label="마나 물약 구매 30골드" title="마나 물약 구매 30골드">+</button></span>
+      <span class="potionBuy">생명(1) ${P.potions}/${BALANCE.player.potionMax}<button id="buyPotion" aria-label="생명력 물약 구매 30골드" title="생명력 물약 구매 30골드">+</button></span>
+      <span class="potionBuy">마나(2) ${P.mpPotions||0}/${BALANCE.player.potionMax}<button id="buyMpPotion" aria-label="마나 물약 구매 30골드" title="마나 물약 구매 30골드">+</button></span>
       <span class="utilSell">${sellButtons}</span>
      </div>`;
    body.innerHTML=`<div class="equipLayout equipLayout2">
@@ -13230,15 +13791,17 @@ function renderPanel(){
      </div>
      <div class="equipDetailCol">
       <div class="equipDetail">
-       ${selected?itemHTML(selected,"",selectedEquippedSlot)
+       ${selected?itemHTML(selected,itemTopActs(selected),selectedEquippedSlot)
          :`<div class="card"><h3>${slot} 장비가 없습니다</h3><p class="small">격자의 첫 칸은 착용 중 장비 자리입니다. 장비를 주우면 등급 높은 순으로 다음 칸부터 표시됩니다.</p></div>`}
       </div>
-      <div class="equipActsBar" aria-label="장착과 판매">${selected?itemActs(selected):`<span class="actsHint">아이템을 고르십시오.</span>`}</div>
+      <div class="equipActsBar" aria-label="제작 화폐 사용"><button id="equipOverviewBtn">착용 현황</button>${selected?(itemActs(selected)||`<span class="actsHint">제작 화폐를 고르면 사용 버튼이 나옵니다.</span>`):`<span class="actsHint">아이템을 고르십시오.</span>`}</div>
      </div>
      ${utilBar}
     </div>
    </div>`;
    const say=r=>{if(r&&r.ok)sfx("craft");G.bagMsg=r.reason;renderPanel();updateHUD(true)};
+   const ovBtn=$("equipOverviewBtn");
+   if(ovBtn)ovBtn.onclick=()=>{G.equipOverview=true;renderPanel()};
    body.querySelectorAll("[data-equip-slot]").forEach(b=>b.onclick=()=>{
      G.equipSlot=b.dataset.equipSlot;G.sellArm=null;G.bagMsg="";
      G.selectedItemId=null;renderPanel()});
@@ -13334,10 +13897,12 @@ function renderPanel(){
      G.bagMsg=`${name}을(를) ${gold}골드에 판매했습니다.`;G._equipDetailReset=true;
      scheduleAutoSave();renderPanel();updateHUD(true)});
    const bp=$("buyPotion");if(bp)bp.onclick=()=>{
-     if(P.gold>=30){P.gold-=30;P.potions++;G.bagMsg="생명력 물약(1)을 구매했습니다.";renderPanel();updateHUD(true)}
+     if(P.potions>=BALANCE.player.potionMax){G.bagMsg=`생명력 물약은 최대 ${BALANCE.player.potionMax}개까지만 소지할 수 있습니다.`;renderPanel()}
+     else if(P.gold>=30){P.gold-=30;P.potions=Math.min(BALANCE.player.potionMax,P.potions+1);G.bagMsg="생명력 물약(1)을 구매했습니다.";renderPanel();updateHUD(true)}
      else{G.bagMsg="골드가 부족합니다.";renderPanel()}};
    const bmp=$("buyMpPotion");if(bmp)bmp.onclick=()=>{
-     if(P.gold>=30){P.gold-=30;P.mpPotions=(P.mpPotions||0)+1;G.bagMsg="마나 물약(2)을 구매했습니다.";renderPanel();updateHUD(true)}
+     if((P.mpPotions||0)>=BALANCE.player.potionMax){G.bagMsg=`마나 물약은 최대 ${BALANCE.player.potionMax}개까지만 소지할 수 있습니다.`;renderPanel()}
+     else if(P.gold>=30){P.gold-=30;P.mpPotions=Math.min(BALANCE.player.potionMax,(P.mpPotions||0)+1);G.bagMsg="마나 물약(2)을 구매했습니다.";renderPanel();updateHUD(true)}
      else{G.bagMsg="골드가 부족합니다.";renderPanel()}};
  }
  else if(G.panelTab==="skill"){
@@ -13830,6 +14395,18 @@ function renderPanel(){
    body.innerHTML=`<p>설정을 열면 게임이 <b>일시정지</b>됩니다.<br>
     가로·세로 화면을 모두 지원합니다.<br>
     화면을 돌리면 HUD가 자동으로 맞춰집니다.</p>
+    <div class="card" style="margin-bottom:12px"><h3>개발자·성능</h3>
+    <p>전투 중 오터치를 줄이기 위해 개발자·성능 버튼은 설정 안에 있습니다.
+    성능 표시는 FPS·엔티티 수·좌표·조이스틱 속도 배율을 보여 주며 백쿼트 키로도 켜고 끌 수 있습니다.</p>
+    <p><button id="settingsDevBtn">개발자 모드 열기</button>
+    <button id="settingsPerfBtn">성능 표시 켜기/끄기</button></p></div>
+    <div class="card" style="margin-bottom:12px"><h3>업데이트</h3>
+    <p>현재 버전 <b>${GAME_VERSION}</b>${updateState.latest?` · 최신 버전 <b>${updateState.latest}</b>`:""}
+    ${updateState.available?`<br><b style="color:#ffd970">새 버전이 있습니다. 업데이트 버튼을 누르면 자동 저장 후 새 버전으로 이동합니다.</b>`
+      :updateState.error?`<br><span class="small">${updateState.error}</span>`
+      :updateState.latest?`<br><span class="small">최신 버전을 사용 중입니다.</span>`:""}</p>
+    <p><button id="updateCheckBtn" ${updateState.checking?"disabled":""}>${updateState.checking?"확인 중…":"업데이트 확인"}</button>
+    ${updateState.available?`<button id="updateApplyBtn" style="border-color:#ffd970;font-weight:700">새 버전으로 업데이트</button>`:""}</p></div>
     <div class="card" style="margin-bottom:12px"><h3>화면 효과</h3>
     <p>화면 흔들림을 켜고 끌 수 있습니다.<br>
     섬광 효과도 켜고 끌 수 있습니다.<br>
@@ -13845,13 +14422,6 @@ function renderPanel(){
       <button data-fx-opt="flash|off" class="${FX_OPTS.flash?"":"on"}" aria-pressed="${!FX_OPTS.flash}">OFF</button>
      </div></div>
     </div>
-    <div class="card" style="margin-bottom:12px"><h3>업데이트</h3>
-    <p>현재 버전 <b>${GAME_VERSION}</b>${updateState.latest?` · 최신 버전 <b>${updateState.latest}</b>`:""}
-    ${updateState.available?`<br><b style="color:#ffd970">새 버전이 있습니다. 업데이트 버튼을 누르면 자동 저장 후 새 버전으로 이동합니다.</b>`
-      :updateState.error?`<br><span class="small">${updateState.error}</span>`
-      :updateState.latest?`<br><span class="small">최신 버전을 사용 중입니다.</span>`:""}</p>
-    <p><button id="updateCheckBtn" ${updateState.checking?"disabled":""}>${updateState.checking?"확인 중…":"업데이트 확인"}</button>
-    ${updateState.available?`<button id="updateApplyBtn" style="border-color:#ffd970;font-weight:700">새 버전으로 업데이트</button>`:""}</p></div>
     <div class="card" style="margin-bottom:12px"><h3>아이템 필터</h3>
     <p class="small">일반(흰색)·레어(노란색) 드랍을 숨길 수 있습니다.<br>
     주우면 바로 판매되게도 할 수 있습니다.<br>
@@ -13871,9 +14441,13 @@ function renderPanel(){
     &lt;audio&gt; 폴백으로 재생합니다. 배경음은 WebAudio에서만 나옵니다.<br>
     <span class="small">오디오 상태: ${audioStateText()}</span></p>
     <p><button id="soundToggle">${AUDIO.enabled?"사운드 끄기":"사운드 켜기"}</button></p>
-    <label class="slider"><span>음량</span>
-      <input type="range" id="soundVolume" aria-label="음량" min="0" max="100" step="5" value="${Math.round(AUDIO.volume*100)}">
-      <b id="soundVolumeVal">${Math.round(AUDIO.volume*100)}%</b></label></div>
+    <label class="slider"><span>배경음</span>
+      <input type="range" id="musicVolume" aria-label="배경음 음량" min="0" max="100" step="5" value="${Math.round(AUDIO.musicVolume*100)}">
+      <b id="musicVolumeVal">${Math.round(AUDIO.musicVolume*100)}%</b></label>
+    <label class="slider"><span>전투음</span>
+      <input type="range" id="sfxVolume" aria-label="전투음 음량" min="0" max="100" step="5" value="${Math.round(AUDIO.sfxVolume*100)}">
+      <b id="sfxVolumeVal">${Math.round(AUDIO.sfxVolume*100)}%</b></label>
+    <p class="small">배경음과 전투음(효과음)을 따로 조절할 수 있습니다.</p></div>
     <div class="card" style="margin-bottom:12px"><h3>발열·성능</h3>
     <p>월드는 촘촘한 도트 내부 해상도(자동 짧은 변 460px)로 그립니다. 폰이 뜨거워지면 렌더 프레임과 도트 해상도를 낮춰 발열을 줄입니다.
     자동 모드는 프레임이 계속 밀리면 절전 단계로 스스로 낮춥니다.</p>
@@ -13883,11 +14457,6 @@ function renderPanel(){
     <button data-perf-mode="saver45" class="${perfMode==="saver45"?"on":""}">절전 45fps</button>
     <button data-perf-mode="saver30" class="${perfMode==="saver30"?"on":""}">최대 절전 30fps</button></div>
     <p class="small" id="perfModeStatus">${perfStatusText()}</p></div>
-    <div class="card" style="margin-bottom:12px"><h3>개발자·성능</h3>
-    <p>전투 중 오터치를 줄이기 위해 개발자·성능 버튼은 설정 안에 있습니다.
-    성능 표시는 FPS·엔티티 수·좌표·조이스틱 속도 배율을 보여 주며 백쿼트 키로도 켜고 끌 수 있습니다.</p>
-    <p><button id="settingsDevBtn">개발자 모드 열기</button>
-    <button id="settingsPerfBtn">성능 표시 켜기/끄기</button></p></div>
     <div class="card" style="margin-bottom:12px"><h3>자동 저장 / 이어하기</h3>
     <p>${autoSaveStatusText()}</p>
     <p class="small">자동 저장은 허용된 환경에서만 동작합니다. 차단된 환경에서는 조용히 꺼지고
@@ -13923,8 +14492,10 @@ function renderPanel(){
      setFxOpt(key,mode==="on");renderPanel();
      toast(`${key==="shake"?"화면 흔들림":"섬광 효과"} ${mode==="on"?"ON":"OFF"}`)});
    $("soundToggle").onclick=()=>{audioSetEnabled(!AUDIO.enabled);renderPanel();if(AUDIO.enabled)sfx("ui")};
-   $("soundVolume").oninput=e=>{audioSetVolume(e.target.value/100);
-     $("soundVolumeVal").textContent=e.target.value+"%"};
+   $("musicVolume").oninput=e=>{audioSetMusicVolume(e.target.value/100);
+     $("musicVolumeVal").textContent=e.target.value+"%"};
+   $("sfxVolume").oninput=e=>{audioSetSfxVolume(e.target.value/100);
+     $("sfxVolumeVal").textContent=e.target.value+"%";sfx("ui")};
    $("saveExport").onclick=()=>{
      $("saveCode").value=exportSaveCode();
      $("saveMsg").textContent="저장 코드를 만들었습니다. 복사해 보관하십시오."};
@@ -14115,7 +14686,7 @@ function renderPanel(){
      ${slider("speedPct","이동·공격 속도 증가",0,1,.05,pct)}
      ${slider("cooldownPct","쿨타임 감소",0,.85,.05,pct)}
      ${slider("crit","치명타 확률 추가",0,.92,.01,pct)}
-     <div class="devRow"><span>속성 부여:</span>
+     <div class="devRow"><span>원소 데미지:</span>
        <button data-develement="fire">화염 ${DEV.fire?"켜짐":"꺼짐"}</button>
        <button data-develement="ice">냉기 ${DEV.ice?"켜짐":"꺼짐"}</button>
        <button data-develement="lightning">번개 ${DEV.lightning?"켜짐":"꺼짐"}</button></div>
@@ -14128,8 +14699,9 @@ function renderPanel(){
      <div class="devRow">${CURRENCIES.map(c=>
        `<button data-devcurrency="${c.id}">${c.name} ${P.currencies[c.id]||0}개 (+5)</button>`).join("")}</div>
      <div class="devRow">
+       <button id="devAllInfinite" style="border-color:#ffd970;font-weight:700">전부 무한 (골드·물약·화폐 7종)${G.devInfinite?" · 켜짐":""}</button>
        <button id="devGoldPlus">골드 +1000 · 화폐 7종 각 +2</button>
-       <button id="devPotionPlus">물약 1·2 각 +10</button>
+       <button id="devPotionPlus">물약 1·2 최대 ${BALANCE.player.potionMax}개로</button>
        <button id="devCountsZero">전부 0으로</button>
        <button id="devCountsReset">기본 개수로 초기화</button>
      </div>
@@ -14289,17 +14861,26 @@ function renderPanel(){
        $("devv-"+k).textContent=fmt(DEV[k]);recomputeStats();updateHUD();
        const s=$("devSummary");if(s)s.textContent=devSummaryText()}});
    body.querySelectorAll("[data-develement]").forEach(b=>b.onclick=()=>{
-     const k=b.dataset.develement;DEV[k]=DEV[k]?0:1;recomputeStats();refresh()});
+     const k=b.dataset.develement;DEV[k]=DEV[k]?0:12;recomputeStats();refresh()}); // 원소 데미지 수치로 켠다
    // 개수
    $("devCountsApply").onclick=()=>{
      P.gold=clamp(Math.floor(+$("devGoldNum").value)||0,0,99999999);
-     P.potions=clamp(Math.floor(+$("devPotionNum").value)||0,0,9999);P.mpPotions=clamp(Math.floor(+$("devMpPotionNum").value)||0,0,9999);
+     P.potions=clamp(Math.floor(+$("devPotionNum").value)||0,0,BALANCE.player.potionMax);P.mpPotions=clamp(Math.floor(+$("devMpPotionNum").value)||0,0,BALANCE.player.potionMax);
      refresh()};
    body.querySelectorAll("[data-devcurrency]").forEach(b=>b.onclick=()=>{
      P.currencies[b.dataset.devcurrency]=(P.currencies[b.dataset.devcurrency]||0)+5;refresh()});
+   $("devAllInfinite").onclick=()=>{
+     G.devInfinite=!G.devInfinite;
+     if(G.devInfinite){
+       P.gold=99999999;
+       P.potions=BALANCE.player.potionMax;P.mpPotions=BALANCE.player.potionMax;
+       CURRENCIES.forEach(c=>P.currencies[c.id]=99999);
+       toast("전부 무한 켜짐 — 골드·화폐 7종 무한, 물약은 써도 줄지 않습니다.",3);
+     }else toast("전부 무한 꺼짐",2);
+     refresh()};
    $("devGoldPlus").onclick=()=>{P.gold+=1000;
      CURRENCIES.forEach(c=>P.currencies[c.id]=(P.currencies[c.id]||0)+2);refresh()};
-   $("devPotionPlus").onclick=()=>{P.potions+=10;P.mpPotions=(P.mpPotions||0)+10;refresh()};
+   $("devPotionPlus").onclick=()=>{P.potions=BALANCE.player.potionMax;P.mpPotions=BALANCE.player.potionMax;refresh()};
    $("devCountsZero").onclick=()=>{P.gold=0;P.potions=0;P.mpPotions=0;
      CURRENCIES.forEach(c=>P.currencies[c.id]=0);P.grafts=[];refresh()};
    $("devCountsReset").onclick=()=>{P.gold=120;P.potions=3;P.mpPotions=3;
@@ -14360,7 +14941,7 @@ function renderPanel(){
      사용 스킬은 전체 합쳐 최대 3개까지만 꺼낼 수 있고, 스킬 탭에서 무기별 스킬창을 드롭다운으로 볼 수 있습니다.
      숙련도 1/5/10/15/20/30에서 스킬이 열리고 31~50에서는 스킬마다 A 집중/B 확산 변형을 고릅니다.
      같은 무기로 10개 지역 보스를 모두 처치하면 후반 직업을 얻습니다. 정보 탭의 직업 화면에서 확인하십시오.</p></div>
-    <div class="card"><h3>마을 상자·전직관·아이템 티어</h3><p>마을 상자는 일반 상자 4개(각 5×10칸), 고유 아이템 110종을 이름별로 모으는 고유 아이템 상자, 세트마다 한 줄 슬롯으로 보여 주는 세트 아이템 창고로 이뤄져 있습니다. 고유 아이템은 일반 상자에 넣어도 고유 상자로 들어가며, 고유 상자에서는 분류별로 골라 볼 수 있습니다. 생명력 흡수는 최대 생명력의 10%/초까지만 회복되고, 옵션 변경으로는 같은 옵션이 한 아이템에 최대 2개까지 나올 수 있습니다.
+    <div class="card"><h3>마을 상자·전직관·아이템 티어</h3><p>마을 상자는 일반 상자 4개(각 5×10칸), 고유 아이템 110종을 이름별로 모으는 고유 아이템 상자, 세트마다 한 줄 슬롯으로 보여 주는 세트 아이템 창고로 이뤄져 있습니다. 고유 아이템은 일반 상자에 넣어도 고유 상자로 들어가며, 고유 상자에서는 분류별로 골라 볼 수 있습니다. 생명력 흡수는 최대 생명력의 10%/초까지만 회복되고, 능력 추가·옵션 변경으로는 같은 옵션이 한 아이템에 최대 3개까지 나올 수 있습니다. 고유 아이템은 능력 범위 설정 화폐로 수치 변경만 가능합니다.
      상자를 누르면 화살표나 드롭다운으로 상자를 고를 수 있습니다. 전직관에게서는 제작 화폐를 골드로 살 수 있습니다.
      아이템 티어는 지역 구간에 따라 1~5로 나뉘고, 능력별 최소~최대 범위가 티어마다 다릅니다.
      능력 범위 설정 화폐는 수치 옵션 전부를 각자 티어 안에서 다시 굴리고, 옵션 삭제 화폐는 랜덤 1개를 지우며,
@@ -14647,7 +15228,7 @@ function devFullReset(){
   skillPicks:[{weapon:"sword",idx:0},{weapon:"sword",idx:1},{weapon:"sword",idx:5}]};
  P.variants=sanitizeVariants(null);P.jobs=freshJobs();P.currentJob=null;P.shieldPool=0;
  P.bag=[];P.equipped={};giveStartingItems();
- P.cooldowns=[0,0,0,0,0,0];resetCharges();
+ P.cooldowns=[0,0,0,0,0,0,0];resetCharges();
  G.regionState={};G.progress=freshProgress();G.uniqueTest=null;
  buildSkillButtons();recomputeStats();P.hp=P.stats.maxHp;P.mp=P.stats.maxMp;
  generateTownMap({quiet:true});updateHUD();scheduleAutoSave();
@@ -15074,6 +15655,10 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  GAME_VERSION,UPDATE_BASE_URL,checkForUpdate,applyUpdate,
  pixelLabMonsterRow,pixelLabPlayerRow,pixelLabAttackFrame,pixelLabDirCol,MONSTER_TYPES,
  updateState:()=>updateState,bossAbilitiesFor,bossTier,buildGameDb,auditGameDb,
+ AFFIX_POOL,SPECIAL_POOL,EXTRA_ABILITY_POOL,abilityAddPool,slotAllowed,statSlotAllowed,
+ STAT_LABELS,addShake,equipOverviewHTML,equippedStatSum,spawnShieldWall,
+ explodeShieldWall,triggerShieldWalls,updateSigZones,castSignatureSkill,
+ audioSetSfxVolume,audioSetMusicVolume,AUDIO,FX_OPTS,setFxOpt,BOSS_ABILITIES,
  resetPortalCooldown:()=>{portalCooldown=0}};
 /* visibilitychange 단일 핸들러: 숨김 시 rAF 정지+오디오 suspend+자동 저장,
    복귀 시 시간 기준 재설정+rAF 재개+오디오 resume+1회 렌더 */
