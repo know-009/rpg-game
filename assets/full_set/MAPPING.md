@@ -1,5 +1,15 @@
-# RPG 전체 세트 → 게임(v34) 매핑표
-게임 `github/rpg-game/index.html` v34의 스프라이트 시트 1장(17열×9행, 96×96) 구조를 이 에셋 세트로 교체·확장할 때의 매핑입니다.
+# RPG SDXL 픽셀 풀세트 → 게임 매핑표 (v37과 동일 경로·파일명)
+게임 `github/rpg-game/index.html`의 `SECTOR 7F: FULLSET` 로더(`FS_BASE` = `assets/full_set/`)가 그대로 읽는 같은 경로·파일명입니다. 파일명이 v37과 1:1 동일하므로 게임 코드 변경 없이 덮어쓰기만으로 적용됩니다.
+
+## SDXL 세트 고유 메모
+- 생성: SDXL base 1.0 + `pixel-art-xl` + `lcm-lora-sdxl` + `sdxl_vae_fp16fix` (ComfyUI, 6 steps, cfg 1.5, lcm/sgm_uniform)
+- 해상도 매핑: 캐릭터·몬스터 768→96(÷8), 이펙트 1024→128(÷8), 오브젝트 1024→128(÷8), 바닥·장식 1024×512 → 128×64 → 64×32(변형 4종), 벽 1024×768 → 64×48 텍스처
+- 방향 처리: `down`·`up`은 SDXL 직접 생성, `down_right/right/up_right`는 가로 압축+기울임, `left/down_left/up_left`는 좌우 반전 파생
+- 정면 외형은 외형별 SDXL 직생성 + 공격 포즈 SDXL 별도 생성, `move` 2프레임은 상하 1px 보빙 파생
+- 이펙트 47종은 아트별 SDXL 마스터 1장 + 모드별(확장·회전·스윕·돌진·비·펄스) 프레임 파생, `effects/strips/`에 가로 스트립 47개
+- 배경 바닥: SDXL 지형 텍스처(초원 잔디 패턴) 기반, 설원·사막·늪지는 같은 SDXL 텍스처에 게임 지역 팔레트로 색 매핑
+- 숫자 일부 표기: `asset_total` = 1,951 (캐릭터 577 + 몬스터 876 + 이펙트 268 + 스트립 47 + 배경 183)
+
 
 ## 1. 플레이어 직업 (`FIRST_JOBS` / `P.firstJob`)
 | 게임 직업 | code | 외형 id | 폴더 | 비고 |
