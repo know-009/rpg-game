@@ -1,0 +1,3086 @@
+{
+  "name": "전투·성장 RPG 오디오 풀세트 (BGM 14 + SFX 69)",
+  "version": "1.0.0",
+  "generated_at": "2026-12-25",
+  "generator": "numpy DSP procedural synthesis + ffmpeg encode (tools/compose_bgm.py, tools/compose_sfx.py)",
+  "source_note_ko": "집 PC 오디오 AI 서버(/generate_bgm, /generate_sfx)가 CPU 환경에서 HTTP 500을 반환해, 계획서 폴백대로 Python DSP 합성으로 제작했습니다.",
+  "standard": {
+    "sample_rate_hz": 44100,
+    "bgm": {
+      "channels": 2,
+      "formats": [
+        "mp3 112k CBR",
+        "ogg vorbis q3.5"
+      ],
+      "loudness": "-14 LUFS 통합, True Peak ≤ -1 dBTP",
+      "loop": "테일 폴드(루프 끝 초과 꼬리를 루프 시작에 합산) 방식의 무결점 루프 — 크로스페이드 이음매 없음",
+      "silence": "앞뒤 무음 없음 (DC 제거, 30Hz 하이패스)"
+    },
+    "sfx": {
+      "channels": 1,
+      "formats": [
+        "wav pcm_s16le",
+        "mp3 96k mono"
+      ],
+      "loudness": "피크 -1 dBFS 기준 + RMS -18 ~ -11.5 dBFS 레벨링",
+      "trim": "-60 dB 이하 앞뒤 무음 트리밍, 페이드 인/아웃 적용"
+    }
+  },
+  "counts": {
+    "bgm": 14,
+    "sfx": 69,
+    "files_total": 166
+  },
+  "total_bytes": 24913164,
+  "bgm": [
+    {
+      "id": "title",
+      "type": "bgm",
+      "label_ko": "타이틀",
+      "usage_ko": "타이틀 화면 (게임 시작 전, G.started == false)",
+      "game_theme_key": "title (권장 신규 키)",
+      "key": "D minor",
+      "bpm": 96,
+      "bars": 24,
+      "mood_ko": "장엄한 오프닝 · 합창 패드 · 호른 멜로디 · 팀파니",
+      "loop": true,
+      "duration_s": 60.0,
+      "files": {
+        "mp3": {
+          "path": "bgm/title.mp3",
+          "bytes": 840890,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/title.ogg",
+          "bytes": 850933,
+          "bitrate_kbps": 113.5
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.1,
+        "mp3_true_peak_dbfs": -1.4,
+        "ogg_true_peak_dbfs": -1.1
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "town",
+      "type": "bgm",
+      "label_ko": "마을",
+      "usage_ko": "마을·안전지대 (G.mode === 'town')",
+      "game_theme_key": "town",
+      "key": "F major",
+      "bpm": 104,
+      "bars": 24,
+      "mood_ko": "따뜻한 어쿠스틱 · 류트 핑거피킹 · 플루트 · 가벼운 타악기",
+      "loop": true,
+      "duration_s": 55.3846,
+      "files": {
+        "mp3": {
+          "path": "bgm/town.mp3",
+          "bytes": 776523,
+          "bitrate_kbps": 112.2
+        },
+        "ogg": {
+          "path": "bgm/town.ogg",
+          "bytes": 774960,
+          "bitrate_kbps": 111.9
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -2.8,
+        "ogg_true_peak_dbfs": -2.6
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "meadow",
+      "type": "bgm",
+      "label_ko": "초원 (지역 1)",
+      "usage_ko": "REGIONS[0] 초원",
+      "game_theme_key": "meadow",
+      "key": "G major",
+      "bpm": 112,
+      "bars": 24,
+      "mood_ko": "밝고 통통 튀는 · 하프 아르페지오 · 플루트 · 글로켄슈필",
+      "loop": true,
+      "duration_s": 51.4286,
+      "files": {
+        "mp3": {
+          "path": "bgm/meadow.mp3",
+          "bytes": 720937,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/meadow.ogg",
+          "bytes": 676125,
+          "bitrate_kbps": 105.2
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -2.3,
+        "ogg_true_peak_dbfs": -2.1
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "forest",
+      "type": "bgm",
+      "label_ko": "숲 (지역 2)",
+      "usage_ko": "REGIONS[1] 숲",
+      "game_theme_key": "forest",
+      "key": "E minor",
+      "bpm": 100,
+      "bars": 24,
+      "mood_ko": "신비로운 우드윈드 · 마림바 오스티나토 · 새소리",
+      "loop": true,
+      "duration_s": 57.6,
+      "files": {
+        "mp3": {
+          "path": "bgm/forest.mp3",
+          "bytes": 807245,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/forest.ogg",
+          "bytes": 841943,
+          "bitrate_kbps": 116.9
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -2.3,
+        "ogg_true_peak_dbfs": -1.5
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "cave",
+      "type": "bgm",
+      "label_ko": "동굴 (지역 3)",
+      "usage_ko": "REGIONS[2] 동굴",
+      "game_theme_key": "cave",
+      "key": "C# minor",
+      "bpm": 76,
+      "bars": 20,
+      "mood_ko": "어두운 공명 · 낮은 드론 · 먼 벨 메아리 · 물방울",
+      "loop": true,
+      "duration_s": 63.1579,
+      "files": {
+        "mp3": {
+          "path": "bgm/cave.mp3",
+          "bytes": 885141,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/cave.ogg",
+          "bytes": 678057,
+          "bitrate_kbps": 85.9
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.6,
+        "ogg_lufs": -14.1,
+        "mp3_true_peak_dbfs": -2.0,
+        "ogg_true_peak_dbfs": -1.5
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "desert",
+      "type": "bgm",
+      "label_ko": "사막 (지역 4)",
+      "usage_ko": "REGIONS[3] 사막",
+      "game_theme_key": "desert",
+      "key": "D Phrygian dominant",
+      "bpm": 108,
+      "bars": 24,
+      "mood_ko": "이국적 프리지안 도미넌트 · 우드 · 네이 플루트 · 다르북",
+      "loop": true,
+      "duration_s": 53.3333,
+      "files": {
+        "mp3": {
+          "path": "bgm/desert.mp3",
+          "bytes": 747634,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/desert.ogg",
+          "bytes": 754866,
+          "bitrate_kbps": 113.2
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.4,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -2.0,
+        "ogg_true_peak_dbfs": -1.5
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "snow",
+      "type": "bgm",
+      "label_ko": "설원 (지역 5)",
+      "usage_ko": "REGIONS[4] 설원",
+      "game_theme_key": "snow",
+      "key": "A major",
+      "bpm": 84,
+      "bars": 20,
+      "mood_ko": "유리 같은 벨 아르페지오 · 공기감 있는 패드 · 잔잔한 타악기",
+      "loop": true,
+      "duration_s": 57.1429,
+      "files": {
+        "mp3": {
+          "path": "bgm/snow.mp3",
+          "bytes": 801026,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/snow.ogg",
+          "bytes": 781502,
+          "bitrate_kbps": 109.4
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.4,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -1.3,
+        "ogg_true_peak_dbfs": -1.0
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "volcano",
+      "type": "bgm",
+      "label_ko": "화산 (지역 6)",
+      "usage_ko": "REGIONS[5] 화산",
+      "game_theme_key": "volcano",
+      "key": "G minor",
+      "bpm": 132,
+      "bars": 24,
+      "mood_ko": "무거운 드럼 · 디스토션 파워코드 · 거친 베이스 · 급박한 리드",
+      "loop": true,
+      "duration_s": 43.6364,
+      "files": {
+        "mp3": {
+          "path": "bgm/volcano.mp3",
+          "bytes": 611955,
+          "bitrate_kbps": 112.2
+        },
+        "ogg": {
+          "path": "bgm/volcano.ogg",
+          "bytes": 710740,
+          "bitrate_kbps": 130.3
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -1.6,
+        "ogg_true_peak_dbfs": -1.1
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "swamp",
+      "type": "bgm",
+      "label_ko": "늪지 (지역 7)",
+      "usage_ko": "REGIONS[6] 늪지",
+      "game_theme_key": "swamp",
+      "key": "Bb minor",
+      "bpm": 92,
+      "bars": 24,
+      "mood_ko": "끈적한 저음 · 바순 리드 · 거품 소리 · 둔탁한 그루브",
+      "loop": true,
+      "duration_s": 62.6087,
+      "files": {
+        "mp3": {
+          "path": "bgm/swamp.mp3",
+          "bytes": 877462,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/swamp.ogg",
+          "bytes": 738561,
+          "bitrate_kbps": 94.4
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.4,
+        "ogg_lufs": -13.9,
+        "mp3_true_peak_dbfs": -1.3,
+        "ogg_true_peak_dbfs": -1.2
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "ruins",
+      "type": "bgm",
+      "label_ko": "폐허 (지역 8)",
+      "usage_ko": "REGIONS[7] 폐허",
+      "game_theme_key": "ruins",
+      "key": "B minor",
+      "bpm": 88,
+      "bars": 24,
+      "mood_ko": "고대 성가 합창 · 돌 마림바 아르페지오 · 플루트 멜로디 · 큰 북",
+      "loop": true,
+      "duration_s": 65.4545,
+      "files": {
+        "mp3": {
+          "path": "bgm/ruins.mp3",
+          "bytes": 917324,
+          "bitrate_kbps": 112.1
+        },
+        "ogg": {
+          "path": "bgm/ruins.ogg",
+          "bytes": 998602,
+          "bitrate_kbps": 122.1
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -2.5,
+        "ogg_true_peak_dbfs": -2.0
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "fortress",
+      "type": "bgm",
+      "label_ko": "성채 (지역 9)",
+      "usage_ko": "REGIONS[8] 성채",
+      "game_theme_key": "fortress",
+      "key": "G minor",
+      "bpm": 128,
+      "bars": 24,
+      "mood_ko": "행진곡 · 브라스 팡파르 · 스네어 마치 · 팀파니 · 앤빌",
+      "loop": true,
+      "duration_s": 45.0,
+      "files": {
+        "mp3": {
+          "path": "bgm/fortress.mp3",
+          "bytes": 630973,
+          "bitrate_kbps": 112.2
+        },
+        "ogg": {
+          "path": "bgm/fortress.ogg",
+          "bytes": 634199,
+          "bitrate_kbps": 112.7
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -1.9,
+        "ogg_true_peak_dbfs": -1.4
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "tower_gate",
+      "type": "bgm",
+      "label_ko": "탑 입구 (지역 10)",
+      "usage_ko": "REGIONS[9] 탑 입구 (게임 REGIONS[9].theme == 'tower' → 'tower_gate'로 매핑 권장)",
+      "game_theme_key": "tower_gate (REGIONS[9].theme 'tower' 대체)",
+      "key": "F# minor",
+      "bpm": 110,
+      "bars": 24,
+      "mood_ko": "신비로운 마법진 · 16분 아르페지오 · 합창 · 포탈 whoosh",
+      "loop": true,
+      "duration_s": 52.3636,
+      "files": {
+        "mp3": {
+          "path": "bgm/tower_gate.mp3",
+          "bytes": 734107,
+          "bitrate_kbps": 112.2
+        },
+        "ogg": {
+          "path": "bgm/tower_gate.ogg",
+          "bytes": 788831,
+          "bitrate_kbps": 120.5
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.4,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -1.5,
+        "ogg_true_peak_dbfs": -1.1
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "tower",
+      "type": "bgm",
+      "label_ko": "무한 탑",
+      "usage_ko": "무한 탑 (G.mode === 'tower')",
+      "game_theme_key": "tower",
+      "key": "C minor",
+      "bpm": 124,
+      "bars": 24,
+      "mood_ko": "순환하는 마법 오스티나토 · 뮤직박스 벨 모티프 · 드라이브",
+      "loop": true,
+      "duration_s": 46.4516,
+      "files": {
+        "mp3": {
+          "path": "bgm/tower.mp3",
+          "bytes": 651450,
+          "bitrate_kbps": 112.2
+        },
+        "ogg": {
+          "path": "bgm/tower.ogg",
+          "bytes": 696335,
+          "bitrate_kbps": 119.9
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.7,
+        "ogg_lufs": -14.2,
+        "mp3_true_peak_dbfs": -2.6,
+        "ogg_true_peak_dbfs": -2.2
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    },
+    {
+      "id": "boss",
+      "type": "bgm",
+      "label_ko": "보스전",
+      "usage_ko": "보스 경고 후 접근 시 (G.boss && G.boss._warned && 거리 < 28)",
+      "game_theme_key": "boss",
+      "key": "D minor",
+      "bpm": 150,
+      "bars": 24,
+      "mood_ko": "격렬한 드라이브 · 16분 베이스 리프 · 브라스 리드 · 템포 150",
+      "loop": true,
+      "duration_s": 38.4,
+      "files": {
+        "mp3": {
+          "path": "bgm/boss.mp3",
+          "bytes": 538443,
+          "bitrate_kbps": 112.2
+        },
+        "ogg": {
+          "path": "bgm/boss.ogg",
+          "bytes": 574935,
+          "bitrate_kbps": 119.8
+        }
+      },
+      "loudness": {
+        "target_lufs": -14.0,
+        "mp3_lufs": -14.5,
+        "ogg_lufs": -14.0,
+        "mp3_true_peak_dbfs": -1.6,
+        "ogg_true_peak_dbfs": -1.1
+      },
+      "sample_rate": 44100,
+      "channels": 2,
+      "codec": {
+        "mp3": "mp3 112k CBR",
+        "ogg": "vorbis q3.5"
+      },
+      "qa": {
+        "mp3": "OK",
+        "ogg": "OK"
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "id": "swing",
+      "type": "sfx",
+      "label_ko": "검 휘두름",
+      "category": "combat",
+      "description_ko": "근접 무기 스윙 바람 소리",
+      "duration_s": 0.2,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/swing.wav",
+          "bytes": 17684
+        },
+        "mp3": {
+          "path": "sfx/swing.mp3",
+          "bytes": 3249,
+          "bitrate_kbps": 130.0
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.29
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "hit",
+      "type": "sfx",
+      "label_ko": "일반 타격",
+      "category": "combat",
+      "description_ko": "기본 피격 타격음",
+      "duration_s": 0.14,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/hit.wav",
+          "bytes": 12392
+        },
+        "mp3": {
+          "path": "sfx/hit.mp3",
+          "bytes": 2620,
+          "bitrate_kbps": 149.7
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.59
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "crit",
+      "type": "sfx",
+      "label_ko": "치명타",
+      "category": "combat",
+      "description_ko": "치명타 강한 타격 + 금속 핑",
+      "duration_s": 0.3503,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/crit.wav",
+          "bytes": 30940
+        },
+        "mp3": {
+          "path": "sfx/crit.mp3",
+          "bytes": 5129,
+          "bitrate_kbps": 117.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.93
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "hurt",
+      "type": "sfx",
+      "label_ko": "플레이어 피격",
+      "category": "combat",
+      "description_ko": "플레이어가 맞을 때",
+      "duration_s": 0.2,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/hurt.wav",
+          "bytes": 17684
+        },
+        "mp3": {
+          "path": "sfx/hurt.mp3",
+          "bytes": 3248,
+          "bitrate_kbps": 129.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.71
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "block",
+      "type": "sfx",
+      "label_ko": "방패 막기",
+      "category": "combat",
+      "description_ko": "방패로 공격 막기",
+      "duration_s": 0.16,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/block.wav",
+          "bytes": 14156
+        },
+        "mp3": {
+          "path": "sfx/block.mp3",
+          "bytes": 2936,
+          "bitrate_kbps": 146.8
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.74
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "shield_hit",
+      "type": "sfx",
+      "label_ko": "보호막 피격",
+      "category": "combat",
+      "description_ko": "보호막이 공격을 흡수",
+      "duration_s": 0.4748,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/shield_hit.wav",
+          "bytes": 41924
+        },
+        "mp3": {
+          "path": "sfx/shield_hit.mp3",
+          "bytes": 6702,
+          "bitrate_kbps": 112.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.95
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "explosion",
+      "type": "sfx",
+      "label_ko": "폭발",
+      "category": "combat",
+      "description_ko": "범위 폭발",
+      "duration_s": 0.65,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/explosion.wav",
+          "bytes": 57374
+        },
+        "mp3": {
+          "path": "sfx/explosion.mp3",
+          "bytes": 8582,
+          "bitrate_kbps": 105.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.89
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "quake",
+      "type": "sfx",
+      "label_ko": "대지 강타",
+      "category": "combat",
+      "description_ko": "지진·대지 강타",
+      "duration_s": 0.55,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/quake.wav",
+          "bytes": 48554
+        },
+        "mp3": {
+          "path": "sfx/quake.mp3",
+          "bytes": 7638,
+          "bitrate_kbps": 111.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -11.82
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "ult",
+      "type": "sfx",
+      "label_ko": "궁극기",
+      "category": "combat",
+      "description_ko": "궁극기 발동",
+      "duration_s": 0.8944,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/ult.wav",
+          "bytes": 78926
+        },
+        "mp3": {
+          "path": "sfx/ult.mp3",
+          "bytes": 11711,
+          "bitrate_kbps": 104.8
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -18.02
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "cast_sword",
+      "type": "sfx",
+      "label_ko": "검 시전",
+      "category": "combat",
+      "description_ko": "검 직업 스킬 시전",
+      "duration_s": 0.3,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/cast_sword.wav",
+          "bytes": 26504
+        },
+        "mp3": {
+          "path": "sfx/cast_sword.mp3",
+          "bytes": 4508,
+          "bitrate_kbps": 120.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.43
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "cast_shield",
+      "type": "sfx",
+      "label_ko": "방패 시전",
+      "category": "combat",
+      "description_ko": "방패 직업 스킬 시전",
+      "duration_s": 0.47,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/cast_shield.wav",
+          "bytes": 41498
+        },
+        "mp3": {
+          "path": "sfx/cast_shield.mp3",
+          "bytes": 6390,
+          "bitrate_kbps": 108.8
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.48
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "cast_bow",
+      "type": "sfx",
+      "label_ko": "활 시전",
+      "category": "combat",
+      "description_ko": "궁수 활 시위·발사",
+      "duration_s": 0.2853,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/cast_bow.wav",
+          "bytes": 25204
+        },
+        "mp3": {
+          "path": "sfx/cast_bow.mp3",
+          "bytes": 4193,
+          "bitrate_kbps": 117.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.68
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "cast_staff",
+      "type": "sfx",
+      "label_ko": "지팡이 시전",
+      "category": "combat",
+      "description_ko": "마법사 지팡이 시전",
+      "duration_s": 0.59,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/cast_staff.wav",
+          "bytes": 52082
+        },
+        "mp3": {
+          "path": "sfx/cast_staff.mp3",
+          "bytes": 7956,
+          "bitrate_kbps": 107.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.96
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "cast_fist",
+      "type": "sfx",
+      "label_ko": "주먹 시전",
+      "category": "combat",
+      "description_ko": "격투·주먹 스킬",
+      "duration_s": 0.2,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/cast_fist.wav",
+          "bytes": 17684
+        },
+        "mp3": {
+          "path": "sfx/cast_fist.mp3",
+          "bytes": 3253,
+          "bitrate_kbps": 130.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.82
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "dash",
+      "type": "sfx",
+      "label_ko": "대시",
+      "category": "combat",
+      "description_ko": "짧은 돌진·회피",
+      "duration_s": 0.26,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/dash.wav",
+          "bytes": 22976
+        },
+        "mp3": {
+          "path": "sfx/dash.mp3",
+          "bytes": 3875,
+          "bitrate_kbps": 119.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.81
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "blink",
+      "type": "sfx",
+      "label_ko": "순간이동",
+      "category": "combat",
+      "description_ko": "블링크 이동",
+      "duration_s": 0.3978,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/blink.wav",
+          "bytes": 35126
+        },
+        "mp3": {
+          "path": "sfx/blink.mp3",
+          "bytes": 5757,
+          "bitrate_kbps": 115.8
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.85
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "clone",
+      "type": "sfx",
+      "label_ko": "분신",
+      "category": "combat",
+      "description_ko": "분신·복제 생성",
+      "duration_s": 0.42,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/clone.wav",
+          "bytes": 37088
+        },
+        "mp3": {
+          "path": "sfx/clone.mp3",
+          "bytes": 6070,
+          "bitrate_kbps": 115.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.23
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "arrow_rain",
+      "type": "sfx",
+      "label_ko": "화살 폭우",
+      "category": "combat",
+      "description_ko": "화살 다발 낙하",
+      "duration_s": 0.5861,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/arrow_rain.wav",
+          "bytes": 51738
+        },
+        "mp3": {
+          "path": "sfx/arrow_rain.mp3",
+          "bytes": 7956,
+          "bitrate_kbps": 108.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -11.87
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "shield_slam",
+      "type": "sfx",
+      "label_ko": "방패 강타",
+      "category": "combat",
+      "description_ko": "방패 내려찍기",
+      "duration_s": 0.3,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/shield_slam.wav",
+          "bytes": 26504
+        },
+        "mp3": {
+          "path": "sfx/shield_slam.mp3",
+          "bytes": 4509,
+          "bitrate_kbps": 120.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -11.95
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "el_fire",
+      "type": "sfx",
+      "label_ko": "화염 속성",
+      "category": "combat",
+      "description_ko": "화염 피해·스킬",
+      "duration_s": 0.55,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/el_fire.wav",
+          "bytes": 48554
+        },
+        "mp3": {
+          "path": "sfx/el_fire.mp3",
+          "bytes": 7640,
+          "bitrate_kbps": 111.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.06
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "el_ice",
+      "type": "sfx",
+      "label_ko": "얼음 속성",
+      "category": "combat",
+      "description_ko": "냉기 피해·스킬",
+      "duration_s": 0.53,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/el_ice.wav",
+          "bytes": 46790
+        },
+        "mp3": {
+          "path": "sfx/el_ice.mp3",
+          "bytes": 7325,
+          "bitrate_kbps": 110.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -18.2
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "el_lightning",
+      "type": "sfx",
+      "label_ko": "번개 속성",
+      "category": "combat",
+      "description_ko": "전격 피해·스킬",
+      "duration_s": 0.43,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/el_lightning.wav",
+          "bytes": 37970
+        },
+        "mp3": {
+          "path": "sfx/el_lightning.mp3",
+          "bytes": 6077,
+          "bitrate_kbps": 113.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -18.62
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "hit_slime",
+      "type": "sfx",
+      "label_ko": "슬라임 타격",
+      "category": "combat",
+      "description_ko": "슬라임 계열 타격",
+      "duration_s": 0.22,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/hit_slime.wav",
+          "bytes": 19448
+        },
+        "mp3": {
+          "path": "sfx/hit_slime.mp3",
+          "bytes": 3567,
+          "bitrate_kbps": 129.7
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.87
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "hit_bone",
+      "type": "sfx",
+      "label_ko": "해골 타격",
+      "category": "combat",
+      "description_ko": "해골 계열 타격",
+      "duration_s": 0.1378,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/hit_bone.wav",
+          "bytes": 12202
+        },
+        "mp3": {
+          "path": "sfx/hit_bone.mp3",
+          "bytes": 2625,
+          "bitrate_kbps": 152.3
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.02
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "hit_heavy",
+      "type": "sfx",
+      "label_ko": "중갑 타격",
+      "category": "combat",
+      "description_ko": "덩치·중갑 타격",
+      "duration_s": 0.22,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/hit_heavy.wav",
+          "bytes": 19448
+        },
+        "mp3": {
+          "path": "sfx/hit_heavy.mp3",
+          "bytes": 3567,
+          "bitrate_kbps": 129.7
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.61,
+        "rms_dbfs": -11.51
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "hit_dummy",
+      "type": "sfx",
+      "label_ko": "허수아비 타격",
+      "category": "combat",
+      "description_ko": "마을 허수아비 타격",
+      "duration_s": 0.1428,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/hit_dummy.wav",
+          "bytes": 12640
+        },
+        "mp3": {
+          "path": "sfx/hit_dummy.mp3",
+          "bytes": 2626,
+          "bitrate_kbps": 147.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -11.82
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "mon_melee",
+      "type": "sfx",
+      "label_ko": "몬스터 근접 공격",
+      "category": "monster",
+      "description_ko": "몬스터 근접 휘두름",
+      "duration_s": 0.24,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/mon_melee.wav",
+          "bytes": 21212
+        },
+        "mp3": {
+          "path": "sfx/mon_melee.mp3",
+          "bytes": 3880,
+          "bitrate_kbps": 129.3
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.53
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "mon_arrow",
+      "type": "sfx",
+      "label_ko": "몬스터 화살",
+      "category": "monster",
+      "description_ko": "몬스터 원거리 사격",
+      "duration_s": 0.2478,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/mon_arrow.wav",
+          "bytes": 21900
+        },
+        "mp3": {
+          "path": "sfx/mon_arrow.mp3",
+          "bytes": 3880,
+          "bitrate_kbps": 125.3
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -11.97
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "mon_bolt",
+      "type": "sfx",
+      "label_ko": "몬스터 마법탄",
+      "category": "monster",
+      "description_ko": "몬스터 마법 투사체",
+      "duration_s": 0.32,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/mon_bolt.wav",
+          "bytes": 28268
+        },
+        "mp3": {
+          "path": "sfx/mon_bolt.mp3",
+          "bytes": 4820,
+          "bitrate_kbps": 120.5
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.32
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "mon_die",
+      "type": "sfx",
+      "label_ko": "몬스터 사망",
+      "category": "monster",
+      "description_ko": "일반 몬스터 처치",
+      "duration_s": 0.45,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/mon_die.wav",
+          "bytes": 39734
+        },
+        "mp3": {
+          "path": "sfx/mon_die.mp3",
+          "bytes": 6386,
+          "bitrate_kbps": 113.5
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.84
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "elite_die",
+      "type": "sfx",
+      "label_ko": "정예 사망",
+      "category": "monster",
+      "description_ko": "정예·고유 몬스터 처치",
+      "duration_s": 0.75,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/elite_die.wav",
+          "bytes": 66194
+        },
+        "mp3": {
+          "path": "sfx/elite_die.mp3",
+          "bytes": 9836,
+          "bitrate_kbps": 104.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.32
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "mon_spawn",
+      "type": "sfx",
+      "label_ko": "몬스터 등장",
+      "category": "monster",
+      "description_ko": "전투 중 몬스터 출현",
+      "duration_s": 0.55,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/mon_spawn.wav",
+          "bytes": 48554
+        },
+        "mp3": {
+          "path": "sfx/mon_spawn.mp3",
+          "bytes": 7642,
+          "bitrate_kbps": 111.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.45
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "전투 중 몬스터 출현/리스폰 시 (기존 SFX_RECIPES에 없음)"
+    },
+    {
+      "id": "boss_spawn",
+      "type": "sfx",
+      "label_ko": "보스 등장 포효",
+      "category": "boss",
+      "description_ko": "보스 등장 시 포효",
+      "duration_s": 1.7,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_spawn.wav",
+          "bytes": 149984
+        },
+        "mp3": {
+          "path": "sfx/boss_spawn.mp3",
+          "bytes": 21435,
+          "bitrate_kbps": 100.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.25
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "보스 등장 연출(포효) 시 (권장: bosswarn 직후 또는 동시)"
+    },
+    {
+      "id": "bosswarn",
+      "type": "sfx",
+      "label_ko": "보스 경고",
+      "category": "boss",
+      "description_ko": "보스 등장 경고음",
+      "duration_s": 0.8,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/bosswarn.wav",
+          "bytes": 70604
+        },
+        "mp3": {
+          "path": "sfx/bosswarn.mp3",
+          "bytes": 10462,
+          "bitrate_kbps": 104.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -3.48,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_hit",
+      "type": "sfx",
+      "label_ko": "보스 피격",
+      "category": "boss",
+      "description_ko": "보스 타격 피드백",
+      "duration_s": 0.28,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_hit.wav",
+          "bytes": 24740
+        },
+        "mp3": {
+          "path": "sfx/boss_hit.mp3",
+          "bytes": 4193,
+          "bitrate_kbps": 119.8
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.66,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_die",
+      "type": "sfx",
+      "label_ko": "보스 사망",
+      "category": "boss",
+      "description_ko": "보스 처치",
+      "duration_s": 1.9,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_die.wav",
+          "bytes": 167624
+        },
+        "mp3": {
+          "path": "sfx/boss_die.mp3",
+          "bytes": 23628,
+          "bitrate_kbps": 99.5
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.28
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_shot",
+      "type": "sfx",
+      "label_ko": "보스 발사체",
+      "category": "boss",
+      "description_ko": "보스 원거리 탄",
+      "duration_s": 0.38,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_shot.wav",
+          "bytes": 33560
+        },
+        "mp3": {
+          "path": "sfx/boss_shot.mp3",
+          "bytes": 5448,
+          "bitrate_kbps": 114.7
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.8
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_slam",
+      "type": "sfx",
+      "label_ko": "보스 강타",
+      "category": "boss",
+      "description_ko": "보스 내려찍기",
+      "duration_s": 0.65,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_slam.wav",
+          "bytes": 57374
+        },
+        "mp3": {
+          "path": "sfx/boss_slam.mp3",
+          "bytes": 8582,
+          "bitrate_kbps": 105.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -2.3,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_charge",
+      "type": "sfx",
+      "label_ko": "보스 돌진",
+      "category": "boss",
+      "description_ko": "보스 돌진 예비 동작",
+      "duration_s": 0.7897,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_charge.wav",
+          "bytes": 69692
+        },
+        "mp3": {
+          "path": "sfx/boss_charge.mp3",
+          "bytes": 10465,
+          "bitrate_kbps": 106.0
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.46
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_summon",
+      "type": "sfx",
+      "label_ko": "보스 소환",
+      "category": "boss",
+      "description_ko": "보스 부하 소환",
+      "duration_s": 0.9,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_summon.wav",
+          "bytes": 79424
+        },
+        "mp3": {
+          "path": "sfx/boss_summon.mp3",
+          "bytes": 11719,
+          "bitrate_kbps": 104.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.84
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_nova",
+      "type": "sfx",
+      "label_ko": "보스 노바",
+      "category": "boss",
+      "description_ko": "보스 광역 폭발",
+      "duration_s": 0.9636,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_nova.wav",
+          "bytes": 85032
+        },
+        "mp3": {
+          "path": "sfx/boss_nova.mp3",
+          "bytes": 12344,
+          "bitrate_kbps": 102.5
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -18.04
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_teleport",
+      "type": "sfx",
+      "label_ko": "보스 순간이동",
+      "category": "boss",
+      "description_ko": "보스 텔레포트",
+      "duration_s": 0.5543,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_teleport.wav",
+          "bytes": 48936
+        },
+        "mp3": {
+          "path": "sfx/boss_teleport.mp3",
+          "bytes": 7646,
+          "bitrate_kbps": 110.3
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.92
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_pull",
+      "type": "sfx",
+      "label_ko": "보스 끌어당김",
+      "category": "boss",
+      "description_ko": "보스 끌어오기 장판",
+      "duration_s": 0.75,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_pull.wav",
+          "bytes": 66194
+        },
+        "mp3": {
+          "path": "sfx/boss_pull.mp3",
+          "bytes": 9836,
+          "bitrate_kbps": 104.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.42,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_pool",
+      "type": "sfx",
+      "label_ko": "보스 장판",
+      "category": "boss",
+      "description_ko": "보스 바닥 장판 생성",
+      "duration_s": 0.7984,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_pool.wav",
+          "bytes": 70462
+        },
+        "mp3": {
+          "path": "sfx/boss_pool.mp3",
+          "bytes": 10463,
+          "bitrate_kbps": 104.8
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.15
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_beam",
+      "type": "sfx",
+      "label_ko": "보스 빔",
+      "category": "boss",
+      "description_ko": "보스 레이저 빔",
+      "duration_s": 0.7818,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_beam.wav",
+          "bytes": 68996
+        },
+        "mp3": {
+          "path": "sfx/boss_beam.mp3",
+          "bytes": 10150,
+          "bitrate_kbps": 103.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -5.67,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_shield",
+      "type": "sfx",
+      "label_ko": "보스 보호막",
+      "category": "boss",
+      "description_ko": "보스 보호막 전개",
+      "duration_s": 0.65,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_shield.wav",
+          "bytes": 57374
+        },
+        "mp3": {
+          "path": "sfx/boss_shield.mp3",
+          "bytes": 8584,
+          "bitrate_kbps": 105.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -4.24,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "boss_enrage",
+      "type": "sfx",
+      "label_ko": "보스 격노",
+      "category": "boss",
+      "description_ko": "보스 격노 전환",
+      "duration_s": 1.1,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/boss_enrage.wav",
+          "bytes": 97064
+        },
+        "mp3": {
+          "path": "sfx/boss_enrage.mp3",
+          "bytes": 14227,
+          "bitrate_kbps": 103.5
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.11
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "levelup",
+      "type": "sfx",
+      "label_ko": "레벨업",
+      "category": "progress",
+      "description_ko": "레벨 상승",
+      "duration_s": 1.04,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/levelup.wav",
+          "bytes": 91770
+        },
+        "mp3": {
+          "path": "sfx/levelup.mp3",
+          "bytes": 13282,
+          "bitrate_kbps": 102.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.35
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "drop",
+      "type": "sfx",
+      "label_ko": "아이템 드롭",
+      "category": "item",
+      "description_ko": "일반 아이템 드롭",
+      "duration_s": 0.2492,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/drop.wav",
+          "bytes": 22026
+        },
+        "mp3": {
+          "path": "sfx/drop.mp3",
+          "bytes": 3875,
+          "bitrate_kbps": 124.4
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.96
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "drop_rare",
+      "type": "sfx",
+      "label_ko": "레어 드롭",
+      "category": "item",
+      "description_ko": "레어 아이템 드롭",
+      "duration_s": 0.64,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/drop_rare.wav",
+          "bytes": 56492
+        },
+        "mp3": {
+          "path": "sfx/drop_rare.mp3",
+          "bytes": 8582,
+          "bitrate_kbps": 107.3
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.34
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "drop_unique",
+      "type": "sfx",
+      "label_ko": "유니크 드롭",
+      "category": "item",
+      "description_ko": "고유 아이템 드롭",
+      "duration_s": 1.12,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/drop_unique.wav",
+          "bytes": 98828
+        },
+        "mp3": {
+          "path": "sfx/drop_unique.mp3",
+          "bytes": 14227,
+          "bitrate_kbps": 101.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "coin",
+      "type": "sfx",
+      "label_ko": "골드 획득",
+      "category": "item",
+      "description_ko": "골드·화폐 획득",
+      "duration_s": 0.3,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/coin.wav",
+          "bytes": 26504
+        },
+        "mp3": {
+          "path": "sfx/coin.mp3",
+          "bytes": 4502,
+          "bitrate_kbps": 120.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.3
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "potion",
+      "type": "sfx",
+      "label_ko": "물약 사용",
+      "category": "item",
+      "description_ko": "물약·회복",
+      "duration_s": 0.42,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/potion.wav",
+          "bytes": 37088
+        },
+        "mp3": {
+          "path": "sfx/potion.mp3",
+          "bytes": 6071,
+          "bitrate_kbps": 115.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -3.28,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "equip",
+      "type": "sfx",
+      "label_ko": "장비 장착",
+      "category": "item",
+      "description_ko": "장비 착용",
+      "duration_s": 0.3587,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/equip.wav",
+          "bytes": 31684
+        },
+        "mp3": {
+          "path": "sfx/equip.mp3",
+          "bytes": 5130,
+          "bitrate_kbps": 114.4
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.23
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "sell",
+      "type": "sfx",
+      "label_ko": "상점 판매",
+      "category": "item",
+      "description_ko": "상점 판매",
+      "duration_s": 0.425,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/sell.wav",
+          "bytes": 37528
+        },
+        "mp3": {
+          "path": "sfx/sell.mp3",
+          "bytes": 6069,
+          "bitrate_kbps": 114.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -11.81
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "craft",
+      "type": "sfx",
+      "label_ko": "제작",
+      "category": "item",
+      "description_ko": "아이템 제작·대장간 타격",
+      "duration_s": 0.61,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/craft.wav",
+          "bytes": 53842
+        },
+        "mp3": {
+          "path": "sfx/craft.mp3",
+          "bytes": 8265,
+          "bitrate_kbps": 108.4
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -18.04
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "enhance_success",
+      "type": "sfx",
+      "label_ko": "강화 성공",
+      "category": "item",
+      "description_ko": "아이템 강화·제작 성공",
+      "duration_s": 0.86,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/enhance_success.wav",
+          "bytes": 75894
+        },
+        "mp3": {
+          "path": "sfx/enhance_success.mp3",
+          "bytes": 11096,
+          "bitrate_kbps": 103.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.35
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "아이템 강화·제작·티어 상승 성공 시"
+    },
+    {
+      "id": "enhance_fail",
+      "type": "sfx",
+      "label_ko": "강화 실패",
+      "category": "item",
+      "description_ko": "아이템 강화·제작 실패",
+      "duration_s": 0.43,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/enhance_fail.wav",
+          "bytes": 37970
+        },
+        "mp3": {
+          "path": "sfx/enhance_fail.mp3",
+          "bytes": 6077,
+          "bitrate_kbps": 113.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -2.77,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "아이템 강화·제작 실패 시"
+    },
+    {
+      "id": "chest_open",
+      "type": "sfx",
+      "label_ko": "상자 열기",
+      "category": "world",
+      "description_ko": "상자·보물 개방",
+      "duration_s": 0.85,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/chest_open.wav",
+          "bytes": 75014
+        },
+        "mp3": {
+          "path": "sfx/chest_open.mp3",
+          "bytes": 11091,
+          "bitrate_kbps": 104.4
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -18.05
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "상자·보물 상자 개방 시"
+    },
+    {
+      "id": "quest_complete",
+      "type": "sfx",
+      "label_ko": "퀘스트 완료",
+      "category": "progress",
+      "description_ko": "목표·퀘스트 달성",
+      "duration_s": 0.93,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/quest_complete.wav",
+          "bytes": 82070
+        },
+        "mp3": {
+          "path": "sfx/quest_complete.mp3",
+          "bytes": 12035,
+          "bitrate_kbps": 103.5
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.38
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "지역 클리어·목표 달성 시"
+    },
+    {
+      "id": "portal",
+      "type": "sfx",
+      "label_ko": "포탈",
+      "category": "world",
+      "description_ko": "포탈 진입·이동",
+      "duration_s": 0.78,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/portal.wav",
+          "bytes": 68840
+        },
+        "mp3": {
+          "path": "sfx/portal.mp3",
+          "bytes": 10147,
+          "bitrate_kbps": 104.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.68
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "waypoint",
+      "type": "sfx",
+      "label_ko": "웨이포인트",
+      "category": "world",
+      "description_ko": "순간이동 지점 활성화",
+      "duration_s": 0.84,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/waypoint.wav",
+          "bytes": 74132
+        },
+        "mp3": {
+          "path": "sfx/waypoint.mp3",
+          "bytes": 11089,
+          "bitrate_kbps": 105.6
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.27
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "death",
+      "type": "sfx",
+      "label_ko": "플레이어 사망",
+      "category": "world",
+      "description_ko": "플레이어가 쓰러질 때",
+      "duration_s": 1.0,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/death.wav",
+          "bytes": 88244
+        },
+        "mp3": {
+          "path": "sfx/death.mp3",
+          "bytes": 12967,
+          "bitrate_kbps": 103.7
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.19
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "player_respawn",
+      "type": "sfx",
+      "label_ko": "플레이어 부활",
+      "category": "world",
+      "description_ko": "마을 부활·재기동",
+      "duration_s": 1.2,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/player_respawn.wav",
+          "bytes": 105882
+        },
+        "mp3": {
+          "path": "sfx/player_respawn.mp3",
+          "bytes": 15170,
+          "bitrate_kbps": 101.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.4
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "마을 부활·재기동 시"
+    },
+    {
+      "id": "ui",
+      "type": "sfx",
+      "label_ko": "UI 버튼 클릭",
+      "category": "ui",
+      "description_ko": "기본 버튼 클릭",
+      "duration_s": 0.06,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/ui.wav",
+          "bytes": 5336
+        },
+        "mp3": {
+          "path": "sfx/ui.mp3",
+          "bytes": 1679,
+          "bitrate_kbps": 223.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    },
+    {
+      "id": "ui_tab",
+      "type": "sfx",
+      "label_ko": "UI 탭 전환",
+      "category": "ui",
+      "description_ko": "탭·페이지 이동",
+      "duration_s": 0.105,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/ui_tab.wav",
+          "bytes": 9304
+        },
+        "mp3": {
+          "path": "sfx/ui_tab.mp3",
+          "bytes": 2310,
+          "bitrate_kbps": 175.1
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.22
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "탭·페이지 전환 시"
+    },
+    {
+      "id": "ui_open",
+      "type": "sfx",
+      "label_ko": "UI 창 열기",
+      "category": "ui",
+      "description_ko": "패널·창 열기",
+      "duration_s": 0.16,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/ui_open.wav",
+          "bytes": 14156
+        },
+        "mp3": {
+          "path": "sfx/ui_open.mp3",
+          "bytes": 2938,
+          "bitrate_kbps": 146.9
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.26
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "패널·창 열기 시"
+    },
+    {
+      "id": "ui_close",
+      "type": "sfx",
+      "label_ko": "UI 창 닫기",
+      "category": "ui",
+      "description_ko": "패널·창 닫기",
+      "duration_s": 0.1491,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/ui_close.wav",
+          "bytes": 13198
+        },
+        "mp3": {
+          "path": "sfx/ui_close.mp3",
+          "bytes": 2625,
+          "bitrate_kbps": 140.8
+        }
+      },
+      "levels": {
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.09
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "new_event_hint_ko": "패널·창 닫기 시"
+    },
+    {
+      "id": "denied",
+      "type": "sfx",
+      "label_ko": "거부",
+      "category": "ui",
+      "description_ko": "사용 불가·거부 피드백",
+      "duration_s": 0.24,
+      "loop": false,
+      "files": {
+        "wav": {
+          "path": "sfx/denied.wav",
+          "bytes": 21212
+        },
+        "mp3": {
+          "path": "sfx/denied.mp3",
+          "bytes": 3877,
+          "bitrate_kbps": 129.2
+        }
+      },
+      "levels": {
+        "peak_dbfs": -4.58,
+        "rms_dbfs": -11.5
+      },
+      "sample_rate": 44100,
+      "channels": 1,
+      "codec": {
+        "wav": "pcm_s16le",
+        "mp3": "mp3 96k mono"
+      },
+      "qa": {
+        "wav": "OK",
+        "mp3": "OK"
+      },
+      "matches_game_recipe_key": true
+    }
+  ],
+  "game_mapping": {
+    "music_theme_key": {
+      "title(신규)": "title",
+      "town": "town",
+      "meadow": "meadow",
+      "forest": "forest",
+      "cave": "cave",
+      "desert": "desert",
+      "snow": "snow",
+      "volcano": "volcano",
+      "swamp": "swamp",
+      "ruins": "ruins",
+      "fortress": "fortress",
+      "tower_gate(REGIONS[9].theme 'tower' 대체)": "tower_gate",
+      "tower(무한 탑)": "tower",
+      "boss": "boss"
+    },
+    "sfx_recipe_keys_covered": 59,
+    "sfx_recipe_key_coverage": "게임 index.html SFX_RECIPES 키 59/59와 동일한 id로 1:1 교체 가능",
+    "sfx_new_events": [
+      "mon_spawn",
+      "boss_spawn",
+      "player_respawn",
+      "enhance_success",
+      "enhance_fail",
+      "chest_open",
+      "quest_complete",
+      "ui_tab",
+      "ui_open",
+      "ui_close"
+    ]
+  },
+  "qa": {
+    "report": "qa/qa_report.json",
+    "checked_files": 166,
+    "failures": 0,
+    "silent_files": 0,
+    "clipping_files": 0
+  },
+  "docs": {
+    "readme": "README.md",
+    "manifest": "manifest.json",
+    "qa_report": "qa/qa_report.json"
+  }
+}
