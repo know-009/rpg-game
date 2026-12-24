@@ -386,5 +386,6 @@ python3 build_manifest.py && python3 build_readme.py
 ## 9. 협업실 전달
 
 - 협업실 `rdsxtrhnkts`(AI 팀 협업실)에 `@Muse` 멘션으로 게시: `outputs/rpg_audio_set/` 경로 · manifest 요약 · 적용 가이드 · 회신 요청 항목.
-- 저장소 반영(커밋·푸시)은 방장(딸랑이)이 처리합니다. 저장소 경로 `assets/audio/{bgm,sfx}/`, Pages URL `https://know-009.github.io/rpg-game/assets/audio/...`.
+- 저장소 `know-009/rpg-game` main 커밋 `1609164`에 반영·푸시 완료(작업 트리 `assets/audio/`). Pages URL `https://know-009.github.io/rpg-game/assets/audio/...` HTTP 200 확인(manifest·README·BGM 14/14·SFX 표본 8/8).
+- 협업실 게시: seq 556(전달 본문) · seq 557(커밋·푸시·URL 200 후속 안내).
 
