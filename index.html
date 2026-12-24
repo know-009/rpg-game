@@ -1502,6 +1502,104 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .itemHead .itemName{white-space:nowrap;font-size:15px}
 .equipDetail .itemHead .itemName{font-size:15px}
 .item .itemMeta{display:block;margin-top:2px;line-height:1.35;word-break:keep-all}
+
+/* ============================================================
+   v32: 장비 첫 화면 개편
+   전체판매를 맨 위에 보이고, 장착 현황은 사람 모양으로 배치하며,
+   빌드 1·2·3은 작은 카드 한 줄로 줄인다. 첫 화면 본문 자체가
+   세로 스크롤 영역이라 버튼 위에서 쓸어도 스크롤되고 탭도 된다.
+   ============================================================ */
+.panel.equipmentMode #panelBody{overflow:hidden}
+.equipOverview{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;
+ touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ scrollbar-gutter:stable;padding:2px 2px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.equipOverview button{touch-action:pan-y}
+.equipOverview .panelMsg{margin:6px 0 0;line-height:1.45}
+.equipOverview .panelMsg:empty{display:none}
+.equipOvHead{flex-wrap:nowrap;gap:8px}
+.equipOvHead h3{font-size:17px;white-space:nowrap}
+.equipOvHead button{min-height:40px;padding:6px 10px;font-size:12.5px;white-space:nowrap}
+.equipSellAll{margin-top:6px;padding:8px;border:2px solid var(--ink,#10131c);
+ background:rgba(0,0,0,.30);box-shadow:inset 0 0 0 2px var(--gold-dim,#8a6a1d)}
+.equipSellHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.equipSellHead h3{margin:0;font-size:15px;color:var(--gold,#f2c94c)}
+.equipSellHead span{font-size:12px;color:var(--muted,#b8ad94);white-space:nowrap}
+.equipSellHead b{color:var(--bone,#f2ead2)}
+.equipSellBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.equipSellBtns button{min-height:48px;padding:5px 3px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:1px;line-height:1.2;white-space:nowrap}
+.equipSellBtns button b{font-size:14px}
+.equipSellBtns button small{font-size:11px;color:#d8c69c}
+.equipSellBtns button.armed{background:#7e241c;color:#ffe9e2;
+ box-shadow:inset 0 0 0 2px #e88a72,inset 0 -4px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.5)}
+.equipSellBtns button.armed small{color:#ffd7cc}
+.equipSellNote{margin:6px 0 0;font-size:11px;line-height:1.45;color:var(--muted,#b8ad94)}
+.equipDoll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);
+ grid-template-areas:"necklace helmet glove" "weapon-left armor weapon-right" "ring-left shoes ring-right";
+ gap:7px;max-width:760px;margin:9px auto 0}
+.doll-necklace{grid-area:necklace}.doll-helmet{grid-area:helmet}.doll-glove{grid-area:glove}
+.doll-weapon-left{grid-area:weapon-left}.doll-armor{grid-area:armor}.doll-weapon-right{grid-area:weapon-right}
+.doll-ring-left{grid-area:ring-left}.doll-shoes{grid-area:shoes}.doll-ring-right{grid-area:ring-right}
+.dollCard{min-height:72px;padding:7px 6px;align-items:center;justify-content:center;
+ text-align:center;gap:2px;border-radius:3px}
+.dollCard .ovSlot{max-width:100%;font-size:11px;line-height:1.2;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.dollCard b{font-size:14px;line-height:1.22;word-break:keep-all;overflow-wrap:anywhere}
+.dollCard .ovMeta{font-size:10.5px;line-height:1.2;color:var(--muted,#b8ad94);white-space:nowrap}
+.dollCard.rarity-normal{background:#26242e;box-shadow:inset 0 0 0 2px #9a958c,3px 3px 0 rgba(0,0,0,.45)}
+.dollCard.rarity-rare{background:#3d3216;box-shadow:inset 0 0 0 2px #f2d24b,3px 3px 0 rgba(0,0,0,.45)}
+.dollCard.rarity-unique{background:#422a16;box-shadow:inset 0 0 0 2px #e09a3d,3px 3px 0 rgba(0,0,0,.45)}
+.dollCard.empty{background:rgba(0,0,0,.28);border-style:dashed;box-shadow:none;opacity:.78}
+.doll-helmet,.doll-armor,.doll-shoes{min-height:78px}
+.doll-armor{min-height:86px}
+.equipExtraWeapons{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;max-width:760px;margin:7px auto 0}
+.equipExtraWeapons>span{align-self:center;font-size:11.5px;color:var(--muted,#b8ad94)}
+.equipExtraWeapons .dollCard{flex:1 1 140px;min-height:58px}
+.buildSaveBox{margin-top:10px;padding:8px;border:2px solid var(--ink,#10131c);
+ background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 2px var(--line,#6d5b3d)}
+.buildSaveHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.buildSaveHead h3{margin:0;font-size:15px}
+.buildSaveHead span{font-size:11px;line-height:1.35;color:var(--muted,#b8ad94)}
+.buildSetGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.buildSetCard{padding:7px;border-radius:3px;background:var(--panel2,#17151f);
+ border:1px solid rgba(168,140,90,.5);font-size:11.5px;line-height:1.3}
+.buildSetTop{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.buildSetCard h4{margin:0;font-size:13px;white-space:nowrap}
+.buildSetTop span{font-size:10.5px;color:var(--muted,#b8ad94);white-space:nowrap}
+.buildSetMeta{margin:3px 0 6px;min-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buildSetCard .buildSetBtns{display:grid;grid-template-columns:.8fr 1.2fr;gap:4px;margin:0;flex-wrap:nowrap}
+.buildSetCard .buildSetBtns button{flex:none;min-width:0;min-height:38px;padding:3px 2px;
+ font-size:11.5px;white-space:nowrap}
+.buildSaveNote{margin:6px 0 0;font-size:11px;line-height:1.45;color:var(--muted,#b8ad94)}
+@media(max-width:700px){
+ .equipOvHead h3{font-size:15.5px}
+ .equipOvHead button{font-size:11.5px;padding:5px 7px}
+ .equipSellBtns button{min-height:46px}
+ .equipSellBtns button b{font-size:13px}
+ .equipSellBtns button small{font-size:10.5px}
+ .equipDoll{gap:5px;margin-top:7px}
+ .dollCard{min-height:66px;padding:5px 3px}
+ .dollCard .ovSlot{font-size:10px}
+ .dollCard b{font-size:12.5px}
+ .dollCard .ovMeta{font-size:9.5px}
+ .doll-helmet,.doll-armor,.doll-shoes{min-height:70px}
+ .doll-armor{min-height:76px}
+ .buildSetCard{padding:6px}
+ .buildSetMeta{font-size:10.5px}
+ .buildSetCard .buildSetBtns button{min-height:36px;font-size:10.5px;letter-spacing:-.02em}
+}
+@media(max-width:380px){
+ .equipDoll{grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr) minmax(0,.95fr)}
+ .dollCard b{font-size:11.5px}
+ .buildSaveHead span{font-size:10.5px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .equipDoll{max-width:640px;gap:5px}
+ .dollCard{min-height:56px;padding:4px}
+ .doll-helmet,.doll-armor,.doll-shoes{min-height:60px}
+ .equipSellNote{display:none}
+ .buildSaveNote{display:none}
+}
 </style>
 </head>
 <body>
@@ -1591,7 +1689,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v31"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v32"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1626,7 +1724,7 @@ const BALANCE={
           rareHp:4.5,rareDamage:1.6,uniqueHp:10,uniqueDamage:2.1,bossHp:30,bossDamage:3.2,
           regionHp:1.45,regionDamage:1.24,towerHp:1.24,towerDamage:1.10}, // 지역·층이 오를수록 체력·공격력 가파르게 증가
  drop:{bossUnique:.20, // 고유 확률 절반으로 축소 (보스 17.5%)
-       potion:.06,currency:.025,
+       potion:.012,potionCap:.025,currency:.025, // 물약 기본 1.2% (기존 6%의 1/5), 드랍 보정을 받아도 최대 2.5%
        // 레벨이 높을수록 고유 드랍 소폭 증가 (몬스터 희귀도 계수는 rollDrops)
        levelUniquePerLevel:.00006,levelUniqueCap:.005,
        bossCurrencyCount:3,eliteCurrencyBonus:.14, // 보스 화폐 확정, 레어/고유 몬스터 추가 확률
@@ -1694,7 +1792,7 @@ const BALANCE={
   // 공통 패시브만으로는 밸런스를 깨지 않는 상한 (큰 증가는 고유 아이템·직업 패시브 몫)
   caps:{areaPct:.32,projectiles:1,crit:.28,armorPct:.32,speedPct:.32,cooldownPct:.22,
         damagePct:.95,projPct:.95,meleePct:.7,attackPct:.65,spellPct:.65,
-        moveSpeedPct:.35,attackSpeedPct:.35,manaLeech:.2,
+        moveSpeedPct:.35,manaLeech:.2,
         // 새 옵션 연동 패시브 상한 (드랍률·물리/주문/원소·방패 방어력·생흡)
         dropPct:.18,leech:.05,physDmg:40,spellDmg:40,elemDmg:30,armorFlat:90}},
  item:{maxOptions:5,maxSameOption:3, // 능력 추가·옵션 변경·이식으로 같은 옵션이 한 아이템에 최대 3개까지 (무기·방패 포함)
@@ -1715,7 +1813,7 @@ const BALANCE={
    projPct:[.05,.16],cooldownPct:[.03,.14],mpRegenPct:[.08,.28],
    chain:[1,3],manaPct:[-.12,-.04],cloneCdPct:[.04,.12],
    attackPct:[.05,.14],spellPct:[.05,.14],meleePct:[.05,.15],
-   moveSpeedPct:[.03,.12],attackSpeedPct:[.03,.12],manaLeech:[.01,.05],
+   moveSpeedPct:[.03,.12],manaLeech:[.01,.05],
    // v29: 드랍률·고정 피해·방어력 (전부 수치 범위 표기)
    dropPct:[.03,.12],physDmg:[5,14],spellDmg:[5,14],elemDmg:[4,12],
    armorFlat:[8,24],fire:[4,12],ice:[4,12],lightning:[4,12],
@@ -1731,16 +1829,16 @@ const BALANCE={
    manaShield:[.12,.35],fullMpDmg:[.05,.15],lowHpShield:[30,90],
    moveTrail:[.15,.4],statusSpread:[.06,.2],levelDmg:[.001,.004],
    critRefund:[.03,.1]},
-  // 부위별 옵션 가중치 (기본 1): 신발=이동 속도, 장갑=공격 속도,
+  // 부위별 옵션 가중치 (기본 1): 신발=이동 속도, 장갑=쿨타임 감소,
   // 방어구(투구·갑옷·장갑·신발)=방어력·생명력, 반지·목걸이=흡수·쿨타임 등 특수능력 쪽
   slotWeights:{
    "검":{physDmg:6,elemDmg:3,attackPct:3,crit:2},
    "방패":{armorFlat:9,armorPct:5,hp:3,physDmg:3},
    "활":{physDmg:6,projPct:4,elemDmg:3,crit:2},
    "지팡이":{spellDmg:7,elemDmg:4,spellPct:3,mp:2},
-   "너클":{physDmg:6,meleePct:4,attackSpeedPct:3},
+   "너클":{physDmg:6,meleePct:4,cooldownPct:3},
    "신발":{moveSpeedPct:7,speedPct:3,armorPct:3,hp:3,dropPct:2},
-   "장갑":{attackSpeedPct:7,leech:7,crit:3,armorPct:3,hp:3,dropPct:2},
+   "장갑":{cooldownPct:7,leech:7,crit:3,armorPct:3,hp:3,dropPct:2},
    "투구":{armorPct:5,hp:5,mp:2,armorFlat:3,dropPct:2},
    "갑옷":{armorPct:8,hp:9,armorFlat:7,mp:7,mpRegenPct:4,manaLeech:3,regenHp:4,regenMp:4,shield:5,hitShield:4,castShield:3,manaShield:4,lowHpShield:4,overhealShield:3,thornsPct:3,dropPct:2}, // 갑옷은 공격 데미지 옵션 제외, 방어·생명·마나 위주
    "반지":{leech:7,manaLeech:6,cooldownPct:6,crit:3,mpRegenPct:3,dropPct:2},
@@ -1748,7 +1846,7 @@ const BALANCE={
   // 레어 반지·목걸이는 이 확률로 옵션 1칸이 특수능력(속성·회오리 등)으로 바뀐다
   jewelrySpecialChance:.4},
  unique:{setNeed:{clone:4,replicate:4,projectile:3,time:3,element:3,immortal:4}}, // 오버밸런스 핵심 능력은 세트 완성 시 개방
- caps:{clone:12,replicate:6,projectiles:14,aftershock:8,cooldownPct:.85,armorPct:.75,
+ caps:{clone:12,replicate:6,projectiles:14,aftershock:8,cooldownPct:.85,armorPct:.75,crit:1,
   areaMulMax:2.6,chainJumps:12}, // 직업+고유 조합의 최종 사용 상한 (받쳐 주는 스탯 없이는 유지 불가)
  model:{assumedKillsPerRegion:180,assumedNormal:165,assumedRare:10,assumedUnique:4,
   routeTiles:720,secPerKill:.85,bossSec:25}, // 밸런스 검증 모델: 지역당 처치·이동 가정
@@ -1763,7 +1861,7 @@ const BALANCE={
   missileMul:.55,homingMul:.7,slamMul:1.9,chargeMul:1.5,meteorMul:1.25,
   novaMul:1.1,poolMul:.4,beamMul:.55,barrageMul:.5,spiralMul:.45,
   chargeWindup:.45,chargeSpeed:21,chargeTurn:3.4,chargeSec:.85, // 몸통박치기: 예고선이 캐릭터를 빠르게 좇고 돌진 중에도 방향을 꺾어 추격
-  manaDrainPct:.35,curseSec:5,curseAtkMul:1.45,curseMoveMul:.55,
+  manaDrainPct:.35,curseSec:5,curseCooldownMul:1.45,curseMoveMul:.55,
   cloneHpPct:.28,cloneDmgPct:.6,cloneMax:2,enrageSec:6,enrageSpeedMul:1.35,enrageDmgMul:1.18},
  shieldWall:{life:7,tickSec:.6,tickMult:.18,explodeArmorMul:2.2,
   explodeDamageMul:.85,radius:2.3,triggerRadius:2.8, // 방패벽 폭발은 방어력으로 스케일링
@@ -2033,16 +2131,17 @@ const TOWN={name:"마을",theme:"town",ground:"#6da544",ground2:"#86bd52",wall:"
 const VILLAGE=TOWN;
 const MONSTER_TYPES={
  scarecrow:{name:"허수아비",hp:1,dmg:0,speed:0,scale:1.15,color:"#c98a3a"},
- slime:{name:"슬라임",hp:.75,dmg:.7,speed:.8,scale:.9,color:"#19b37a"},
- wolf:{name:"늑대",hp:.85,dmg:.9,speed:1.45,scale:.9,color:"#5d6b7d"},
- skeleton:{name:"해골병",hp:1,dmg:1,speed:1,scale:1,color:"#8f9bb0"},
- archer:{name:"궁수",hp:.8,dmg:.95,speed:.95,scale:.95,color:"#5a7d2e",ranged:true},
- spider:{name:"거미",hp:.9,dmg:1.05,speed:1.25,scale:1,color:"#4a2e6b"},
- brute:{name:"덩치",hp:2.1,dmg:1.45,speed:.72,scale:1.3,color:"#7a9a3a"},
- scorpion:{name:"전갈",hp:1,dmg:1.1,speed:1.35,scale:.95,color:"#d98a2e"},
- mage:{name:"마법사",hp:.85,dmg:1.25,speed:.9,scale:1,color:"#5a3a8a",ranged:true},
- imp:{name:"임프",hp:.8,dmg:1.15,speed:1.3,scale:.85,color:"#c94a2e"},
- knight:{name:"기사",hp:1.7,dmg:1.3,speed:.92,scale:1.12,color:"#6b7a8f"}
+ // 배경과 겹치지 않도록 지역 지면색(초록·회색·갈색·보라)과 다른 고채도 색을 쓴다.
+ slime:{name:"슬라임",hp:.75,dmg:.7,speed:.8,scale:.9,color:"#00c2a8"},
+ wolf:{name:"늑대",hp:.85,dmg:.9,speed:1.45,scale:.9,color:"#26324a"},
+ skeleton:{name:"해골병",hp:1,dmg:1,speed:1,scale:1,color:"#d8e6f2"},
+ archer:{name:"궁수",hp:.8,dmg:.95,speed:.95,scale:.95,color:"#7b2dbe",ranged:true},
+ spider:{name:"거미",hp:.9,dmg:1.05,speed:1.25,scale:1,color:"#2a123f"},
+ brute:{name:"덩치",hp:2.1,dmg:1.45,speed:.72,scale:1.3,color:"#a63d2a"},
+ scorpion:{name:"전갈",hp:1,dmg:1.1,speed:1.35,scale:.95,color:"#b3122e"},
+ mage:{name:"마법사",hp:.85,dmg:1.25,speed:.9,scale:1,color:"#0096c7",ranged:true},
+ imp:{name:"임프",hp:.8,dmg:1.15,speed:1.3,scale:.85,color:"#ff3b1f"},
+ knight:{name:"기사",hp:1.7,dmg:1.3,speed:.92,scale:1.12,color:"#3457d5"}
 };
 /* 맵 위험 옵션: 지역·탑 입장 전에 골라 켜면 그 맵에 적용되고 보상이 는다.
    drop/currency/gold는 보상 증가 비율(합산), 나머지는 몬스터·보스 강화 수치다. */
@@ -2086,7 +2185,7 @@ const PASSIVE_THEMES=[
  {id:"spell",clock:"7시",angle:216,name:"주문력",stat:"spellPct",tags:["주문"]},
  {id:"crit",clock:"8시",angle:252,name:"치명타",stat:"crit",subStat:"critDamagePct",tags:["치명타"]},
  {id:"mana",clock:"10시",angle:288,name:"마나",stat:"mp",subStat:"mpRegenPct",tags:["마나"]},
- {id:"speed",clock:"11시",angle:324,name:"속도",stat:"speedPct",tags:["이동","속도","공격 속도"]}
+ {id:"speed",clock:"11시",angle:324,name:"속도",stat:"speedPct",tags:["이동","속도","쿨타임"]}
 ];
 /* ---- 화폐 7종 ---- */
 const CURRENCIES=[
@@ -2094,7 +2193,7 @@ const CURRENCIES=[
  {id:"range",name:"능력 범위 설정 화폐",desc:"사용 버튼을 누르면 수치 옵션 전부가 각자 티어 범위 안에서 다시 굴러갑니다. 고유 아이템은 이 수치 변경만 가능합니다 (다른 제작 화폐는 고유에 사용 불가). 고정 화폐로 잠근 옵션만 제외됩니다"},
  {id:"lock",name:"옵션 고정 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개가 고정됩니다 (고정 후에는 변경·삭제·추출·범위 재설정·티어 상승 모두 불가)"},
  {id:"remove",name:"옵션 삭제 화폐",desc:"사용 버튼을 누르면 삭제 가능한 옵션 중 랜덤하게 1개가 삭제됩니다 (고정 옵션 제외)"},
- {id:"special",name:"능력 추가 화폐",desc:"일반 장비를 옵션 3개 레어로 변신 · 레어 장비에 옵션 1개 추가. 이동 속도·공격 속도·드랍률 상승 같은 일반 옵션부터 특수능력까지 전부 나올 수 있고, 같은 옵션은 최대 3개까지 붙습니다"},
+ {id:"special",name:"능력 추가 화폐",desc:"일반 장비를 옵션 3개 레어로 변신 · 레어 장비에 옵션 1개 추가. 이동 속도·쿨타임 감소·드랍률 상승 같은 일반 옵션부터 특수능력까지 전부 나올 수 있고, 같은 옵션은 최대 3개까지 붙습니다"},
  {id:"extract",name:"옵션 추출 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개를 골라 아이템을 없애고 그 옵션을 이식용 화폐로 변환합니다 (고정·고유 고정 옵션 제외)"},
  {id:"tierup",name:"티어 상승 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 아이템 최고 티어보다 한 티어 더 오를 수 있는 옵션은 하나뿐입니다 (예: T5 아이템 옵션 하나만 T6까지). 한 아이템에 총 2번까지, 고정·고유 고정 옵션 제외"}
 ];
@@ -2110,7 +2209,7 @@ const AFFIX_POOL=[ // 일반 옵션 (태그는 효과가 실제로 적용되는 
  {stat:"hp",tags:["생명력"]},{stat:"mp",tags:["마나"]},
  {stat:"crit",tags:["치명타"]},{stat:"critDamagePct",tags:["치명타"]},
  {stat:"areaPct",tags:["범위"]},{stat:"speedPct",tags:["이동","속도"]},
- {stat:"moveSpeedPct",tags:["이동","속도"]},{stat:"attackSpeedPct",tags:["공격 속도","쿨타임"]},
+ {stat:"moveSpeedPct",tags:["이동","속도"]},
  {stat:"armorPct",tags:["방어"]},
  {stat:"leech",tags:["흡혈","생명력"],slots:["장갑","반지"]},
  {stat:"manaLeech",tags:["마나 흡수","마나"]},
@@ -2136,7 +2235,7 @@ const SPECIAL_POOL=[ // 특수 옵션 (능력 추가 화폐·레어 장신구)
 ];
 /* 능력 추가 전용 풀: STAT_LABELS에 있는 능력 중 일반/특수 풀에 없던 것을
    전부 모았다. 능력 추가 화폐는 AFFIX+SPECIAL+이 풀을 합쳐 뽑으므로
-   이동 속도·공격 속도·드랍률부터 발동 능력까지 빠짐없이 나올 수 있다.
+   이동 속도·쿨타임 감소·드랍률부터 발동 능력까지 빠짐없이 나올 수 있다.
    제외는 분신·복제(고유 세트 핵심)와 번개 방패벽(방패 고유 전용)뿐이다. */
 const EXTRA_ABILITY_POOL=[
  {stat:"movePct",tags:["이동","공격"]},{stat:"areaDmgPct",tags:["범위"]},
@@ -2173,7 +2272,7 @@ const ARMOR_NO_DAMAGE_STATS=new Set(["damagePct","attackPct","spellPct","meleePc
  "crit","critDamagePct","projPct","physDmg","spellDmg","elemDmg","fire","ice","lightning",
  "movePct","areaDmgPct","eliteDmgPct","bossDmgPct","executePct","lowHpDmgPct",
  "statusDmgPct","dmgMult","fullMpDmg","levelDmg","critNova","killNova","hitBolt",
- "meleeNova","projShard","moveTrail","elementChancePct","attackSpeedPct","leech"]);
+ "meleeNova","projShard","moveTrail","elementChancePct","leech"]);
 function slotAllowed(def,slot){
  if(!def||!slot)return true;
  if(slot==="갑옷"&&ARMOR_NO_DAMAGE_STATS.has(def.stat))return false;
@@ -2188,8 +2287,7 @@ function statSlotAllowed(stat,slot){
 /* 스탯 표시 이름/형식 (pct=백분율, flat=정수, count=개수, flag=부여) */
 const STAT_LABELS={
  damagePct:["피해","pct"],projPct:["투사체 피해","pct"],areaPct:["스킬 범위","pct"],
- speedPct:["이동·공격 속도","pct"],moveSpeedPct:["이동 속도","pct"],
- attackSpeedPct:["공격 속도","pct"],attackPct:["공격력","pct"],
+ speedPct:["속도","pct"],moveSpeedPct:["이동 속도","pct"],attackPct:["공격력","pct"],
  armorPct:["방어력 % (받는 피해 감소)","pct"],armorFlat:["방어력","flat"],
  dropPct:["드랍률 상승","pct"],physDmg:["물리 데미지","flat"],
  spellDmg:["주문 데미지","flat"],elemDmg:["원소 데미지","flat"],
@@ -2222,6 +2320,10 @@ const STAT_LABELS={
  moveTrail:["이동 잔상 피해","pct"],statusSpread:["상태이상 전염 확률","pct"],
  levelDmg:["레벨당 피해","pct"],critRefund:["치명타 시 쿨타임 감소","sec"]
 };
+/* v32 이전 세이브 변환 전용: 없어진 옵션은 같은 수치의 쿨타임 감소로 바꾼다.
+   새 옵션 풀·능력 추가·패시브·DB에는 옛 옵션이 다시 등장하지 않는다. */
+const LEGACY_STAT_MIGRATION={attackSpeedPct:"cooldownPct"};
+function migratedStat(stat){return LEGACY_STAT_MIGRATION[stat]||stat}
 /* 고유 아이템 110: 부위 11 x 10 (너클 포함). 이름 뒤 효과/태그/대가는 아래 규칙으로 해석한다. */
 const UNIQUE_SLOTS=["검","방패","활","지팡이","너클","투구","갑옷","장갑","신발","목걸이","반지"];
 const UNIQUE_ITEMS={
@@ -2359,7 +2461,7 @@ const ABILITY_TAGS={
  noMana:["마나 삭제","생명력"],speedPct:["이동","속도"],armorPct:["방어"],hp:["생명력"],
  dropPct:["드랍률"],physDmg:["공격","물리"],spellDmg:["주문"],elemDmg:["원소"],
  armorFlat:["방어","방패벽"],shieldWallLightning:["방패벽","번개"],
- moveSpeedPct:["이동","속도"],attackSpeedPct:["공격 속도"],damagePct:["공격","주문"],
+ moveSpeedPct:["이동","속도"],damagePct:["공격","주문"],
  attackPct:["공격"],spellPct:["주문"],meleePct:["근접"],projPct:["투사체"],
  areaPct:["범위"],crit:["치명타"],critDamagePct:["치명타"],cooldownPct:["쿨타임"],
  mp:["마나"],mpRegenPct:["마나"],regenMp:["마나"],killMp:["처치","마나"],
@@ -2449,8 +2551,7 @@ const ABILITY_DESC={
  critDamagePct:"치명타가 터졌을 때의 피해 배율이 표시된 비율만큼 늘어납니다.",
  cooldownPct:"스킬 쿨타임이 표시된 비율만큼 짧아집니다.",
  cloneCdPct:"분신이 시전하는 충전의 쿨타임만 표시된 비율만큼 짧아집니다.",
- attackSpeedPct:"공격 속도가 빨라져 스킬 쿨타임이 짧아집니다.",
- speedPct:"이동 속도와 공격 속도가 함께 표시된 비율만큼 빨라집니다.",
+ speedPct:"이동 속도가 표시된 비율만큼 빨라지고, 스킬 쿨타임은 그 절반 비율만큼 짧아집니다.",
  moveSpeedPct:"캐릭터 이동 속도가 표시된 비율만큼 빨라집니다.",
  armorPct:"받는 피해가 표시된 비율만큼 줄어듭니다.",
  hp:"최대 생명력이 표시된 수치만큼 늘어납니다. 음수면 그만큼 줄어드는 대가입니다.",
@@ -2459,7 +2560,7 @@ const ABILITY_DESC={
  mpRegenPct:"마나 재생 속도가 표시된 비율만큼 빨라집니다.",
  regenHp:"초당 생명력 재생이 표시된 수치만큼 늘어납니다.",
  regenMp:"초당 마나 재생이 표시된 수치만큼 늘어납니다.",
- dropPct:"몬스터가 아이템·화폐·물약을 떨어뜨릴 확률이 표시된 비율만큼 늘어납니다. 무기 부위에는 붙지 않고 그 외 모든 부위에 등장합니다.",
+ dropPct:"몬스터가 아이템·화폐·물약을 떨어뜨릴 확률이 표시된 비율만큼 늘어납니다. 물약은 기본 1.2%, 보정을 받아도 최대 2.5%이며 이미 5개 가득 찬 종류는 떨어지지 않습니다. 무기 부위에는 붙지 않고 그 외 모든 부위에 등장합니다.",
  physDmg:"공격 태그 스킬 피해에 표시된 수치만큼 물리 데미지가 더해집니다. 무기 부위에 등장합니다.",
  spellDmg:"주문 태그 스킬 피해에 표시된 수치만큼 주문 데미지가 더해집니다. 무기 부위에 등장합니다.",
  elemDmg:"모든 스킬 피해에 표시된 수치만큼 원소 데미지가 더해집니다. 무기 부위에 등장합니다.",
@@ -3797,6 +3898,8 @@ function refreshItem(item){
  item.itemTier=clamp(Math.floor(item.itemTier)||1,1,BALANCE.item.tiers.length);
  item.tierUpUses=clamp(Math.floor(fin(item.tierUpUses)),0,BALANCE.item.tierUpMaxUses);
  for(const opt of item.options||[]){
+   // 구세이브 옵션 변환: 수치·범위·티어·고정 여부는 그대로 두고 종류만 바꾼다.
+   opt.stat=migratedStat(opt.stat);
    if(!Number.isFinite(opt.tier))opt.tier=item.itemTier;
    opt.tier=clamp(Math.floor(opt.tier)||1,1,BALANCE.item.tiers.length+1); // 티어 상승으로 최고+1까지 가능
    if(!Array.isArray(opt.range)||opt.range.length!==2||
@@ -3831,7 +3934,7 @@ function shuffledCopy(arr){ // 동일 확률 셔플
  return a;
 }
 /* 부위별 가중치로 옵션 정의를 중복 없이 뽑는다 (BALANCE.item.slotWeights).
-   신발은 이동 속도, 장갑은 공격 속도, 방어구는 방어력·생명력,
+   신발은 이동 속도, 장갑은 쿨타임 감소, 방어구는 방어력·생명력,
    반지·목걸이는 생명력/마나 흡수·재사용 대기시간 쪽이 자주 붙는다. */
 function affixWeight(slot,stat){
  const w=BALANCE.item.slotWeights[slot];
@@ -4242,7 +4345,7 @@ function applyCurrency(kindId,item,optIdx){
      return{ok:false,reason:"고유 아이템은 능력 추가를 사용할 수 없습니다. 고유는 능력 범위 설정 화폐로 수치 변경만 가능합니다."};
    if(item.rarity==="rare"&&item.options.length>=BALANCE.item.maxOptions)
      return{ok:false,reason:`레어 옵션은 최대 ${BALANCE.item.maxOptions}개입니다.`};
-   // 능력 추가 풀 전체: 일반 옵션(이동·공격 속도·드랍률 등)+특수능력+발동 능력.
+   // 능력 추가 풀 전체: 일반 옵션(이동 속도·쿨타임 감소·드랍률 등)+특수능력+발동 능력.
    // 부위 규칙을 지키고, 같은 옵션은 최대 3개까지 허용한다 (무기·방패 포함).
    const sameCount=stat=>item.options.filter(o=>o.stat===stat).length;
    const candidates=abilityAddPool().filter(d=>
@@ -4968,7 +5071,7 @@ function recomputeStats(){
  const s={hp:BALANCE.player.hp,mp:BALANCE.player.mp,speed:BALANCE.player.speed,damage:BALANCE.player.damage,
   crit:BALANCE.player.crit,critDamage:BALANCE.player.critDamage,damagePct:0,projPct:0,areaPct:0,speedPct:0,
   armorPct:0,cooldownPct:0,cloneCdPct:0,manaPct:0,mpRegenPct:0,leech:0,manaLeech:0,
-  attackPct:0,moveSpeedPct:0,attackSpeedPct:0,clone:0,replicate:0,projectiles:0,aftershock:0,
+  attackPct:0,moveSpeedPct:0,clone:0,replicate:0,projectiles:0,aftershock:0,
   chain:0,vortex:0,fire:0,ice:0,lightning:0,noMana:0,critDamagePct:0,
   meleePct:0,spellPct:0,movePct:0,areaDmgPct:0,eliteDmgPct:0,bossDmgPct:0,executePct:0,
   lowHpDmgPct:0,statusDmgPct:0,elementChancePct:0,knockbackPct:0,pickupPct:0,thornsPct:0,
@@ -5164,20 +5267,22 @@ function importSaveCode(code){
  P.startNodes=Array.isArray(data.startNodes)?data.startNodes.filter(id=>P.passives[id]):[];
  for(const c of CURRENCIES)P.currencies[c.id]=Math.max(0,Math.floor(fin(data.currencies&&data.currencies[c.id])));
  P.grafts=(Array.isArray(data.grafts)?data.grafts:[])
-   .filter(g=>g&&STAT_LABELS[g.stat]&&Number.isFinite(g.value))
-   .map(g=>({stat:g.stat,value:clamp(g.value,-10,10000),special:!!g.special,
+   .filter(g=>g&&STAT_LABELS[migratedStat(g.stat)]&&Number.isFinite(g.value))
+   .map(g=>{
+     const stat=migratedStat(g.stat); // 구세이브 이식용 화폐도 같은 수치로 변환
+     return{stat,value:clamp(g.value,-10,10000),special:!!g.special,
      tier:clamp(Math.floor(fin(g.tier,1))||1,1,BALANCE.item.tiers.length),
      range:Array.isArray(g.range)&&g.range.length===2&&
        Number.isFinite(g.range[0])&&Number.isFinite(g.range[1])
        ?[clamp(g.range[0],-10,10000),clamp(g.range[1],-10,10000)]:null,
      count:!!g.count,
-     name:`이식용 화폐 (${formatStat(g.stat,clamp(g.value,-10,10000))})`}));
+     name:`이식용 화폐 (${formatStat(stat,clamp(g.value,-10,10000))})`}});
  /* 가져온 아이템은 알려진 부위/희귀도/이름/태그로 재구성한다.
     다른 사람이 준 저장 코드의 문자열이 innerHTML에 그대로 들어가지 않게 한다. */
  const KNOWN_TAGS=new Set(["무기","공격","주문","투사체","범위","이동","근접","원거리","화염","냉기",
    "번개","상태이상","여진","분신","복제","치명타","방어","생명력","마나","흡혈","쿨타임","속도",
    "회오리","연쇄","마나 삭제","특수","세트","유도","관통","검","방패","활","지팡이","너클","주먹",
-   "공격 속도","마나 흡수","처치","폭발","반사","보호막"]);
+   "마나 흡수","처치","폭발","반사","보호막"]);
  P.itemLog=(Array.isArray(data.itemLog)?data.itemLog:[])
    .filter(e=>e&&typeof e==="object")
    .slice(0,30)
@@ -5215,17 +5320,33 @@ function importSaveCode(code){
        if(old&&Array.isArray(old._baseRange))made._baseRange=old._baseRange.slice();
        return made;
      });
+     // 구세이브 고유에 없어진 옵션이 있으면 같은 수치의 쿨타임 감소로 보존한다.
+     for(const old of raw.options){
+       if(!old||!LEGACY_STAT_MIGRATION[old.stat]||!Number.isFinite(old.value))continue;
+       const stat=migratedStat(old.stat);
+       const optTier=Number.isFinite(old.tier)
+         ?clamp(Math.floor(old.tier)||1,1,BALANCE.item.tiers.length+1):itemTier;
+       const range=Array.isArray(old.range)&&old.range.length===2&&
+         Number.isFinite(old.range[0])&&Number.isFinite(old.range[1])
+         ?[clamp(old.range[0],-10,10000),clamp(old.range[1],-10,10000)]:undefined;
+       const made=makeOption({stat},{fixed:true,special:true,tier:optTier,
+         rarity:"unique",range,value:clamp(old.value,-10,10000)});
+       made.locked=!!old.locked;
+       if(Array.isArray(old._baseRange))made._baseRange=old._baseRange.slice();
+       options.push(made);
+     }
    }else{
      if(rarity==="unique")rarity="rare"; // 알 수 없는 고유 이름은 레어로 안전하게 변환
      const seenCount={}; // 옵션 변경으로 생긴 같은 옵션은 최대 3개까지 보존한다
      options=raw.options
        .filter(o=>{
-         if(!o||!STAT_LABELS[o.stat]||!Number.isFinite(o.value))return false;
+         if(!o||!STAT_LABELS[migratedStat(o.stat)]||!Number.isFinite(o.value))return false;
+         // 변환 전 종류로 개수를 세어, 변환 때문에 기존 옵션이 잘리지 않게 한다.
          seenCount[o.stat]=(seenCount[o.stat]||0)+1;
          return seenCount[o.stat]<=BALANCE.item.maxSameOption;
        })
        .slice(0,BALANCE.item.maxOptions)
-       .map(o=>({stat:o.stat,value:clamp(o.value,-10,10000),locked:!!o.locked,
+       .map(o=>({stat:migratedStat(o.stat),value:clamp(o.value,-10,10000),locked:!!o.locked,
          fixed:false,special:!!o.special,count:!!o.count,linked:true,
          tier:Number.isFinite(o.tier)
            ?clamp(Math.floor(o.tier)||1,1,BALANCE.item.tiers.length+1):itemTier,
@@ -5633,9 +5754,9 @@ function balanceReport(){
       PASSIVE_THEMES.some(t=>t.stat==="attackPct")&&
       PASSIVE_THEMES.some(t=>t.stat==="spellPct"),
    detail:"공통 패시브는 속성 부여를 주지 않고, 범위=범위 태그만·투사체=원거리/투사체 태그만 달립니다. 방어력·공격력·주문력 방향이 따로 있습니다."},
-  {name:"부위별 옵션 가중치 (신발 이동·장갑 공격 속도·방어구·장신구)",
+  {name:"부위별 옵션 가중치 (신발 이동·장갑 쿨타임 감소·방어구·장신구)",
    ok:affixWeight("신발","moveSpeedPct")>=5&&
-      affixWeight("장갑","attackSpeedPct")>=5&&
+      affixWeight("장갑","cooldownPct")>=5&&
       ["투구","갑옷","장갑","신발"].every(slot=>
         affixWeight(slot,"armorPct")>=3&&affixWeight(slot,"hp")>=3)&&
       affixWeight("장갑","leech")>=5&&affixWeight("반지","leech")>=5&&
@@ -5644,7 +5765,7 @@ function balanceReport(){
       ["반지","목걸이"].every(slot=>
         affixWeight(slot,"manaLeech")>=5&&affixWeight(slot,"cooldownPct")>=5)&&
       !statSlotAllowed("dropPct","검")&&statSlotAllowed("dropPct","신발"),
-   detail:`신발 이동 속도 ×${affixWeight("신발","moveSpeedPct")} · 장갑 공격 속도 ×${affixWeight("장갑","attackSpeedPct")} · 방어구 방어력/생명력 가중 · 장갑·반지 생명력 흡수 등장(목걸이 제외) · 드랍률 상승은 무기 제외 전 부위 · 반지·목걸이 마나 흡수/재사용 대기시간 가중, 레어 장신구는 ${Math.round(BALANCE.item.jewelrySpecialChance*100)}%로 특수능력 1칸`},
+   detail:`신발 이동 속도 ×${affixWeight("신발","moveSpeedPct")} · 장갑 쿨타임 감소 ×${affixWeight("장갑","cooldownPct")} · 방어구 방어력/생명력 가중 · 장갑·반지 생명력 흡수 등장(목걸이 제외) · 드랍률 상승은 무기 제외 전 부위 · 반지·목걸이 마나 흡수/재사용 대기시간 가중, 레어 장신구는 ${Math.round(BALANCE.item.jewelrySpecialChance*100)}%로 특수능력 1칸`},
   {name:"장비 등급 옵션 수 (일반 1~2 · 레어 3~5 · 고유 특수능력)",
    ok:BALANCE.item.optionCount.normal[0]===1&&BALANCE.item.optionCount.normal[1]===2&&
       BALANCE.item.optionCount.rare[0]===3&&BALANCE.item.optionCount.rare[1]===5&&
@@ -6279,9 +6400,8 @@ function resetCharges(){P.charges=[[],[],[],[],[],[],[]];syncCharges()}
 function skillFullCd(desc,cfg,chargeIdx){
  const varCd=desc&&desc.variant?desc.variant.cdMul:1;
  let cd=cfg.cd*varCd*(1-clamp(fin(P.stats.cooldownPct),0,BALANCE.caps.cooldownPct))*
-   (1-clamp(fin(P.stats.speedPct),0,.5)*.5)/
-   (1+clamp(fin(P.stats.attackSpeedPct),0,1)); // 공격 속도는 쿨타임을 줄인다
- if(fin(P.curseAtkUntil)>fin(G.time))cd*=BALANCE.bossSkill.curseAtkMul; // 보스 공격 속도 저주
+   (1-clamp(fin(P.stats.speedPct),0,.5)*.5); // 속도 옵션은 쿨타임에도 절반 비율로 적용
+ if(fin(P.curseCooldownUntil)>fin(G.time))cd*=BALANCE.bossSkill.curseCooldownMul; // 보스 쿨타임 증가 저주
  if(chargeIdx>0)cd*=1-clamp(fin(P.stats.cloneCdPct),0,.7); // 분신 충전 전용 쿨타임 감소
  return Math.max(.05,cd);
 }
@@ -7111,7 +7231,7 @@ function killMonster(m){
  if(m.behavior==="bomber"&&!m._exploded){ // 죽으면 터지는 몬스터
    m._exploded=true;
    const B=BALANCE.monsterBehavior;
-   addEffect({kind:"ring",x:m.x,y:m.y,r:B.bomberRadius,life:.45,max:.45,els:m.element?[m.element]:[]});
+   addEffect({kind:"ring",x:m.x,y:m.y,r:B.bomberRadius,life:.45,max:.45,els:m.element?[m.element]:[],enemy:true});
    spawnParticles(m.x,m.y,m.element||"fire",26);sfx("explosion");addShake(3);
    if(Math.hypot(P.x-m.x,P.y-m.y)<B.bomberRadius)
      hurtPlayer(m.dmg*B.bomberDmgMul,m.element,`${m.name}(자폭 몬스터)의 폭발`);
@@ -7180,7 +7300,13 @@ function rollDrops(m){
    const q=Math.random();
    dropItem(m,makeItem(q<tier.dropRare?"rare":"normal",undefined,r));
  }
- if(Math.random()<BALANCE.drop.potion*dropMul){const mpPot=Math.random()<.5;addDrop({x:m.x+rand(-.5,.5),y:m.y+rand(-.5,.5),kind:mpPot?"mpPotion":"potion",name:mpPot?"마나 물약":"생명력 물약"})}
+ const potionTypes=[]; // 가득 찬 종류는 후보에서 제외해 드랍이 낭비되지 않게 한다
+ if(P.potions<BALANCE.player.potionMax)potionTypes.push("potion");
+ if((P.mpPotions||0)<BALANCE.player.potionMax)potionTypes.push("mpPotion");
+ if(potionTypes.length&&Math.random()<Math.min(BALANCE.drop.potionCap,BALANCE.drop.potion*dropMul)){
+   const kind=choice(potionTypes);
+   addDrop({x:m.x+rand(-.5,.5),y:m.y+rand(-.5,.5),kind,name:kind==="mpPotion"?"마나 물약":"생명력 물약"})}
+ // 두 종류 모두 최대 5개면 물약 판정 자체를 하지 않는다
  // 화폐 7종 동일 확률. 보스는 확정 개수, 레어/고유 몬스터는 추가 확률.
  const currencyChance=(BALANCE.drop.currency+((rare||uniq)?BALANCE.drop.eliteCurrencyBonus:0))*
    (1+clamp(fin(P.stats.dropPct),0,2))*(1+risk.currency);
@@ -7359,7 +7485,7 @@ function aggregateDamageText(m,amount,crit,combo){
 function spawnParticles(x,y,element,n){
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
  n=clamp(Math.floor(fin(n))||0,0,40);
- const colors={fire:"#d96a35",ice:"#9fc6d8",lightning:"#d8c95c",null:"#9a8a70",undefined:"#9a8a70"};
+ const colors={fire:"#ff6a00",ice:"#54d8ff",lightning:"#ffe600",null:"#ff5c8a",undefined:"#ff5c8a"};
  for(let i=0;i<n;i++){const a=rand(0,6.28),sp=rand(.7,3.4);
   if(G.particles.length<BALANCE.perf.maxParticles)
    G.particles.push(poolGet("particle",{x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rand(.25,.65),color:colors[element]||colors.null,size:rand(2,4.5)}))}
@@ -7392,13 +7518,13 @@ const BOSS_ABILITIES=[ // desc는 DB 표시용 설명 (수치는 BALANCE.bossSki
  {id:"clone",name:"보스 복제",desc:"체력과 공격력이 낮은 보스 분신을 소환합니다. 분신부터 처치하십시오."},
  {id:"enrage",name:"광폭화",desc:"일정 시간 이동 속도와 공격력이 크게 오릅니다."},
  {id:"manaDrain",name:"마나 흡수",desc:"캐릭터 마나를 빼앗아 보스가 회복합니다. 거리를 벌리십시오."},
- {id:"curseAtk",name:"공격 속도 저주",desc:"일정 시간 스킬 쿨타임이 길어집니다."},
+ {id:"curseCooldown",name:"쿨타임 증가 저주",desc:"일정 시간 스킬 쿨타임이 길어집니다."},
  {id:"curseMove",name:"이동 속도 저주",desc:"일정 시간 이동 속도가 느려집니다."}];
 function bossTier(){return Math.max(0,Math.floor(fin(G.scaleIdx)))}
 function bossAbilitiesFor(tier){
  const B=BALANCE.bossSkill;
- const count=clamp(Math.round(B.baseCount+tier*B.countPerTier)+
-   mapRiskTotals(G.mapRisk).bossExtra,1,B.maxCount+2); // 위험 옵션: 보스 패턴 추가
+ const count=clamp(Math.round(B.baseCount+tier*B.countPerTier),1,B.maxCount)+
+   mapRiskTotals(G.mapRisk).bossExtra; // 기본 최대 8종 + 위험 옵션 추가분
  const offset=(tier*3)%BOSS_ABILITIES.length,out=[];
  for(let i=0;i<count;i++)
    out.push(BOSS_ABILITIES[(offset+i*3)%BOSS_ABILITIES.length]);
@@ -7418,10 +7544,10 @@ const BOSS_SFX={fan:"boss_shot",homing:"boss_shot",barrage:"boss_shot",spiral:"b
  slam:"boss_slam",meteor:"boss_slam",charge:"boss_charge",summon:"boss_summon",
  nova:"boss_nova",teleport:"boss_teleport",pull:"boss_pull",pool:"boss_pool",
  beam:"boss_beam",shield:"boss_shield",clone:"boss_summon",enrage:"boss_enrage",
- manaDrain:"boss_pull",curseAtk:"boss_pool",curseMove:"boss_pool"};
+ manaDrain:"boss_pull",curseCooldown:"boss_pool",curseMove:"boss_pool"};
 function bossAnnounce(m,name,abId){
  m._attackT=.35;m._faceAngle=Math.atan2(P.y-m.y,P.x-m.x); // 보스 공격 프레임 재생
- addText(m.x,m.y-2.2,name,"#ff9a7a",16,{life:1.1,yOffset:52});
+ addText(m.x,m.y-2.2,name,"#ff8fab",16,{life:1.1,yOffset:52,stroke:"rgba(5,2,8,.96)",strokeW:4.5});
  sfx(BOSS_SFX[abId]||"bosswarn");
 }
 function bossProjectile(m,angle,speed,mul,homing){
@@ -7471,7 +7597,7 @@ function castBossAbility(m,ab){
        speed:BALANCE.monster.speed*base.speed*1.1,ranged:!!base.ranged,
        attackCd:.4,burn:0,slow:0,shock:0,flash:0,wander:rand(0,6.28),dead:false});
    }
-   addEffect({kind:"ring",x:m.x,y:m.y,r:3,life:.5,max:.5,els:[]});
+   addEffect({kind:"ring",x:m.x,y:m.y,r:3,life:.5,max:.5,els:[],enemy:true});
  }else if(ab.id==="nova"){ // 퍼져 나가는 충격파 링 (링에 닿으면 피해)
    bossTelegraph({kind:"nova",x:m.x,y:m.y,r:.5,maxR:9+Math.min(4,tier*.4),
      t:0,speed:6.5,dmg:m.dmg*B.novaMul,hitDone:false,
@@ -7510,7 +7636,7 @@ function castBossAbility(m,ab){
    st.beam={t:2.6,angle:toPlayer,dir:Math.random()<.5?-1:1,tick:0};
  }else if(ab.id==="shield"){ // 피해 흡수 보호막
    st.shield=Math.max(st.shield,m.maxHp*(.06+Math.min(.08,tier*.008)));
-   addEffect({kind:"ring",x:m.x,y:m.y,r:2.2,life:.6,max:.6,els:[]});
+   addEffect({kind:"ring",x:m.x,y:m.y,r:2.2,life:.6,max:.6,els:[],enemy:true});
  }else if(ab.id==="clone"){ // 보스 복제: 약한 분신 소환 (동시 상한)
    const clones=G.monsters.filter(x=>!x.dead&&x._bossClone).length;
    if(clones<B.cloneMax){
@@ -7533,16 +7659,16 @@ function castBossAbility(m,ab){
    if(dist<17&&!P.stats.noMana){
      const drained=Math.min(P.mp,P.stats.maxMp*B.manaDrainPct);
      P.mp-=drained;m.hp=Math.min(m.maxHp,m.hp+drained*2);
-     addText(P.x,P.y-1.6,`마나 -${Math.round(drained)}`,"#9fc2ff",15,{yOffset:48});
+     addText(P.x,P.y-1.6,`마나 -${Math.round(drained)}`,"#54d8ff",15,{yOffset:48});
      toast("보스가 마나를 빼앗았습니다!",2.2);
    }
- }else if(ab.id==="curseAtk"){ // 공격 속도 저주
-   P.curseAtkUntil=G.time+B.curseSec;
-   addText(P.x,P.y-1.6,"공격 속도 저주!","#c49aff",15,{yOffset:48});
-   toast(`공격 속도 저주 ${B.curseSec}초 — 스킬 쿨타임이 길어집니다.`,2.4);
+ }else if(ab.id==="curseCooldown"){ // 쿨타임 증가 저주
+   P.curseCooldownUntil=G.time+B.curseSec;
+   addText(P.x,P.y-1.6,"쿨타임 증가 저주!","#ff8fab",15,{yOffset:48});
+   toast(`쿨타임 증가 저주 ${B.curseSec}초 — 스킬 쿨타임이 길어집니다.`,2.4);
  }else if(ab.id==="curseMove"){ // 이동 속도 저주
    P.curseMoveUntil=G.time+B.curseSec;
-   addText(P.x,P.y-1.6,"이동 속도 저주!","#c49aff",15,{yOffset:48});
+   addText(P.x,P.y-1.6,"이동 속도 저주!","#ff8fab",15,{yOffset:48});
    toast(`이동 속도 저주 ${B.curseSec}초 — 이동이 느려집니다.`,2.4);
  }
 }
@@ -7625,7 +7751,7 @@ function updateBossFx(dt){
        fx.hitDone=true;fx.life=.28;
        sfx("boss_slam");addShake(4);
        spawnParticles(fx.x,fx.y,fx.els&&fx.els[0],18);
-       addEffect({kind:"ring",x:fx.x,y:fx.y,r:fx.r,life:.4,max:.4,els:fx.els});
+       addEffect({kind:"ring",x:fx.x,y:fx.y,r:fx.r,life:.4,max:.4,els:fx.els,enemy:true});
        if(Math.hypot(P.x-fx.x,P.y-fx.y)<fx.r)
          hurtPlayer(fx.dmg,fx.els&&fx.els[0],"보스의 예고 강타·유성");
      }else if(fx.hitDone)fx.life-=dt;
@@ -7648,59 +7774,101 @@ function updateBossFx(dt){
    fx.kind==="pool"?fx.t<fx.delay||fx.life>0:
    fx.kind==="nova"?fx.r<fx.maxR:true);
 }
-/* 예고 범위/장판/광선/돌진 예고선 그리기 (지면 위) */
+/* 예고 범위/장판/광선/돌진 예고선 그리기 (지면 위)
+   모든 적대 예고는 지역 배경과 무관하게 검은 외곽선 + 진홍/자홍 +
+   흰 점선으로 통일한다. 초록 장판·주황 충격파처럼 배경과 겹치는
+   색은 쓰지 않는다. */
 function drawBossFx(ox,oy,hw,hh){
  const toScr=(x,y)=>[(x-y)*hw+ox,(x+y)*hh+oy];
+ const dangerEllipse=(sx,sy,rx,ry,fillA=.22)=>{
+   ctx.fillStyle=`rgba(255,23,68,${fillA})`;
+   ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,6.29);ctx.fill();
+   // 대각 해칭: 색만으로 구분하지 않아도 위험 범위가 읽힌다
+   ctx.save();ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,6.29);ctx.clip();
+   ctx.strokeStyle="rgba(5,2,8,.42)";ctx.lineWidth=Math.max(2,3*zoom);
+   const step=Math.max(12,18*zoom);
+   for(let d=-rx-ry;d<rx+ry;d+=step){
+     ctx.beginPath();ctx.moveTo(sx+d,sy-ry);ctx.lineTo(sx+d+ry,sy+ry);ctx.stroke();
+   }
+   ctx.restore();
+   ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3.5,5*zoom);
+   ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle=HOSTILE.main;ctx.lineWidth=Math.max(2.2,3*zoom);
+   ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=Math.max(1.2,1.6*zoom);
+   ctx.setLineDash([8*zoom,6*zoom]);ctx.lineDashOffset=-G.time*42*zoom;
+   ctx.beginPath();ctx.ellipse(sx,sy,rx*.94,ry*.94,0,0,6.29);ctx.stroke();
+   ctx.setLineDash([]);
+ };
  if(Array.isArray(G.bossFx))for(const fx of G.bossFx){
    const [sx,sy]=toScr(fx.x,fx.y);
-   if(sx<-260||sx>innerWidth+260||sy<-260||sy>innerHeight+260)continue;
+   if(sx<-320||sx>innerWidth+320||sy<-320||sy>innerHeight+320)continue;
    if(fx.kind==="slam"&&fx.t>=0){
      const p=clamp(fx.t/fx.delay,0,1);
-     ctx.fillStyle=fx.hitDone?"rgba(255,120,60,.5)":"rgba(255,60,40,.20)";
-     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.fill();
-     ctx.strokeStyle="rgba(255,90,60,.9)";ctx.lineWidth=2.5;
-     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
-     ctx.fillStyle="rgba(255,60,40,.45)"; // 차오르는 안쪽 원 = 남은 시간
+     dangerEllipse(sx,sy,fx.r*hw,fx.r*hh,fx.hitDone?.48:.22);
+     ctx.fillStyle="rgba(255,23,68,.52)"; // 차오르는 안쪽 원 = 남은 시간
      ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw*p,fx.r*hh*p,0,0,6.29);ctx.fill();
-   }else if(fx.kind==="pool"&&fx.t>=fx.delay){
-     ctx.fillStyle="rgba(90,200,80,.30)";
-     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.fill();
-     ctx.strokeStyle="rgba(120,230,100,.8)";ctx.lineWidth=2;
-     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
+     ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.5,2*zoom);
+     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw*p,fx.r*hh*p,0,0,6.29);ctx.stroke();
+   }else if(fx.kind==="pool"){
+     const active=fx.t>=fx.delay;
+     dangerEllipse(sx,sy,fx.r*hw,fx.r*hh,active?.34:.16);
+     if(active){ // 장판 방울: 흰 점으로 활성 상태 표시
+       ctx.fillStyle="rgba(255,255,255,.9)";
+       for(let i=0;i<7;i++){
+         const a=i/7*6.283+G.time*1.7,rr=fx.r*(.28+.5*((i*37)%10)/10);
+         ctx.fillRect(sx+Math.cos(a)*rr*hw-2*zoom,sy+Math.sin(a)*rr*hh-2*zoom,4*zoom,4*zoom);
+       }
+     }
    }else if(fx.kind==="nova"){
-     ctx.strokeStyle="rgba(255,170,80,.9)";ctx.lineWidth=5*zoom;
-     ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
+     for(const [col,w] of [[HOSTILE.outline,9],[HOSTILE.main,5.5],["rgba(255,255,255,.95)",2]]){
+       ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,w*zoom);
+       ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
+     }
    }
  }
  const m=G.boss;
  if(m&&!m.dead&&m._bs){
    const [sx,sy]=toScr(m.x,m.y);
    if(m._bs.shield>0){ // 보호막 표시
-     ctx.strokeStyle="rgba(140,210,255,.85)";ctx.lineWidth=3;
+     ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3.5,5*zoom);
+     ctx.beginPath();ctx.ellipse(sx,sy-26*zoom,44*zoom,52*zoom,0,0,6.29);ctx.stroke();
+     ctx.strokeStyle="rgba(98,214,255,.95)";ctx.lineWidth=Math.max(2,3*zoom);
      ctx.beginPath();ctx.ellipse(sx,sy-26*zoom,44*zoom,52*zoom,0,0,6.29);ctx.stroke();
    }
-   if(m._bs.charge&&m._bs.charge.phase==="windup"){ // 돌진 예고선: 캐릭터를 좇아 캐릭터 위치까지
+   if(m._bs.charge&&m._bs.charge.phase==="windup"){ // 돌진 예고선
      const a=m._bs.charge.angle;
      const len=Math.max(6,Math.hypot(P.x-m.x,P.y-m.y)+2);
      const [ex,ey]=toScr(m.x+Math.cos(a)*len,m.y+Math.sin(a)*len);
-     ctx.strokeStyle="rgba(255,70,50,.75)";ctx.lineWidth=16*zoom;
-     ctx.lineCap="square";ctx.beginPath();
-     ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+     ctx.lineCap="square";
+     for(const [col,w] of [[HOSTILE.outline,21],[HOSTILE.main,14]]){
+       ctx.strokeStyle=col;ctx.lineWidth=Math.max(6,w*zoom);
+       ctx.beginPath();ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+     }
+     ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.8,3*zoom);
+     ctx.setLineDash([10*zoom,8*zoom]);ctx.lineDashOffset=-G.time*70*zoom;
+     ctx.beginPath();ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+     ctx.setLineDash([]);
    }
    if(m._bs.beam){ // 회전 광선
      const a=m._bs.beam.angle;
      const [ex,ey]=toScr(m.x+Math.cos(a)*13,m.y+Math.sin(a)*13);
-     ctx.strokeStyle="rgba(255,220,120,.9)";ctx.lineWidth=7*zoom;
-     ctx.lineCap="square";ctx.beginPath();
-     ctx.moveTo(sx,sy-30*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
-     ctx.strokeStyle="rgba(255,120,60,.55)";ctx.lineWidth=15*zoom;
-     ctx.beginPath();ctx.moveTo(sx,sy-30*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+     ctx.lineCap="square";
+     for(const [col,w] of [[HOSTILE.outline,19],[HOSTILE.main,12],
+       [HOSTILE.bright,6],["rgba(255,255,255,.98)",2.6]]){
+       ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.6,w*zoom);
+       ctx.beginPath();ctx.moveTo(sx,sy-30*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
+     }
    }
    if(m._bs.pull>0){ // 끌어당김 소용돌이
-     ctx.strokeStyle="rgba(190,150,255,.8)";ctx.lineWidth=3;
-     for(let i=0;i<3;i++){ctx.beginPath();
-       ctx.ellipse(sx,sy-8*zoom,(70-i*16)*zoom,(34-i*8)*zoom,
-         G.time*5+i,0,4.6);ctx.stroke()}
+     for(let i=0;i<3;i++){
+       const rx=(70-i*16)*zoom,ry=(34-i*8)*zoom;
+       ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3,5*zoom);
+       ctx.beginPath();ctx.ellipse(sx,sy-8*zoom,rx,ry,G.time*5+i,0,4.6);ctx.stroke();
+       ctx.strokeStyle=i%2?"rgba(255,255,255,.95)":HOSTILE.main;
+       ctx.lineWidth=Math.max(1.8,2.8*zoom);
+       ctx.beginPath();ctx.ellipse(sx,sy-8*zoom,rx,ry,G.time*5+i,0,4.6);ctx.stroke();
+     }
    }
  }
 }
@@ -7888,7 +8056,7 @@ function update(dt){
          near._shield=Math.max(fin(near._shield),fin(near.maxHp)*BB.shielderShieldPct);
        }
        m._shield=Math.max(fin(m._shield),fin(m.maxHp)*BB.shielderShieldPct);
-       addEffect({kind:"ring",x:m.x,y:m.y,r:BB.shielderRadius,life:.5,max:.5,els:["ice"]});
+       addEffect({kind:"ring",x:m.x,y:m.y,r:BB.shielderRadius,life:.5,max:.5,els:["ice"],enemy:true});
        addText(m.x,m.y-1.8,"보호막 부여","#9fd8ff",13,{yOffset:48});
        sfx("boss_shield");
      }
@@ -8066,18 +8234,22 @@ function pickupDrops(){
    const pr=1.05*(1+Math.max(0,fin(P.stats.pickupPct)));
    const filterMode=d.kind==="item"?itemFilterMode(d.item):"show";
    if(filterMode==="hide"){G.drops[w++]=d;continue} // 숨긴 드랍은 줍지 않는다
+   const potionFull=(d.kind==="potion"&&P.potions>=BALANCE.player.potionMax)||
+     (d.kind==="mpPotion"&&(P.mpPotions||0)>=BALANCE.player.potionMax);
+   if(potionFull){G.drops[w++]=d;continue} // 가득 차면 소리·획득 없이 바닥에 그대로 남긴다
    if(Number.isFinite(d.x)&&Number.isFinite(d.y)&&dx*dx+dy*dy<pr*pr){
+     let keepDrop=false;
      sfx(d.kind==="currency"?"coin":
        d.item&&d.item.rarity==="unique"?"drop_unique":
        d.item&&d.item.rarity==="rare"?"drop_rare":"drop");
      if(d.kind==="potion"){
        const gain=Math.min(d.stack||1,Math.max(0,BALANCE.player.potionMax-P.potions));
-       if(gain<=0){G.drops[w++]=d;continue} // 가득 차면 바닥에 남긴다
-       P.potions+=gain;toast(`생명력 물약 ${gain}개 획득 (1) · ${P.potions}/${BALANCE.player.potionMax}`)}
+       P.potions+=gain;if(gain<(d.stack||1)){d.stack-=gain;keepDrop=true} // 초과분은 바닥에 남긴다
+       toast(`생명력 물약 ${gain}개 획득 (1) · ${P.potions}/${BALANCE.player.potionMax}`)}
      else if(d.kind==="mpPotion"){
        const gain=Math.min(d.stack||1,Math.max(0,BALANCE.player.potionMax-(P.mpPotions||0)));
-       if(gain<=0){G.drops[w++]=d;continue}
-       P.mpPotions=(P.mpPotions||0)+gain;toast(`마나 물약 ${gain}개 획득 (2) · ${P.mpPotions}/${BALANCE.player.potionMax}`)}
+       P.mpPotions=(P.mpPotions||0)+gain;if(gain<(d.stack||1)){d.stack-=gain;keepDrop=true}
+       toast(`마나 물약 ${gain}개 획득 (2) · ${P.mpPotions}/${BALANCE.player.potionMax}`)}
      else if(d.kind==="currency"&&P.currencies[d.currencyId]!==undefined){
        P.currencies[d.currencyId]+=d.stack||1;
        toast(`${d.name} ${d.stack||1}개 획득 — 가방에서 아이템에 사용할 수 있습니다`);
@@ -8094,7 +8266,7 @@ function pickupDrops(){
          sfx("levelup");
          addEffect({kind:"skill",art:"cloneSpawn",x:P.x,y:P.y,angle:P.face,r:2.2,life:.7,max:.7,els:[],weapon:P.weapon,idx:0,clone:true});
        }else toast(`${d.item.name} 획득 (${d.item.slot}) — 가방에서 장착`,3)}
-     releaseDrop(d);
+     if(keepDrop)G.drops[w++]=d;else releaseDrop(d);
    }else G.drops[w++]=d;
  }
  G.drops.length=w;
@@ -8121,6 +8293,16 @@ function useMpPotion(){
 const TW=64,TH=32;
 /* 공통 팔레트 6색: 어둠/땅/돌/뼈/금/피. 지역마다 타일 색만 교체한다. */
 const PALETTE={dark:"#171512",earth:"#4b4a35",stone:"#5a554c",bone:"#e8ddc9",gold:"#d9b84a",blood:"#c23b2e"};
+/* 적대 표시 전용색: 지역 배경 테마와 무관하게 몬스터 스킬·예고·투사체는
+   검은 외곽선 + 진홍/자홍 + 흰 코어로 통일한다. 초록 늪·붉은 화산·
+   노란 사막·흰 설원 어디에서도 배경색과 섞이지 않게 하기 위함이다. */
+const HOSTILE={main:"#ff1744",bright:"#ff5c8a",deep:"#7a001f",core:"#ffffff",
+ outline:"rgba(5,2,8,.96)",accent:"#ffe45e"};
+function hostilePalette(alpha=1){
+ return{dark:hexA(HOSTILE.deep,alpha),main:hexA(HOSTILE.main,alpha),
+  light:hexA(HOSTILE.bright,alpha),core:`rgba(255,255,255,${alpha})`,
+  accent:hexA(HOSTILE.accent,alpha),shadow:`rgba(5,2,8,${alpha*.94})`};
+}
 const spriteCache=new Map();
 const SPRITE_DENSITY=2; // 스프라이트 1도트를 2x2 세부 도트로 구워 밀도를 높인다
 function cachedSprite(key,w,h,draw,dense){
@@ -8173,13 +8355,19 @@ function pixelSprite(key,rows,palette){
  let w=PIXEL_ROW_W.get(rows);
  if(!w){w=0;for(const r of rows)if(r.length>w)w=r.length;PIXEL_ROW_W.set(rows,w)}
  const h=rows.length;
- const spr=cachedSprite("px|"+key,w*SPRITE_DENSITY,h*SPRITE_DENSITY,g=>{
+ // 실루엣 둘레에 1도트 검은 외곽선을 구워 배경색과 분리한다.
+ const spr=cachedSprite("pxo|"+key,(w+2)*SPRITE_DENSITY,(h+2)*SPRITE_DENSITY,g=>{
+   g.fillStyle="#07040a";
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     if(!palette[rows[y][x]])continue;
+     g.fillRect(x*2,y*2,6,6);
+   }
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
      const col=palette[rows[y][x]];if(!col)continue;
-     g.fillStyle=col;g.fillRect(x*2,y*2,2,2); // 단색 블록: 보간·디더 없음
+     g.fillStyle=col;g.fillRect((x+1)*2,(y+1)*2,2,2); // 단색 블록: 보간·디더 없음
    }
  });
- spr._density=SPRITE_DENSITY;return spr;
+ spr._density=SPRITE_DENSITY;spr._padPx=SPRITE_DENSITY;return spr;
 }
 /* #rrggbb 색을 amt(-1~1)만큼 어둡게/밝게. 몬스터 종류색에서 명암 팔레트를 만든다. */
 const SHADE_CACHE=new Map();
@@ -8203,13 +8391,15 @@ function drawPixelSprite(spr,x,y,unit,flip,frame){
     들쭉날쭉해져 찌그러져 보이는 현상과 이동 중 반짝임을 막는다. */
  x=Math.round(x/PIXEL_FACTOR)*PIXEL_FACTOR;
  y=Math.round(y/PIXEL_FACTOR)*PIXEL_FACTOR;
+ const pad=(spr._padPx||0)*unit; // 외곽선 패딩만큼 발 기준선을 맞춘다
  const draw=(dx)=>{
-   if(!frame){ctx.drawImage(spr,dx-w/2,-h,w,h);return}
+   if(!frame){ctx.drawImage(spr,dx-w/2,-h+pad,w,h);return}
    // 걷기 2프레임: 몸통은 그대로, 다리 부분만 한 도트 번갈아 옮긴다
-   const cut=Math.floor(spr.height*.74),cutH=cut*unit;
-   ctx.drawImage(spr,0,0,spr.width,cut,dx-w/2,-h,w,cutH);
+   const innerH=Math.max(1,spr.height-(spr._padPx||0)*2);
+   const cut=(spr._padPx||0)+Math.floor(innerH*.74),cutH=cut*unit;
+   ctx.drawImage(spr,0,0,spr.width,cut,dx-w/2,-h+pad,w,cutH);
    ctx.drawImage(spr,0,cut,spr.width,spr.height-cut,
-     dx-w/2+frame*unit*1.6,-h+cutH,w,h-cutH);
+     dx-w/2+frame*unit*1.6,-h+pad+cutH,w,h-cutH);
  };
  if(flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);draw(0);ctx.restore()}
  else{ctx.save();ctx.translate(x,y);draw(0);ctx.restore()}
@@ -10471,7 +10661,7 @@ const PIXELLAB_SHEET_SRC="data:image/webp;base64,"+
  "IBB22Wq63SpcmcxkGTAbZ1tmemedv9ri1HQk+m8bt31ESKgZk4kD2x5O4AEbaLm1dPKlQjfouoB2VgRR1XRqYxIgPT3x6vqY9bHOMJ8tYtS1EW3bqobMNLOm"+
  "LUHrxktxEcuHfKGvDBDofjiSFw9xPHTlg7YJVm4tpQ3nLHYgTrUM4q7RHZ9W4CYHiyfU3CVlUcSzCWSclDgtgSbroAjRFEWQ7ZbLI3nQ6aEZdjvQl64vBe9I"+
  "4AbdcRJR7yIB5mQn9c37z/8Pj70fSiv69FGb0BcPWZOM71gQ5lxUAPDBR//fkSln1zsYOMzfUd3NBA==";
-const PIXELLAB={img:null,ready:false,failed:false,cache:new Map(),
+const PIXELLAB={img:null,ready:false,failed:false,cache:new Map(),effectCache:new Map(),
  /* 공격 프레임은 원본 셀 안에서 발 위치가 대기 프레임보다 위에 있어,
     행별 발 기준선(px)으로 맞춰 그림자·충돌 위치와 어긋나지 않게 한다. */
  attackBase:[81,81,84,82,82,83,84,84,80]};
@@ -10497,45 +10687,135 @@ function pixelLabFlip(angle){ // 남쪽 공격 프레임을 좌우 방향에서 
 function pixelLabAttackCol(progress){ // 0~1 진행도를 공격 프레임 0-8로
  return 8+clamp(Math.floor(clamp(fin(progress),0,1)*9),0,8);
 }
+/* 남쪽 공격 프레임에서 무기 궤적·마법 빛처럼 채도가 높은 변화 픽셀만 뽑는다.
+   몸통·갑옷의 작은 위치 차이는 제외해, 방향별 대기 몸통 위에 얹어도
+   남쪽 얼굴이나 중복 몸통이 보이지 않게 한다. 행·프레임별로 캐시한다. */
+function pixelLabAttackEffect(row,frame){
+ const key=row+"|"+frame;
+ let effect=PIXELLAB.effectCache.get(key);
+ if(effect)return effect;
+ const atk=document.createElement("canvas");atk.width=96;atk.height=96;
+ const idle=document.createElement("canvas");idle.width=96;idle.height=96;
+ const ag=atk.getContext("2d"),ig=idle.getContext("2d");
+ ag.imageSmoothingEnabled=false;ig.imageSmoothingEnabled=false;
+ ag.drawImage(PIXELLAB.img,(8+frame)*96,row*96,96,96,0,0,96,96);
+ ig.drawImage(PIXELLAB.img,0,row*96,96,96,0,0,96,96);
+ const a=ag.getImageData(0,0,96,96),b=ig.getImageData(0,0,96,96);
+ const out=ag.createImageData(96,96);
+ for(let y=0;y<96;y++)for(let x=0;x<96;x++){
+   const i=(y*96+x)*4,r=a.data[i],g=a.data[i+1],bl=a.data[i+2],alpha=a.data[i+3];
+   if(alpha<24)continue;
+   const sat=Math.max(r,g,bl)-Math.min(r,g,bl);
+   const diff=Math.abs(r-b.data[i])+Math.abs(g-b.data[i+1])+
+     Math.abs(bl-b.data[i+2])+Math.abs(alpha-b.data[i+3]);
+   const ellipse=Math.pow((x-48)/24,2)+Math.pow((y-54)/38,2);
+   if(diff>60&&sat>105&&Math.max(r,g,bl)>140&&
+      (ellipse>1||(Math.max(r,g,bl)>215&&sat>120))){
+     out.data[i]=r;out.data[i+1]=g;out.data[i+2]=bl;out.data[i+3]=alpha;
+   }
+ }
+ effect=document.createElement("canvas");effect.width=96;effect.height=96;
+ effect.getContext("2d").putImageData(out,0,0);
+ if(PIXELLAB.effectCache.size>=96)
+   PIXELLAB.effectCache.delete(PIXELLAB.effectCache.keys().next().value);
+ PIXELLAB.effectCache.set(key,effect);
+ return effect;
+}
 /* 표시 크기(실제 백킹 픽셀)·행·열·반전·변형별로 오프스크린에 1회 구워 캐시한다.
-   몬스터 수백 마리도 매 프레임 drawImage 한 번씩만 쓴다. */
-function pixelLabSprite(row,col,displayH,flip,variant){
+   몬스터 수백 마리도 매 프레임 drawImage 한 번씩만 쓴다.
+   남쪽 계열 공격은 원본 공격 프레임을 그대로 쓰고, 동·북동·북·북서·서는
+   그 방향 대기 몸통(옆모습·뒷모습)에 방향으로 돌린 공격 효과와
+   돌진·기울기 동작을 합성해 방향마다 다른 공격 모션을 만든다. */
+function pixelLabSprite(row,col,displayH,flip,variant,attack){
  if(!PIXELLAB.ready||!PIXELLAB.img)return null;
  const size=Math.max(16,Math.round(fin(displayH,64)*RENDER_SCALE));
- const key=row+"|"+col+"|"+size+"|"+(flip?1:0)+"|"+(variant||"");
+ const attackKey=attack?attack.dir+"|"+attack.frame:"";
+ const key=row+"|"+col+"|"+size+"|"+(flip?1:0)+"|"+(variant||"")+"|"+attackKey;
  let c=PIXELLAB.cache.get(key);
  if(c){PIXELLAB.cache.delete(key);PIXELLAB.cache.set(key,c);return c}
  c=document.createElement("canvas");c.width=size;c.height=size;
- const g=c.getContext("2d");g.imageSmoothingEnabled=false;
- if(flip){g.translate(size,0);g.scale(-1,1)}
- g.drawImage(PIXELLAB.img,col*96,row*96,96,96,0,0,size,size);
- if(variant){ // 피격 섬광·분신·잔상만 원본 위에 색을 얹는다 (원본 형태 유지)
+ const src=document.createElement("canvas");src.width=size;src.height=size;
+ const g=src.getContext("2d");g.imageSmoothingEnabled=false;
+ const directional=attack&&attack.dir!==0&&attack.dir!==1&&attack.dir!==7;
+ if(directional){
+   const dir=attack.dir,progress=clamp(fin(attack.progress),0,1);
+   const swing=Math.sin(progress*Math.PI);
+   const screenAng=Math.PI/2-dir*Math.PI/4;
+   const vx=Math.cos(screenAng),vy=Math.sin(screenAng);
+   const dx=vx*5*swing,dy=vy*3.5*swing;
+   const lean=vx*.10*swing; // 동쪽은 오른쪽으로, 서쪽은 왼쪽으로 기운다
+   const scaleX=1+Math.abs(vx)*.055*swing;
+   const scaleY=1+Math.abs(vy)*.045*swing-Math.abs(vx)*.018*swing;
+   g.scale(size/96,size/96);
+   const drawEffect=()=>{
+     g.save();g.globalAlpha=.92;
+     g.translate(48,52);g.rotate(-dir*Math.PI/4);g.translate(-48,-52);
+     g.drawImage(pixelLabAttackEffect(row,attack.frame),0,0);
+     g.restore();
+   };
+   const drawBase=()=>{
+     g.save();
+     g.translate(48+dx,95+dy);g.rotate(lean);g.scale(scaleX,scaleY);
+     g.translate(-48,-95);
+     g.drawImage(PIXELLAB.img,dir*96,row*96,96,96,0,0,96,96);
+     g.restore();
+   };
+   // 위쪽 방향은 뒷모습 몸통이 무기 궤적을 가리게 뒤에, 좌우는 앞에 얹는다.
+   if(dir===3||dir===4||dir===5){drawEffect();drawBase()}
+   else{drawBase();drawEffect()}
+ }else if(attack&&attack.dir===1){
+   // 아래오른쪽은 남쪽 공격 원본에 오른쪽 기울기·돌진을 얹어 아래와 구분한다.
+   const progress=clamp(fin(attack.progress),0,1),swing=Math.sin(progress*Math.PI);
+   g.scale(size/96,size/96);
+   g.translate(48+4.5*swing,95+2.5*swing);g.rotate(.055*swing);g.translate(-48,-95);
+   g.drawImage(PIXELLAB.img,col*96,row*96,96,96,0,0,96,96);
+ }else{
+   if(flip){g.translate(size,0);g.scale(-1,1)}
+   g.drawImage(PIXELLAB.img,col*96,row*96,96,96,0,0,size,size);
+ }
+ if(variant&&variant!=="hostile"){ // 피격 섬광·분신·잔상만 원본 위에 색을 얹는다 (원본 형태 유지)
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation="source-atop";
-  g.fillStyle=variant==="flash"?"rgba(247,236,210,.85)":
+  g.fillStyle=(variant==="flash"||variant==="hostileFlash")?"rgba(247,236,210,.85)":
    variant==="clone"?"rgba(110,175,255,.30)":
    variant==="shieldTint"?"rgba(120,175,230,.34)": // 방패병: 은청색조
    variant==="goldTint"?"rgba(242,201,76,.34)": // 기사: 금색조
    "rgba(190,205,220,.38)";
   g.fillRect(0,0,size,size);
  }
+ { // 몬스터(hostile)는 검은 실루엣 외곽선을 구워 배경과 분리한다 (1회 캐시)
+  const out=c.getContext("2d");out.imageSmoothingEnabled=false;
+  if(variant==="hostile"||variant==="hostileFlash"){
+   const sil=document.createElement("canvas");sil.width=size;sil.height=size;
+   const sg=sil.getContext("2d");sg.imageSmoothingEnabled=false;
+   sg.drawImage(src,0,0);sg.globalCompositeOperation="source-atop";
+   sg.fillStyle="#07040a";sg.fillRect(0,0,size,size);
+   const o=Math.max(2,Math.round(size*.030)),d=Math.round(o*.72);
+   const inset=Math.round(size*.032),inner=size-inset*2;
+   for(const [ox,oy] of [[-o,0],[o,0],[0,-o],[0,o],[-d,-d],[d,-d],[-d,d],[d,d]])
+     out.drawImage(sil,inset+ox,inset+oy,inner,inner);
+   out.drawImage(src,inset,inset,inner,inner);
+  }else out.drawImage(src,0,0);
+ }
  if(PIXELLAB.cache.size>=640)PIXELLAB.cache.delete(PIXELLAB.cache.keys().next().value);
  PIXELLAB.cache.set(key,c);return c;
 }
 /* 셀 하단(발 기준선)을 groundY에 맞춰 그린다. 성공하면 몸통 윗변 y를,
    로딩 전/실패면 null을 돌려 호출 쪽이 기존 도트로 폴백하게 한다. */
-/* 공격 프레임(열 8-16)은 남쪽 원본뿐이다. 남쪽 계열(아래·아래왼쪽·
-   아래오른쪽 = 방향 열 7·0·1)을 볼 때만 재생하고, 아래왼쪽이면 좌우
-   반전해 왼쪽을 향한 모션이 보이게 한다. 그 외 방향(위·위쪽 대각·좌·우)은
-   null을 돌려 호출 쪽이 그 방향의 8방향 대기 프레임을 유지한다.
+/* 공격 모션은 8방향 모두 재생한다.
+   아래·아래오른쪽은 남쪽 공격 원본, 아래왼쪽은 그 원본을 좌우 반전한다.
+   오른쪽·왼쪽은 옆모습 대기 몸통, 위·위쪽 대각은 뒷모습 대기 몸통을 쓰고,
+   공격 프레임의 궤적·빛 효과를 그 방향으로 돌려 합성한다.
    공격 판정·쿨다운·castT 등 로직은 건드리지 않는다. */
 function pixelLabAttackFrame(angle,progress){
  const dir=pixelLabDirCol(angle);
- if(dir!==0&&dir!==1&&dir!==7)return null;
- return{col:pixelLabAttackCol(progress),flip:dir===7};
+ const frame=clamp(Math.floor(clamp(fin(progress),0,1)*9),0,8);
+ const southFamily=dir===0||dir===1||dir===7;
+ return{dir,frame,progress:clamp(fin(progress),0,1),
+   col:southFamily?8+frame:dir,flip:dir===7};
 }
-function drawPixelLab(row,col,x,groundY,displayH,flip,variant){
+function drawPixelLab(row,col,x,groundY,displayH,flip,variant,attack){
  if(row<0)return null; // 대응 스프라이트 없음: 호출 쪽 도트 그림으로 폴백
- const spr=pixelLabSprite(row,col,displayH,flip,variant);
+ const spr=pixelLabSprite(row,col,displayH,flip,variant,attack);
  if(!spr)return null;
  const base=col>=8?(PIXELLAB.attackBase[row]||82):95;
  const dx=Math.round(x/PIXEL_FACTOR)*PIXEL_FACTOR;
@@ -11267,11 +11547,11 @@ function render(){
      ctx.beginPath();ctx.arc(0,0,1,0,6.29);ctx.fill();
      ctx.restore();
    }else if(e.kind==="ring"){
-     const pal=fxPalette("staff",e.els,a);
+     const pal=e.enemy?hostilePalette(a):fxPalette("staff",e.els,a);
      fxRing(sx,sy,e.r*TW/2*zoom*Math.max(.18,a),e.r*TH/2*zoom*Math.max(.18,a),
-       pal,1.35,G.time*2.2);
+       pal,e.enemy?1.8:1.35,G.time*2.2);
      fxRing(sx,sy,e.r*TW/2*zoom,e.r*TH/2*zoom,
-       fxPalette("staff",e.els,a*.45),.8,-G.time*1.4,true);
+       e.enemy?hostilePalette(a*.55):fxPalette("staff",e.els,a*.45),.9,-G.time*1.4,true);
    }else if(e.kind==="trail"){
      // 휘두름 궤적: 겹친 도트 초승달
      const pal=fxPalette(e.weapon||"sword",e.els,a*.92);
@@ -11315,7 +11595,8 @@ function render(){
    if(sx<-80||sx>W+80||sy<-80||sy>H+80)continue;
    if(pr.trail&&pr.trail.length>3){ // 잔상: 본색·밝은면·흰 코어가 섞인 도트 꼬리
      const pts=pr.trail.length/2;
-     const trailPal=fxPalette(pr.weapon,pr.els&&pr.els[0]?pr.els:[pr.color],.78);
+     const trailPal=pr.from==="monster"?hostilePalette(.9):
+       fxPalette(pr.weapon,pr.els&&pr.els[0]?pr.els:[pr.color],.78);
      for(let i=1;i<pts;i++){
        const bx=(pr.trail[i*2]-pr.trail[i*2+1])*hw+ox;
        const by=(pr.trail[i*2]+pr.trail[i*2+1])*hh+oy-20*zoom;
@@ -11427,8 +11708,8 @@ function render(){
  }
 }
 function elementColor(el,a=1){
- return el==="fire"?`rgba(201,106,58,${a})`:el==="ice"?`rgba(157,184,196,${a})`:
-        el==="lightning"?`rgba(203,185,94,${a})`:`rgba(214,198,164,${a})`;
+ return el==="fire"?`rgba(255,106,0,${a})`:el==="ice"?`rgba(84,216,255,${a})`:
+        el==="lightning"?`rgba(255,230,0,${a})`:`rgba(255,92,138,${a})`;
 }
 function drawObstacle(s,t,reg,alpha=1,tx=0,ty=0){
  // 픽셀 스프라이트 캐시: 지역 테마/종류/변형별 1회만 구워 재사용한다.
@@ -11842,20 +12123,31 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  }
  const sAng=screenAngle(fin(angle));
  const swing=castT===null||castT===undefined?0:Math.sin(clamp(fin(castT),0,1)*Math.PI);
- /* PixelLab 원본: 이동 방향 8방향 열, 시전 중에는 남쪽 공격 프레임
-    열 8-16을 약 0.35초 재생한다(좌우 방향이면 반전). 원본에 무기가
-    포함돼 있어 코드 무기 그림은 겹치지 않는다. 로딩 실패 시 아래 폴백. */
+ /* PixelLab 원본: 이동 방향 8방향 열을 쓰고, 시전 중에는 약 0.35초 동안
+    방향별 공격 모션을 재생한다. 아래 계열은 공격 원본(아래왼쪽 반전),
+    좌우는 옆모습, 위쪽은 뒷모습 몸통에 공격 효과와 무기 궤적을 합성한다. */
  const casting=castT!==null&&castT!==undefined;
  const plRow=pixelLabPlayerRow(kind,primary);
- // 남쪽 계열에서만 공격 프레임(아래왼쪽은 반전), 그 외 방향은
- // 그 방향 대기 프레임을 유지하고 스킬 이펙트로 공격을 표현한다.
  const atk=casting?pixelLabAttackFrame(angle,castT):null;
  const plCol=atk?atk.col:pixelLabDirCol(angle);
  const jobTint=isPlayer&&P.firstJob==="shield"?"shieldTint":
    isPlayer&&P.firstJob==="dual"?"goldTint":"";
+ const directionalAttack=!!(atk&&atk.dir!==0&&atk.dir!==1&&atk.dir!==7);
+ const drawDirectionalWeapon=()=>{
+   // 스프라이트 크기에 맞춰 무기 궤적을 키우고, 방향각 그대로 휘두른다.
+   ctx.save();ctx.translate(x,y);ctx.scale(1.28,1.28);ctx.translate(-x,-y);
+   drawWeaponShape(x,y,sAng,primary,swing,kind);
+   ctx.restore();
+ };
+ // 위쪽 공격은 무기 궤적을 뒷모습 뒤에 먼저 그려 몸통이 손잡이를 가리게 한다.
+ if(directionalAttack&&plRow>=0&&PIXELLAB.ready&&
+    (atk.dir===3||atk.dir===4||atk.dir===5))drawDirectionalWeapon();
  const plTop=drawPixelLab(plRow,plCol,x,y+5*zoom,86*zoom,
    atk?atk.flip:false,
-   isClone?"clone":kind==="ghost"?"ghost":jobTint);
+   isClone?"clone":kind==="ghost"?"ghost":jobTint,atk);
+ // 좌우 공격은 옆모습 앞에 무기 궤적을 그려 왼쪽·오른쪽 모션을 또렷하게 한다.
+ if(plTop!==null&&directionalAttack&&(atk.dir===2||atk.dir===6))
+   drawDirectionalWeapon();
  if(plTop===null){
   /* 폴백(기존 도트): 시전 동작으로 몸이 방향으로 살짝 기울고 내려앉는다 */
   const lean=Math.round(swing*2)/2;
@@ -11876,7 +12168,7 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
 }
 /* ---- 스킬 이펙트 아트: 매끈한 벡터 획 대신 외곽선·본색·밝은면·흰 코어·파편을
    계단형 도트로 겹쳐 그린다. 배경·캐릭터와 같은 도트 밀도와 명암 단계를 쓴다. ---- */
-const FX_ELEMENT_COLORS={fire:"#ff7a2e",ice:"#8fd8ff",lightning:"#ffd23f"};
+const FX_ELEMENT_COLORS={fire:"#ff6a00",ice:"#54d8ff",lightning:"#ffe600"};
 function fxBaseColor(weapon,els){
  if(els&&els[0]&&FX_ELEMENT_COLORS[els[0]])return FX_ELEMENT_COLORS[els[0]];
  const art=WEAPON_ART[weapon]||WEAPON_ART.sword;
@@ -12349,13 +12641,24 @@ function drawProjectileShape(pr,s){
  const ang=Math.atan2((fin(pr.vx)+fin(pr.vy))*.5,fin(pr.vx)-fin(pr.vy));
  const y=s.y-21*z;
  const els=pr.els&&pr.els[0]?pr.els:(pr.color?[pr.color]:[]);
- const pal=fxPalette(pr.weapon,els,1);
+ const hostileShot=pr.from==="monster";
+ const pal=hostileShot?hostilePalette(1):fxPalette(pr.weapon,els,1);
  // 진행 반대쪽으로 흩어지는 도트 잔상
  for(let i=1;i<=5;i++){
    const bx=s.x-Math.cos(ang)*i*8*z,by=y-Math.sin(ang)*i*4.5*z;
    fxPx(bx,by,i%2?pal.light:pal.main,1.35-i*.16);
  }
- ctx.save();ctx.translate(s.x,y);ctx.rotate(ang);ctx.scale(1.3,1.3);
+ if(hostileShot){ // 적 투사체 표식: 검은 테 + 위험색 고리 + 흰 점선
+   const pulse=1+.10*Math.sin(G.time*14+fin(pr.x)*3);
+   ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(4,5.5*z);
+   ctx.beginPath();ctx.arc(s.x,y,17*z*pulse,0,6.29);ctx.stroke();
+   ctx.strokeStyle=HOSTILE.main;ctx.lineWidth=Math.max(2.4,3.2*z);
+   ctx.beginPath();ctx.arc(s.x,y,17*z*pulse,0,6.29);ctx.stroke();
+   ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=Math.max(1.2,1.6*z);
+   ctx.setLineDash([5*z,5*z]);ctx.lineDashOffset=-G.time*36*z;
+   ctx.beginPath();ctx.arc(s.x,y,20*z*pulse,0,6.29);ctx.stroke();ctx.setLineDash([]);
+ }
+ ctx.save();ctx.translate(s.x,y);ctx.rotate(ang);ctx.scale(hostileShot?1.48:1.3,hostileShot?1.48:1.3);
  ctx.lineCap="square";ctx.lineJoin="miter";
  const R=(x,y2,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x*z,y2*z,w*z,h*z)};
  const dia=(cx,cy,rx,ry,col)=>{
@@ -12642,20 +12945,57 @@ function drawMonster(s,m){
  const shake=(m.isDummy||m.kind==="dummy")
    ?Math.round(Math.sin(G.time*28)*fin(m.wobble)*3)*zoom:0; // 허수아비 피격 흔들림
  const x=s.x+shake,y=s.y+bob;
- pixelShadow(s.x,s.y+3*zoom,(type==="wolf"||type==="scorpion"?34:26)*sc,.42);
+ const isDummy0=m.isDummy||m.kind==="dummy";
+ pixelShadow(s.x,s.y+3*zoom,(type==="wolf"||type==="scorpion"?38:30)*sc,isDummy0?.42:.62);
+ if(!isDummy0){ // 적대 바닥 표식: 어두운 받침 + 검은 테 + 위험색 테 (배경 테마 무관)
+   const baseRx=(type==="wolf"||type==="scorpion"?27:22)*sc,baseRy=baseRx*.38;
+   const ringCol=m.kind==="rare"?"#ffd23f":m.kind==="unique"?"#d06bff":HOSTILE.main;
+   ctx.fillStyle="rgba(5,2,8,.46)";
+   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,baseRx,baseRy,0,0,6.29);ctx.fill();
+   ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3,4.6*zoom);
+   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,baseRx,baseRy,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle=ringCol;ctx.lineWidth=Math.max(1.8,(m.kind==="boss"?3.4:2.4)*zoom);
+   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,baseRx,baseRy,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=1;
+   ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,baseRx*.82,baseRy*.82,0,0,6.29);ctx.stroke();
+   // 행동 예고도 같은 위험색으로: 돌진선·자폭 범위
+   if(m.behavior==="charger"&&m.behState==="windup"){
+     const a=fin(m.behAngle),L=7.5;
+     const ex=s.x+(Math.cos(a)-Math.sin(a))*L*TW/2*zoom;
+     const ey=s.y+(Math.cos(a)+Math.sin(a))*L*TH/2*zoom;
+     ctx.lineCap="square";
+     ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(8,15*zoom);
+     ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(ex,ey);ctx.stroke();
+     ctx.strokeStyle=HOSTILE.main;ctx.lineWidth=Math.max(5,9*zoom);
+     ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(ex,ey);ctx.stroke();
+     ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=Math.max(1.5,2.4*zoom);
+     ctx.setLineDash([7*zoom,6*zoom]);
+     ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+   }
+   if(m.behavior==="bomber"&&m.behState==="fuse"){
+     const rr=BALANCE.monsterBehavior.bomberRadius;
+     ctx.fillStyle="rgba(255,23,68,.20)";
+     ctx.beginPath();ctx.ellipse(s.x,s.y,rr*TW/2*zoom,rr*TH/2*zoom,0,0,6.29);ctx.fill();
+     ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3,4.5*zoom);
+     ctx.beginPath();ctx.ellipse(s.x,s.y,rr*TW/2*zoom,rr*TH/2*zoom,0,0,6.29);ctx.stroke();
+     ctx.strokeStyle=HOSTILE.main;ctx.lineWidth=Math.max(2,2.6*zoom);
+     ctx.beginPath();ctx.ellipse(s.x,s.y,rr*TW/2*zoom,rr*TH/2*zoom,0,0,6.29);ctx.stroke();
+   }
+ }
  const flash=FX_OPTS.flash&&m.flash>0;
  const main=flash?"#f7ecd2":base.color;
  const accent=m.element?elementColor(m.element,1):
-   type==="imp"?"#e07a35":type==="scorpion"?"#c23b2e":type==="mage"?"#c9a8f0":
-   type==="spider"?"#e84a35":"#ffd970";
+   {slime:"#ff2d78",wolf:"#ffcf3f",skeleton:"#ff2d55",archer:"#ffe45e",
+    spider:"#ff1744",brute:"#ffd23f",scorpion:"#ffe45e",mage:"#ff2d78",
+    imp:"#ffe45e",knight:"#ff2d55"}[type]||HOSTILE.main;
  const sprKey=type+"|"+(flash?1:0)+"|"+(m.element||"");
  let spr=m._sprKey===sprKey?m._spr:null;
  if(!spr){
    spr=pixelSprite("mon|"+sprKey,MONSTER_PIXELS[type],{
-   K:"#10131c",C:main,D:shadeColor(main,-.4),L:shadeColor(main,.42),
-   S:flash?"#fff6e0":type==="skeleton"?"#f2ead2":
-     type==="brute"?"#8aa85a":type==="archer"?"#7ab648":
-     type==="imp"?"#e88a5a":type==="mage"?"#d8c8b0":"#f0b98a",
+   K:"#07040a",C:main,D:shadeColor(main,-.45),L:shadeColor(main,.46),
+   S:flash?"#fff6e0":type==="skeleton"?"#ffffff":
+     type==="brute"?"#c98a5a":type==="archer"?"#e0aa72":
+     type==="imp"?"#ffb08a":type==="mage"?"#e8c39a":"#f0b98a",
    E:flash?"#c23b2e":accent,A:flash?"#f7ecd2":accent,
    M:flash?"#fff6e0":"#b9c6d4",B:flash?"#f7ecd2":"#6b4423",
    R:"#d63a2f",W:"#ffffff",G:"#f2c94c"});
@@ -12666,18 +13006,18 @@ function drawMonster(s,m){
  const faceRight=((P.x-m.x)-(P.y-m.y))>0;
  const flip=(type==="wolf"||type==="scorpion")?faceRight:faceRight;
  /* PixelLab 원본: 종류·지역·등급별 행, 이동 방향 8방향 열,
-    공격할 때 남쪽 공격 프레임 재생(좌우 반전). 허수아비는 기존 그림 유지. */
+    공격할 때 방향별 공격 모션 재생. 허수아비는 기존 그림 유지. */
  const isDummy=m.isDummy||m.kind==="dummy";
  const faceAngle=Number.isFinite(m._faceAngle)?m._faceAngle:Math.atan2(P.y-m.y,P.x-m.x);
  const attacking=fin(m._attackT)>0;
  const plH=92*sc;
- // 플레이어와 같은 규칙: 남쪽 계열에서만 공격 프레임(아래왼쪽 반전),
- // 그 외 방향은 8방향 대기 프레임 유지. 행 -1(대응 스프라이트 없음)이면
- // drawPixelLab이 null을 돌려 아래 도트 그림으로 그린다.
+ // 플레이어와 같은 규칙: 아래 계열은 공격 원본(아래왼쪽 반전),
+ // 좌우는 옆모습, 위쪽은 뒷모습 몸통에 공격 효과를 합성한다.
+ // 행 -1(대응 스프라이트 없음)이면 drawPixelLab이 null을 돌려 도트로 그린다.
  const atk=attacking?pixelLabAttackFrame(faceAngle,1-fin(m._attackT)/.35):null;
  const plTop=isDummy?null:drawPixelLab(pixelLabMonsterRow(m),
    atk?atk.col:pixelLabDirCol(faceAngle),
-   x,y+5*zoom,plH,atk?atk.flip:false,flash?"flash":"");
+   x,y+5*zoom,plH,atk?atk.flip:false,flash?"hostileFlash":"hostile",atk);
  if(plTop===null&&m.kind==="boss"){ // 폴백 보스: 등 뒤 날개 + 뿔 실루엣
    const bw=30*sc,bh=spr.height*unit/(spr._density||1);
    ctx.fillStyle=flash?"#e8d8c8":"#4a2c30";
@@ -12701,37 +13041,43 @@ function drawMonster(s,m){
  }
  if(plTop===null)drawPixelSprite(spr,x,y+5*zoom,unit,flip,
    isDummy?0:(m._moving?(Math.sin(G.time*9+m.id)>=0?1:-1):0));
- const topY=plTop!==null?plTop:y+5*zoom-spr.height*unit/(spr._density||1);
+ const topY=plTop!==null?plTop:y+5*zoom-spr.height*unit/(spr._density||1)+unit;
  if(m.isDummy||m.kind==="dummy"){
    ctx.font=`bold ${Math.max(15*zoom,8*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    ctx.fillStyle="#ffe9a8";ctx.fillText("허수아비 · DPS 테스트",x,topY-6*zoom);
    return;
  }
- if(m.element){ctx.strokeStyle=elementColor(m.element,.85);ctx.lineWidth=2;
-   ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,18*sc,7*sc,0,0,6.29);ctx.stroke()}
+ if(m.element){
+   ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=4;
+   ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,25*sc,9.5*sc,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle=elementColor(m.element,1);ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,25*sc,9.5*sc,0,0,6.29);ctx.stroke()}
  if(m.kind!=="normal"){
-   ctx.strokeStyle=m.kind==="boss"?PALETTE.blood:m.kind==="unique"?"#b07fd8":PALETTE.gold;ctx.lineWidth=2.4;
-   ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,20*sc,8*sc,0,0,6.29);ctx.stroke();
    ctx.font=`bold ${m.kind==="boss"?Math.max(19,9*PIXEL_FACTOR):Math.max(15,7.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
-   ctx.fillStyle=m.kind==="boss"?"#ff9a8a":m.kind==="unique"?"#d8b0f0":"#f2d98a";
+   ctx.fillStyle=m.kind==="boss"?"#ff8fab":m.kind==="unique"?"#e3a6ff":"#ffe45e";
    ctx.strokeStyle="rgba(10,8,4,.92)";ctx.lineWidth=3.4;ctx.strokeText(m.name,x,topY-8*zoom);ctx.fillText(m.name,x,topY-8*zoom);
  }
  if(m.behavior&&MONSTER_BEHAVIORS[m.behavior]){ // 행동 차별화 표시
-   const behCol={charger:"#ff9a7a",bomber:"#ff6a5a",kiter:"#a8e85e",shielder:"#9fd8ff"}[m.behavior];
-   ctx.strokeStyle=behCol;ctx.lineWidth=2;
-   ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,15*sc,6*sc,0,0,6.29);ctx.stroke();
+   const behCol=m.behavior==="shielder"?"#62d6ff":HOSTILE.bright;
+   ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=4;
+   ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,17*sc,6.5*sc,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle=behCol;ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.ellipse(x,s.y+2*zoom,17*sc,6.5*sc,0,0,6.29);ctx.stroke();
    ctx.font=`bold ${Math.max(13,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    ctx.fillStyle=behCol;ctx.strokeStyle="rgba(10,8,4,.92)";ctx.lineWidth=3;
    const behLabel=m.behState==="fuse"?"자폭!":m.behState==="windup"?"돌진 예고":MONSTER_BEHAVIORS[m.behavior];
    ctx.strokeText(behLabel,x,topY-16*zoom);ctx.fillText(behLabel,x,topY-16*zoom);
  }
- if(fin(m._shield)>0){ctx.strokeStyle="rgba(140,210,255,.85)";ctx.lineWidth=2.5;
+ if(fin(m._shield)>0){
+   ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=4.5;
+   ctx.beginPath();ctx.ellipse(x,s.y-18*zoom,26*sc,30*sc,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle="rgba(98,214,255,.95)";ctx.lineWidth=2.4;
    ctx.beginPath();ctx.ellipse(x,s.y-18*zoom,26*sc,30*sc,0,0,6.29);ctx.stroke()}
  if(m.hp<m.maxHp){
    const w=Math.max(42,54*sc),barY=topY-5*zoom;
    ctx.fillStyle="#0d0b08";ctx.fillRect(x-w/2-1,barY-1,w+2,7);
    ctx.fillStyle="#3a1512";ctx.fillRect(x-w/2,barY,w,5);
-   ctx.fillStyle=m.kind==="boss"?"#e84a35":"#c23b2e";
+   ctx.fillStyle=m.kind==="boss"?HOSTILE.main:"#ff2d55";
    ctx.fillRect(x-w/2,barY,Math.max(0,w*clamp(m.hp/m.maxHp,0,1)),5);
    ctx.fillStyle="rgba(0,0,0,.45)"; // 칸막이 눈금 (도트 체력바)
    for(let tx=x-w/2+8;tx<x+w/2-2;tx+=8)ctx.fillRect(tx,barY,1.4,5);
@@ -13918,7 +14264,7 @@ function renderDbPanel(body){
 const COMPARE_ORDER=["damagePct","attackPct","projPct","meleePct","spellPct","areaDmgPct",
  "movePct","eliteDmgPct","bossDmgPct","executePct","lowHpDmgPct","statusDmgPct","cloneCdPct",
  "crit","critDamagePct","hp","mp","armorPct","areaPct","speedPct","moveSpeedPct",
- "attackSpeedPct","cooldownPct",
+ "cooldownPct",
  "manaPct","mpRegenPct","regenHp","regenMp","leech","manaLeech","shield","dmgMult",
  "clone","replicate","projectiles","aftershock","chain","knockbackPct",
  "elementChancePct","pickupPct","thornsPct","killHeal","killMp","killCdRefund",
@@ -14041,6 +14387,51 @@ function itemHTML(item,acts,equippedSlot){
 function sellPrice(item){
  return item.rarity==="unique"?220:item.rarity==="rare"?90:35;
 }
+/* 전체판매(일괄판매): 장비 첫 화면과 부위별 상세 화면이 같은 버튼·규칙을 쓴다.
+   착용 중 장비는 가방에 없어 제외되고, 판매 잠금 장비도 제외된다.
+   실수로 팔지 않게 첫 탭은 확인 대기, 4.5초 안 재탭만 확정한다. */
+function bulkSellItems(rarity){
+ return P.bag.filter(it=>it.rarity===rarity&&!it.sellLocked);
+}
+function bulkSellButtonsHTML(compact){
+ return ["normal","rare","unique"].map(rarity=>{
+   const items=bulkSellItems(rarity);
+   const gold=items.reduce((sum,it)=>sum+sellPrice(it),0);
+   const armed=G.sellArm&&G.sellArm.rarity===rarity&&Date.now()-G.sellArm.at<4500;
+   const label=armed?"한 번 더 누르면 전체판매 확정"
+     :`${rarityLabel(rarity)} 전체판매 ${items.length}개 ${gold}골드`;
+   const text=armed?(compact?"한 번 더! 확정":"<b>한 번 더!</b><small>판매 확정</small>")
+     :compact?`${rarityLabel(rarity)}판매 ${items.length}·${gold}G`
+     :`<b>${rarityLabel(rarity)} 전체판매</b><small>${items.length}개 · ${gold}G</small>`;
+   return `<button data-sell-all="${rarity}" class="${armed?"armed":""}" ${items.length?"":"disabled"} `+
+     `aria-label="${label}" title="${label}">${text}</button>`;
+ }).join("");
+}
+function bindBulkSellButtons(root,canSell){
+ root.querySelectorAll("[data-sell-all]").forEach(b=>b.onclick=()=>{
+   if(canSell&&!canSell())return;
+   const rarity=b.dataset.sellAll;
+   const items=bulkSellItems(rarity);
+   if(!items.length)return;
+   const gold=items.reduce((sum,it)=>sum+sellPrice(it),0);
+   if(!G.sellArm||G.sellArm.rarity!==rarity||Date.now()-G.sellArm.at>=4500){
+     G.sellArm={rarity,at:Date.now()};
+     G.bagMsg=`${rarityLabel(rarity)} 가방 장비 ${items.length}개를 ${gold}골드에 전체판매하려면 같은 버튼을 한 번 더 누르십시오. 착용 중 장비와 판매 잠금 장비는 제외됩니다.`;
+     renderPanel();return;
+   }
+   // id가 아니라 객체 자체로 지운다: 같은 id의 판매 잠금 장비까지 같이 지워지지 않는다.
+   const soldSet=new Set(items);
+   P.bag=P.bag.filter(it=>!soldSet.has(it));
+   if(items.some(it=>it.id===G.selectedItemId))G.selectedItemId=null;
+   P.gold+=gold;G.sellArm=null;G.sellOneArm=null;
+   logItemRemoval(`${rarityLabel(rarity)} 전체판매 ${items.length}개 +${gold}골드`,
+     items.map(it=>it.name).join(", "));
+   G.bagMsg=`전체판매 완료: ${rarityLabel(rarity)} 장비 ${items.length}개를 판매해 ${gold}골드를 얻었습니다. (보유 ${P.gold}골드)`;
+   G._equipDetailReset=true;
+   toast(G.bagMsg,3.5);
+   scheduleAutoSave();renderPanel();updateHUD(true);
+ });
+}
 function sortEquipment(items){
  const rank={unique:3,rare:2,normal:1};
  return items.slice().sort((a,b)=>
@@ -14084,7 +14475,7 @@ function openPanel(tab){
    openPassiveFullscreen(panelOpen);
    return;
  }
- if(tab==="bag")G.equipOverview=true; // 장비 첫 화면은 착용 현황·스탯
+ if(tab==="bag"){G.equipOverview=true;G._equipOverviewReset=true} // 장비 첫 화면은 착용 현황·스탯
  G.panelTab=tab;G.paused=true;renderDirty=true;
  $("panelOverlay").classList.add("open");renderPanel();
 }
@@ -14106,7 +14497,7 @@ function equippedStatSum(){
 }
 function statRowsHTML(stats,onlyNonzero){
  const order=["damagePct","attackPct","spellPct","meleePct","physDmg","spellDmg",
-  "elemDmg","fire","ice","lightning","crit","critDamagePct","attackSpeedPct",
+  "elemDmg","fire","ice","lightning","crit","critDamagePct",
   "cooldownPct","areaPct","projPct","leech","manaLeech","hp","mp","armorFlat",
   "armorPct","shield","moveSpeedPct","speedPct","dropPct","clone","replicate",
   "projectiles","aftershock","chain","vortex","homing","pierce"];
@@ -14121,44 +14512,78 @@ function statRowsHTML(stats,onlyNonzero){
  return rows.join("");
 }
 function equipOverviewHTML(){
- const slots=["검","방패","활","지팡이","너클","투구","갑옷","장갑","신발","목걸이","반지1","반지2"];
  const sum=equippedStatSum(),st=P.stats;
- const cards=slots.map(slot=>{
-   const it=P.equipped[slot];
-   const baseSlot=slot.startsWith("반지")?"반지":slot;
-   if(!it)return `<button class="equipOvCard empty" data-ov-slot="${baseSlot}">
-     <span class="ovSlot">${slotIcon(baseSlot)} ${slot}</span><b>착용 없음</b>
-     <span class="small">눌러서 부위 보기</span></button>`;
-   return `<button class="equipOvCard rarity-${it.rarity}" data-ov-slot="${baseSlot}" data-ov-item="${it.id}">
-     <span class="ovSlot">${slotIcon(baseSlot)} ${slot} · ${rarityLabel(it.rarity)} · T${it.itemTier||1}</span>
-     <b class="r-${it.rarity}">${it.name}</b>
-     <span class="ovOpts">${it.options.map(o=>optionLabel(o)).join(" · ")||"옵션 없음"}</span></button>`;
- }).join("");
+ /* 사람 모양 배치: 목걸이·투구·장갑 / 무기·갑옷·무기 / 반지·신발·반지.
+    무기는 현재 직업 무기 칸을 양손에 놓고, 구세이브의 다른 착용 무기가
+    있으면 빈손 쪽에 먼저 보여 주며, 그래도 남으면 아래 작은 줄에 따로 낸다. */
+ const equippedWeapons=WEAPON_SLOTS_ALL.filter(slot=>P.equipped[slot]);
+ const jobDef=firstJobDef();
+ const weaponSlots=jobDef?jobDef.slots.slice(0,2):[];
+ for(const slot of equippedWeapons)
+   if(!weaponSlots.includes(slot)&&weaponSlots.length<2)weaponSlots.push(slot);
+ while(weaponSlots.length<2)weaponSlots.push(null);
+ const extraWeapons=equippedWeapons.filter(slot=>!weaponSlots.includes(slot));
+ const dollCard=(slot,area,label)=>{
+   const baseSlot=!slot?"검":slot.startsWith("반지")?"반지":slot;
+   const slotLabel=label||slot||"빈손";
+   const it=slot?P.equipped[slot]:null;
+   if(!it)return `<button class="equipOvCard dollCard empty doll-${area}" data-ov-slot="${baseSlot}"
+     aria-label="${slotLabel} 착용 없음, 눌러서 부위 보기">
+     <span class="ovSlot">${slotIcon(baseSlot)} ${slotLabel}</span><b>착용 없음</b>
+     <span class="ovMeta">눌러서 부위 보기</span></button>`;
+   const opts=it.options.map(o=>optionLabel(o)).join(" · ")||"옵션 없음";
+   return `<button class="equipOvCard dollCard rarity-${it.rarity} doll-${area}"
+     data-ov-slot="${baseSlot}" data-ov-item="${it.id}"
+     aria-label="${slotLabel} ${escapeHTML(it.name)}, ${rarityLabel(it.rarity)}, 티어 ${it.itemTier||1}, ${escapeHTML(opts)}"
+     title="${escapeHTML(it.name)} · ${escapeHTML(opts)}">
+     <span class="ovSlot">${slotIcon(baseSlot)} ${slotLabel} · ${rarityLabel(it.rarity)} · T${it.itemTier||1}</span>
+     <b class="r-${it.rarity}">${escapeHTML(it.name)}</b>
+     <span class="ovMeta">${it.options.length?`옵션 ${it.options.length}개 · 눌러서 보기`:"눌러서 보기"}</span></button>`;
+ };
+ const doll=`<div class="equipDoll" role="group" aria-label="사람 모양 장비 장착 현황">
+   ${dollCard("목걸이","necklace")}
+   ${dollCard("투구","helmet")}
+   ${dollCard("장갑","glove")}
+   ${dollCard(weaponSlots[0],"weapon-left",weaponSlots[0]?`왼손 ${weaponSlots[0]}`:"왼손")}
+   ${dollCard("갑옷","armor")}
+   ${dollCard(weaponSlots[1],"weapon-right",weaponSlots[1]?`오른손 ${weaponSlots[1]}`:"오른손")}
+   ${dollCard("반지1","ring-left","반지 1")}
+   ${dollCard("신발","shoes")}
+   ${dollCard("반지2","ring-right","반지 2")}
+  </div>`+
+  (extraWeapons.length?`<div class="equipExtraWeapons"><span>그 밖의 착용 무기</span>${
+    extraWeapons.map(slot=>dollCard(slot,"extra")).join("")}</div>`:"");
  const shieldNote=activeWeapons().includes("shield")
    ?` · 방패 방어력 공격력 환산 +${Math.round(fin(st.defense)*BALANCE.shieldWall.defenseAttackMul)}`:"";
  const buildCards=[0,1,2].map(i=>{
    const set=Array.isArray(P.buildSets)?P.buildSets[i]:null;
    const count=set?Object.keys(set.equipped||{}).length:0;
-   return `<div class="buildSetCard"><h4>빌드 ${i+1}</h4>
-    ${set?`장비 ${count}부위 저장됨${set.dps?`<br>허수아비 DPS <b>${set.dps.dps.toLocaleString()}</b> · 최대타 ${set.dps.maxHit.toLocaleString()}`:"<br>저장 당시 DPS 기록 없음"}`
-         :"아직 저장하지 않았습니다."}
+   return `<div class="buildSetCard">
+    <div class="buildSetTop"><h4>빌드 ${i+1}</h4><span>${set?`${count}부위`:"빈 칸"}</span></div>
+    <p class="buildSetMeta">${set?(set.dps?`DPS <b>${set.dps.dps.toLocaleString()}</b>`:"DPS 기록 없음"):"아직 저장 안 함"}</p>
     <div class="buildSetBtns">
-     <button data-build-save="${i}">현재 장비 저장</button>
-     <button data-build-load="${i}" ${set?"":"disabled"}>불러오기</button>
+     <button data-build-save="${i}" aria-label="빌드 ${i+1}에 현재 장비 저장">저장</button>
+     <button data-build-load="${i}" ${set?"":"disabled"} aria-label="빌드 ${i+1} 불러오기">불러오기</button>
     </div></div>`;
  }).join("");
  const best=P.dummyBest
-   ?`허수아비 DPS 최고 기록 <b>${P.dummyBest.dps.toLocaleString()}</b> · 최대타 ${P.dummyBest.maxHit.toLocaleString()} · ${P.dummyBest.elapsed}초 측정`
-   :"허수아비 DPS 기록이 아직 없습니다. 마을 허수아비를 3초 이상 때리면 기록됩니다.";
+   ?`허수아비 최고 DPS <b>${P.dummyBest.dps.toLocaleString()}</b> · 최대타 ${P.dummyBest.maxHit.toLocaleString()}`
+   :"허수아비 DPS 기록 없음 · 마을에서 3초 이상 때리면 기록";
  return `<div class="equipOverview">
   <div class="equipOvHead"><h3>착용 중인 아이템</h3>
    <button id="equipDetailBtn">부위별 장비·제작 보기</button></div>
+  <section class="equipSellAll" aria-label="전체판매">
+   <div class="equipSellHead"><h3>전체판매</h3><span>보유 <b>${P.gold.toLocaleString()}G</b></span></div>
+   <div class="equipSellBtns">${bulkSellButtonsHTML(false)}</div>
+   <p class="equipSellNote">착용 중 장비와 판매 잠금 장비는 제외됩니다. 한 번 누른 뒤 같은 버튼을 다시 누르면 확정됩니다.</p>
+  </section>
   <p class="panelMsg" id="buildMsg">${G.bagMsg||""}</p>
-  <h3 style="margin:8px 0 2px">빌드 저장 (장비 세트 3개)</h3>
-  <p class="small">${best}<br>저장하면 지금 착용한 장비와 허수아비 DPS가 함께 기록됩니다.
-  불러오면 가방·마을 상자에서 그 장비를 찾아 착용합니다.</p>
-  <div class="buildSetGrid">${buildCards}</div>
-  <div class="equipOvGrid">${cards}</div>
+  ${doll}
+  <section class="buildSaveBox" aria-label="빌드 저장">
+   <div class="buildSaveHead"><h3>빌드 저장</h3><span>${best}</span></div>
+   <div class="buildSetGrid">${buildCards}</div>
+   <p class="buildSaveNote">저장하면 착용 장비와 허수아비 DPS가 기록됩니다. 불러오면 가방·마을 상자에서 찾아 착용합니다.</p>
+  </section>
   <div class="card" style="margin-top:12px"><h3>최종 스테이터스 (파밍 목표)</h3>
    <div class="statGrid">
     <div class="statRow"><span>공격력</span><b>${Math.round(fin(st.damage))}${shieldNote}</b></div>
@@ -14169,7 +14594,7 @@ function equipOverviewHTML(){
     <div class="statRow"><span>생명력 흡수 (생흡)</span><b>${(fin(st.leech)*100).toFixed(1)}%</b></div>
     <div class="statRow"><span>마나 흡수</span><b>${(fin(st.manaLeech)*100).toFixed(1)}%</b></div>
     <div class="statRow"><span>이동속도</span><b>${fin(st.speed).toFixed(2)} (이동 속도 +${Math.round(fin(st.moveSpeedPct)*100)}% · 속도 +${Math.round(fin(st.speedPct)*100)}%)</b></div>
-    <div class="statRow"><span>공격 속도 / 쿨타임 감소</span><b>+${Math.round(fin(st.attackSpeedPct)*100)}% / -${Math.round(clamp(fin(st.cooldownPct),0,BALANCE.caps.cooldownPct)*100)}%</b></div>
+    <div class="statRow"><span>쿨타임 감소</span><b>-${Math.round(clamp(fin(st.cooldownPct),0,BALANCE.caps.cooldownPct)*100)}%</b></div>
     <div class="statRow"><span>치명타 / 치명타 피해</span><b>${Math.round(clamp(fin(st.crit),0,BALANCE.caps.crit)*100)}% / ×${fin(st.critDamage).toFixed(2)}</b></div>
     <div class="statRow"><span>분신 / 복제</span><b>${Math.floor(fin(st.clone))}개 / ${Math.floor(fin(st.replicate))}개</b></div>
     <div class="statRow"><span>투사체 추가 / 여진 / 연쇄</span><b>+${Math.floor(fin(st.projectiles))} / ${Math.floor(fin(st.aftershock))} / ${Math.floor(fin(st.chain))}</b></div>
@@ -14249,7 +14674,10 @@ function renderPanel(){
  else if(G.panelTab==="bag"){
    repairDuplicateItemIds(); // 같은 id의 다른 아이템이 같이 지워지지 않게
    if(G.equipOverview){ // 장비 첫 화면: 착용 현황 + 합산 스테이터스
+     const prevOverview=body.querySelector(".equipOverview");
+     const prevOverviewScroll=prevOverview?prevOverview.scrollTop:0;
      body.innerHTML=equipOverviewHTML();
+     bindBulkSellButtons(body);
      const detailBtn=$("equipDetailBtn");
      if(detailBtn)detailBtn.onclick=()=>{G.equipOverview=false;G.bagMsg="";renderPanel()};
      body.querySelectorAll("[data-build-save]").forEach(b=>b.onclick=()=>{
@@ -14263,6 +14691,9 @@ function renderPanel(){
        G.selectedItemId=b.dataset.ovItem?+b.dataset.ovItem:null;
        G.bagMsg="";renderPanel()});
      if(panelEl)panelEl.scrollTop=0;
+     const overview=body.querySelector(".equipOverview");
+     if(overview)overview.scrollTop=G._equipOverviewReset?0:prevOverviewScroll;
+     G._equipOverviewReset=false;
      return;
    }
    if(!UNIQUE_SLOTS.includes(G.equipSlot))G.equipSlot="투구";
@@ -14280,15 +14711,7 @@ function renderPanel(){
    const selectedFound=G.selectedItemId?findItemById(G.selectedItemId):null;
    const selected=selectedFound&&selectedFound.item.slot===slot?selectedFound.item:null;
    const selectedEquippedSlot=selectedFound&&selectedFound.where!=="bag"?selectedFound.where:null;
-   const sellButtons=["normal","rare","unique"].map(rarity=>{
-     const items=P.bag.filter(it=>it.rarity===rarity&&!it.sellLocked); // 판매 잠금 제외
-     const gold=items.reduce((sum,it)=>sum+sellPrice(it),0);
-     const armed=G.sellArm&&G.sellArm.rarity===rarity&&Date.now()-G.sellArm.at<4500;
-     return `<button data-sell-all="${rarity}" class="${armed?"armed":""}" ${items.length?"":"disabled"} `+
-       `aria-label="${rarityLabel(rarity)} 전체 판매 ${items.length}개 ${gold}골드" `+
-       `title="${rarityLabel(rarity)} 전체 판매 ${items.length}개 ${gold}골드">`+
-       `${armed?"한 번 더! 확정":rarityLabel(rarity)+"판매 "+items.length+"·"+gold+"G"}</button>`;
-   }).join("");
+   const sellButtons=bulkSellButtonsHTML(true);
    // 무기는 드롭다운 칸 하나에서 고르고(고르면 모아 둔 그 무기가 격자에 보인다),
    // 투구·갑옷·장갑·신발·목걸이·반지는 평소 끼는 부위라 버튼으로 한눈에 보인다.
    const WEAPON_SLOTS=["검","방패","활","지팡이","너클"];
@@ -14391,7 +14814,7 @@ function renderPanel(){
    const say=r=>{if(r&&r.ok)sfx("craft");G.bagMsg=r.reason;
      G._destructiveGuardUntil=Date.now()+400;renderPanel();updateHUD(true)};
    const ovBtn=$("equipOverviewBtn");
-   if(ovBtn)ovBtn.onclick=()=>{G.equipOverview=true;renderPanel()};
+   if(ovBtn)ovBtn.onclick=()=>{G.equipOverview=true;G._equipOverviewReset=true;renderPanel()};
    body.querySelectorAll("[data-equip-slot]").forEach(b=>b.onclick=()=>{
      G.equipSlot=b.dataset.equipSlot;G.sellArm=null;G.sellOneArm=null;G.extractArm=null;G.bagMsg="";
      G.selectedItemId=null;renderPanel()});
@@ -14417,29 +14840,7 @@ function renderPanel(){
        }
      }
      renderPanel();updateHUD(true)});
-   body.querySelectorAll("[data-sell-all]").forEach(b=>b.onclick=()=>{
-     if(destructiveGuarded())return;
-     const rarity=b.dataset.sellAll;
-     const items=P.bag.filter(it=>it.rarity===rarity&&!it.sellLocked); // 판매 잠금 제외
-     if(!items.length)return;
-     if(!G.sellArm||G.sellArm.rarity!==rarity||Date.now()-G.sellArm.at>=4500){
-       G.sellArm={rarity,at:Date.now()};
-       G.bagMsg=`${rarityLabel(rarity)} 가방 장비 ${items.length}개를 ${items.reduce((sum,it)=>sum+sellPrice(it),0)}골드에 판매하려면 같은 버튼을 한 번 더 누르십시오. 착용 중 장비와 판매 잠금 장비는 제외됩니다.`;
-       renderPanel();return;
-     }
-     const gold=items.reduce((sum,it)=>sum+sellPrice(it),0);
-     // id가 아니라 객체 자체로 지운다: 같은 id를 가진 판매 잠금 장비까지
-     // 같이 지워지는 일을 막는다.
-     const soldSet=new Set(items);
-     P.bag=P.bag.filter(it=>!soldSet.has(it));
-     if(items.some(it=>it.id===G.selectedItemId))G.selectedItemId=null;
-     P.gold+=gold;G.sellArm=null;G.sellOneArm=null;
-     logItemRemoval(`${rarityLabel(rarity)} 일괄판매 ${items.length}개 +${gold}골드`,
-       items.map(it=>it.name).join(", "));
-     G.bagMsg=`일괄판매 완료: ${rarityLabel(rarity)} 장비 ${items.length}개를 판매해 ${gold}골드를 얻었습니다. (보유 ${P.gold}골드)`;G._equipDetailReset=true;
-     toast(G.bagMsg,3.5);
-     scheduleAutoSave();renderPanel();updateHUD(true);
-   });
+   bindBulkSellButtons(body,()=>!destructiveGuarded());
    body.querySelectorAll("[data-currency]").forEach(b=>b.onclick=()=>{
      G.currencyMode=G.currencyMode===b.dataset.currency?null:b.dataset.currency;
      G.extractArm=null;G.sellOneArm=null;
@@ -15315,7 +15716,7 @@ function renderPanel(){
      ${slider("aftershock","여진 횟수 추가",0,6,1,num)}
      ${slider("damagePct","피해 증가",0,3,.05,pct)}
      ${slider("areaPct","스킬 범위 증가",0,2,.05,pct)}
-     ${slider("speedPct","이동·공격 속도 증가",0,1,.05,pct)}
+     ${slider("speedPct","속도 증가 (이동·쿨타임)",0,1,.05,pct)}
      ${slider("cooldownPct","쿨타임 감소",0,.85,.05,pct)}
      ${slider("crit","치명타 확률 추가",0,.92,.01,pct)}
      <div class="devRow"><span>원소 데미지:</span>
@@ -16285,7 +16686,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
    canvasW:canvas.width,canvasH:canvas.height,renderDirty,
    chunks:TILE_CHUNKS.size,sprites:spriteCache.size}),
  GAME_VERSION,UPDATE_BASE_URL,checkForUpdate,applyUpdate,
- pixelLabMonsterRow,pixelLabPlayerRow,pixelLabAttackFrame,pixelLabDirCol,MONSTER_TYPES,
+ pixelLabMonsterRow,pixelLabPlayerRow,pixelLabAttackFrame,pixelLabDirCol,
+ pixelLabSprite,pixelLabAttackEffect,drawPixelLab,MONSTER_TYPES,
  updateState:()=>updateState,bossAbilitiesFor,bossTier,buildGameDb,auditGameDb,
  AFFIX_POOL,SPECIAL_POOL,EXTRA_ABILITY_POOL,abilityAddPool,slotAllowed,statSlotAllowed,
  STAT_LABELS,addShake,equipOverviewHTML,equippedStatSum,spawnShieldWall,
