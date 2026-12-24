@@ -1754,7 +1754,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v37"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v38"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2995,9 +2995,9 @@ function toast(msg,sec=2.6){const t=$("toast");t.textContent=msg;t.style.opacity
  clearTimeout(G.toastTimer);G.toastTimer=setTimeout(()=>t.style.opacity=0,sec*1000)}
 
 /* ================================================================
-   SECTOR 2B: AUDIO — 음원 파일 없이 WebAudio로 합성한다.
-   첫 터치/키 입력에서 언락, 동시 보이스 풀 상한, 피치 변동,
-   배경 루프도 오실레이터로 합성한다. (협업실 회의 결론)
+   SECTOR 2B: AUDIO — 오디오 풀세트 파일(BGM 14 + SFX 69, v38) 우선,
+   파일이 없거나 로드에 실패하면 WebAudio 절차 합성으로 폴백한다.
+   첫 터치/키 입력에서 언락, 동시 보이스 풀 상한, 피치 변동.
    WebAudio가 없거나 생성 실패·resume 거부·차단 상태면, 코드로
    런타임 합성한 경량 WAV Data URI를 <audio> 요소 풀로 재생하는
    폴백으로 타격 등 핵심 효과음이 실제로 나게 한다.
@@ -3018,6 +3018,197 @@ function audioSaveVolumes(){
  try{localStorage.setItem(AUDIO_VOL_KEY,
    JSON.stringify({sfx:AUDIO.sfxVolume,music:AUDIO.musicVolume}))}catch(e){}
 }
+/* ---- 오디오 풀세트 파일 연결 (v38: BGM 14곡 + SFX 69종) ----
+   원본: GitHub know-009/rpg-game main assets/audio/ (README §6 방식).
+   상대경로 assets/audio/...를 먼저 시도하고, 없으면(아티팩트 미리보기 등)
+   GitHub Pages 절대경로로 폴백한다. 성공한 경로를 학습해 이후 파일은
+   그 경로로 바로 받는다 (404 반복 방지).
+   파일 BGM: AudioBufferSourceNode(loop=true) 무결점 루프 + 1.2초
+   크로스페이드, 기존 AUDIO.musicGain(배경음 슬라이더)을 거쳐 나간다.
+   파일 SFX: 기존 AUDIO.sfxGain(전투음 슬라이더)을 거쳐 나간다.
+   버퍼가 없거나 로드에 실패하면 기존 절차 합성으로 폴백해 무음이 없다. */
+const AUDIO_FILE_BASES=["assets/audio/",
+ (typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL?UPDATE_BASE_URL:
+  "https://know-009.github.io/rpg-game/")+"assets/audio/"];
+const BGM_KEYS=["title","town","meadow","forest","cave","desert","snow",
+ "volcano","swamp","ruins","fortress","tower_gate","tower","boss"];
+const SFX_NEW_IDS=["mon_spawn","boss_spawn","player_respawn",
+ "enhance_success","enhance_fail","chest_open","quest_complete",
+ "ui_tab","ui_open","ui_close"];
+/* 신규 10종은 절차 합성 레시피가 없어, 파일이 아직 없을 때 가장 가까운
+   기존 합성음을 대신 낸다 (파일 로드 전/실패 시 무음 방지). */
+const SFX_SYNTH_FALLBACK={mon_spawn:"mon_melee",boss_spawn:"bosswarn",
+ player_respawn:"levelup",enhance_success:"craft",enhance_fail:"denied",
+ chest_open:"equip",quest_complete:"levelup",
+ ui_tab:"ui",ui_open:"ui",ui_close:"ui"};
+/* README §6.6 이벤트별 gain 힌트 (나머지는 1) */
+const SFX_FILE_GAIN={ui:.6,ui_tab:.6,ui_open:.6,ui_close:.6,hit:.85,
+ crit:1,levelup:.9,drop_unique:1,boss_spawn:1,bosswarn:.85,death:1,
+ mon_spawn:.8,mon_melee:.8,mon_arrow:.8,mon_bolt:.8};
+/* 첫 언락 때 미리 받는 자주 쓰는 SFX만. 지역 BGM·보스·속성 스킬 SFX는
+   진입 시 지연 로드한다 (preloadForTheme). */
+const SFX_PRELOAD=["swing","hit","crit","hurt","block","shield_hit",
+ "explosion","quake","ult","cast_sword","cast_shield","cast_bow",
+ "cast_staff","cast_fist","dash","blink","clone","arrow_rain",
+ "shield_slam","hit_slime","hit_bone","hit_heavy","hit_dummy",
+ "mon_melee","mon_arrow","mon_bolt","mon_die","elite_die","mon_spawn",
+ "drop","drop_rare","drop_unique","coin","potion","levelup","ui",
+ "ui_tab","ui_open","ui_close","denied","equip","sell","craft",
+ "enhance_success","enhance_fail","chest_open","quest_complete",
+ "player_respawn","portal","waypoint","death"];
+const AudioMan={
+ buffers:new Map(),loading:new Map(),failedAt:new Map(),queue:[],active:0,
+ maxActive:4,learnedBase:null,desiredKey:null,currentKey:null,
+ pendingKey:null,current:null,lastAt:{},preloaded:false,
+ stats:{loaded:0,failed:0},
+ decode(ab){return new Promise((res,rej)=>{
+   try{const p=AUDIO.ctx.decodeAudioData(ab,res,rej);
+     if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}})},
+ async fetchDecode(path){
+   const order=this.learnedBase===null?[0,1]
+     :[this.learnedBase,1-this.learnedBase];
+   let lastErr=null;
+   for(const i of order){
+     try{
+       const r=await fetch(AUDIO_FILE_BASES[i]+path);
+       if(!r.ok)throw new Error(path+" "+r.status);
+       const buf=await this.decode(await r.arrayBuffer());
+       this.learnedBase=i;return buf;
+     }catch(e){lastErr=e}
+   }
+   throw lastErr||new Error(path);
+ },
+ /* URL → AudioBuffer. 캐시 + 중복 요청 병합 + 동시 4개 상한.
+    실패한 파일은 30초 동안 다시 받지 않고 합성 폴백을 쓴다. */
+ load(path,prio){
+   if(this.buffers.has(path))return Promise.resolve(this.buffers.get(path));
+   if(this.loading.has(path))return this.loading.get(path);
+   const failedAt=this.failedAt.get(path)||0;
+   if(failedAt&&Date.now()-failedAt<30000)
+     return Promise.reject(new Error(path+" (최근 실패, 합성 폴백)"));
+   if(!AUDIO.ctx)return Promise.reject(new Error("AudioContext 없음"));
+   const p=new Promise((resolve,reject)=>{
+     const job={path,resolve,reject};
+     if(prio)this.queue.unshift(job);else this.queue.push(job);
+     this.pump();
+   });
+   this.loading.set(path,p);p.catch(()=>{});
+   return p;
+ },
+ pump(){
+   while(this.active<this.maxActive&&this.queue.length){
+     const job=this.queue.shift();this.active++;
+     this.fetchDecode(job.path).then(buf=>{
+       this.buffers.set(job.path,buf);this.failedAt.delete(job.path);
+       this.loading.delete(job.path);this.active--;this.stats.loaded++;
+       job.resolve(buf);this.pump();
+     }).catch(e=>{
+       this.failedAt.set(job.path,Date.now());
+       this.loading.delete(job.path);this.active--;this.stats.failed++;
+       job.reject(e);this.pump();
+     });
+   }
+ },
+ preload(paths){for(const p of paths)this.load(p).catch(()=>{})},
+ /* 첫 터치/클릭 언락 뒤 1회: 타이틀·마을 BGM + 자주 쓰는 SFX만 */
+ onUnlock(){
+   if(this.preloaded||!AUDIO.ctx||!AUDIO.enabled)return;
+   this.preloaded=true;
+   /* 타이틀 곡 하나로 성공 경로(상대/절대)를 먼저 학습한 뒤 나머지를
+      받아, 미리보기에서 상대경로 404가 파일마다 반복되지 않게 한다 */
+   this.load("bgm/title.mp3",true).catch(()=>{}).then(()=>{
+     this.preload(["bgm/town.mp3"]);
+     this.preload(SFX_PRELOAD.map(id=>"sfx/"+id+".mp3"));
+   });
+ },
+ /* 지역·보스 진입 시에만 보스/속성 SFX를 지연 로드한다 */
+ preloadForTheme(key){
+   if(key==="title"||key==="town")return;
+   this.preload(["bosswarn","boss_spawn","boss_hit","boss_die",
+     "boss_shot","boss_slam","boss_charge","boss_summon","boss_nova",
+     "boss_teleport","boss_pull","boss_pool","boss_beam","boss_shield",
+     "boss_enrage","el_fire","el_ice","el_lightning"]
+     .map(id=>"sfx/"+id+".mp3"));
+ },
+ fadeNode(node,fade){
+   try{const t=AUDIO.ctx.currentTime;
+     node.g.gain.cancelScheduledValues(t);
+     node.g.gain.setValueAtTime(Math.max(.0001,node.g.gain.value),t);
+     node.g.gain.linearRampToValueAtTime(.0001,t+fade);
+     node.src.stop(t+fade+.05)}catch(e){}
+ },
+ fadeOutCurrent(fade){
+   const cur=this.current;this.current=null;this.currentKey=null;
+   if(cur)this.fadeNode(cur,fade);
+ },
+ startBgm(key,buf,fade){
+   const c=AUDIO.ctx;if(!c||!AUDIO.musicGain)return;
+   try{
+     const t=c.currentTime;
+     const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+     const g=c.createGain();
+     g.gain.setValueAtTime(.0001,t);
+     /* README §6.6 권장 0.55. 배경음 슬라이더는 musicGain에서 곱해진다 */
+     g.gain.linearRampToValueAtTime(.55,t+fade);
+     src.connect(g);g.connect(AUDIO.musicGain);src.start(t);
+     const old=this.current;
+     this.current={src,g};this.currentKey=key;this.pendingKey=null;
+     if(old)this.fadeNode(old,fade);
+     if(AUDIO.ambGain)
+       try{AUDIO.ambGain.gain.setTargetAtTime(0,t,.3)}catch(e){}
+   }catch(e){}
+ },
+ /* BGM 테마 전환: 같은 키면 무시, 1.2초 크로스페이드.
+    버퍼가 없으면 지연 로드하고, 로딩 동안은 합성 BGM이 새 테마를
+    맡는다 (옛 파일 곡은 먼저 페이드아웃해 이중 재생을 막는다).
+    로드 실패 시 합성 폴백이 계속되고 30초 뒤 자동 재시도한다. */
+ playBgm(key,fade){
+   if(fade===undefined)fade=1.2;
+   if(!AUDIO.ctx||!AUDIO.enabled||!BGM_KEYS.includes(key))return false;
+   if(this.desiredKey===key&&(this.currentKey===key||
+      this.pendingKey===key))return true;
+   this.desiredKey=key;
+   const path="bgm/"+key+".mp3",buf=this.buffers.get(path);
+   if(buf){this.startBgm(key,buf,fade);return true}
+   this.pendingKey=key;
+   if(this.current&&this.currentKey!==key)this.fadeOutCurrent(.6);
+   this.load(path,true).then(b=>{
+     if(this.desiredKey===key&&this.currentKey!==key)
+       this.startBgm(key,b,fade);
+     if(this.pendingKey===key)this.pendingKey=null;
+   }).catch(()=>{if(this.pendingKey===key)this.pendingKey=null});
+   return false;
+ },
+ stopBgm(fade){
+   this.desiredKey=null;this.pendingKey=null;
+   this.fadeOutCurrent(fade===undefined?.6:fade);
+ },
+ /* SFX 파일 재생. 버퍼가 없으면 로드만 걸고 false를 돌려줘
+    호출부가 절차 합성으로 폴백한다. 같은 id 30ms 쿨다운. */
+ playSfx(id){
+   if(!AUDIO.ctx||!AUDIO.enabled||AUDIO.ctx.state!=="running")return false;
+   const path="sfx/"+id+".mp3",buf=this.buffers.get(path);
+   if(!buf){this.load(path).catch(()=>{});return false}
+   const now=AUDIO.ctx.currentTime;
+   if(now-(this.lastAt[id]||-9)<.03)return true;
+   if(!voiceStart())return true; // 동시 보이스 상한은 기존 풀과 공유
+   this.lastAt[id]=now;
+   try{
+     const src=AUDIO.ctx.createBufferSource();src.buffer=buf;
+     src.playbackRate.value=
+       /^(ui|levelup|quest_|enhance_|chest_|player_|boss_spawn|bosswarn)/
+         .test(id)?1:rand(.97,1.03);
+     const g=AUDIO.ctx.createGain();g.gain.value=SFX_FILE_GAIN[id]||1;
+     src.connect(g);g.connect(AUDIO.sfxGain||AUDIO.master);
+     src.onended=voiceEnd;src.start(now);
+     return true;
+   }catch(e){voiceEnd();return false}
+ },
+ resetForNewContext(){
+   this.current=null;this.currentKey=null;
+   this.pendingKey=null;this.desiredKey=null;
+ }
+};
 function audioSetSfxVolume(v){
  AUDIO.sfxVolume=clamp(fin(v,.5),0,1);AUDIO.volume=AUDIO.sfxVolume;
  if(AUDIO.sfxGain)AUDIO.sfxGain.gain.value=AUDIO.sfxVolume;
@@ -3048,8 +3239,9 @@ function audioUnlock(gesture){
  try{
   if(AUDIO.ctx&&AUDIO.ctx.state==="closed"){
     AUDIO.ctx=null;AUDIO.master=null;AUDIO.musicGain=null;AUDIO.unlocked=false;
+    AudioMan.resetForNewContext();
   }
-  if(AUDIO.ctx){waResume();return}
+  if(AUDIO.ctx){waResume();AudioMan.onUnlock();return}
   if(AUDIO.failed>=3)return;
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){AUDIO.failed=3;return}
@@ -3066,21 +3258,25 @@ function audioUnlock(gesture){
   AUDIO.unlocked=true;AUDIO.nextNote=c.currentTime+.1;
   try{c.onstatechange=()=>{AUDIO.blocked=c.state!=="running"}}catch(e){}
   if(!AUDIO.musicTimer)AUDIO.musicTimer=setInterval(scheduleMusic,240);
-  waResume();
+  waResume();AudioMan.onUnlock(); // 첫 언락: 타이틀·마을 BGM+자주 쓰는 SFX 프리로드
  }catch(e){AUDIO.failed++;AUDIO.ctx=null;AUDIO.master=null;AUDIO.musicGain=null}
 }
 function audioStateText(){
+ const bgm=AudioMan.currentKey?` · BGM ${AudioMan.currentKey}(파일)`:
+   AudioMan.desiredKey?` · BGM ${AudioMan.desiredKey}(합성 폴백)`:"";
  if(!AUDIO.enabled)return "꺼짐";
- if(AUDIO.ctx&&AUDIO.ctx.state==="running")return "WebAudio running";
+ if(AUDIO.ctx&&AUDIO.ctx.state==="running")return "WebAudio running"+bgm;
  if(AUDIO.fbUnlocked)
-   return AUDIO.ctx?"WebAudio "+AUDIO.ctx.state+" → WAV 폴백":"WAV 폴백";
+   return (AUDIO.ctx?"WebAudio "+AUDIO.ctx.state+" → WAV 폴백":"WAV 폴백")+bgm;
  if(AUDIO.fbBroken&&!AUDIO.ctx)return "무음(미지원/실패)";
- if(AUDIO.ctx)return AUDIO.ctx.state+"(폴백 대기)";
+ if(AUDIO.ctx)return AUDIO.ctx.state+"(폴백 대기)"+bgm;
  return AUDIO.failed>=3?"폴백 대기(첫 터치)":"대기(첫 터치 전)";
 }
 function audioSetEnabled(on){AUDIO.enabled=on;
  try{if(AUDIO.master)AUDIO.master.gain.value=on?1:0}catch(e){}
- if(on)audioUnlock(true);else fbStopAll();}
+ if(on){audioUnlock(true);AudioMan.onUnlock();
+   if(AUDIO.ctx)AudioMan.playBgm(musicThemeKey())}
+ else{fbStopAll();AudioMan.stopBgm(.3)}}
 function audioSetVolume(v){audioSetSfxVolume(v)} // 옛 호출 호환: 전투음 볼륨
 addEventListener("pointerdown",()=>audioUnlock(true),{passive:true});
 addEventListener("touchstart",()=>audioUnlock(true),{passive:true});
@@ -3164,7 +3360,9 @@ const FB_RECIPES=SFX_RECIPES;
 /* 자주 나는 소리는 스로틀을 길게 잡아 귀가 피로하지 않게 한다 */
 const SFX_THROTTLE={mon_melee:220,mon_arrow:180,mon_bolt:180,hit:55,hit_slime:70,
  hit_bone:70,hit_heavy:80,boss_hit:70,el_fire:160,el_ice:160,el_lightning:160,
- cast_bow:70,coin:90,drop:90};
+ cast_bow:70,coin:90,drop:90,mon_spawn:1000,boss_spawn:1000,
+ quest_complete:1000,player_respawn:1000,chest_open:300,
+ ui_tab:60,ui_open:60,ui_close:60};
 function fbWave(type,phase){ // phase: 0~1
  if(type==="square")return phase<.5?1:-1;
  if(type==="sawtooth")return phase*2-1;
@@ -3349,18 +3547,33 @@ function noiseBurst(dur,vol=.2,filterFreq=1200,delay=0){
   src.start(t);src.stop(t+dur+.03);src.onended=voiceEnd;
  }catch(e){voiceEnd()}
 }
-function sfx(name){
- if(!AUDIO.enabled)return;
- const recipe=SFX_RECIPES[name];if(!recipe)return;
- const now=performance.now();
- if(now-(AUDIO.lastAt[name]||0)<(SFX_THROTTLE[name]||BALANCE.audio.sfxThrottleMs))return;
- AUDIO.lastAt[name]=now;
- // WebAudio가 기본. 없거나 차단/중단 상태면 WAV <audio> 폴백으로 실제 재생
- if(!AUDIO.ctx||AUDIO.ctx.state!=="running"){fbPlay(name);return}
+/* 절차 합성 폴백 (기존 sfx 본체). 신규 10종은 가까운 기존 합성음을 쓴다.
+   WebAudio가 없거나 차단/중단 상태면 WAV <audio> 폴백으로 실제 재생한다. */
+function sfxSynth(name){
+ const recipe=SFX_RECIPES[name]||SFX_RECIPES[SFX_SYNTH_FALLBACK[name]];
+ if(!recipe)return;
+ if(!AUDIO.ctx||AUDIO.ctx.state!=="running"){
+   fbPlay(SFX_RECIPES[name]?name:SFX_SYNTH_FALLBACK[name]);return}
  for(const p of recipe){
   if(p[0]==="n")noiseBurst(p[2],p[3],p[4],p[1]);
   else tone(p[2],p[4],p[5],p[6],p[3],p[1]);
  }
+}
+function playSfx(name){return AudioMan.playSfx(name)}
+/* 기존 호출부는 그대로: 파일 버퍼가 있으면 파일로, 없으면 합성으로.
+   기존 59키는 같은 id 파일로 1:1 교체되고, 신규 10종도 같은 경로를 탄다. */
+function sfx(name){
+ if(!AUDIO.enabled)return;
+ if(!SFX_RECIPES[name]&&!SFX_NEW_IDS.includes(name))return;
+ const now=performance.now();
+ if(now-(AUDIO.lastAt[name]||0)<(SFX_THROTTLE[name]||BALANCE.audio.sfxThrottleMs))return;
+ AUDIO.lastAt[name]=now;
+ // 창 열기/닫기/탭이 한 동작에서 겹치면 첫 UI 소리만 낸다
+ if(name==="ui"||name.indexOf("ui_")===0){
+   if(now-(AUDIO._lastUiSfxAt||0)<150)return;
+   AUDIO._lastUiSfxAt=now;
+ }
+ if(!playSfx(name))sfxSynth(name);
 }
 /* 무기·속성·스킬 종류에 맞는 시전음 (캐릭터 이펙트와 짝을 맞춘다) */
 function skillSfx(weapon,idx,type,els,chargeIdx){
@@ -3372,8 +3585,9 @@ function skillSfx(weapon,idx,type,els,chargeIdx){
  if(el&&SFX_RECIPES["el_"+el])sfx("el_"+el);
 }
 /* ================================================================
-   배경음악: 배경 환경(마을·지역 테마·보스전)마다 음계·속도·악기·
-   환경 노이즈(바람/물/용암 울림)를 바꿔 합성한다. 음원 파일 없음.
+   배경음악: 파일 BGM 14곡이 기본이고, 아래 합성 테마는 파일 로드
+   전/실패 시 폴백이다. 배경 환경마다 음계·속도·악기·환경 노이즈
+   (바람/물/용암 울림)를 바꿔 합성한다.
    root=기준음 Hz, scale=반음 음계, step=음표 간격(초), wave=주 악기,
    pattern=음계 인덱스 진행, harm=화음 간격(반음), bass=베이스 진행,
    bassEvery=저음 주기, amb=환경 노이즈
@@ -3407,7 +3621,7 @@ const MUSIC_THEMES={
 };
 function musicThemeKey(){
  try{
-  if(typeof G==="undefined"||!G.started)return "town";
+  if(typeof G==="undefined"||!G.started)return "title";
   // 보스가 경고를 냈고 가까이 있으면 보스전 음악으로 바꾼다
   const b=G.boss;
   if(G.mode!=="town"&&b&&!b.dead&&b._warned&&
@@ -3415,9 +3629,12 @@ function musicThemeKey(){
   if(G.mode==="town")return "town";
   if(G.mode==="tower")return "tower";
   const reg=REGIONS[G.region];
-  return reg&&MUSIC_THEMES[reg.theme]?reg.theme:"meadow";
+  if(reg&&reg.theme==="tower")return "tower_gate"; // 탑 입구 (무한 탑은 위 tower)
+  return reg&&BGM_KEYS.includes(reg.theme)?reg.theme:"meadow";
  }catch(e){return "town"}
 }
+/* 합성 폴백 테마: title/tower_gate는 전용 합성 테마가 없어 가까운 테마로 */
+const MUSIC_SYNTH_THEME={title:"town",tower_gate:"tower"};
 /* 환경 노이즈(바람·물·용암): 루프 노이즈 1개를 테마마다 필터만 바꿔 쓴다 */
 function musicAmbient(theme){
  const c=AUDIO.ctx;if(!c)return;
@@ -3455,14 +3672,28 @@ function scheduleMusic(){
  }
 }
 function scheduleMusicInner(){
- if(!AUDIO.ctx||!AUDIO.enabled||document.hidden||AUDIO.ctx.state!=="running"){
+ if(!AUDIO.ctx||document.hidden||AUDIO.ctx.state!=="running"){
    if(AUDIO.ctx)AUDIO.nextNote=Math.max(AUDIO.nextNote,AUDIO.ctx.currentTime+.15);
    return;
  }
+ if(!AUDIO.enabled){
+   AUDIO.nextNote=Math.max(AUDIO.nextNote,AUDIO.ctx.currentTime+.15);return;
+ }
+ const key=musicThemeKey();
+ if(AUDIO._bgmKeySeen!==key){ // 지역·보스 진입 시에만 지연 로드
+   AUDIO._bgmKeySeen=key;AudioMan.preloadForTheme(key);
+ }
+ AudioMan.playBgm(key); // 같은 키면 무시, 바뀌면 1.2초 크로스페이드/지연 로드
  if(G.started&&G.paused){AUDIO.nextNote=Math.max(AUDIO.nextNote,AUDIO.ctx.currentTime+.2);return}
+ if(AudioMan.currentKey===key){ // 파일 BGM 재생 중: 합성은 쉰다
+   AUDIO.musicTheme=key;
+   AUDIO.nextNote=AUDIO.ctx.currentTime+.15;
+   return;
+ }
+ // 파일이 아직 없거나 로드에 실패함: 기존 절차 합성 BGM 폴백
  // 백그라운드에서 밀린 음표는 버린다 (복귀 시 수백 개를 한 번에 예약하는 폭주 방지)
  if(AUDIO.nextNote<AUDIO.ctx.currentTime-.1)AUDIO.nextNote=AUDIO.ctx.currentTime+.05;
- const key=musicThemeKey(),theme=MUSIC_THEMES[key];
+ const theme=MUSIC_THEMES[MUSIC_SYNTH_THEME[key]||key]||MUSIC_THEMES.town;
  if(AUDIO.musicTheme!==key){ // 환경이 바뀌면 새 테마로 갈아탄다
    AUDIO.musicTheme=key;AUDIO.noteIdx=0;
    AUDIO.nextNote=Math.min(AUDIO.nextNote,AUDIO.ctx.currentTime+.12);
@@ -6761,6 +6992,7 @@ function spawnMonsters(regionIdx,start,opts){
    if(state.fullClear)state.fullClear=false;
    G.regionState[regionIdx]=state;
  }
+ if(G.started&&G.monsters.length)sfx("mon_spawn"); // 몬스터 출현 (맵 진입 1회)
 }
 function aliveCount(){return G.monsters.reduce((a,m)=>a+(m.dead||m.isDummy?0:1),0)}
 function checkBossRespawn(){
@@ -6779,6 +7011,7 @@ function checkBossRespawn(){
     hp,maxHp:hp,dmg:BALANCE.monster.damage*base.dmg*monsterScaleMul(G.region).dmg*BALANCE.monster.bossDamage,
     scale:base.scale*2.15,speed:BALANCE.monster.speed*base.speed,ranged:false,attackCd:0,burn:0,slow:0,shock:0,flash:0,wander:0,dead:false};
    G.monsters=tmp;G.monsters.push(boss);G.boss=boss;
+   sfx("boss_spawn"); // 보스 재젠 등장
    toast(`보스 ${boss.name}이(가) 다시 나타났습니다!`,4);
  }
 }
@@ -7715,9 +7948,11 @@ function killMonster(m){
  if(alive===BALANCE.map.remainAlert&&!G.alerted10){G.alerted10=true;toast("몬스터가 10마리 남았습니다!",4)}
  if(alive===0){G.fullCleared=true;
    if(G.mode!=="tower"){const st=G.regionState[G.region]||{};st.fullClear=true;G.regionState[G.region]=st}
+   sfx("quest_complete"); // 지역/층 전체 클리어
    toast(G.mode==="tower"?`무한 탑 ${G.towerFloor}층 전체 클리어! 출구로 다음 층에 오르십시오.`
      :"지역 전체 클리어! 나갔다 오면 몬스터와 보스가 새로 젠됩니다.",5)}
  if(m.kind==="boss"){
+   if(alive!==0)sfx("quest_complete"); // 보스 처치 = 지역/층 목표 달성
    G.boss=null;G.floorBossKilled=true;
    const pr=G.progress;pr.totalBossKills++;
    if(G.mode==="tower"){
@@ -8068,6 +8303,7 @@ function castBossAbility(m,ab){
        attackCd:.4,burn:0,slow:0,shock:0,flash:0,wander:rand(0,6.28),dead:false});
    }
    addEffect({kind:"ring",x:m.x,y:m.y,r:3,life:.5,max:.5,els:[],enemy:true});
+   if(n>0)sfx("mon_spawn"); // 보스 소환으로 몬스터 출현
  }else if(ab.id==="nova"){ // 퍼져 나가는 충격파 링 (링에 닿으면 피해)
    bossTelegraph({kind:"nova",x:m.x,y:m.y,r:.5,maxR:9+Math.min(4,tier*.4),
      t:0,speed:6.5,dmg:m.dmg*B.novaMul,hitDone:false,
@@ -14542,7 +14778,7 @@ function showBossWarn(boss){
  clearTimeout(G.bossWarnTimer);
  G.bossWarnTimer=setTimeout(()=>el.classList.remove("on"),
    BALANCE.map.bossWarnSec*1000);
- sfx("bosswarn");
+ sfx("boss_spawn");sfx("bosswarn"); // 보스 등장 포효 + 경고음
 }
 /* ---- 탑다운 메뉴 ---- */
 function setMenuOpen(open){
@@ -14848,6 +15084,7 @@ function actPassiveNode(id,action){
  renderPassiveFullscreen();updateHUD(true);
 }
 function openPassiveFullscreen(returnPanel){
+ if(!G.passiveOpen)sfx("ui_open");
  setMenuOpen(false);
  G.passiveReturnPanel=!!returnPanel;
  G.passiveOpen=true;G.paused=true;renderDirty=true;
@@ -14868,6 +15105,7 @@ function openPassiveFullscreen(returnPanel){
 }
 function closePassiveFullscreen(fromPopstate){
  if(!G.passiveOpen)return;
+ sfx("ui_close");
  G.passiveOpen=false;
  const overlay=$("passiveOverlay");
  overlay.classList.remove("open");
@@ -15526,6 +15764,7 @@ function equipmentCellHTML(item,equippedSlot){
    <span class="cellMeta">${meta}</span></button>`;
 }
 function openPanel(tab){
+ const wasOpen=$("panelOverlay").classList.contains("open");
  setMenuOpen(false);
  if(typeof clampLayoutIfCustom==="function")clampLayoutIfCustom("panelBox");
  if(tab==="info")tab=G.infoSub||"progress"; // 정보 탭 안의 하위 화면
@@ -15538,12 +15777,16 @@ function openPanel(tab){
  if(tab==="bag"){G.equipOverview=true;G._equipOverviewReset=true} // 장비 첫 화면은 착용 현황·스탯
  G.panelTab=tab;G.paused=true;renderDirty=true;
  $("panelOverlay").classList.add("open");renderPanel();
+ if(tab==="chest")sfx("chest_open"); // 마을 상자 열기
+ else if(!wasOpen)sfx("ui_open");
 }
 function closePanel(){
+ const wasOpen=$("panelOverlay").classList.contains("open");
  setMenuOpen(false);
  $("panelOverlay").classList.remove("open");
  if(G.started&&!G.passiveOpen)G.paused=false;
  renderDirty=true;scheduleAutoSave();
+ if(wasOpen)sfx("ui_close");
 }
 /* ---- 장비 첫 화면: 착용 아이템 + 합산 스테이터스 ---- */
 function equippedStatSum(){
@@ -15880,7 +16123,7 @@ function renderPanel(){
    // 화폐 사용 직후 패널이 다시 그려지면 버튼 위치가 바뀔 수 있다.
    // 그 직후 0.4초 동안 판매·추출 같은 파괴 버튼 탭은 오탭으로 보고 무시한다.
    const destructiveGuarded=()=>Date.now()<(G._destructiveGuardUntil||0);
-   const say=r=>{if(r&&r.ok)sfx("craft");G.bagMsg=r.reason;
+   const say=r=>{if(r)sfx(r.ok?"enhance_success":"enhance_fail");G.bagMsg=r.reason;
      G._destructiveGuardUntil=Date.now()+400;renderPanel();updateHUD(true)};
    body.querySelectorAll("[data-equip-slot]").forEach(b=>b.onclick=()=>{
      G.equipSlot=b.dataset.equipSlot;G.sellArm=null;G.sellOneArm=null;G.extractArm=null;G.bagMsg="";
@@ -17085,7 +17328,7 @@ function renderPanel(){
      subs.map(([k,label])=>`<button data-info-sub="${k}" class="${G.panelTab===k?"on":""}">${label}</button>`).join("")+
      `</div>`);
    body.querySelectorAll("[data-info-sub]").forEach(b=>b.onclick=()=>{
-     G.infoSub=b.dataset.infoSub;G.panelTab=b.dataset.infoSub;renderPanel()});
+     sfx("ui_tab");G.infoSub=b.dataset.infoSub;G.panelTab=b.dataset.infoSub;renderPanel()});
  }
  if(G.panelTab==="dev"){
    body.insertAdjacentHTML("afterbegin",
@@ -17179,6 +17422,7 @@ $("infoBtn").onclick=()=>openPanel("info");
 $("settingsBtn").onclick=()=>openPanel("settings");
 $("panelClose").onclick=closePanel;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+ sfx("ui_tab");
  if(b.dataset.tab==="passive")openPassiveFullscreen(true);
  else if(b.dataset.tab==="info"){G.panelTab=G.infoSub||"progress";renderPanel()}
  else if(b.dataset.tab==="skill"){G.skillView=P.firstJob||G.skillView;G.panelTab="skill";renderPanel()}
@@ -17196,6 +17440,7 @@ $("equipOverviewTopBtn").onclick=()=>{
 document.querySelectorAll("[data-passive-tab]").forEach(b=>b.onclick=()=>{
  const tab=b.dataset.passiveTab;
  if(tab==="passive")return; // 이미 패시브 화면
+ sfx("ui_tab");
  G.passiveReturnPanel=false; // 옛 패널로 돌아가지 않고 고른 창으로 간다
  closePassiveFullscreen(false);
  if(tab==="skill"){G.skillView=P.firstJob||G.skillView;G.jobMsg=""}
@@ -17221,6 +17466,7 @@ $("passiveSearchClear").onclick=()=>{
  $("passiveSearchInput").focus();
 };
 $("respawnBtn").onclick=()=>{
+ sfx("player_respawn"); // 마을 부활
  $("deathOverlay").classList.remove("open");
  recomputeStats();
  generateTownMap({fullHeal:true,quiet:true});G.paused=false;
@@ -17810,7 +18056,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  AFFIX_POOL,SPECIAL_POOL,EXTRA_ABILITY_POOL,abilityAddPool,slotAllowed,statSlotAllowed,
  STAT_LABELS,addShake,equipOverviewHTML,equippedStatSum,spawnShieldWall,
  explodeShieldWall,triggerShieldWalls,updateSigZones,castSignatureSkill,
- audioSetSfxVolume,audioSetMusicVolume,AUDIO,FX_OPTS,setFxOpt,BOSS_ABILITIES,
+ audioSetSfxVolume,audioSetMusicVolume,AUDIO,AudioMan,musicThemeKey,sfx,playSfx,
+ FX_OPTS,setFxOpt,BOSS_ABILITIES,
  resetPortalCooldown:()=>{portalCooldown=0},
  MAP_RISKS,MONSTER_BEHAVIORS,ARMOR_NO_DAMAGE_STATS,activeMapRisks,mapRiskTotals,
  mapRiskText,showMapBanner,toggleSellLock,saveBuildSet,loadBuildSet,findItemAnywhere,
