@@ -1497,7 +1497,6 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  background:transparent;flex-wrap:nowrap}
 .equipDetail .item .acts.itemTopActs button{flex:0 0 auto;min-height:30px;
  font-size:11px;font-weight:700;padding:4px 6px;white-space:nowrap}
-.equipActsBar #equipOverviewBtn{flex:0 0 auto}
 .equipActsBar .actsHint{min-width:0;line-height:1.3}
 .itemHead .itemName{white-space:nowrap;font-size:15px}
 .equipDetail .itemHead .itemName{font-size:15px}
@@ -1600,6 +1599,38 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  .equipSellNote{display:none}
  .buildSaveNote{display:none}
 }
+
+/* ============================================================
+   v33: 모든 창 위쪽 탭 고정 + 장비 버튼 상단 이동
+   - 장비창에서도 탭(장비·스킬·패시브·정보·설정)을 숨기지 않고
+     제목줄 아래에 고정한다. 다른 창은 스크롤해도 제목줄·탭이
+     위에 붙어 있고, 정보 하위 탭도 그 아래에 붙는다.
+   - 패시브 전체화면에도 같은 탭 바를 맨 위에 고정한다.
+   - 착용 현황 버튼은 장비창 위쪽 닫기 버튼 왼쪽 '장비' 버튼으로.
+   ============================================================ */
+.closeRowActs{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
+.closeRowActs button{min-width:64px}
+#equipOverviewTopBtn[hidden]{display:none!important}
+#equipOverviewTopBtn.on{background-color:#d9a83a;color:#1c1608;font-weight:700;
+ text-shadow:none;box-shadow:inset 0 0 0 2px #ffe9a8,inset 0 -4px 0 rgba(0,0,0,.28),3px 3px 0 rgba(0,0,0,.5)}
+.panel .closeRow{flex:none}
+.panel .tabs{flex:none}
+.panel.equipmentMode .tabs{display:grid;position:relative;top:auto;z-index:7}
+.subTabs{position:sticky;top:125px;z-index:6;margin:0 -16px 12px;padding:8px 16px;
+ background:var(--panel,#17151f);border-bottom:2px solid var(--ink,#10131c)}
+.passiveTabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+ padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 6px calc(10px + env(safe-area-inset-left,0px));
+ background:var(--panel,#17151f);border-bottom:2px solid var(--ink,#10131c)}
+.passiveTabs button{min-height:44px;padding:6px 4px;font-size:12.5px;line-height:1.2;word-break:keep-all}
+.passiveTabs button.on{background-color:#d9a83a;color:#1c1608;font-weight:700;text-shadow:none;
+ box-shadow:inset 0 0 0 2px #ffe9a8,inset 0 -4px 0 rgba(0,0,0,.28),3px 3px 0 rgba(0,0,0,.5)}
+#passiveOverlay .passiveHead{padding-top:6px}
+@media(max-width:700px){
+ .subTabs{top:118px;margin:0 -12px 10px;padding:6px 12px}
+ .passiveTabs{gap:4px;padding-left:6px;padding-right:6px}
+ .passiveTabs button{font-size:11px;padding:4px 2px}
+ .closeRowActs button{min-width:56px;padding:6px 8px}
+}
 </style>
 </head>
 <body>
@@ -1648,11 +1679,11 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  <div id="continueBox"></div>
  <div class="weaponGrid" id="weaponSelect"></div>
  <p class="small">마을 상자는 일반 상자 4개(각 5×10칸)입니다.<br>고유 아이템 상자와 세트 창고도 있습니다.<br>고유 아이템을 일반 상자에 넣으면 고유 상자로 갑니다.<br>고유 상자에서는 분류별로 골라 볼 수 있습니다.<br>전직관에게서 제작 화폐를 골드로 삽니다.<br>북서쪽 게이트로 1지역 초원에 들어갑니다.<br>지역이 오르면 몬스터가 강해집니다.<br>대신 드랍률과 아이템 티어가 좋아집니다.<br>스킬은 전체 합쳐 최대 3개까지 꺼냅니다.<br>숙련도 1/5/10/15/20/30마다 스킬이 하나씩 열립니다.</p>
- <p class="small">이동: 왼쪽 조이스틱 또는 WASD<br>스킬: 마우스 왼쪽·오른쪽 버튼, 스페이스바<br>꾹 누르면 쿨타임마다 연속 시전합니다.<br>화면 버튼으로도 시전할 수 있습니다.<br>스킬 배치는 메뉴의 스킬 탭에서 바꿉니다.<br>스킬은 조이스틱 방향으로 나갑니다.<br>키보드·마우스 사용 시 마우스 쪽으로 나갑니다.<br>타겟 토글을 켜면 가장 가까운 적을 자동 조준합니다.<br>물약: 1 생명력 · 2 마나<br>메뉴: ESC 또는 오른쪽 위 메뉴 버튼<br>전직관·상자·웨이포인트 석상은 직접 누르면 됩니다.<br>나무·바위는 지나갈 수 있습니다. 벽만 막습니다.</p>
+ <p class="small">이동: 왼쪽 조이스틱 또는 WASD<br>스킬: 마우스 왼쪽·오른쪽 버튼, 스페이스바<br>꾹 누르면 쿨타임마다 연속 시전합니다.<br>화면 버튼으로도 시전할 수 있습니다.<br>스킬 배치는 메뉴의 스킬 탭에서 바꿉니다.<br>스킬은 조이스틱 방향으로 나갑니다.<br>키보드·마우스 사용 시 마우스 쪽으로 나갑니다.<br>타겟 토글을 켜면 가장 가까운 적을 자동 조준합니다.<br>물약: 1 생명력 · 2 마나<br>설정·일시정지: ESC (다시 누르면 닫힘)<br>메뉴: 오른쪽 위 메뉴 버튼<br>전직관·상자·웨이포인트 석상은 직접 누르면 됩니다.<br>나무·바위는 지나갈 수 있습니다. 벽만 막습니다.</p>
 </div></div>
 
 <div id="panelOverlay" class="overlay"><div class="panel" id="panelBox" data-drag="장비·스킬 팝업" data-drag-width="1">
- <div class="closeRow"><h2 id="panelTitle">가방</h2><button id="panelClose">닫기</button></div>
+ <div class="closeRow"><h2 id="panelTitle">가방</h2><div class="closeRowActs"><button id="equipOverviewTopBtn" hidden aria-pressed="false" title="착용 현황·합산 스테이터스 보기">장비</button><button id="panelClose">닫기</button></div></div>
  <div class="tabs">
   <button data-tab="bag">장비</button><button data-tab="skill">스킬</button><button data-tab="passive">패시브</button><button data-tab="info">정보</button><button data-tab="settings">설정</button>
  </div>
@@ -1660,6 +1691,9 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 </div></div>
 
 <div id="passiveOverlay" role="dialog" aria-modal="true" aria-label="공통 패시브 전체화면" aria-hidden="true">
+ <nav class="passiveTabs" aria-label="다른 창으로 이동">
+  <button data-passive-tab="bag">장비</button><button data-passive-tab="skill">스킬</button><button data-passive-tab="passive" class="on" aria-current="page">패시브</button><button data-passive-tab="info">정보</button><button data-passive-tab="settings">설정</button>
+ </nav>
  <div class="passiveHead" id="passiveHead" data-drag="패시브 상단 바" data-drag-width="1">
   <button id="passiveBackBtn" aria-label="패시브 화면에서 뒤로가기">← 뒤로</button>
   <div class="passiveTitle"><b>공통 패시브</b><span id="passiveHeadInfo"></span></div>
@@ -1689,7 +1723,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v32"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v33"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1712,7 +1746,7 @@ const BALANCE={
    {cd:3.0,mana:12,mult:.85,range:11,speed:16,count:3,spread:.14,retreat:4.6}, // 후퇴 사격: 뒤로 물러나며 발사 (착지 피해 없음)
    {cd:6.0,mana:24,mult:.8,range:12,radius:5.2,waves:3,waveGap:.45}, // 화살 비: 목표 지점에 3차례
    {cd:4.0,mana:18,mult:2.1,range:14,speed:19,count:1,spread:.07}, // 관통 사격: 굵은 화살 1발 관통
-   {cd:10,mana:40,mult:.42,range:13,speed:13.5,count:10,spread:.16}, // 만천화우: 유도 화살 10발
+   {cd:10,mana:40,mult:.42,range:13,speed:13.5,count:10,allDir:true}, // 만천화우: 전 방향(360도)으로 유도 화살 10발 동시 발사
    {cd:8,mana:30,mult:1.5,range:12,radius:3.8}], // 결계 화살: 무기 고유 스킬 (숙련도 30)
   ult:{cd:10,mana:40,mult:3.6,radius:6.4,range:13,count:8,speed:15}},
  combat:{hitstop:.045,hitstopMin:.03,hitstopMax:.06,hitstopDamageMul:2.4,hitstopHpPct:.16,hitstopCooldown:.28,inputBufferSec:.35,shake:5,knockback:2.4,autoAimRange:14,cloneDamagePenalty:.07,
@@ -1919,7 +1953,7 @@ const SKILL_DESCS={
   "뒤로 물러나며 화살 3발을 쏩니다. 착지 지점을 치지 않습니다. 거리 벌리기 전용입니다. 여진 효과는 추가 화살로 바뀝니다.",
   "목표 지점에 화살 비를 3차례 내립니다. 파도마다 범위 피해를 줍니다. 투사체 추가 2개마다 파도가 1회 늘어납니다.",
   "굵은 화살 1발을 곧게 쏩니다. 적을 뚫고 지나갑니다. 사거리가 가장 깁니다. 투사체 추가만큼 갈래가 늘어납니다.",
-  "유도 화살 10발을 부채꼴로 쏩니다. 화살마다 가까운 적을 따라갑니다. 투사체 추가만큼 화살이 늘어납니다.",
+  "유도 화살 10발을 모든 방향으로 한 번에 쏩니다. 화살마다 가까운 적을 따라갑니다. 투사체 추가만큼 화살이 늘어나 전 방향에 고르게 나뉩니다.",
   "고유 스킬. 목표 지점에 화살 결계를 세워 일정 시간 화살이 반복해서 떨어집니다. 투사체 추가·파편·회오리 생성 옵션과 시너지가 납니다."],
  staff:["마력탄을 날립니다.","주변에 마력을 폭발시킵니다.","냉기 기운으로 이동하며 주변을 얼립니다.","목표 지점에 마력 회오리를 일으킵니다.","연쇄 번개를 일으키는 마력탄을 쏩니다.","목표 지점에 메테오를 떨어뜨립니다.","고유 스킬. 목표 지점에 삼원소 진을 세워 화염·냉기·번개 피해가 차례로 반복됩니다. 화염·얼음·번개 데미지 옵션과 상태이상 전염·회오리 생성 옵션과 시너지가 납니다."],
  fist:["기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","회전 킥으로 주변을 칩니다.","순간이동 펀치로 적에게 붙어 칩니다.","지면을 내리쳐 지진과 여진을 일으킵니다.","앞의 적을 올려치는 근접 강타입니다.","목표 지점으로 순간이동해 연속 난타를 퍼붓습니다.","고유 스킬. 목표 지점에 잔상 연격진을 세워 잔상이 반복해서 때리고 여진을 일으킵니다. 이동 잔상·여진·근접 충격파 옵션과 시너지가 납니다."]
@@ -2730,16 +2764,27 @@ function resize(){const rawDPR=Math.max(1,fin(devicePixelRatio,1)||1);
  W=Math.max(1,fin(innerWidth,1));H=Math.max(1,fin(innerHeight,1));
  /* 촘촘한 도트 렌더: 좌표계는 CSS px 그대로 두고 캔버스 내부 픽셀만 정한다.
     짧은 변을 pixelShort(자동 400)에 맞추면 도트가 잘게 쪼개져 찌그러져 보이지 않고,
-    폰처럼 CSS 폭이 좁아도 기기 픽셀 한계까지 내부 해상도를 올려 밀도를 유지한다. */
- const target=Math.max(160,fin(BALANCE.perf.pixelShort,460)||460);
+    폰처럼 CSS 폭이 좁아도 기기 픽셀 한계까지 내부 해상도를 올려 밀도를 유지한다.
+    PC 큰 모니터에서는 짧은 변이 커진 만큼 내부 해상도도 함께 올려(최대 1.9배)
+    400px를 화면 전체로 늘릴 때 글자·도트가 깨지는 현상을 막는다.
+    그래도 총 픽셀은 약 130만으로 묶어 채우기 비용이 폭증하지 않게 한다. */
+ const boost=clamp(Math.min(W,H)/620,1,1.9);
+ const target=Math.max(160,(fin(BALANCE.perf.pixelShort,400)||400)*boost);
  PIXEL_FACTOR=clamp(Math.min(W,H)/target,1/rawDPR,4);
+ const estPixels=(W/PIXEL_FACTOR)*(H/PIXEL_FACTOR);
+ if(estPixels>1300000)PIXEL_FACTOR*=Math.sqrt(estPixels/1300000);
  RENDER_SCALE=1/PIXEL_FACTOR;
  canvas.width=Math.max(1,Math.round(W*RENDER_SCALE));
  canvas.height=Math.max(1,Math.round(H*RENDER_SCALE));
  ctx.setTransform(RENDER_SCALE,0,0,RENDER_SCALE,0,0);
  ctx.imageSmoothingEnabled=false;
  if(typeof mctx!=="undefined")mctx.imageSmoothingEnabled=false;
- zoom=(W>H&&H<560)?.74:(W<700?.88:1.08); // 캐릭터·배경이 HUD에 묻히지 않게 조금 더 크게
+ /* 줌은 화면 면적에 맞춰 키운다. PC에서 줌이 1.08로 고정되면 보이는 월드
+    범위가 폰의 몇 배로 넓어져 타일 청크·안개·장애물을 그만큼 더 그려야 하고
+    (청크 캐시 상한을 넘겨 매 프레임 다시 굽는 끊김의 원인), 캐릭터는 작고
+    이동도 느리게 느껴진다. 면적 기준 줌이면 모니터가 커져도 보이는 범위와
+    그리기 비용이 폰과 비슷하게 유지되고 캐릭터만 크게 보인다. */
+ zoom=(W>H&&H<560)?.74:(W<700?.88:clamp(Math.sqrt(W*H)/780,1.08,2.6));
  TILE_CHUNKS.clear();GRAD_CACHE.clear(); // zoom/도트 배율 변경 시 청크·그라데이션 전체 무효화
  renderDirty=true;clampCustomPositions()}
 addEventListener("resize",resize);resize();
@@ -6777,13 +6822,16 @@ function executeSkill(q){
      fan(ox,oy,count,cfg.spread,
        {homing:statHoming||!!(variant&&variant.homing),pierce:true});
      addArt(ox,oy,2.4,.55);
-   }else{ // 만천화우: 유도 화살을 부채꼴로 발사
+   }else{ // 만천화우: 유도 화살을 전 방향(360도)으로 한 번에 발사
      const count=clamp(cfg.count+projAdd,1,48);
      const radiusMul=variant?variant.radiusMul:1;
-     fan(ox,oy,count,cfg.spread*radiusMul,
-       {homing:true,homingRange:12*radiusMul,pierce:statPierce});
-     addArt(ox,oy,3,.66);
-     spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.6*areaMul);
+     // 조준 방향을 첫 화살로 두고 나머지를 원 둘레에 고르게 나눈다.
+     // 뒤쪽 화살도 유도 성능으로 가까운 적에게 휘어 들어간다.
+     for(let i=0;i<count;i++)
+       fire(ox,oy,q.angle+i/count*Math.PI*2,count,
+         {homing:true,homingRange:12*radiusMul,pierce:statPierce});
+     addArt(ox,oy,3.4,.66);
+     spawnVortex(ox,oy,3.6*areaMul); // 전 방향 스킬이라 회오리도 시전자 중심
    }
    addShake(idx===5?5:idx===3?3:1.2);
    G._skillKey=_prevSkillKey;G._skillTags=_prevSkillTags;
@@ -10917,12 +10965,18 @@ function buildTileChunk(cx,cy,reg,m){
    if(t===1||t===2||t===3)obstacles.push({x,y,t});
    detailTiles.push({x,y,t,sx,sy});
    const cells=6;
+   // 큰 얼룩 노이즈(n1)는 타일 안에서 거의 안 변하므로 타일당 1회만 계산한다.
+   // 세부 도트마다 다시 계산하면 청크를 구울 때 끊김이 커진다 (PC 큰 화면 포함).
+   const tileN1=bgNoise((x+.5)*.18,(y+.5)*.18,seed);
+   const n3Cache=[-1,-1,-1,-1,-1,-1,-1,-1,-1];
    for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
      const a=-.5+(i+.5)/cells,b=-.5+(j+.5)/cells;
      const wx=x+(i+.5)/cells,wy=y+(j+.5)/cells;
-     const n1=bgNoise(wx*.18,wy*.18,seed);
+     const n1=tileN1;
      const n2=bgNoise(wx*.85,wy*.85,seed+9);
-     const n3=bgHash(Math.floor(wx*3),Math.floor(wy*3),seed+21);
+     const n3Key=(j>>1)*3+(i>>1);
+     let n3=n3Cache[n3Key];
+     if(n3<0){n3=bgHash(Math.floor(wx*3),Math.floor(wy*3),seed+21);n3Cache[n3Key]=n3}
      let col;
      if(t===8){ // 마을 흙길·돌길: 어긋난 돌판과 줄눈
        const joint=(i%3===0)||(j%3===0);
@@ -11305,7 +11359,9 @@ function getTileChunk(cx,cy,reg,m){
  let e=TILE_CHUNKS.get(key);
  if(e){TILE_CHUNKS.delete(key);TILE_CHUNKS.set(key,e);return e} // LRU 갱신
  e=buildTileChunk(cx,cy,reg,m);
- if(TILE_CHUNKS.size>=40)TILE_CHUNKS.delete(TILE_CHUNKS.keys().next().value);
+ // 상한 72: 큰 화면에서 보이는 청크 수보다 넉넉해야 LRU가 화면 안 청크를
+ // 밀어내 매 프레임 다시 굽는 끊김이 생기지 않는다.
+ if(TILE_CHUNKS.size>=72)TILE_CHUNKS.delete(TILE_CHUNKS.keys().next().value);
  TILE_CHUNKS.set(key,e);return e;
 }
 function render(){
@@ -11385,7 +11441,7 @@ function render(){
  }
  /* 청크 프리페치: 화면 둘레 한 겹을 프레임 여유 시간에 미리 굽는다.
     새 구역으로 넘어갈 때 그 자리에서 굽는 끊김을 막는다. */
- if(performance.now()-nowStamp<5){
+ if(performance.now()-nowStamp<3){ // 이미 무거운 프레임에는 프리페치를 얹지 않는다
    outer:
    for(let cy=Math.max(0,cy0-1);cy<=Math.min(Math.ceil(size/8)-1,cy1+1);cy++)
     for(let cx=Math.max(0,cx0-1);cx<=Math.min(Math.ceil(size/8)-1,cx1+1);cx++){
@@ -14010,7 +14066,7 @@ function buildGameDb(){
        "뒤로 물러나며 화살 3발을 쏩니다. 근접 피해가 없습니다",
        "화살 비를 3차례 내립니다",
        "관통 화살 1발을 쏩니다",
-       "유도 화살 10발을 쏩니다"][i]);
+       "유도 화살 10발을 모든 방향으로 한 번에 쏩니다"][i]);
      const va=SKILL_VARIANTS[type].A,vb=SKILL_VARIANTS[type].B;
      meta.push(`변형 (숙련도 ${BALANCE.mastery.variantUnlock}+): A ${va.name}(${va.desc}) / B ${vb.name}(${vb.desc})`);
      push({id:`skill:${wk}:${i}`,cat:"skill",name,sub:`${w.name} 스킬 ${i+1}번`,
@@ -14633,6 +14689,16 @@ function renderPanel(){
  }
  const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 110종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말"};
  $("panelTitle").textContent=titles[G.panelTab];
+ const equipTopBtn=$("equipOverviewTopBtn");
+ if(equipTopBtn){ // 장비창에서만, 닫기 버튼 왼쪽에 고정. 누르면 착용 현황<->부위별 전환
+   const inBag=G.panelTab==="bag";
+   equipTopBtn.hidden=!inBag;
+   equipTopBtn.classList.toggle("on",inBag&&!!G.equipOverview);
+   equipTopBtn.setAttribute("aria-pressed",String(inBag&&!!G.equipOverview));
+   equipTopBtn.title=G.equipOverview?"부위별 장비·제작 보기":"착용 현황·합산 스테이터스 보기";
+   equipTopBtn.setAttribute("aria-label",
+     G.equipOverview?"장비 (착용 현황 표시 중, 누르면 부위별 보기)":"장비 (누르면 착용 현황 보기)");
+ }
  const body=$("panelBody");
  if(G.panelTab==="waypoint"){
    const pr=G.progress;
@@ -14803,7 +14869,7 @@ function renderPanel(){
        ${selected?itemHTML(selected,itemTopActs(selected),selectedEquippedSlot)
          :`<div class="card"><h3>${slot} 장비가 없습니다</h3><p class="small">격자의 첫 칸은 착용 중 장비 자리입니다. 장비를 주우면 등급 높은 순으로 다음 칸부터 표시됩니다.</p></div>`}
       </div>
-      <div class="equipActsBar" aria-label="제작 화폐 사용"><button id="equipOverviewBtn">착용 현황</button>${selected?(itemActs(selected)||`<span class="actsHint">제작 화폐를 고르면 사용 버튼이 나옵니다.</span>`):`<span class="actsHint">아이템을 고르십시오.</span>`}</div>
+      <div class="equipActsBar" aria-label="제작 화폐 사용">${selected?(itemActs(selected)||`<span class="actsHint">제작 화폐를 고르면 사용 버튼이 나옵니다.</span>`):`<span class="actsHint">아이템을 고르십시오.</span>`}</div>
      </div>
      ${utilBar}
     </div>
@@ -14813,8 +14879,6 @@ function renderPanel(){
    const destructiveGuarded=()=>Date.now()<(G._destructiveGuardUntil||0);
    const say=r=>{if(r&&r.ok)sfx("craft");G.bagMsg=r.reason;
      G._destructiveGuardUntil=Date.now()+400;renderPanel();updateHUD(true)};
-   const ovBtn=$("equipOverviewBtn");
-   if(ovBtn)ovBtn.onclick=()=>{G.equipOverview=true;G._equipOverviewReset=true;renderPanel()};
    body.querySelectorAll("[data-equip-slot]").forEach(b=>b.onclick=()=>{
      G.equipSlot=b.dataset.equipSlot;G.sellArm=null;G.sellOneArm=null;G.extractArm=null;G.bagMsg="";
      G.selectedItemId=null;renderPanel()});
@@ -15481,7 +15545,7 @@ function renderPanel(){
       <b id="sfxVolumeVal">${Math.round(AUDIO.sfxVolume*100)}%</b></label>
     <p class="small">배경음과 전투음(효과음)을 따로 조절할 수 있습니다.</p></div>
     <div class="card" style="margin-bottom:12px"><h3>발열·성능</h3>
-    <p>월드는 촘촘한 도트 내부 해상도(자동 짧은 변 460px)로 그립니다. 폰이 뜨거워지면 렌더 프레임과 도트 해상도를 낮춰 발열을 줄입니다.
+    <p>월드는 촘촘한 도트 내부 해상도(자동 짧은 변 400px, 큰 모니터에서는 화면 크기에 맞춰 자동 상향)로 그립니다. 컴퓨터 큰 화면에서도 보이는 범위와 그리기 비용이 휴대폰과 비슷하게 유지되도록 줌과 내부 해상도를 함께 맞춥니다. 폰이 뜨거워지면 렌더 프레임과 도트 해상도를 낮춰 발열을 줄입니다.
     자동 모드는 프레임이 계속 밀리면 절전 단계로 스스로 낮춥니다.</p>
     <div class="chipRow" role="group" aria-label="발열·성능 모드">
     <button data-perf-mode="auto" class="${perfMode==="auto"?"on":""}">자동 (권장)</button>
@@ -15935,7 +15999,7 @@ function renderPanel(){
  }
  else{
    body.innerHTML=`<div class="grid2">
-    <div class="card"><h3>조작</h3><p>왼쪽 조이스틱/WASD 이동, 스킬은 최대 3개까지 마우스 왼쪽 버튼 · 마우스 오른쪽 버튼 · 스페이스바에 지정해 사용합니다(꾹 누르면 쿨타임마다 연속 시전, 화면 버튼도 같은 순서). 지정은 스킬 탭에서 바꿀 수 있습니다. 키보드·마우스 사용 시 스킬은 마우스 쪽으로 나가고, 터치 사용 시 가장 가까운 적에게 자동 조준합니다. 물약은 1 생명력 · 2 마나, 메뉴는 ESC로 열고 닫습니다.
+    <div class="card"><h3>조작</h3><p>왼쪽 조이스틱/WASD 이동, 스킬은 최대 3개까지 마우스 왼쪽 버튼 · 마우스 오른쪽 버튼 · 스페이스바에 지정해 사용합니다(꾹 누르면 쿨타임마다 연속 시전, 화면 버튼도 같은 순서). 지정은 스킬 탭에서 바꿀 수 있습니다. 키보드·마우스 사용 시 스킬은 마우스 쪽으로 나가고, 터치 사용 시 가장 가까운 적에게 자동 조준합니다. 물약은 1 생명력 · 2 마나, ESC를 누르면 설정창이 열리며 일시정지되고 다시 누르면 닫힙니다. 모든 창의 위쪽에는 장비·스킬·패시브·정보·설정 탭이 고정되어 있어 바로 이동할 수 있습니다.
      맵 입구와 출구는 벽 쪽에 붙어 있습니다. 돌아다니다 보면 찾을 수 있고, 그 과정에서 레어·고유·보스를 마주칩니다.
      남은 몬스터가 10마리가 되면 표기됩니다. 보스는 10분에 한 번, 또는 지역 전체를 다 잡고 나갔다 오면 젠됩니다.</p></div>
     <div class="card"><h3>분신·복제·여진</h3><p>분신 N개면 스킬을 본체 1회+분신 N회, 총 N+1회 연속 사용할 수 있습니다.
@@ -16053,11 +16117,11 @@ addEventListener("keydown",e=>{
  if(["w","a","s","d"," ","1","2"].includes(k)||e.code==="Space")inputMode="mouse";
  const panelOpen=$("panelOverlay").classList.contains("open");
  if(e.key==="Escape"){
-   if(G.menuOpen)setMenuOpen(false);
-   else if(panelOpen)closePanel();
+   if(panelOpen)closePanel(); // 설정창이 열려 있으면 닫고 재개
    else if(G.started&&!G.editing&&
      !$("deathOverlay").classList.contains("open")&&
-     !$("startOverlay").classList.contains("open"))setMenuOpen(true);
+     !$("startOverlay").classList.contains("open"))
+     openPanel("settings"); // ESC: 설정창을 열면서 일시정지 (openPanel이 paused 처리)
    return;
  }
  if(panelOpen||G.editing||!G.started)return;
@@ -16099,7 +16163,24 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
  if(b.dataset.tab==="passive")openPassiveFullscreen(true);
  else if(b.dataset.tab==="info"){G.panelTab=G.infoSub||"progress";renderPanel()}
  else if(b.dataset.tab==="skill"){G.skillView=P.firstJob||G.skillView;G.panelTab="skill";renderPanel()}
+ else if(b.dataset.tab==="bag"){G.equipOverview=true;G._equipOverviewReset=true;G.panelTab="bag";renderPanel()}
  else{G.panelTab=b.dataset.tab;renderPanel()}
+});
+// 장비창 위쪽 닫기 버튼 왼쪽 '장비' 버튼: 착용 현황 <-> 부위별 장비 전환
+$("equipOverviewTopBtn").onclick=()=>{
+ if(G.panelTab!=="bag")return;
+ G.equipOverview=!G.equipOverview;
+ if(G.equipOverview)G._equipOverviewReset=true;
+ G.bagMsg="";renderPanel();
+};
+// 패시브 전체화면 위쪽 고정 탭: 다른 창으로 바로 이동
+document.querySelectorAll("[data-passive-tab]").forEach(b=>b.onclick=()=>{
+ const tab=b.dataset.passiveTab;
+ if(tab==="passive")return; // 이미 패시브 화면
+ G.passiveReturnPanel=false; // 옛 패널로 돌아가지 않고 고른 창으로 간다
+ closePassiveFullscreen(false);
+ if(tab==="skill"){G.skillView=P.firstJob||G.skillView;G.jobMsg=""}
+ openPanel(tab);
 });
 $("passiveBackBtn").onclick=()=>closePassiveFullscreen(false);
 $("passiveCloseBtn").onclick=()=>closePassiveFullscreen(false);
