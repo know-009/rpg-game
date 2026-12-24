@@ -1754,7 +1754,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v35"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v36"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1798,16 +1798,16 @@ const BALANCE={
        labelRadius:9,labelMax:24,mergeRadius:1.8}, // 바닥 라벨: 가까운 것/중요한 것만, 동시 표시 상한
  // 지역 1~10 단계표 (seq436 항목1): 권장 레벨·일반몹 드롭률·ilvl·옵션 개수 보정
  regionTiers:[
-  {recLv:[1,10],dropItem:.09,dropRare:.14,dropUniq:.0015,ilvl:1.00,optBonus:0},
-  {recLv:[11,17],dropItem:.10,dropRare:.16,dropUniq:.00175,ilvl:1.26,optBonus:0},
-  {recLv:[18,24],dropItem:.11,dropRare:.18,dropUniq:.0020,ilvl:1.51,optBonus:0},
-  {recLv:[25,31],dropItem:.12,dropRare:.20,dropUniq:.0023,ilvl:1.77,optBonus:1},
-  {recLv:[32,38],dropItem:.13,dropRare:.23,dropUniq:.00265,ilvl:2.02,optBonus:1},
-  {recLv:[39,44],dropItem:.14,dropRare:.26,dropUniq:.0031,ilvl:2.28,optBonus:1},
-  {recLv:[45,50],dropItem:.15,dropRare:.30,dropUniq:.00365,ilvl:2.53,optBonus:2},
-  {recLv:[51,55],dropItem:.17,dropRare:.34,dropUniq:.00425,ilvl:2.79,optBonus:2},
-  {recLv:[56,59],dropItem:.19,dropRare:.39,dropUniq:.00525,ilvl:3.04,optBonus:2},
-  {recLv:[60,100],dropItem:.22,dropRare:.48,dropUniq:.0075,ilvl:3.30,optBonus:3}],
+  {recLv:[1,10],dropItem:.09,dropRare:.14,dropUniq:.0015,ilvl:1.00},
+  {recLv:[11,17],dropItem:.10,dropRare:.16,dropUniq:.00175,ilvl:1.26},
+  {recLv:[18,24],dropItem:.11,dropRare:.18,dropUniq:.0020,ilvl:1.51},
+  {recLv:[25,31],dropItem:.12,dropRare:.20,dropUniq:.0023,ilvl:1.77},
+  {recLv:[32,38],dropItem:.13,dropRare:.23,dropUniq:.00265,ilvl:2.02},
+  {recLv:[39,44],dropItem:.14,dropRare:.26,dropUniq:.0031,ilvl:2.28},
+  {recLv:[45,50],dropItem:.15,dropRare:.30,dropUniq:.00365,ilvl:2.53},
+  {recLv:[51,55],dropItem:.17,dropRare:.34,dropUniq:.00425,ilvl:2.79},
+  {recLv:[56,59],dropItem:.19,dropRare:.39,dropUniq:.00525,ilvl:3.04},
+  {recLv:[60,100],dropItem:.22,dropRare:.48,dropUniq:.0075,ilvl:3.30}],
  town:{size:28,spawn:{x:14,y:16},waypoint:{x:11,y:13,radius:2.0},
        gate:{x:8,y:10,radius:1.0},dummy:{x:14,y:12},hearth:{x:10,y:16},
        npc:{x:16,y:14},chest:{x:16,y:18},
@@ -1881,7 +1881,8 @@ const BALANCE={
          {tier:3,regions:[5,6],recLv:[32,44],mult:1.90,uniqueMult:1.25},
          {tier:4,regions:[7,8],recLv:[45,55],mult:2.45,uniqueMult:1.40},
          {tier:5,regions:[9,10],recLv:[56,100],mult:3.05,uniqueMult:1.55}],
-  tierUpMaxUses:2, // 티어 상승 화폐: 한 아이템에 총 2번까지, 한 번에 옵션 1개만 상승
+  tierUpMaxUses:2, // 티어 상승 화폐: 한 아이템에 총 2번까지, 한 번에 옵션 1개만 상승 (각 옵션은 아이템 티어+1까지)
+  baseOptionMul:.65, // 베이스 옵션 신규 롤은 접사 1줄 범위의 0.65배 (기존 세이브 베이스 수치는 소급 너프 없음)
   shopPrices:{range:250,lock:400,remove:200,special:600,extract:500,tierup:800}, // NPC 화폐 가격 (추후 조정)
   optionCount:{normal:[1,2],rare:[3,5]}, // 일반 1~2개, 레어 3~5개, 고유는 특수능력
   // 일반 옵션 수치 범위 (동일 확률로 뽑고, 수치는 범위 안에서 균일 롤)
@@ -1924,7 +1925,6 @@ const BALANCE={
   jewelrySpecialChance:.4,
   // 장비 세트 조각 드랍 확률 (수호: 투구·갑옷·신발 / 그림자: 반지·목걸이)
   gearSetChance:{normal:.06,rare:.18}},
- unique:{setNeed:{clone:4,replicate:4,projectile:3,time:3,element:3,immortal:4}}, // 오버밸런스 핵심 능력은 세트 완성 시 개방
  caps:{clone:12,replicate:6,projectiles:14,aftershock:8,cooldownPct:.85,armorPct:.75,crit:1,
   areaMulMax:2.6,chainJumps:12}, // 직업+고유 조합의 최종 사용 상한 (받쳐 주는 스탯 없이는 유지 불가)
  model:{assumedKillsPerRegion:180,assumedNormal:165,assumedRare:10,assumedUnique:4,
@@ -2347,8 +2347,8 @@ const CURRENCIES=[
  {id:"lock",name:"옵션 고정 화폐",desc:"옵션이 3개 이상인 아이템에만 사용할 수 있고, 한 아이템에 최대 2개까지 고정됩니다. 사용 버튼을 누르면 옵션 중 랜덤 1개가 고정됩니다 (고정 후에는 삭제·추출·범위 재설정·티어 상승 모두 불가)"},
  {id:"remove",name:"옵션 삭제 화폐",desc:"사용 버튼을 누르면 삭제 가능한 옵션 중 (베이스 옵션 제외) 랜덤하게 1개가 삭제됩니다 (고정 옵션 제외)"},
  {id:"special",name:"능력 추가 화폐",desc:"일반 장비를 옵션 3개 레어로 변신 · 레어 장비에 옵션 1개 추가. 이동 속도·쿨타임 감소·드랍률 상승 같은 일반 옵션부터 특수능력까지 전부 나올 수 있고, 같은 옵션은 최대 3개까지 붙습니다"},
- {id:"extract",name:"옵션 추출 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개를 골라 (베이스 옵션은 추출되지 않습니다) 아이템을 없애고 그 옵션을 이식용 화폐로 변환합니다 (고정·고유 고정 옵션 제외)"},
- {id:"tierup",name:"티어 상승 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 아이템 최고 티어보다 한 티어 더 오를 수 있는 옵션은 하나뿐입니다 (예: T5 아이템 옵션 하나만 T6까지). 한 아이템에 총 2번까지, 고정·고유 고정 옵션 제외"}
+ {id:"extract",name:"옵션 추출 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개를 골라 (베이스 옵션은 추출되지 않습니다) 아이템을 없애고 그 옵션을 이식용 화폐로 변환합니다 (고정·고유 능력 옵션 제외)"},
+ {id:"tierup",name:"티어 상승 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있습니다 (예: T5 아이템 옵션은 T6까지). 한 아이템에 총 2번까지, 개수 옵션·고정 옵션 제외"}
 ];
 /* ---- 옵션 풀 (순수 데이터; 수치 범위는 BALANCE.item.ranges) ----
    랜덤은 동일 확률 원칙. 개수 옵션(분신·복제·투사체·여진)은
@@ -2610,15 +2610,15 @@ function gearSetIdForSlot(slot){
 }
 /* ---- 베이스 옵션 이름 ----
    일반·레어 장비는 베이스 옵션 1줄이 고정으로 붙고, 그 옵션에 따라
-   이름이 정해진다 (예: 생명력 갑옷, 마나 반지, 쿨타임 반지).
+   이름이 정해진다 (예: 생명의 갑옷, 마력의 반지, 쿨타임의 반지). '~의' 수식어형이라 고유명과 겹치지 않는다.
    베이스는 부위 등장 옵션 중 하나이며 제작 화폐의 영향을 받지 않고,
    능력 범위 설정 화폐로 수치만 다시 굴릴 수 있다. 추출도 되지 않는다. */
-const BASE_OPTION_NAMES={hp:"생명력",mp:"마나",armorPct:"방어력",armorFlat:"방어력",
- moveSpeedPct:"이동속도",areaPct:"범위",cooldownPct:"쿨타임",crit:"치명타",
- critDamagePct:"치명타 피해",damagePct:"피해",attackPct:"공격력",spellPct:"주문력",
- meleePct:"근접",projPct:"투사체",speedPct:"속도",leech:"흡혈",manaLeech:"마나 흡수",
- dropPct:"드랍률",flatDmg:"피해",elemDmg:"원소",mpRegenPct:"마나 재생",
- cloneCdPct:"분신 쿨타임",fire:"화염",ice:"냉기",lightning:"번개"};
+const BASE_OPTION_NAMES={hp:"생명의",mp:"마력의",armorPct:"방어의",armorFlat:"방어의",
+ moveSpeedPct:"이동의",areaPct:"범위의",cooldownPct:"쿨타임의",crit:"치명의",
+ critDamagePct:"치명 피해의",damagePct:"피해의",attackPct:"공격의",spellPct:"주문의",
+ meleePct:"근접의",projPct:"투사체의",speedPct:"속도의",leech:"흡혈의",manaLeech:"마나 흡수의",
+ dropPct:"드랍의",flatDmg:"피해의",elemDmg:"원소의",mpRegenPct:"마나 재생의",
+ cloneCdPct:"분신 쿨타임의",fire:"화염의",ice:"냉기의",lightning:"번개의"};
 const SLOT_DISPLAY_NAME={"신발":"장화"}; // 이름 표기에서만 다르게 부르는 부위
 function slotDisplayName(slot){return SLOT_DISPLAY_NAME[slot]||slot}
 /* 부위 기본 태그 (시너지 표시용) */
@@ -3664,12 +3664,6 @@ function xpPenaltyMult(level,srcRegionIdx){
  const diff=Math.max(0,level-recMax);
  return diff<=0?1:Math.max(X.min,1-Math.pow(diff/X.divisor,2));
 }
-function xpFloorMul(level,stage){stage=stage===undefined?stageIdx():stage;
- return xpPenaltyMult(level,Math.min(stage,REGIONS.length-1))}
-function dropFloorMul(stage){stage=stage===undefined?stageIdx():stage;
- return regionTier(stage).dropItem/BALANCE.regionTiers[0].dropItem}
-function optionQualityMul(stage){stage=stage===undefined?stageIdx():stage;
- return regionTier(stage).ilvl}
 function isTopUniqueWeapon(slot,name){
  return WEAPON_SLOTS_ALL.includes(slot)&&CLONE_REP_RE.test(name)}
 /* 고유 티어: T3 분신·복제 세트 조각 / T2 그 밖의 세트 조각 / T1 단일 특수능력 */
@@ -4024,7 +4018,11 @@ function optionLabel(opt){return formatStat(opt.stat,opt.value)}
    제작 화폐의 영향을 받지 않고, 능력 범위 설정으로 수치만 다시 굴린다. */
 function rollBaseOption(item){
  const def=weightedPickDefs(AFFIX_POOL,item.slot,1)[0]||AFFIX_POOL[0];
- const opt=makeOption(def,{fixed:true,tier:item.itemTier||1,rarity:item.rarity});
+ // 신규 베이스 롤은 접사 1줄 범위의 0.65배로 굴린다 (범위 재설정도 이 범위 안에서).
+ // 이미 부여된 세이브 베이스 수치는 refreshItem이 그대로 보존하므로 소급 너프가 없다.
+ const full=scaledOptionRange(def,item.itemTier||1,item.rarity);
+ const range=full.map(v=>v*BALANCE.item.baseOptionMul);
+ const opt=makeOption(def,{fixed:true,tier:item.itemTier||1,rarity:item.rarity,range});
  opt.base=true;
  return opt;
 }
@@ -4102,7 +4100,7 @@ function refreshItem(item){
    if(item.gearSet&&(!GEAR_SETS[item.gearSet]||
       !GEAR_SETS[item.gearSet].slots.includes(item.slot)))item.gearSet=null;
    item.gearSetName=item.gearSet?GEAR_SETS[item.gearSet].name:null;
-   // 이름은 베이스 옵션이 정한다 (예: 생명력 갑옷, 희귀 수호 마나 투구)
+   // 이름은 베이스 옵션이 정한다 (예: 생명의 갑옷, 희귀 수호 마력의 투구)
    item.name=`${item.rarity==="rare"?"희귀 ":""}`+
      `${item.gearSet?GEAR_SETS[item.gearSet].short+" ":""}`+
      `${BASE_OPTION_NAMES[item.baseOption.stat]} ${slotDisplayName(item.slot)}`;
@@ -4122,7 +4120,7 @@ function refreshItem(item){
  }
  for(const opt of item.options){
    if(Number.isFinite(opt.value))stats[opt.stat]=(stats[opt.stat]||0)+opt.value;
-   lines.push(optionLabel(opt)+` (${optionRangeText(item,opt)})`+(opt.locked?" [고정]":opt.fixed?" [고유 특수능력]":"")+(opt.linked?"":" [미연결]"));
+   lines.push(optionLabel(opt)+` (${optionRangeText(item,opt)})`+(opt.locked?" [고정]":opt.fixed?" [고유 능력]":"")+(opt.linked?"":" [미연결]"));
  }
  item.stats=stats;item.lines=lines;
  return item;
@@ -4606,33 +4604,30 @@ function applyCurrency(kindId,item,optIdx){
    if(item.rarity==="unique")
      return{ok:false,reason:"고유 아이템은 티어 상승이 안 됩니다. 수치 변경(능력 범위 설정)만 가능합니다."};
    // 티어 상승: 한 아이템에 총 2번까지, 한 번에 옵션 중 랜덤 1개만 한 단계 오른다.
-   // 화폐로 올린 티어는 아이템 최고 티어보다 한 티어 더 갈 수 있지만,
-   // 최고 티어를 넘는 옵션은 아이템당 하나만 허용한다
-   // (예: T5 아이템의 옵션 하나만 T6까지, 나머지는 T5까지).
-   // 고정된 옵션(잠근 옵션·고유 고정 옵션)은 수치도 바꿀 수 없어 제외한다.
+   // 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있다 (예: T5 아이템 옵션은 T6까지).
+   // 1회째로 한 옵션이 상한에 닿아도 2회째는 다른 적격 옵션을 올릴 수 있다.
+   // 개수(count) 옵션은 설계 상한(투사체 등 최대 3)을 넘기지 않게 후보에서 제외하고,
+   // 베이스 옵션·고정 옵션·부여 옵션·대가 옵션도 제외한다.
+   // 적격 옵션이 없으면 아래에서 실패로 돌아가 화폐를 소모하지 않는다.
    if(item.tierUpUses>=BALANCE.item.tierUpMaxUses)
      return{ok:false,reason:`이 아이템은 이미 티어 상승을 ${BALANCE.item.tierUpMaxUses}번 사용했습니다.`};
-   const hasOverTier=item.options.some(o=>(o.tier||item.itemTier)>(item.itemTier||1));
-   const capTier=(item.itemTier||1)+(hasOverTier?0:1);
+   const capTier=(item.itemTier||1)+1;
    const candidates=item.options.filter(o=>{
-     if(o.locked||o.fixed)return false;
+     if(o.locked||o.fixed||o.base)return false;
+     if(o.count)return false; // 개수 옵션 제외 (3→4 같은 상한 초과 방지)
      const kind=(STAT_LABELS[o.stat]||[])[1];
-     if(kind==="flag")return false;
+     if(kind==="flag"||kind==="count")return false;
      const range=optionRangeOf(item,o);
      if(range[1]<=0)return false; // 대가 옵션은 올리지 않는다
-     if(o.count)return Math.floor(fin(o.value))<4;
      return (o.tier||item.itemTier)<capTier;
    });
    if(!candidates.length)
-     return{ok:false,reason:`티어를 올릴 수 있는 옵션이 없습니다. (이미 상한 T${capTier}이거나 고정·부여·대가 옵션만 있음)`};
+     return{ok:false,reason:`티어를 올릴 수 있는 옵션이 없습니다. (이미 상한 T${capTier}이거나 개수·고정·부여·대가 옵션만 있음 · 화폐는 소모되지 않았습니다)`};
    const target=choice(candidates);
    const before=optionLabel(target);
    const oldRange=optionRangeOf(item,target);
    const oldTier=target.tier||item.itemTier;
-   if(target.count){
-     target.value=Math.min(4,Math.floor(fin(target.value))+1);
-     target.range=[1,Math.max(3,target.value)];
-   }else{
+   {
      // 범위 안에서의 위치(백분위)를 유지해 새 티어 범위로 옮긴다 — 반드시 오른다
      const pct=oldRange[1]>oldRange[0]
        ?clamp((target.value-oldRange[0])/(oldRange[1]-oldRange[0]),0,1):.5;
@@ -5511,7 +5506,7 @@ function importSaveCode(code){
    .map(e=>({at:fin(e.at),reason:String(e.reason||"제거").slice(0,80),
      detail:String(e.detail||"").slice(0,200)}));
  const seenItemIds=new Set();
- let droppedOnLoad=0;
+ let droppedOnLoad=0,baseMigrated=0; // 구세이브 비고유 아이템에 베이스 옵션이 새로 붙은 개수
  const revive=raw=>{
    if(!raw||typeof raw!=="object"){droppedOnLoad++;return null}
    // options가 깨져 있어도 아이템 자체는 버리지 않는다 (옵션은 아래에서 보충)
@@ -5601,6 +5596,9 @@ function importSaveCode(code){
    let itemId=Number.isFinite(raw.id)?Math.floor(raw.id):0;
    if(itemId<=0||seenItemIds.has(itemId))itemId=uid++;
    seenItemIds.add(itemId);if(uid<=itemId)uid=itemId+1;
+   if(rarity!=="unique"&&!(raw.baseOption&&typeof raw.baseOption==="object"&&
+      BASE_OPTION_NAMES[migratedStat(raw.baseOption.stat)]&&
+      Number.isFinite(raw.baseOption.value)))baseMigrated++;
    return refreshItem({id:itemId,name,slot,rarity,options,tags,cost,overpowered,ilvl,tier,
      itemTier,tierUpUses,sellLocked:!!raw.sellLocked,
      // 베이스 옵션·장비 세트는 저장된 그대로 이어받는다 (없으면 refreshItem이 새로 붙인다)
@@ -5673,7 +5671,9 @@ function importSaveCode(code){
  if(droppedOnLoad)logItemRemoval("불러오기에서 읽을 수 없는 아이템",
    `${droppedOnLoad}개가 형식이 깨져 제외됐습니다`);
  updateHUD();
- if(passiveRefundNote)toast(passiveRefundNote,5);
+ if(baseMigrated>0)
+   toast(`구세이브 장비 ${baseMigrated}개에 베이스 옵션 1줄이 새로 붙었습니다. 기존 옵션은 그대로입니다.`,5);
+ else if(passiveRefundNote)toast(passiveRefundNote,5);
  return{ok:true,reason:`불러오기 완료 — Lv.${P.level}, ${placeLabel()}, ${firstJobName()}(${loadoutLabel()})${P.currentJob?" · "+JOB_DEFS[P.currentJob].jobName:""}, 패시브 ${passiveAllocatedCount()}개, 화폐 ${currencyTotal()}개${passiveRefundNote?` · ${passiveRefundNote}`:""}${droppedOnLoad?` · ⚠ 읽을 수 없는 아이템 ${droppedOnLoad}개 제외`:""}`};
 }
 
@@ -6116,23 +6116,48 @@ function balanceReport(){
       BALANCE.drop.currencyWeights.extract===1&&
       CURRENCIES.every(c=>Number.isFinite(BALANCE.item.shopPrices[c.id])),
    detail:"능력추가 40% · 옵션삭제 40% · 범위재설정 16% · 고정 1.5% · 티어상승 1.5% · 추출 1%. 옵션 변경 화폐는 드랍·상점·UI에서 사라졌고 보유분은 능력 추가로 1:1 전환됩니다."},
-  {name:"베이스 옵션 1줄 고정 + 이름 · 장비 세트 2/3세트 (v35)",
+  {name:"베이스 옵션 1줄 고정 + '~의' 이름 · 장비 세트 2/3세트 (v36)",
    ok:(()=>{const it=makeItem("rare","갑옷",0);
      const ring=makeItem("normal","반지",0);
+     // 일반·레어 이름(희귀·세트 접두 포함)이 고유명 110종과 하나도 겹치지 않는다
+     const uniqueNames=new Set();
+     for(const slot of UNIQUE_SLOTS)for(const n of UNIQUE_ITEMS[slot])uniqueNames.add(n);
+     let nameCollision=0;
+     for(const slot of UNIQUE_SLOTS)
+       for(const baseName of Object.values(BASE_OPTION_NAMES))
+         for(const prefix of ["","희귀 ","수호 ","그림자 ","희귀 수호 ","희귀 그림자 "])
+           if(uniqueNames.has(prefix+baseName+" "+slotDisplayName(slot)))nameCollision++;
+     // 신규 베이스 롤 범위는 접사 1줄 범위의 0.65배
+     const fullRange=scaledOptionRange({stat:it.baseOption.stat},it.baseOption.tier,it.rarity);
+     const baseRatioOk=Math.abs(it.baseOption.range[1]-
+       fullRange[1]*BALANCE.item.baseOptionMul)<1e-9;
      return it.baseOption&&BASE_OPTION_NAMES[it.baseOption.stat]&&
        it.name.includes(BASE_OPTION_NAMES[it.baseOption.stat])&&
        it.name.endsWith("갑옷")&&ring.name.endsWith("반지")&&
+       nameCollision===0&&baseRatioOk&&BALANCE.item.baseOptionMul===.65&&
        it.options.length<=BALANCE.item.maxOptions&&
        it.lines.length===it.options.length+1&&
        GEAR_SETS.guardian.slots.join()===["투구","갑옷","신발"].join()&&
        GEAR_SETS.shadow.requireSlot==="목걸이"&&
        !!GEAR_SETS.guardian.bonus[2]&&!!GEAR_SETS.guardian.bonus[3]&&
        !!GEAR_SETS.shadow.bonus[2]&&!!GEAR_SETS.shadow.bonus[3]})(),
-   detail:"일반·레어 장비는 베이스 옵션 1줄이 고정으로 붙고 이름이 그 옵션을 따릅니다 (예: 생명력 갑옷, 마나 반지). 붙이는 옵션은 최대 5줄이라 총 6줄입니다. 수호 세트(머리·갑옷·다리)와 그림자 세트(반지 2개+목걸이, 목걸이 필수)는 각각 2/3세트 효과가 있습니다."},
+   detail:"일반·레어 장비는 베이스 옵션 1줄이 고정으로 붙고 이름이 그 옵션을 따릅니다 (예: 생명의 갑옷, 마력의 반지). '~의' 수식어형이라 고유명 110종과 겹치는 이름은 0개이고, 신규 베이스 롤은 접사 1줄 범위의 0.65배입니다 (기존 세이브 베이스 수치는 소급 너프 없음). 붙이는 옵션은 최대 5줄이라 총 6줄입니다. 수호 세트(머리·갑옷·다리)와 그림자 세트(반지 2개+목걸이, 목걸이 필수)는 각각 2/3세트 효과가 있습니다."},
   {name:"방어력 %는 총 방어력 수치에 곱셈 · 수치+% 통일 (v35)",
    ok:140*(1+.35)===189&&
       STAT_LABELS.armorPct[0].includes("총 방어력"),
    detail:"총 방어력 = 고정 방어력 합계 × (1 + 방어력 %). 예) 고정 합계 140에 방어력 +35%면 총 189입니다. 피해 %도 고정 피해·원소 데미지를 합친 총 수치에 곱하고, 마나 재생 %도 고정 재생까지 합친 총량에 곱합니다. 생명력·마나에는 % 옵션이 없어 고정 수치 합산 그대로입니다."},
+  {name:"티어 상승 총 2회 · 개수 옵션 제외 (v36)",
+   ok:BALANCE.item.tierUpMaxUses===2&&
+      // T2·T5 모두 1회째로 한 옵션이 상한(아이템 티어+1)에 닿아도
+      // 2회째가 다른 적격 옵션에 성공할 수 있어야 한다 (capTier=아이템 티어+1 고정)
+      [2,5].every(itemTier=>{
+        const opts=[{stat:"hp",tier:itemTier+1,count:false,locked:false,fixed:false},
+          {stat:"mp",tier:itemTier,count:false,locked:false,fixed:false},
+          {stat:"projectiles",tier:itemTier,count:true,locked:false,fixed:false}];
+        const capTier=itemTier+1;
+        const cand=opts.filter(o=>!o.count&&!o.locked&&!o.fixed&&o.tier<capTier);
+        return cand.length===1&&cand[0].stat==="mp"}),
+   detail:"한 아이템에 총 2번, 한 번에 랜덤 1개만 오르고 각 옵션은 아이템 티어+1까지 갈 수 있습니다 (T2→T3, T5→T6). 개수 옵션(투사체 등)은 후보에서 제외돼 설계 상한을 넘지 않고, 적격 옵션이 없으면 화폐를 소모하지 않습니다."},
   {name:"지역/탑 몬스터 스케일 단조 증가",
    ok:rows.every((r,i)=>i===0||r.normalHp>rows[i-1].normalHp),
    detail:rows.map((r,i)=>`${["1지역","5지역","10지역","탑 10층","탑 20층"][i]} 일반 체력 ${r.normalHp.toLocaleString()}/피해 ${r.normalDmg} · 보스 체력 ${r.bossHp.toLocaleString()}/피해 ${r.bossDmg}`).join(" | ")}
@@ -14819,6 +14844,8 @@ function abilityExplainHTML(stat){
 }
 function isSpecialOption(item,opt){
  if(opt.special||item.rarity==="unique")return true;
+ // 속성(화염·냉기·번개)처럼 일반 풀에도 있는 옵션은 특수능력으로 표시하지 않는다
+ if(AFFIX_POOL.some(d=>d.stat===opt.stat))return false;
  // 구저장 레어 장신구의 특수능력 옵션은 special 플래그가 없을 수 있다
  return SPECIAL_POOL.some(d=>d.stat===opt.stat);
 }
@@ -14830,7 +14857,7 @@ function itemHTML(item,acts,equippedSlot){
   return `<button class="optRow${special?" specialOpt":""}${open?" open":""}" data-opt="${item.id}|${i}" aria-expanded="${special?open:"false"}" aria-label="${item.name} 옵션 ${optionLabel(opt)}, ${optionRangeText(item,opt)}${special?", 특수능력, 누르면 설명":""}">`+
   `${optionLabel(opt)}${optionRangeText(item,opt)?` <span class="optRange">(${optionRangeText(item,opt).replace(" ~ ","~")})</span>`:""}`+
   ` <span class="optTier">T${opt.tier||item.itemTier||1}</span>`+
-  `${opt.locked?' <span class="lockTag">[고정]</span>':opt.fixed?' <span class="lockTag">[고유 고정]</span>':""}`+
+  `${opt.locked?' <span class="lockTag">[고정]</span>':opt.fixed?' <span class="lockTag">[고유 능력]</span>':""}`+
   `${special?` <span class="explainTag">${open?"설명 ▴":"설명 ▾"}</span>`:""}${opt.linked?"":' <span class="tag">미연결</span>'}</button>`+
   (special&&open?abilityExplainHTML(opt.stat):"");
  }).join("");
@@ -15896,7 +15923,7 @@ function renderPanel(){
     ["레어 몬스터 수 (최대)",BALANCE.map.rareMax,0,40,1,v=>BALANCE.map.rareMax=v],
     ["고유 몬스터 수 (최대)",BALANCE.map.uniqueMax,0,20,1,v=>BALANCE.map.uniqueMax=v],
     ["보스 젠 시간 (분)",BALANCE.map.bossRespawnSec/60,1,30,1,v=>BALANCE.map.bossRespawnSec=v*60],
-    ["플레이어 피해 배율 (%)",100,20,400,5,v=>{P._dmgMul=v/100;recomputeStats();P.stats.damage*=P._dmgMul}],
+    ["플레이어 피해 배율 (%)",Math.round((P._dmgMul||1)*100),20,400,5,v=>{P._dmgMul=v/100;recomputeStats();P.stats.damage*=P._dmgMul}],
     ["이동 속도",BALANCE.player.speed,2,10,.2,v=>{BALANCE.player.speed=v;recomputeStats()}]
    ];
    body.innerHTML=`<p>드랍률과 변경 가능한 수치는 코드의 <b>BALANCE</b> 객체 한곳에 모여 있습니다.
@@ -17207,8 +17234,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  placeLabel,progressSummary,travelToRegion,enterTower,generateMap,regenerateCurrentMap,
  enterTown,generateTownMap,enterVillage,generateVillage,travelWaypoint,
  startReturnChannel,stageIdx,floorNo,recLevel,recLevelRange,regionTier,
- xpPenaltyMult,damageTakenMult,xpFloorMul,uniqueTier,uniqueTierWeight,
- dropFloorMul,optionQualityMul,topUniqueWeightMul,isTopUniqueWeapon,damageMonster,leechHeal,gainXp,
+ xpPenaltyMult,damageTakenMult,uniqueTier,uniqueTierWeight,
+ topUniqueWeightMul,isTopUniqueWeapon,damageMonster,leechHeal,gainXp,
  resetDummySession,recordDummyHit,dummyMetrics,setDummyResist,resetDummyWithCooldowns,
  formatChargePips,spawnLevelUpVfx,passiveConnected,isNewPassiveNode,hurtPlayer,addText,aggregateDamageText,update,render,
  checkPortals,killMonster,aliveCount,
