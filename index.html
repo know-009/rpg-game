@@ -1417,10 +1417,11 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 }
 
 /* v29: 장비 첫 화면(착용 현황·합산 스테이터스) + 아이템 우상단 버튼 */
-.itemHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:nowrap}
-.itemHeadMain{min-width:0;flex:1 1 180px}
-.itemTopActs{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end;margin-left:auto;flex:0 0 auto}
-.itemTopActs button{white-space:nowrap;padding:6px 8px;font-size:12px;min-height:36px}
+.itemHead{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+.itemHeadMain{min-width:0;flex:1 1 auto}
+.itemTopActs{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end;margin-left:auto;flex:0 0 auto}
+.itemTopActs button{white-space:nowrap;padding:4px 7px;font-size:11.5px;min-height:30px;line-height:1.2}
+.itemTopActs button.armed,.equipActsBar button.armed{border-color:#ff9a8a;background:linear-gradient(#6b2a20,#3d1a12);color:#ffe2d8}
 .itemHead .itemMeta{display:block;word-break:keep-all}
 .equipOverview{padding:2px}
 .equipOvHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1455,12 +1456,52 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .cellBadge.lockBadge{background:#3d6fc2;color:#eaf2ff}
 .itemTopActs button.lockOn{border-color:#7fb0ff;color:#cfe2ff}
 @media(max-width:560px){.buildSetGrid{grid-template-columns:1fr}.riskToggle{flex-basis:calc(50% - 7px)}}
+/* v31: 장착·판매·잠금은 이름 옆 우상단에 작게 한 줄로 모은다.
+   좁은 화면에서도 전체 너비로 늘어나 옵션 영역을 가리지 않는다. */
 @media(max-width:700px){
- .itemHead{flex-wrap:wrap}
- .itemHeadMain{flex:1 1 100%}
- .itemTopActs{flex-wrap:wrap;justify-content:flex-start;margin-left:0;width:100%}
- .itemTopActs button{flex:1 1 auto}
+ .itemHead{flex-wrap:nowrap;gap:5px}
+ .itemHeadMain{flex:1 1 auto;min-width:0}
+ .itemHead .itemName{font-size:15px}
+ .itemHead .itemMeta{font-size:11px;line-height:1.35}
+ .itemTopActs{flex-wrap:nowrap;justify-content:flex-end;margin-left:auto;width:auto}
+ .itemTopActs button{flex:0 0 auto;padding:4px 6px;font-size:11px;min-height:30px}
 }
+/* 판매·추출 결과 메시지는 잘리지 않게 줄바꿈해 전부 보여 준다 */
+.equipMain2 .panelMsg{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}
+/* v31: 왼쪽 열(부위·제작 화폐) 글자 잘림 방지.
+   열을 넓히고, 화폐는 이름 아래 개수를 붙여 이름·개수가 다 보이게 한다. */
+.railCurrency{flex-wrap:wrap}
+.railCurrency>span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.railCurrency>b{flex:0 0 auto}
+@media(max-width:700px){
+ .equipLayout2{grid-template-columns:102px minmax(0,1fr);gap:6px}
+ .equipRail{padding:6px 5px}
+ .railHead{font-size:11.5px;letter-spacing:.02em;white-space:nowrap}
+ .slotRail button{min-height:40px;font-size:12px;padding:4px 5px;line-height:1.25;
+  white-space:normal;overflow:visible;word-break:keep-all}
+ .slotRail button small{display:block;margin:1px 0 0;font-size:10px;white-space:nowrap}
+ .slotRail .weaponSlotPick select{font-size:11.5px;min-height:36px;padding:2px}
+ .railCurrency{flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:1px;min-height:40px;font-size:11.5px;padding:4px 6px;line-height:1.25}
+ .railCurrency>span{white-space:normal}
+ .railCurrency>b{font-size:11px}
+ .railDesc{font-size:10.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .equipLayout2{grid-template-columns:96px minmax(0,1fr)}
+ .railCurrency{font-size:11px}
+ .slotRail button{font-size:11.5px}
+}
+/* 우상단 작은 버튼이 옛 고정 바(.acts sticky·큰 버튼) 규칙에 먹히지 않게 */
+.equipDetail .item .acts.itemTopActs{position:static;margin:0;padding:0;
+ background:transparent;flex-wrap:nowrap}
+.equipDetail .item .acts.itemTopActs button{flex:0 0 auto;min-height:30px;
+ font-size:11px;font-weight:700;padding:4px 6px;white-space:nowrap}
+.equipActsBar #equipOverviewBtn{flex:0 0 auto}
+.equipActsBar .actsHint{min-width:0;line-height:1.3}
+.itemHead .itemName{white-space:nowrap;font-size:15px}
+.equipDetail .itemHead .itemName{font-size:15px}
+.item .itemMeta{display:block;margin-top:2px;line-height:1.35;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -1550,7 +1591,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v30"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v31"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1652,7 +1693,9 @@ const BALANCE={
   // 공통 패시브만으로는 밸런스를 깨지 않는 상한 (큰 증가는 고유 아이템·직업 패시브 몫)
   caps:{areaPct:.32,projectiles:1,crit:.28,armorPct:.32,speedPct:.32,cooldownPct:.22,
         damagePct:.95,projPct:.95,meleePct:.7,attackPct:.65,spellPct:.65,
-        moveSpeedPct:.35,attackSpeedPct:.35,manaLeech:.2}},
+        moveSpeedPct:.35,attackSpeedPct:.35,manaLeech:.2,
+        // 새 옵션 연동 패시브 상한 (드랍률·물리/주문/원소·방패 방어력·생흡)
+        dropPct:.18,leech:.05,physDmg:40,spellDmg:40,elemDmg:30,armorFlat:90}},
  item:{maxOptions:5,maxSameOption:3, // 능력 추가·옵션 변경·이식으로 같은 옵션이 한 아이템에 최대 3개까지 (무기·방패 포함)
   rarityValueMult:{normal:1,rare:1.35},
   // 아이템 티어 1~5: 지역 2개마다 한 티어. 옵션 최소~최대 범위가 티어마다 달라진다.
@@ -1852,7 +1895,7 @@ const CLONE_REP_RE=/분신|복제/; // 분신·복제는 고유 등급 아이템
    마도사=속성·연쇄·회오리·마나 / 파이터=근접·처치 회복·생명력 시전. */
 const JOB_DEFS={
  sword:{jobName:"검객",theme:"검격·치명타·처형",passives:[
-  {name:"검격 숙련",effects:{damagePct:.12,meleePct:.08}},
+  {name:"검격 숙련",effects:{damagePct:.12,meleePct:.08,physDmg:6}},
   {name:"예리한 칼날",effects:{crit:.04}},
   {name:"검풍",effects:{projPct:.12}},
   {name:"연속 베기",effects:{cooldownPct:.08,speedPct:.05}},
@@ -1868,31 +1911,31 @@ const JOB_DEFS={
   {name:"만검",effects:{projectiles:2,areaPct:.15,damagePct:-.08}},
   {name:"무한 검격",effects:{cooldownPct:.22,manaPct:.15}}]},
  shield:{jobName:"방패 기사",theme:"방어·넉백·여진·반사",passives:[
-  {name:"철벽",effects:{armorPct:.08,hp:60}},
+  {name:"철벽",effects:{armorPct:.08,hp:60,armorFlat:14}},
   {name:"밀어내기",effects:{knockbackPct:.5,damagePct:.06}},
-  {name:"방패 숙련",effects:{areaPct:.08,damagePct:.05}},
+  {name:"방패 숙련",effects:{areaPct:.08,damagePct:.05,armorFlat:10}},
   {name:"충격 흡수",effects:{shield:80,regenHp:.8}},
   {name:"반격 태세",effects:{thornsPct:.25}},
-  {name:"대지 울림",effects:{aftershock:1}},
+  {name:"대지 울림",effects:{aftershock:1,armorFlat:8}},
   {name:"냉각 방패",effects:{ice:10,armorPct:.05}},
   {name:"보스 저지",effects:{bossDmgPct:.3,armorPct:.04}},
   {name:"회복 방패",effects:{killHeal:12,regenHp:1.2}},
   {name:"낙하 충격",effects:{movePct:.3,aftershock:1}},
   {name:"무적 태세",effects:{shield:180,armorPct:.08,speedPct:-.05}},
   {name:"그림자 방패",effects:{cloneCdPct:.18,shield:90}},
-  {name:"철벽 요새",effects:{armorPct:.18,hp:220,speedPct:-.08}},
-  {name:"지진 군주",effects:{aftershock:2,areaDmgPct:.3}},
+  {name:"철벽 요새",effects:{armorPct:.18,hp:220,speedPct:-.08,armorFlat:30}},
+  {name:"지진 군주",effects:{aftershock:2,areaDmgPct:.3,armorFlat:16}},
   {name:"반사 군주",effects:{thornsPct:.8,shield:120}}]},
  bow:{jobName:"명궁",theme:"투사체·유도·관통·화살 비",passives:[
-  {name:"명중",effects:{projPct:.14,crit:.03}},
+  {name:"명중",effects:{projPct:.14,crit:.03,physDmg:6}},
   {name:"빠른 시위",effects:{cooldownPct:.07}},
-  {name:"화살 수집",effects:{pickupPct:.5,projPct:.05}},
+  {name:"화살 수집",effects:{pickupPct:.5,projPct:.05,dropPct:.05}},
   {name:"다중 조준",effects:{projectiles:1,damagePct:-.04}},
   {name:"약점 사격",effects:{eliteDmgPct:.2}},
   {name:"바람 걸음",effects:{speedPct:.09}},
   {name:"유도 화살",effects:{homing:1,projPct:.1}},
   {name:"관통 화살",effects:{pierce:1}},
-  {name:"번개 화살",effects:{lightning:10,chain:2}},
+  {name:"번개 화살",effects:{lightning:10,chain:2,elemDmg:5}},
   {name:"화살 비 강화",effects:{areaPct:.18,areaDmgPct:.2}},
   {name:"처형 사격",effects:{executePct:.3,critDamagePct:.3}},
   {name:"연속 화살",effects:{cloneCdPct:.18,cooldownPct:.06}},
@@ -1900,29 +1943,29 @@ const JOB_DEFS={
   {name:"천리안",effects:{crit:.1,critDamagePct:.6,projPct:.2}},
   {name:"무한 사격",effects:{cooldownPct:.25,manaPct:-.2}}]},
  staff:{jobName:"마도사",theme:"속성·연쇄·회오리·마나",passives:[
-  {name:"마력 증폭",effects:{spellPct:.14,mp:30}},
+  {name:"마력 증폭",effects:{spellPct:.14,mp:30,spellDmg:7}},
   {name:"마나 흐름",effects:{mpRegenPct:.25,regenMp:1}},
-  {name:"속성 친화",effects:{elementChancePct:.15}},
+  {name:"속성 친화",effects:{elementChancePct:.15,elemDmg:4}},
   {name:"화염 마력",effects:{fire:12,spellPct:.08}},
   {name:"냉기 마력",effects:{ice:12,areaPct:.06}},
   {name:"번개 마력",effects:{lightning:12,chain:2}},
   {name:"연쇄 강화",effects:{chain:3,spellPct:.1}},
   {name:"회오리 핵",effects:{vortex:1,areaPct:.1}},
   {name:"마나 방벽",effects:{shield:100,mp:40}},
-  {name:"삼속성",effects:{fire:10,ice:10,lightning:10,elementChancePct:.2,spellPct:.15}},
+  {name:"삼속성",effects:{fire:10,ice:10,lightning:10,elementChancePct:.2,spellPct:.15,elemDmg:8}},
   {name:"메테오 강화",effects:{areaDmgPct:.35,cooldownPct:-.05}},
   {name:"마나 흡수",effects:{killMp:8,leech:.02}},
   {name:"대마법사",effects:{dmgMult:.3,spellPct:.2}},
   {name:"무한 마력",effects:{cooldownPct:.2,manaPct:-.35}},
   {name:"속성 폭발",effects:{statusDmgPct:.5,elementChancePct:.25}}]},
  fist:{jobName:"파이터",theme:"근접·처치 회복·생명력 시전",passives:[
-  {name:"강권",effects:{meleePct:.15,hp:40}},
+  {name:"강권",effects:{meleePct:.15,hp:40,physDmg:6}},
   {name:"기공",effects:{projPct:.12}},
   {name:"단련",effects:{speedPct:.06,armorPct:.04}},
   {name:"어퍼컷 강화",effects:{knockbackPct:.6,meleePct:.1}},
   {name:"연속 타격",effects:{cooldownPct:.09}},
-  {name:"흡혈권",effects:{leech:.03}},
-  {name:"지진권",effects:{aftershock:1,areaPct:.08}},
+  {name:"흡혈권",effects:{leech:.04,physDmg:4}},
+  {name:"지진권",effects:{aftershock:1,areaPct:.08,physDmg:5}},
   {name:"처치 회복",effects:{killHeal:18,killCdRefund:.5}},
   {name:"분노",effects:{lowHpDmgPct:.35}},
   {name:"순간 난타",effects:{movePct:.3,cooldownPct:.08}},
@@ -3497,17 +3540,37 @@ const PASSIVE_NODES=[],PASSIVE_BY_ID={},PASSIVE_EDGES=[];
  const utility={melee:["critDamagePct",.06],attack:["crit",.015],armor:["hp",70],
   life:["regenHp",1.2],area:["cooldownPct",.03],proj:["crit",.02],spell:["mp",30],
   crit:["critDamagePct",.08],mana:["mpRegenPct",.08],speed:["cloneCdPct",.06]};
+ /* 새 아이템 옵션 연동: 곁가지마다 방향에 맞는 새 스탯을 조금씩 붙인다.
+    드랍률(속도·파밍), 물리/주문/원소 데미지(무기 옵션), 방패 방어력
+    (방패벽 폭발 스케일), 생명력 흡수(장갑·반지 옵션), 마나 흡수.
+    노드 수·id·키스톤 위치는 그대로 두고 효과만 보완한다. */
+ const branchNewFx={melee:["leech",.004],attack:["physDmg",3],armor:["armorFlat",6],
+  life:["leech",.003],area:["elemDmg",2],proj:["physDmg",2],spell:["spellDmg",3],
+  crit:["elemDmg",2],mana:["spellDmg",2],speed:["dropPct",.012]};
+ const branchNewName={melee:"흡혈 곁가지",attack:"물리 데미지 곁가지",
+  armor:"방패벽·방어력 곁가지",life:"흡혈 곁가지",area:"원소 데미지 곁가지",
+  proj:"물리 데미지 곁가지",spell:"주문 데미지 곁가지",crit:"원소 데미지 곁가지",
+  mana:"주문 데미지 곁가지",speed:"파밍·드랍률 곁가지"};
+ const branchNewTags={melee:["흡혈"],attack:["물리"],armor:["방어","방패벽"],
+  life:["흡혈","생명력"],area:["원소"],proj:["물리"],spell:["주문","원소"],
+  crit:["원소"],mana:["주문","마나 흡수"],speed:["드랍률","파밍"]};
+ // 링17 유틸에도 새 스탯을 더해 무기 고유 스킬과 시너지가 나게 한다
+ const utilityNewFx={melee:[["leech",.01],["physDmg",6]],attack:[["physDmg",9]],
+  armor:[["armorFlat",18]],life:[["leech",.008]],area:[["elemDmg",6]],
+  proj:[["physDmg",6],["dropPct",.02]],spell:[["spellDmg",9],["elemDmg",4]],
+  crit:[["elemDmg",5]],mana:[["manaLeech",.015],["spellDmg",5]],
+  speed:[["dropPct",.04],["pickupPct",.15]]};
  // 키스톤(링18 끝): 방향마다 가장 중요한 규칙 변경·큰 효과는 여기만 둔다
- const keystoneFx={melee:[["meleePct",.06],["critDamagePct",.08]],
-  attack:[["attackPct",.07],["crit",.015]],
-  armor:[["armorPct",.04],["hp",80]],
-  life:[["hp",120],["regenHp",1],["noMana",1]],
-  area:[["areaPct",.05],["cooldownPct",.02]],
-  proj:[["projPct",.05],["projectiles",1]],
-  spell:[["spellPct",.07],["mpRegenPct",.08]],
-  crit:[["crit",.03],["critDamagePct",.12]],
-  mana:[["mp",70],["mpRegenPct",.12]],
-  speed:[["speedPct",.04],["cooldownPct",.04],["cloneCdPct",.12]]};
+ const keystoneFx={melee:[["meleePct",.06],["critDamagePct",.08],["leech",.012]],
+  attack:[["attackPct",.07],["crit",.015],["physDmg",8]],
+  armor:[["armorPct",.04],["hp",80],["armorFlat",25]],
+  life:[["hp",120],["regenHp",1],["noMana",1],["leech",.01]],
+  area:[["areaPct",.05],["cooldownPct",.02],["elemDmg",6]],
+  proj:[["projPct",.05],["projectiles",1],["physDmg",6]],
+  spell:[["spellPct",.07],["mpRegenPct",.08],["spellDmg",8]],
+  crit:[["crit",.03],["critDamagePct",.12],["elemDmg",6]],
+  mana:[["mp",70],["mpRegenPct",.12],["manaLeech",.02]],
+  speed:[["speedPct",.04],["cooldownPct",.04],["cloneCdPct",.12],["dropPct",.05]]};
  const keystoneName={life:"생명력 키스톤 · 마나 삭제 변칙",
   proj:"원거리·투사체 키스톤 · 투사체 +1"};
  const addNode=node=>{node.desc=node.effects.map(e=>formatStat(e.stat,e.val)).join(" · ");
@@ -3524,7 +3587,8 @@ const PASSIVE_NODES=[],PASSIVE_BY_ID={},PASSIVE_EDGES=[];
      }else if(ring===17){ // 링17: 테마 유틸
        const u=utility[theme.id];
        effects=[{stat:theme.stat,val:B.step[theme.id]*B.extStepMul},
-                {stat:u[0],val:u[1]}];
+                {stat:u[0],val:u[1]}]
+         .concat((utilityNewFx[theme.id]||[]).map(([stat,val])=>({stat,val})));
        name=`${theme.name} 유틸`;notable=true;
      }else{ // 링18: 테마 키스톤 (맨 끝에만 존재)
        effects=keystoneFx[theme.id].map(([stat,val])=>({stat,val}));
@@ -3547,10 +3611,14 @@ const PASSIVE_NODES=[],PASSIVE_BY_ID={},PASSIVE_EDGES=[];
                     {stat:sub[0],val:sub[1]}];
      if(theme.subStat&&sub[0]!==theme.subStat)
        effects.push({stat:theme.subStat,val:subVal[theme.subStat]||.02});
+     const newFx=branchNewFx[theme.id];
+     if(newFx)effects.push({stat:newFx[0],val:newFx[1]});
      const node=addNode({id:`${theme.id}-b${i+1}`,theme:theme.id,clock:theme.clock,
        ring,notable:false,end:false,keystone:false,kind:"branch",branch:true,
-       parents:[`${theme.id}${ring}`],name:`${theme.name} 곁가지 ${i+1}`,effects,
-       tags:theme.tags.slice(),x:Math.sin(brad)*r,y:-Math.cos(brad)*r,neighbors:[]});
+       parents:[`${theme.id}${ring}`],
+       name:`${theme.name} ${branchNewName[theme.id]||"곁가지"} ${i+1}`,effects,
+       tags:theme.tags.concat(branchNewTags[theme.id]||[]),
+       x:Math.sin(brad)*r,y:-Math.cos(brad)*r,neighbors:[]});
      link(node,PASSIVE_BY_ID[`${theme.id}${ring}`]);
    });
  }
@@ -4039,11 +4107,49 @@ function findItemById(id){
    if(P.equipped[slot]&&P.equipped[slot].id===id)return{item:P.equipped[slot],where:slot};
  return null;
 }
-function destroyItem(item){
- P.bag=P.bag.filter(i=>i.id!==item.id);
- for(const slot in P.equipped)
-   if(P.equipped[slot]&&P.equipped[slot].id===item.id)delete P.equipped[slot];
+/* 아이템 제거 기록: 사라진 아이템의 사유를 최근 30건까지 남긴다.
+   장비 첫 화면(착용 현황) 아래에서 확인할 수 있고 세이브에도 저장된다. */
+function logItemRemoval(reason,detail){
+ if(!Array.isArray(P.itemLog))P.itemLog=[];
+ P.itemLog.unshift({at:Date.now(),reason:String(reason||"제거"),
+   detail:String(detail||"")});
+ if(P.itemLog.length>30)P.itemLog.length=30;
+}
+/* 중복 id 수리: 같은 id를 가진 다른 아이템이 판매·장착 때 같이
+   지워지지 않게, 첫 번째만 id를 유지하고 나머지는 새 id를 받는다. */
+function repairDuplicateItemIds(){
+ const seen=new Set();let fixed=0;
+ const visit=it=>{
+   if(!it)return;
+   if(!Number.isFinite(it.id)||it.id<=0||seen.has(it.id)){it.id=uid++;fixed++}
+   seen.add(it.id);
+   if(uid<=it.id)uid=it.id+1;
+ };
+ (P.bag||[]).forEach(visit);
+ for(const slot in P.equipped)visit(P.equipped[slot]);
+ if(Array.isArray(P.storage))
+   for(const box of P.storage)(box.items||[]).forEach(visit);
+ if(fixed)logItemRemoval("중복 아이템 id 수리",`${fixed}개에 새 id를 부여했습니다`);
+ return fixed;
+}
+function destroyItem(item,reason){
+ if(!item)return false;
+ // id가 아니라 객체 자체 하나만 지운다. 같은 id의 다른 아이템은 남는다.
+ const bagIdx=P.bag.indexOf(item);
+ let removed=false;
+ if(bagIdx>=0){P.bag.splice(bagIdx,1);removed=true}
+ else{
+   for(const slot in P.equipped)
+     if(P.equipped[slot]===item){delete P.equipped[slot];removed=true;break}
+   if(!removed){ // 객체를 못 찾으면 id가 같은 첫 번째 하나만 지운다
+     const idx=P.bag.findIndex(i=>i.id===item.id);
+     if(idx>=0){P.bag.splice(idx,1);removed=true}
+   }
+ }
  if(G.selectedItemId===item.id)G.selectedItemId=null;
+ if(removed)logItemRemoval(reason||"아이템 제거",
+   `${item.name} (${item.slot} · ${rarityLabel(item.rarity)} · 옵션 ${(item.options||[]).length}개)`);
+ return removed;
 }
 /* 판매 잠금 토글: 잠근 장비는 개별 판매·일괄판매에서 제외되고 세이브에 유지된다 */
 function toggleSellLock(item){
@@ -4098,15 +4204,19 @@ function loadBuildSet(idx){
      (missing?` (찾을 수 없음 ${missing}개)`:"")+
      (blocked?` (현재 직업으로 못 쓰는 무기 ${blocked}개)`:"")+
      ". 지금 착용한 장비는 그대로입니다."};
- const targetIds=new Set(targets.map(x=>x.it.id));
+ const targetSet=new Set(targets.map(x=>x.it));
  for(const slot of Object.keys(P.equipped)){
    const cur=P.equipped[slot];
-   if(cur&&!targetIds.has(cur.id))P.bag.push(cur); // 밀려나는 장비는 가방으로
+   if(cur&&!targetSet.has(cur))P.bag.push(cur); // 밀려나는 장비는 가방으로
  }
  P.equipped={};
  for(const {slot,it,found} of targets){
-   if(found.where==="bag")P.bag=P.bag.filter(i=>i.id!==it.id);
-   else if(found.where==="storage")found.box.items=found.box.items.filter(i=>i.id!==it.id);
+   // 객체 자체 하나만 원래 자리에서 뺀다 (같은 id의 다른 아이템 보존)
+   if(found.where==="bag"){
+     const idx=P.bag.indexOf(it);if(idx>=0)P.bag.splice(idx,1);
+   }else if(found.where==="storage"){
+     const idx=found.box.items.indexOf(it);if(idx>=0)found.box.items.splice(idx,1);
+   }
    P.equipped[slot]=it;
  }
  const worn=targets.length;
@@ -4288,8 +4398,8 @@ function applyCurrency(kindId,item,optIdx){
      name:`이식용 화폐 (${optionLabel(target)})`};
    P.grafts.push(graft);
    const itemName=item.name;
-   destroyItem(item);
-   result=`${itemName}을(를) 없애고 ${graft.name}를 만들었습니다. 가방에서 다른 아이템에 이식할 수 있습니다.`;
+   destroyItem(item,`옵션 추출 → ${graft.name}`);
+   result=`옵션 추출 완료: ${itemName}이(가) 사라지고 ${graft.name}를 얻었습니다. (이식용 화폐 ${P.grafts.length}개 보유 · 가방에서 다른 아이템에 이식 가능)`;
  }
  if(result===null)return{ok:false,reason:"사용할 수 없습니다."};
  if(!G.devInfinite)P.currencies[kindId]--;
@@ -4912,8 +5022,14 @@ function equipItem(item,opts){
  }
  let slot=item.slot;
  if(slot==="반지")slot=!P.equipped["반지1"]?"반지1":(!P.equipped["반지2"]?"반지2":"반지1");
- if(P.equipped[slot])P.bag.push(P.equipped[slot]);
- P.equipped[slot]=item;P.bag=P.bag.filter(i=>i.id!==item.id);
+ if(P.equipped[slot]&&P.equipped[slot]!==item)P.bag.push(P.equipped[slot]);
+ // 이미 다른 칸에 착용 중인 아이템이면 그 칸을 비워 중복 착용을 막는다
+ for(const s in P.equipped)
+   if(s!==slot&&P.equipped[s]===item)delete P.equipped[s];
+ P.equipped[slot]=item;
+ // 객체 자체 하나만 가방에서 뺀다 (같은 id의 다른 아이템 보존)
+ const bagIdx=P.bag.indexOf(item);
+ if(bagIdx>=0)P.bag.splice(bagIdx,1);
  // 무기 운용은 1차 직업이 정한다. 장착만으로 운용이 바뀌지 않는다.
  if(opts&&opts.force){
    if(slot==="검")setLoadout(P.equipped["방패"]?"dual":"single","sword",{force:true});
@@ -4955,6 +5071,7 @@ function exportSaveCode(){
   jobs:P.jobs,currentJob:P.currentJob,firstJob:P.firstJob,
   storage:P.storage,itemFilter:P.itemFilter,autoTarget:P.autoTarget,
   buildSets:P.buildSets,dummyBest:P.dummyBest,riskSel:P.riskSel,
+  itemLog:Array.isArray(P.itemLog)?P.itemLog.slice(0,30):[],
   passivePoints:P.passivePoints,passives:P.passives,startNodes:P.startNodes,
   currencies:P.currencies,grafts:P.grafts,bag:P.bag,equipped:P.equipped,
   region:G.mode==="town"?0:G.mode==="tower"?REGIONS.length-1:G.region,
@@ -5060,9 +5177,17 @@ function importSaveCode(code){
    "번개","상태이상","여진","분신","복제","치명타","방어","생명력","마나","흡혈","쿨타임","속도",
    "회오리","연쇄","마나 삭제","특수","세트","유도","관통","검","방패","활","지팡이","너클","주먹",
    "공격 속도","마나 흡수","처치","폭발","반사","보호막"]);
+ P.itemLog=(Array.isArray(data.itemLog)?data.itemLog:[])
+   .filter(e=>e&&typeof e==="object")
+   .slice(0,30)
+   .map(e=>({at:fin(e.at),reason:String(e.reason||"제거").slice(0,80),
+     detail:String(e.detail||"").slice(0,200)}));
  const seenItemIds=new Set();
+ let droppedOnLoad=0;
  const revive=raw=>{
-   if(!raw||!Array.isArray(raw.options))return null;
+   if(!raw||typeof raw!=="object"){droppedOnLoad++;return null}
+   // options가 깨져 있어도 아이템 자체는 버리지 않는다 (옵션은 아래에서 보충)
+   if(!Array.isArray(raw.options))raw=Object.assign({},raw,{options:[]});
    const slot=UNIQUE_SLOTS.includes(raw.slot)?raw.slot:"반지";
    let rarity=["normal","magic","rare","unique"].includes(raw.rarity)?raw.rarity:"normal";
    if(rarity==="magic")rarity="rare"; // 구버전 마법 등급 통합
@@ -5129,8 +5254,14 @@ function importSaveCode(code){
  P.bag=(Array.isArray(data.bag)?data.bag:[]).map(revive).filter(Boolean);
  P.equipped={};
  if(data.equipped)for(const slot in data.equipped){
-   if(!UNIQUE_SLOTS.includes(slot)&&slot!=="반지1"&&slot!=="반지2")continue;
-   const it=revive(data.equipped[slot]);if(it)P.equipped[slot]=it;
+   const it=revive(data.equipped[slot]);
+   if(!it)continue;
+   // 알 수 없는 착용 칸이어도 버리지 않고 가방으로 돌려보낸다
+   if(!UNIQUE_SLOTS.includes(slot)&&slot!=="반지1"&&slot!=="반지2"){
+     P.bag.push(it);continue;
+   }
+   if(P.equipped[slot])P.bag.push(P.equipped[slot]);
+   P.equipped[slot]=it;
  }
  // 마을 상자: 아이템만 되살리고 구조는 ensureStorage가 현재 구조로 맞춘다.
  // 직업별 상자가 있던 구저장도 고유는 고유 상자로, 나머지는 일반 상자/가방으로
@@ -5174,8 +5305,10 @@ function importSaveCode(code){
    generateMap(REGIONS.length-1,false,
      {towerFloor:clamp(Math.floor(fin(data.towerFloor))||1,1,999999)});
  else generateMap(regionIdx);
+ if(droppedOnLoad)logItemRemoval("불러오기에서 읽을 수 없는 아이템",
+   `${droppedOnLoad}개가 형식이 깨져 제외됐습니다`);
  updateHUD();
- return{ok:true,reason:`불러오기 완료 — Lv.${P.level}, ${placeLabel()}, ${firstJobName()}(${loadoutLabel()})${P.currentJob?" · "+JOB_DEFS[P.currentJob].jobName:""}, 패시브 ${passiveAllocatedCount()}개, 화폐 ${currencyTotal()}개`};
+ return{ok:true,reason:`불러오기 완료 — Lv.${P.level}, ${placeLabel()}, ${firstJobName()}(${loadoutLabel()})${P.currentJob?" · "+JOB_DEFS[P.currentJob].jobName:""}, 패시브 ${passiveAllocatedCount()}개, 화폐 ${currencyTotal()}개${droppedOnLoad?` · ⚠ 읽을 수 없는 아이템 ${droppedOnLoad}개 제외`:""}`};
 }
 
 /* ---- 자동 저장 폴백 ----
@@ -5186,7 +5319,8 @@ function importSaveCode(code){
 // 불러오기는 v2~v7을 모두 받는다. prevKey는 새 게임으로 덮어쓰기 직전의 백업 1개용이다.
 const AUTO_SAVE={key:"jeontu-seongjang-rpg-autosave-v3",
  prevKey:"jeontu-seongjang-rpg-autosave-prev",available:null,
- lastSavedAt:0,timer:0,dirty:false};
+ lastSavedAt:0,timer:0,dirty:false,
+ baseSavedAt:0,warnedNewer:false};
 function autoSaveProbe(){
  try{
    const k=AUTO_SAVE.key+"-probe";
@@ -5195,13 +5329,28 @@ function autoSaveProbe(){
  }catch(e){AUTO_SAVE.available=false}
  return AUTO_SAVE.available;
 }
-function autoSaveNow(){
+function autoSaveNow(force){
  if(!G.started)return{ok:false,reason:"not-started"};
  if(AUTO_SAVE.available===null)autoSaveProbe();
  if(!AUTO_SAVE.available)return{ok:false,reason:"blocked"};
  try{
+   // 다른 창·탭이 더 최신 저장을 썼으면 옛 상태로 덮지 않는다.
+   // (게임을 두 곳에서 열어 두면 옛 창의 주기 저장이 최신 진행을
+   //  되돌려 아이템이 사라진 것처럼 보일 수 있다)
+   if(!force){
+     const existing=parseSaveCode(localStorage.getItem(AUTO_SAVE.key));
+     const existingAt=existing?fin(existing.savedAt):0;
+     if(existingAt>AUTO_SAVE.baseSavedAt&&existingAt>AUTO_SAVE.lastSavedAt){
+       if(!AUTO_SAVE.warnedNewer){
+         AUTO_SAVE.warnedNewer=true;
+         toast("다른 창에서 더 최신 저장이 발견돼 이 창의 자동 저장을 멈췄습니다. 최신 진행을 이어하려면 새로고침해 이어하기를 누르십시오.",6);
+       }
+       return{ok:false,reason:"newer-save-exists",at:existingAt};
+     }
+   }
    localStorage.setItem(AUTO_SAVE.key,exportSaveCode());
-   AUTO_SAVE.lastSavedAt=Date.now();AUTO_SAVE.dirty=false;
+   AUTO_SAVE.lastSavedAt=Date.now();AUTO_SAVE.baseSavedAt=AUTO_SAVE.lastSavedAt;
+   AUTO_SAVE.dirty=false;AUTO_SAVE.warnedNewer=false;
    return{ok:true,reason:"saved",at:AUTO_SAVE.lastSavedAt};
  }catch(e){
    // SecurityError(차단)만 영구 차단으로 보고, 일시 오류는 dirty를 남겨 다음 주기에 재시도한다
@@ -5238,6 +5387,9 @@ function loadAutoSave(){
  const code=readAutoSaveCode();
  if(!code)return{ok:false,reason:"자동 저장 데이터가 없습니다."};
  G.started=true;
+ const parsed=parseSaveCode(code);
+ AUTO_SAVE.baseSavedAt=parsed?fin(parsed.savedAt):0;
+ AUTO_SAVE.warnedNewer=false;
  const r=importSaveCode(code);
  if(!r.ok){G.started=false;return r}
  $("startOverlay").classList.remove("open");
@@ -5249,6 +5401,7 @@ function clearAutoSave(){
  try{localStorage.removeItem(AUTO_SAVE.key)}catch(e){AUTO_SAVE.available=false}
  try{localStorage.removeItem(AUTO_SAVE.prevKey)}catch(e){}
  AUTO_SAVE.lastSavedAt=0;AUTO_SAVE.dirty=false;
+ AUTO_SAVE.baseSavedAt=0;AUTO_SAVE.warnedNewer=false;
  if(typeof resetWeaponArmed==="function")resetWeaponArmed();
  refreshContinueBox();
  return{ok:true};
@@ -7881,6 +8034,8 @@ function pickupDrops(){
      }
      else if(d.item&&filterMode==="autosell"){
        const gold=sellPrice(d.item);P.gold+=gold;
+       logItemRemoval(`자동판매 필터 +${gold}골드`,
+         `${d.item.name} (${d.item.slot} · ${rarityLabel(d.item.rarity)})`);
        addText(P.x,P.y,`자동판매 +${gold}골드`,"#ffd970",13,{yOffset:44});
      }
      else if(d.item){P.bag.push(d.item);
@@ -13809,9 +13964,9 @@ function itemHTML(item,acts,equippedSlot){
     세트·시너지·태그는 옵션 아래, 장착 비교는 맨 아래(스크롤)로 둔다.
     옵션 이름과 겹치는 중복 줄은 빼서 스크롤을 줄인다. */
  return `<div class="item${sel?" selected":""}${tierUp?` tierUp${tierUp}`:""}">
-  <div class="itemHead"><div class="itemHeadMain"><b class="itemName r-${item.rarity}">${item.name}</b>
-  <span class="itemMeta">[${item.slot} · ${rarityLabel(item.rarity)} · 아이템 티어 ${item.itemTier||1}]${item.rarity==="unique"?` · 고유 등급 ${item.tier||uniqueTier(item.name,item.slot)} · 특수능력`:` · 옵션 ${item.options.length}개`}${tierUp?` · <b>티어 상승 ${tierUp}/${BALANCE.item.tierUpMaxUses}회</b>`:""}${equippedSlot?" · 착용 중":""}${item.sellLocked?" · 판매 잠금":""}${sel?" · 선택됨":""}</span></div>
+  <div class="itemHead"><div class="itemHeadMain"><b class="itemName r-${item.rarity}">${item.name}</b></div>
   ${acts?`<div class="acts itemTopActs">${acts}</div>`:""}</div>
+  <div class="itemMeta">[${item.slot} · ${rarityLabel(item.rarity)} · 아이템 티어 ${item.itemTier||1}]${item.rarity==="unique"?` · 고유 등급 ${item.tier||uniqueTier(item.name,item.slot)} · 특수능력`:` · 옵션 ${item.options.length}개`}${tierUp?` · <b>티어 상승 ${tierUp}/${BALANCE.item.tierUpMaxUses}회</b>`:""}${equippedSlot?" · 착용 중":""}${item.sellLocked?" · 판매 잠금":""}${sel?" · 선택됨":""}</div>
   <div class="optHead">옵션 ${item.options.length}개${item.options.some(o=>isSpecialOption(item,o))?" · 특수능력을 누르면 설명":""}</div>
   ${optRows||'<p class="small">옵션이 없습니다.</p>'}
   ${setDef?`<div class="setLine"><b>${setDef.name}</b> · 착용 ${setCount}/${setDef.need}부위${setCount>=setDef.need?" · 핵심 개방":""}</div>
@@ -13967,6 +14122,12 @@ function equipOverviewHTML(){
    <p class="small">패시브·직업·세트 보너스를 빼고, 지금 착용한 아이템 옵션만 더한 값입니다.</p>
    <div class="statGrid">${statRowsHTML(sum,true)||'<p class="small">착용한 아이템이 없습니다.</p>'}</div>
   </div>
+  <div class="card" style="margin-top:12px"><h3>최근 아이템 제거 기록</h3>
+   ${Array.isArray(P.itemLog)&&P.itemLog.length
+     ?`<ul class="checkList">${P.itemLog.slice(0,10).map(e=>
+       `<li>${e.at?new Date(e.at).toLocaleString("ko-KR"):""} · <b>${escapeHTML(e.reason)}</b>${e.detail?` — ${escapeHTML(e.detail)}`:""}</li>`).join("")}</ul>`
+     :`<p class="small">아직 제거 기록이 없습니다. 판매·옵션 추출·자동판매가 일어나면 사유가 여기 남습니다.</p>`}
+  </div>
  </div>`;
 }
 function renderPanel(){
@@ -14025,6 +14186,7 @@ function renderPanel(){
  }
 
  else if(G.panelTab==="bag"){
+   repairDuplicateItemIds(); // 같은 id의 다른 아이템이 같이 지워지지 않게
    if(G.equipOverview){ // 장비 첫 화면: 착용 현황 + 합산 스테이터스
      body.innerHTML=equipOverviewHTML();
      const detailBtn=$("equipDetailBtn");
@@ -14080,7 +14242,7 @@ function renderPanel(){
      `<span>무기</span><select id="weaponSlotSelect" aria-label="무기 부위 선택">`+
      WEAPON_SLOTS.map(s=>{const c=slotCounts(s);
        return `<option value="${s}" ${s===(WEAPON_SLOTS.includes(slot)?slot:G.weaponSlot)?"selected":""}>`+
-       `${slotIcon(s)} ${s} · 착용 ${c.equipped} · 가방 ${c.count}</option>`}).join("")+
+       `${slotIcon(s)} ${s} 착${c.equipped}·가${c.count}</option>`}).join("")+
      `</select></label>`;
    const slotTabs=weaponPick+ARMOR_SLOTS.map(s=>{
      const c=slotCounts(s);
@@ -14092,14 +14254,16 @@ function renderPanel(){
    // 장착/착용 해제/판매는 아이템 이름 옆 우상단, 화폐 사용은 아래 바
    const itemTopActs=it=>{
      if(!it)return"";
-     const lockBtn=`<button data-sell-lock="${it.id}" class="${it.sellLocked?"lockOn":""}" aria-pressed="${!!it.sellLocked}">${it.sellLocked?"판매 잠금 해제":"판매 잠금"}</button>`;
+     // 장착·판매·잠금은 이름 옆 우상단에 작게 모은다. 전체 문구는 aria-label/title로.
+     const lockBtn=`<button data-sell-lock="${it.id}" class="${it.sellLocked?"lockOn":""}" aria-pressed="${!!it.sellLocked}" aria-label="${it.sellLocked?"판매 잠금 해제":"판매 잠금"}" title="${it.sellLocked?"판매 잠금 해제":"판매 잠금"}">${it.sellLocked?"🔓":"🔒"}</button>`;
+     const sellArmed=!!(G.sellOneArm&&G.sellOneArm.id===it.id&&Date.now()-G.sellOneArm.at<4500);
      const sellBtn=it.sellLocked
-       ?`<button disabled>잠금 중 · 판매 불가</button>`
-       :`<button data-sell="${it.id}">판매 (${sellPrice(it)}골드)</button>`;
+       ?`<button disabled aria-label="판매 잠금 중 · 판매 불가" title="판매 잠금 중 · 판매 불가">판매 불가</button>`
+       :`<button data-sell="${it.id}" class="${sellArmed?"armed":""}" aria-label="${sellArmed?"한 번 더 누르면 판매 확정":`판매 ${sellPrice(it)}골드`}" title="${sellArmed?"한 번 더 누르면 판매 확정":`판매 ${sellPrice(it)}골드`}">${sellArmed?"한 번 더!":`판매 ${sellPrice(it)}G`}</button>`;
      if(selectedEquippedSlot)return`<button data-unequip="${selectedEquippedSlot}">착용 해제</button>${lockBtn}`;
      if(canEquipSlot(it.slot))
        return`<button data-equip="${it.id}">장착</button>${sellBtn}${lockBtn}`;
-     return`<button disabled>${P.firstJob?`${firstJobName()} 무기 아님 · 전직 필요`:"무직 · 전직 필요"}</button>${sellBtn}${lockBtn}`;
+     return`<button disabled aria-label="${P.firstJob?`${firstJobName()} 무기 아님 · 전직 필요`:"무직 · 전직 필요"}" title="${P.firstJob?`${firstJobName()} 무기 아님 · 전직 필요`:"무직 · 전직 필요"}">장착 불가</button>${sellBtn}${lockBtn}`;
    };
    const itemActs=it=>{
      if(!it)return"";
@@ -14107,7 +14271,10 @@ function renderPanel(){
      // 아이템 단위 화폐는 사용 버튼을 눌러야 적용된다
      if(mode==="change")acts+=`<button data-currency-item="change|${it.id}">옵션 변경 사용 (랜덤 1개)</button>`;
      if(mode==="lock")acts+=`<button data-currency-item="lock|${it.id}">옵션 고정 사용 (랜덤 1개)</button>`;
-     if(mode==="extract")acts+=`<button data-currency-item="extract|${it.id}">옵션 추출 사용 (랜덤 1개)</button>`;
+     if(mode==="extract"){
+       const exArmed=!!(G.extractArm&&G.extractArm.id===it.id&&Date.now()-G.extractArm.at<4500);
+       acts+=`<button data-currency-item="extract|${it.id}" class="${exArmed?"armed":""}">${exArmed?"⚠ 한 번 더 누르면 아이템이 사라집니다":"옵션 추출 사용 (랜덤 1개 · 아이템 사라짐)"}</button>`;
+     }
      if(mode==="special")acts+=`<button data-currency-item="special|${it.id}">능력 추가 사용</button>`;
      if(mode==="range")acts+=`<button data-currency-item="range|${it.id}">범위 설정 사용 (전부 재롤)</button>`;
      if(mode==="remove")acts+=`<button data-currency-item="remove|${it.id}">옵션 삭제 사용 (랜덤)</button>`;
@@ -14157,22 +14324,27 @@ function renderPanel(){
      ${utilBar}
     </div>
    </div>`;
-   const say=r=>{if(r&&r.ok)sfx("craft");G.bagMsg=r.reason;renderPanel();updateHUD(true)};
+   // 화폐 사용 직후 패널이 다시 그려지면 버튼 위치가 바뀔 수 있다.
+   // 그 직후 0.4초 동안 판매·추출 같은 파괴 버튼 탭은 오탭으로 보고 무시한다.
+   const destructiveGuarded=()=>Date.now()<(G._destructiveGuardUntil||0);
+   const say=r=>{if(r&&r.ok)sfx("craft");G.bagMsg=r.reason;
+     G._destructiveGuardUntil=Date.now()+400;renderPanel();updateHUD(true)};
    const ovBtn=$("equipOverviewBtn");
    if(ovBtn)ovBtn.onclick=()=>{G.equipOverview=true;renderPanel()};
    body.querySelectorAll("[data-equip-slot]").forEach(b=>b.onclick=()=>{
-     G.equipSlot=b.dataset.equipSlot;G.sellArm=null;G.bagMsg="";
+     G.equipSlot=b.dataset.equipSlot;G.sellArm=null;G.sellOneArm=null;G.extractArm=null;G.bagMsg="";
      G.selectedItemId=null;renderPanel()});
    const weaponSel=body.querySelector("#weaponSlotSelect");
    if(weaponSel)weaponSel.onchange=()=>{
      G.weaponSlot=weaponSel.value;G.equipSlot=weaponSel.value;
-     G.sellArm=null;G.bagMsg="";G.selectedItemId=null;renderPanel()};
+     G.sellArm=null;G.sellOneArm=null;G.extractArm=null;G.bagMsg="";G.selectedItemId=null;renderPanel()};
    body.querySelectorAll("[data-equip-cell]").forEach(b=>b.onclick=()=>{
      const id=+b.dataset.equipCell,now=Date.now();
      // 같은 가방 장비를 450ms 안에 두 번 누르면(더블클릭/두 번 탭) 바로 장착한다.
      // 한 번 누를 때마다 패널이 다시 그려지므로 마지막 탭 기록은 G에 남긴다.
      const dbl=!!(G._bagTap&&G._bagTap.id===id&&now-G._bagTap.at<450);
      G._bagTap={id,at:now};
+     if(G.selectedItemId!==id){G.sellOneArm=null;G.extractArm=null}
      G.selectedItemId=id;G.bagMsg="";G._equipDetailReset=true;
      if(dbl){
        const it=P.bag.find(i=>i.id===id);
@@ -14185,6 +14357,7 @@ function renderPanel(){
      }
      renderPanel();updateHUD(true)});
    body.querySelectorAll("[data-sell-all]").forEach(b=>b.onclick=()=>{
+     if(destructiveGuarded())return;
      const rarity=b.dataset.sellAll;
      const items=P.bag.filter(it=>it.rarity===rarity&&!it.sellLocked); // 판매 잠금 제외
      if(!items.length)return;
@@ -14194,18 +14367,24 @@ function renderPanel(){
        renderPanel();return;
      }
      const gold=items.reduce((sum,it)=>sum+sellPrice(it),0);
-     const ids=new Set(items.map(it=>it.id));
-     P.bag=P.bag.filter(it=>!ids.has(it.id));
-     if(ids.has(G.selectedItemId))G.selectedItemId=null;
-     P.gold+=gold;G.sellArm=null;
-     G.bagMsg=`${rarityLabel(rarity)} 장비 ${items.length}개를 판매해 ${gold}골드를 얻었습니다.`;G._equipDetailReset=true;
+     // id가 아니라 객체 자체로 지운다: 같은 id를 가진 판매 잠금 장비까지
+     // 같이 지워지는 일을 막는다.
+     const soldSet=new Set(items);
+     P.bag=P.bag.filter(it=>!soldSet.has(it));
+     if(items.some(it=>it.id===G.selectedItemId))G.selectedItemId=null;
+     P.gold+=gold;G.sellArm=null;G.sellOneArm=null;
+     logItemRemoval(`${rarityLabel(rarity)} 일괄판매 ${items.length}개 +${gold}골드`,
+       items.map(it=>it.name).join(", "));
+     G.bagMsg=`일괄판매 완료: ${rarityLabel(rarity)} 장비 ${items.length}개를 판매해 ${gold}골드를 얻었습니다. (보유 ${P.gold}골드)`;G._equipDetailReset=true;
+     toast(G.bagMsg,3.5);
      scheduleAutoSave();renderPanel();updateHUD(true);
    });
    body.querySelectorAll("[data-currency]").forEach(b=>b.onclick=()=>{
      G.currencyMode=G.currencyMode===b.dataset.currency?null:b.dataset.currency;
+     G.extractArm=null;G.sellOneArm=null;
      G.bagMsg="";renderPanel()});
    body.querySelectorAll("[data-graft-sel]").forEach(b=>b.onclick=()=>{
-     G.currencyMode="graft";G.graftIdx=+b.dataset.graftSel;G.bagMsg="";renderPanel()});
+     G.currencyMode="graft";G.graftIdx=+b.dataset.graftSel;G.extractArm=null;G.sellOneArm=null;G.bagMsg="";renderPanel()});
    body.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
      const [id,idx]=b.dataset.opt.split("|");
      const found=findItemById(+id);
@@ -14228,6 +14407,23 @@ function renderPanel(){
      const [kind,id]=b.dataset.currencyItem.split("|");
      const found=findItemById(+id);
      G.selectedItemId=+id;
+     if(kind==="extract"){
+       // 옵션 추출은 아이템이 사라지는 유일한 제작이다. 2단계 확인을 거친다.
+       if(destructiveGuarded())return;
+       if(!G.extractArm||G.extractArm.id!==+id||Date.now()-G.extractArm.at>=4500){
+         G.extractArm={id:+id,at:Date.now()};
+         G.bagMsg=found
+           ?`⚠ 옵션 추출을 하면 ${found.item.name} 아이템이 사라집니다. 랜덤 옵션 1개가 이식용 화폐가 됩니다. 정말 추출하려면 같은 버튼을 한 번 더 누르십시오.`
+           :"아이템을 먼저 선택하십시오.";
+         renderPanel();return;
+       }
+       G.extractArm=null;
+       const r=applyCurrency(kind,found?found.item:null,0);
+       say(r);
+       if(r.ok)toast(r.reason,4);
+       return;
+     }
+     G.extractArm=null;G.sellOneArm=null;
      say(applyCurrency(kind,found?found.item:null,0))});
    body.querySelectorAll("[data-graft-item]").forEach(b=>b.onclick=()=>{
      const found=findItemById(+b.dataset.graftItem);
@@ -14251,15 +14447,24 @@ function renderPanel(){
      const found=findItemById(+b.dataset.sellLock);
      if(!found)return;
      G.selectedItemId=found.item.id;
-     G.bagMsg=toggleSellLock(found.item).reason;G.sellArm=null;
+     G.bagMsg=toggleSellLock(found.item).reason;G.sellArm=null;G.sellOneArm=null;G.extractArm=null;
      renderPanel();updateHUD(true)});
    body.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{
+     if(destructiveGuarded())return;
      const it=P.bag.find(i=>i.id==b.dataset.sell);
      if(!it)return;
      if(it.sellLocked){G.bagMsg=`${it.name}은(는) 판매 잠금 중입니다. 잠금을 먼저 풀어 주십시오.`;renderPanel();return}
      const gold=sellPrice(it),name=it.name;
-     P.gold+=gold;destroyItem(it);sfx("sell");
-     G.bagMsg=`${name}을(를) ${gold}골드에 판매했습니다.`;G._equipDetailReset=true;
+     // 개별 판매도 일괄판매처럼 2단계 확인: 첫 탭은 대기, 4.5초 안 재탭만 확정
+     if(!G.sellOneArm||G.sellOneArm.id!==it.id||Date.now()-G.sellOneArm.at>=4500){
+       G.sellOneArm={id:it.id,at:Date.now()};
+       G.bagMsg=`${name}을(를) ${gold}골드에 판매하려면 판매 버튼을 한 번 더 누르십시오.`;
+       renderPanel();return;
+     }
+     G.sellOneArm=null;
+     P.gold+=gold;destroyItem(it,`개별 판매 +${gold}골드`);sfx("sell");
+     G.bagMsg=`판매 완료: ${name}을(를) 팔아 ${gold}골드를 얻었습니다. (보유 ${P.gold}골드)`;G._equipDetailReset=true;
+     toast(G.bagMsg,3.5);
      scheduleAutoSave();renderPanel();updateHUD(true)});
    const bp=$("buyPotion");if(bp)bp.onclick=()=>{
      if(P.potions>=BALANCE.player.potionMax){G.bagMsg=`생명력 물약은 최대 ${BALANCE.player.potionMax}개까지만 소지할 수 있습니다.`;renderPanel()}
@@ -14873,7 +15078,8 @@ function renderPanel(){
      else{document.execCommand&&document.execCommand("copy");done()}};
    $("saveImport").onclick=()=>{
      const r=importSaveCode($("saveCode").value);
-     if(r.ok){closePanel();toast(r.reason,4)}else $("saveMsg").textContent=r.reason};
+     if(r.ok){AUTO_SAVE.baseSavedAt=Date.now();AUTO_SAVE.warnedNewer=false;
+       closePanel();toast(r.reason,4)}else $("saveMsg").textContent=r.reason};
    $("autoSaveNowBtn").onclick=()=>{
      const r=autoSaveNow();
      $("autoSaveMsg").textContent=r.ok?"자동 저장했습니다.":autoSaveStatusText();
@@ -15857,7 +16063,7 @@ function startGame(){
  recomputeStats();P.hp=P.stats.maxHp;P.mp=P.stats.maxMp;
  buildSkillButtons();generateTownMap({quiet:true});
  if(prevSaveCode){try{localStorage.setItem(AUTO_SAVE.prevKey,prevSaveCode)}catch(e){}}
- autoSaveNow();
+ autoSaveNow(true); // 새 게임은 확인을 거친 의도적 덮어쓰기
  setTimeout(()=>toast("무직으로 마을에서 시작합니다. 오른쪽 전직관 NPC를 눌러 1차 전직을 받으십시오. 전직해야 무기를 사용할 수 있습니다.",5),600);
 }
 
@@ -16026,7 +16232,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  audioSetSfxVolume,audioSetMusicVolume,AUDIO,FX_OPTS,setFxOpt,BOSS_ABILITIES,
  resetPortalCooldown:()=>{portalCooldown=0},
  MAP_RISKS,MONSTER_BEHAVIORS,ARMOR_NO_DAMAGE_STATS,activeMapRisks,mapRiskTotals,
- mapRiskText,showMapBanner,toggleSellLock,saveBuildSet,loadBuildSet,findItemAnywhere};
+ mapRiskText,showMapBanner,toggleSellLock,saveBuildSet,loadBuildSet,findItemAnywhere,
+ destroyItem,logItemRemoval,repairDuplicateItemIds};
 /* visibilitychange 단일 핸들러: 숨김 시 rAF 정지+오디오 suspend+자동 저장,
    복귀 시 시간 기준 재설정+rAF 재개+오디오 resume+1회 렌더 */
 document.addEventListener("visibilitychange",()=>{
