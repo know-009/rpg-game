@@ -99,3 +99,10 @@
 - 미리보기: `preview/overview_compare.png` · `characters_compare_1/2.png` · `monsters_compare_1/2.png` · `effects_<family>.png` ×7 · `backgrounds_compare.png`
 - 레코드: `manifest.json` (파일 1개 = 레코드 1개, `asset_id`·`filename`·`size`·`frame_count`·`fps`·`loop`·`palette_id`·`status`·`qa`·`md5`)
 - QA: `qa_report.md` / `qa_report.json`
+
+## 6. 온라인 위치 (GitHub · 2026-12-25 푸시 `6165eed`)
+- 저장소: `https://github.com/know-009/rpg-game` — 폴더 `assets/full_set/`
+- 개별 파일(raw): `https://raw.githubusercontent.com/know-009/rpg-game/main/assets/full_set/<filename>` (예: `characters/sword_down_idle.png`, `monsters/slime_down_idle.png`, `effects/sword/slash_f2.png`, `backgrounds/meadow/ground_0.png`)
+- GitHub Pages: `https://know-009.github.io/rpg-game/assets/full_set/<filename>` · Cloudflare Pages 미러: `https://jeontu-rpg.pages.dev/assets/full_set/<filename>`
+- 전체 압축본(11.8MB): `https://raw.githubusercontent.com/know-009/rpg-game/main/assets/full_set/rpg_full_set_v1.zip`
+- 매니페스트·매핑·QA: `assets/full_set/manifest.json`, `assets/full_set/MAPPING.md`, `assets/full_set/qa_report.md`
