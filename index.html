@@ -1618,6 +1618,7 @@ const BALANCE={
    {cd:8,mana:30,mult:1.5,range:12,radius:3.8}], // 결계 화살: 무기 고유 스킬 (숙련도 30)
   ult:{cd:10,mana:40,mult:3.6,radius:6.4,range:13,count:8,speed:15}},
  combat:{hitstop:.045,hitstopMin:.03,hitstopMax:.06,hitstopDamageMul:2.4,hitstopHpPct:.16,hitstopCooldown:.28,inputBufferSec:.35,shake:5,knockback:2.4,autoAimRange:14,cloneDamagePenalty:.07,
+         dashSpeed:34,dashMinSec:.13,dashMaxSec:.30, // 이동 스킬: 순간이동이 아니라 경로를 따라 빠르게 이동
          leechMaxHpPctPerSec:.10, // 생명력 흡수 상한: 최대 생명력의 10%/초까지만 회복 (초과분 소멸)
          burnDps:.45,burnSec:3,slowRate:.45,slowSec:2.5,shockChain:3,shockRate:.55,
          elementChance:.38,aftershockMult:.65,aftershockRadius:3.2},
@@ -6011,7 +6012,7 @@ function generateTownMap(opts){
  compactPool(G.projectiles,"projectile",()=>false);
  compactPool(G.effects,"effect",()=>false);
  compactPool(G.texts,"text",()=>false);
- compactPool(G.ghosts,"ghost",()=>false);
+ compactPool(G.ghosts,"ghost",()=>false);G.dashes=[];
  compactPool(G.particles,"particle",()=>false);
  clearDrops();G.queue=[];G.clones=[];SPATIAL.clear();
  G.alerted10=false;G.fullCleared=false;G._nearWaypoint=false;G._nearTownWaypoint=false;
@@ -6065,7 +6066,7 @@ function generateMap(regionIdx,fromExit=false,opts=null){
  compactPool(G.projectiles,"projectile",()=>false);
  compactPool(G.effects,"effect",()=>false);
  compactPool(G.texts,"text",()=>false);
- compactPool(G.ghosts,"ghost",()=>false);
+ compactPool(G.ghosts,"ghost",()=>false);G.dashes=[];
  compactPool(G.particles,"particle",()=>false);
  clearDrops();G.queue=[];G.clones=[];SPATIAL.clear();
  G.alerted10=false;G.fullCleared=false;hideBossWarn();
@@ -6388,6 +6389,68 @@ function joystickAimWorld(maxRange){
  for(let i=0;i<12&&isWall(tx,ty);i++){tx=P.x+(tx-P.x)*.85;ty=P.y+(ty-P.y)*.85}
  return{x:tx,y:ty};
 }
+/* ---- 이동 스킬 돌진 연출 ----
+   순간이동으로 끊겨 보이지 않게, 짧은 시간(0.13~0.30초) 동안 경로를
+   따라 빠르게 이동하며 잔상·궤적을 남긴다. 착지 피해·여진 등 판정은
+   기존과 같은 지점·시점에 그대로 적용되고, 위치만 보간된다. */
+function startDashMove(q,cloneEnt,ox,oy,dx,dy){
+ const dist=Math.hypot(dx-ox,dy-oy);
+ const kind=q.caster==="player"?"player":q.caster==="clone"?"clone":"ghost";
+ if(dist<.3){
+   if(kind==="player"){P.x=dx;P.y=dy}
+   else if(kind==="clone"&&cloneEnt){cloneEnt.x=dx;cloneEnt.y=dy}
+   return;
+ }
+ if(!Array.isArray(G.dashes))G.dashes=[];
+ // 같은 대상의 이전 돌진은 새 돌진으로 교체한다
+ G.dashes=G.dashes.filter(d=>!(d.kind===kind&&
+   (kind!=="clone"||d.cloneId===q.cloneId)));
+ const dur=clamp(dist/BALANCE.combat.dashSpeed,
+   BALANCE.combat.dashMinSec,BALANCE.combat.dashMaxSec);
+ G.dashes.push({kind,cloneId:q.cloneId||null,x0:ox,y0:oy,x1:dx,y1:dy,
+   x:ox,y:oy,t:0,dur,angle:q.angle,weapon:q.weapon,idx:q.idx,slot:q.slot,
+   clone:kind!=="player",ghostAt:0});
+ if(kind==="player")P.face=q.angle;
+ if(kind==="clone"&&cloneEnt){
+   cloneEnt.face=q.angle;
+   cloneEnt.life=Math.max(cloneEnt.life,dur+.8);
+ }
+}
+function updateDashes(dt){
+ if(!Array.isArray(G.dashes)||!G.dashes.length)return;
+ for(const d of G.dashes){
+   d.t+=dt;
+   const k=clamp(d.t/d.dur,0,1);
+   const ease=1-Math.pow(1-k,2); // 빠르게 출발해 착지에서 감속
+   const nx=d.x0+(d.x1-d.x0)*ease,ny=d.y0+(d.y1-d.y0)*ease;
+   const moved=Math.hypot(nx-d.x,ny-d.y);
+   d.x=nx;d.y=ny;
+   if(d.kind==="player"){
+     P.x=nx;P.y=ny;P.face=d.angle;
+     if(P.stats.moveTrail){ // 이동 잔상 판정은 돌진 중에도 그대로 누적
+       G._moveTrailDist=fin(G._moveTrailDist)+moved;
+       if(G._moveTrailDist>=2.4){
+         G._moveTrailDist=0;
+         procArea(P.x,P.y,1.9,P.stats.moveTrail,[]);
+       }
+     }
+   }else if(d.kind==="clone"){
+     const c=G.clones.find(c2=>c2.id===d.cloneId);
+     if(c){c.x=nx;c.y=ny;c.face=d.angle;c.life=Math.max(c.life,.6)}
+   }
+   // 경로를 따라 잔상을 남긴다
+   if(d.t>=d.ghostAt){
+     d.ghostAt=d.t+.028;
+     addGhost({x:nx,y:ny,angle:d.angle,life:.3,max:.3,skill:d.slot,
+       weapon:d.weapon,idx:d.idx,clone:d.clone});
+   }
+   d.done=k>=1;
+ }
+ G.dashes=G.dashes.filter(d=>!d.done);
+}
+function playerDashing(){
+ return Array.isArray(G.dashes)&&G.dashes.some(d=>d.kind==="player");
+}
 function castSkill(slot,quiet,fromBuffer){
  if(!G.started||G.paused||G.editing||!(P.hp>0))return;
  if(!P.firstJob){
@@ -6569,13 +6632,8 @@ function executeSkill(q){
        const ny=oy+Math.sin(dir)*dist*i/steps;
        if(isWall(nx,ny))break;
        dx=nx;dy=ny;
-       addGhost({x:dx,y:dy,angle:q.angle,life:.26,max:.26,skill:q.slot,weapon,idx,clone:isClone});
      }
-     if(q.caster==="player"){P.x=dx;P.y=dy}
-     else if(q.caster==="clone"&&cloneEnt){
-       cloneEnt.x=dx;cloneEnt.y=dy;cloneEnt.face=q.angle;
-       cloneEnt.life=Math.max(cloneEnt.life,.95);
-     }
+     startDashMove(q,cloneEnt,ox,oy,dx,dy); // 뒤로 빠르게 물러나는 이동
      // 복제 반복은 다시 물러나지 않고 원래 자리에서 쏜다
      const fx2=q.caster==="repeat"?ox:dx,fy2=q.caster==="repeat"?oy:dy;
      fan(fx2,fy2,count,cfg.spread,{homing:statHoming,pierce:statPierce});
@@ -6644,13 +6702,8 @@ function executeSkill(q){
      const ny=oy+Math.sin(dir)*cfg.dist*distMul*i/steps;
      if(isWall(nx,ny))break;
      dx=nx;dy=ny;
-     addGhost({x:dx,y:dy,angle:q.angle,life:.26,max:.26,skill:q.slot,weapon,idx,clone:isClone});
    }
-   if(q.caster==="player"){P.x=dx;P.y=dy}
-   else if(q.caster==="clone"&&cloneEnt){
-     cloneEnt.x=dx;cloneEnt.y=dy;cloneEnt.face=q.angle;
-     cloneEnt.life=Math.max(cloneEnt.life,.95);
-   }
+   startDashMove(q,cloneEnt,ox,oy,dx,dy); // 경로를 따라 빠르게 돌진
    // 복제 반복(q.caster==="repeat")은 본체/분신을 다시 움직이지 않는다
    const radius=cfg.radius*areaMul*(variant?variant.radiusMul:1);
    areaDamage(dx,dy,radius,dmg,els,q.angle);
@@ -6668,11 +6721,7 @@ function executeSkill(q){
    }else if(q.type==="ult"&&(weapon==="sword"||weapon==="fist")){
      const dest=scatterPos(fin(q.tx,ox),fin(q.ty,oy));
      cx=dest.x;cy=dest.y;
-     if(q.caster==="player"){P.x=cx;P.y=cy}
-     else if(q.caster==="clone"&&cloneEnt){
-       cloneEnt.x=cx;cloneEnt.y=cy;cloneEnt.face=q.angle;
-       cloneEnt.life=Math.max(cloneEnt.life,1.0);
-     }
+     startDashMove(q,cloneEnt,ox,oy,cx,cy); // 순간이동 베기·난타도 경로 이동으로
    }else{ // big/ult: 목표 지점에 떨어지되 분신·복제마다 착탄점이 흩어진다
      const dest=scatterPos(fin(q.tx,ox),fin(q.ty,oy));
      cx=dest.x;cy=dest.y;
@@ -7711,6 +7760,7 @@ function update(dt){
    if(G.paused)break;
  }
  if(qi>0)G.queue.splice(0,qi);
+ updateDashes(dt); // 이동 스킬 돌진: 경로를 따라 빠르게 이동
  // 이동 입력: 조이스틱(화면 방향 -> 아이소 월드 방향 변환) + 키보드
  // 조이스틱은 기울기 크기(0~1)를 속도 배율로 쓴다: 데드존 0.12를 빼고
  // 다시 0~1로 펴서, 조금 기울이면 천천히·끝까지 기울이면 최고 속도.
@@ -7724,7 +7774,7 @@ function update(dt){
  else if(joyMag>.12)speedMul=clamp((joyMag-.12)/.88,0,1);
  P._speedMul=speedMul;
  const len=Math.hypot(ix,iy);
- if(speedMul>0&&len>1e-6){
+ if(speedMul>0&&len>1e-6&&!playerDashing()){ // 돌진 중에는 경로 이동이 우선
    ix/=len;iy/=len;
    // 화면 오른쪽 = 월드 (+x,-y), 화면 아래 = 월드 (+x,+y)
    let wx=(ix+iy)/Math.SQRT2,wy=(iy-ix)/Math.SQRT2;
@@ -11115,6 +11165,17 @@ function render(){
  if(m.chest)pushDrawable(m.chest.x+m.chest.y-.1,"chest").chest=m.chest;
  pushDrawable(P.x+P.y,"player");
  DRAW_LIST.sort((a,b)=>a.d-b.d);
+ // 이동 스킬 돌진 궤적: 출발점부터 현재 위치까지 잔상 선을 남긴다
+ if(Array.isArray(G.dashes))for(const d of G.dashes){
+   const x0=(d.x0-d.y0)*hw+ox,y0=(d.x0+d.y0)*hh+oy-18*zoom;
+   const x1=(d.x-d.y)*hw+ox,y1=(d.x+d.y)*hh+oy-18*zoom;
+   ctx.save();
+   ctx.globalAlpha=.45*(1-clamp(d.t/d.dur,0,1))+.15;
+   ctx.strokeStyle=d.clone?"#7fb0ff":"#ffd970";
+   ctx.lineWidth=Math.max(2,5*zoom);ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+   ctx.restore();
+ }
  for(const d of DRAW_LIST){
    if(d.kind==="tile"){
      // 나무·바위는 통과 가능: 가까이 가면 반투명해져 캐릭터가 가려지지 않는다
