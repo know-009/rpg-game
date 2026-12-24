@@ -1754,7 +1754,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v36"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v37"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -7371,6 +7371,9 @@ function explodeShieldWall(wall){
   for(const seg of wall.segments){
     areaDamage(seg.x,seg.y,BALANCE.shieldWall.radius,dmg,wall.els,wall.angle,1);
     addEffect({kind:"ring",x:seg.x,y:seg.y,r:BALANCE.shieldWall.radius,life:.4,max:.4,els:wall.els});
+    /* v37 전체 세트 방패벽 폭발(shield_wall_burst) 이펙트 */
+    addEffect({kind:"skill",art:"shieldWallBurst",x:seg.x,y:seg.y,angle:wall.angle,
+      r:BALANCE.shieldWall.radius,life:.45,max:.45,els:wall.els,weapon:"shield"});
     spawnParticles(seg.x,seg.y,wall.lightning?"lightning":null,8);
   }
  }finally{G._noWallTrigger--}
@@ -7438,6 +7441,11 @@ function drawSigZones(ox,oy,hw,hh){
    const col=z.kind==="triElement"?"rgba(196,154,255,.85)":
      z.kind==="arrowWard"?"rgba(165,232,94,.85)":
      z.kind==="afterimage"?"rgba(255,176,58,.85)":"rgba(90,176,255,.85)";
+   /* v37 전체 세트 고유 존 이펙트 겹침: 검진·결계 화살·삼원소 진·잔상 */
+   fsDrawFx(z.kind==="swordArray"?"swordStorm":
+     z.kind==="arrowWard"?"barrierArrow":
+     z.kind==="triElement"?"triElement":"cloneSpawn",
+     sx,sy-16*zoom,Math.max(150*zoom,z.r*hw*2),0,.9,0);
    ctx.strokeStyle=col;ctx.lineWidth=3;
    ctx.beginPath();ctx.ellipse(sx,sy,z.r*hw,z.r*hh,0,0,6.29);ctx.stroke();
    ctx.fillStyle=col.replace(".85",".12");
@@ -7457,6 +7465,9 @@ function drawSigZones(ox,oy,hw,hh){
        ctx.strokeStyle=wall.lightning?"rgba(255,230,120,.9)":"rgba(200,215,235,.75)";
        ctx.lineWidth=wall.lightning?3:5;
        ctx.beginPath();ctx.moveTo(px,py-18);ctx.lineTo(sx,sy-18);ctx.stroke();}
+     /* v37 전체 세트 방패벽(shield_wall / 번개 shield_wall_bolt) 겹침 */
+     fsDrawFx(wall.lightning?"shieldWallBolt":"shieldWall",
+       sx,sy-18*zoom,76*zoom,0,.95,0);
      ctx.fillStyle=wall.lightning?"#ffe678":"#c8d7eb";
      ctx.fillRect(sx-9,sy-34,18,34);
      ctx.fillStyle="#f2c94c";ctx.fillRect(sx-9,sy-34,18,4);
@@ -7597,6 +7608,9 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
    aggregateDamageText(m,amount,crit,combo);
    sfx(crit?"crit":"hit_dummy");
    spawnParticles(m.x,m.y,els[0],crit?10:5);
+   /* v37 전체 세트 치명타(common/crit) 이펙트 (시각 전용) */
+   if(crit)addEffect({kind:"skill",art:"crit",x:m.x,y:m.y,angle:0,r:1.6,
+     life:.3,max:.3,els,weapon:"sword"});
    if(depth===0&&!G._procDepth){
      if(crit&&P.stats.critNova)procArea(m.x,m.y,2.8,P.stats.critNova,els);
      else if(P.stats.projShard&&abilityMatchesSkill("projShard")&&Math.random()<.18)
@@ -8120,10 +8134,12 @@ function castBossAbility(m,ab){
    }
  }else if(ab.id==="curseCooldown"){ // 쿨타임 증가 저주
    P.curseCooldownUntil=G.time+B.curseSec;
+   addEffect({kind:"skill",art:"curse",x:P.x,y:P.y,angle:0,r:2,life:.8,max:.8,els:[],weapon:"staff"}); // v37 전체 세트 저주 이펙트
    addText(P.x,P.y-1.6,"쿨타임 증가 저주!","#ff8fab",15,{yOffset:48});
    toast(`쿨타임 증가 저주 ${B.curseSec}초 — 스킬 쿨타임이 길어집니다.`,2.4);
  }else if(ab.id==="curseMove"){ // 이동 속도 저주
    P.curseMoveUntil=G.time+B.curseSec;
+   addEffect({kind:"skill",art:"curse",x:P.x,y:P.y,angle:0,r:2,life:.8,max:.8,els:[],weapon:"staff"}); // v37 전체 세트 저주 이펙트
    addText(P.x,P.y-1.6,"이동 속도 저주!","#ff8fab",15,{yOffset:48});
    toast(`이동 속도 저주 ${B.curseSec}초 — 이동이 느려집니다.`,2.4);
  }
@@ -8262,6 +8278,8 @@ function drawBossFx(ox,oy,hw,hh){
    if(fx.kind==="slam"&&fx.t>=0){
      const p=clamp(fx.t/fx.delay,0,1);
      dangerEllipse(sx,sy,fx.r*hw,fx.r*hh,fx.hitDone?.48:.22);
+     /* v37 전체 세트 보스 예고 원(common/boss_telegraph_circle) 겹침 */
+     fsDrawFx("bossTelegraphCircle",sx,sy,fx.r*hw*2,p,.75,0);
      ctx.fillStyle="rgba(255,23,68,.52)"; // 차오르는 안쪽 원 = 남은 시간
      ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw*p,fx.r*hh*p,0,0,6.29);ctx.fill();
      ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.5,2*zoom);
@@ -8287,6 +8305,8 @@ function drawBossFx(ox,oy,hw,hh){
  if(m&&!m.dead&&m._bs){
    const [sx,sy]=toScr(m.x,m.y);
    if(m._bs.shield>0){ // 보호막 표시
+     /* v37 전체 세트 보호막(common/shield_barrier) 겹침 */
+     fsDrawFx("shieldBarrier",sx,sy-26*zoom,110*zoom,0,.85,0);
      ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3.5,5*zoom);
      ctx.beginPath();ctx.ellipse(sx,sy-26*zoom,44*zoom,52*zoom,0,0,6.29);ctx.stroke();
      ctx.strokeStyle="rgba(98,214,255,.95)";ctx.lineWidth=Math.max(2,3*zoom);
@@ -8305,6 +8325,10 @@ function drawBossFx(ox,oy,hw,hh){
      ctx.setLineDash([10*zoom,8*zoom]);ctx.lineDashOffset=-G.time*70*zoom;
      ctx.beginPath();ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
      ctx.setLineDash([]);
+     /* v37 전체 세트 보스 예고선(common/boss_telegraph_line) 겹침 */
+     fsDrawFx("bossTelegraphLine",(sx+ex)/2,(sy+ey)/2-10*zoom,
+       Math.max(90*zoom,Math.hypot(ex-sx,ey-sy)),0,.8,
+       Math.atan2(ey-sy,ex-sx)+Math.PI/2);
    }
    if(m._bs.beam){ // 회전 광선
      const a=m._bs.beam.angle;
@@ -8728,7 +8752,9 @@ function pickupDrops(){
 function usePotion(){
  if(P.potions<=0){toast("생명력 물약이 없습니다");return}
  if(P.hp>=P.stats.maxHp){toast("생명력이 가득합니다");return}
- if(!G.devInfinite)P.potions--;healWithOverheal(P.stats.maxHp*.45);sfx("potion"); // 넘친 회복은 보호막 전환toast("생명력 물약 사용 (1)");updateHUD(true);
+ if(!G.devInfinite)P.potions--;healWithOverheal(P.stats.maxHp*.45);sfx("potion"); // 넘친 회복은 보호막 전환
+ addEffect({kind:"skill",art:"heal",x:P.x,y:P.y,angle:0,r:2,life:.6,max:.6,els:[],weapon:"staff"}); // v37 전체 세트 회복 이펙트
+ toast("생명력 물약 사용 (1)");updateHUD(true);
 }
 function useMpPotion(){
  if((P.mpPotions||0)<=0){toast("마나 물약이 없습니다");return}
@@ -11343,6 +11369,9 @@ function buildTileChunk(cx,cy,reg,m){
  g.imageSmoothingEnabled=false;
  const hw=TW/2*zoom,hh=TH/2*zoom,obstacles=[],detailTiles=[];
  const pal=bgPalette(reg),theme=(reg&&reg.theme)||"meadow";
+ /* v37 전체 세트 배경: ground 타일이 다 도착한 테마만 이미지로 굽는다.
+    도착 전/실패 시 기존 코드 도트 지형으로 폴백한다 (청크는 도착 시 무효화). */
+ const fsTheme=fsBgTheme(reg),fsGround=fsBgReady(fsTheme)?fsTheme:null;
  const towerTier=G.mode==="tower"?Math.min(6,Math.floor((Math.max(1,G.towerFloor)-1)/10)):0;
  const seed=(BG_THEME_SEED[theme]||211)+towerTier*131;
  const dot=Math.max(1.15,PIXEL_FACTOR*1.08);
@@ -11360,6 +11389,7 @@ function buildTileChunk(cx,cy,reg,m){
    path.closePath();
  };
  const tilePoint=(sx,sy,a,b)=>[sx+(a-b)*hw,sy+(a+b)*hh];
+ const fsTiles=[]; // v37 전체 세트 ground/detail 타일 (모자이크 채우기 뒤에 합성)
  for(let y=y0;y<y0+8;y++)for(let x=x0;x<x0+8;x++){
    if(x<0||y<0||x>=size||y>=size)continue;
    const t=m.tiles[y*size+x];
@@ -11369,6 +11399,9 @@ function buildTileChunk(cx,cy,reg,m){
    // 밝힐 때 청크를 다시 굽는 끊김이 없다.
    if(t===1||t===2||t===3)obstacles.push({x,y,t});
    detailTiles.push({x,y,t,sx,sy});
+   /* 일반 지형(0)·장애물 밑(2·3)은 전체 세트 ground 타일로 교체한다.
+      길·웨이포인트·게이트·화로·집 기초·벽 밑 같은 특수 타일은 기존 그림 유지. */
+   if(fsGround&&(t===0||t===2||t===3)){fsTiles.push({x,y,sx,sy});continue}
    const cells=6;
    // 큰 얼룩 노이즈(n1)는 타일 안에서 거의 안 변하므로 타일당 1회만 계산한다.
    // 세부 도트마다 다시 계산하면 청크를 구울 때 끊김이 커진다 (PC 큰 화면 포함).
@@ -11457,6 +11490,30 @@ function buildTileChunk(cx,cy,reg,m){
    }
  }
  for(const [col,path] of paths){g.fillStyle=col;g.fill(path)}
+ /* v37 전체 세트 배경 합성: ground_0..3(64×32 아이소 타일)을 좌표 해시로
+    섞어 이음매 없이 깔고, 일부 타일에 detail_0..3 장식을 얹는다.
+    청크 캐시에 함께 구워져 매 프레임 추가 비용이 없다. */
+ if(fsGround&&fsTiles.length){
+   g.imageSmoothingEnabled=false;
+   for(const ft of fsTiles){
+     const gi=Math.floor(bgHash(ft.x,ft.y,seed+101)*4)%4;
+     const gimg=fsPeek(`backgrounds/${fsGround}/ground_${gi}.png`);
+     if(!gimg)continue;
+     /* ground 원본은 64×32 직사각형이라 아이소 마름모로 잘라 깐다
+        (에셋 미리보기 다이오라마와 같은 방식, 이웃 타일을 덮지 않는다) */
+     g.save();
+     g.beginPath();
+     g.moveTo(ft.sx,ft.sy-hh);g.lineTo(ft.sx+hw,ft.sy);
+     g.lineTo(ft.sx,ft.sy+hh);g.lineTo(ft.sx-hw,ft.sy);g.closePath();g.clip();
+     g.drawImage(gimg,ft.sx-hw,ft.sy-hh,TW*zoom,TH*zoom);
+     if(bgHash(ft.x,ft.y,seed+103)<.38){
+       const di=Math.floor(bgHash(ft.x,ft.y,seed+107)*4)%4;
+       const dimg=fsPeek(`backgrounds/${fsGround}/detail_${di}.png`);
+       if(dimg)g.drawImage(dimg,ft.sx-hw,ft.sy-hh,TW*zoom,TH*zoom);
+     }
+     g.restore();
+   }
+ }
  /* ---- 세부 장식: 테마마다 다른 도트 모티프를 결정적으로 찍는다 ---- */
  const R=(col,x,y,w,h)=>{
    g.fillStyle=col;
@@ -11584,6 +11641,9 @@ function buildTileChunk(cx,cy,reg,m){
      continue;
    }
    if(d.t===6)continue;
+   /* 전체 세트 배경을 쓰는 일반 타일은 detail 오버레이가 장식을 맡으므로
+      코드 도트 장식을 겹치지 않는다 (장애물 밑 그림자는 위에서 이미 그림). */
+   if(fsGround&&(d.t===0||d.t===2||d.t===3))continue;
    const accent=reg.accent||"#ffd970",accent2=reg.accent2||"#ffffff";
    if(theme==="town"||theme==="meadow"){
      const n=theme==="town"?3:4;
@@ -11719,6 +11779,8 @@ function drawBackgroundVoid(reg,ox,oy){
 function drawAmbientMotes(reg){
  if(!G.map)return;
  const theme=(reg&&reg.theme)||"meadow";
+ /* v37 전체 세트 particle(48×12, 12×12 4프레임): 준비되면 테마 입자로 쓴다 */
+ const fsParticle=fsImg(`backgrounds/${fsBgTheme(reg)}/particle.png`,0);
  const col=(reg&&reg.mote)||"#fff0a8";
  const n=theme==="snow"||theme==="volcano"?40:28;
  const dot=Math.max(1.5,PIXEL_FACTOR*1.05);
@@ -11748,7 +11810,14 @@ function drawAmbientMotes(reg){
      y+=Math.round(Math.cos(G.time*.38+i*1.6)*5/dot)*dot;
    }
    if(x<-20||x>W+20||y<-20||y>H+20||alpha<.04)continue;
-   ctx.globalAlpha=alpha;ctx.fillStyle=col;
+   ctx.globalAlpha=alpha;
+   if(fsParticle){ // 전체 세트 입자 프레임 교차
+     const fr=(Math.floor(G.time*6+i)%4)*12,ps=Math.max(10,14*zoom);
+     ctx.imageSmoothingEnabled=false;
+     ctx.drawImage(fsParticle,fr,0,12,12,x-ps/2,y-ps/2,ps,ps);
+     continue;
+   }
+   ctx.fillStyle=col;
    const px=Math.round(x/dot)*dot,py=Math.round(y/dot)*dot;
    if(theme==="desert")ctx.fillRect(px,py,dot*3.2,dot*.75);
    else if(i%7===0){
@@ -11784,6 +11853,7 @@ function render(){
  const shx=shakeAmp?rand(-shakeAmp,shakeAmp):0,shy=shakeAmp?rand(-shakeAmp,shakeAmp):0;
  const ox=W/2-camX+shx,oy=H/2-camY+shy+30;
  const reg=G.mode==="town"?TOWN:REGIONS[G.region],m=G.map,size=m.size;
+ fsOnRegion(reg); // v37 전체 세트: 지역·직업이 바뀔 때 그 범위만 지연 로딩
  drawBackgroundVoid(reg,ox,oy); // 맵 밖도 테마색 도트 어둠으로 채운다
  const hw=TW/2*zoom,hh=TH/2*zoom;
  // 타일: 화면에 걸친 8x8 청크만 drawImage (지형은 청크 캐시)
@@ -11955,6 +12025,9 @@ function render(){
    }else if(e.kind==="levelPillar"){ // 수직 빛기둥: 매 프레임 플레이어를 따라간다
      const V=BALANCE.levelUpVfx;
      const psx=(P.x-P.y)*hw+ox,psy=(P.x+P.y)*hh+oy;
+     /* v37 전체 세트 레벨업 빛기둥(common/levelup) 겹침 */
+     fsDrawFx("levelup",psx,psy-46*zoom,150*zoom,
+       clamp(1-e.life/Math.max(.001,V.pillarLife),0,1),.9,0);
      const age=V.pillarLife-e.life;
      let alpha=1;
      if(age<V.attackSec)alpha=age/V.attackSec;
@@ -12008,6 +12081,9 @@ function render(){
      ctx.beginPath();ctx.arc(0,0,1,0,6.29);ctx.fill();
      ctx.restore();
    }else if(e.kind==="ring"){
+     /* v37 전체 세트 여진(common/aftershock) 겹침 (적 링은 예고색 유지) */
+     if(!e.enemy)fsDrawFx("aftershock",sx,sy-10*zoom,
+       Math.max(90*zoom,e.r*TW*zoom),1-a,a*.8,0);
      const pal=e.enemy?hostilePalette(a):fxPalette("staff",e.els,a);
      fxRing(sx,sy,e.r*TW/2*zoom*Math.max(.18,a),e.r*TH/2*zoom*Math.max(.18,a),
        pal,e.enemy?1.8:1.35,G.time*2.2);
@@ -12036,7 +12112,11 @@ function render(){
        bx=nx;by=ny;
      }
      fxBurst(tx2,ty2,17*zoom,pal,1-a,6,Math.floor(sx+sy)%997);
+     /* v37 전체 세트 번개(element/lightning_strike) 겹침 */
+     fsDrawFx("lightningStrike",tx2,ty2-6*zoom,86*zoom,1-a,a,0);
    }else if(e.kind==="vortex"){
+     /* v37 전체 세트 회오리(staff/vortex, loop) 겹침 */
+     fsDrawFx("vortexArt",sx,sy-22*zoom,Math.max(110*zoom,e.r*64*zoom),1-a,a*.9,0);
      const pal=fxPalette("staff",e.els,a*.9);
      fxRing(sx,sy,e.r*30*zoom,e.r*15*zoom,pal,1.1,G.time*3,true);
      for(let i=0;i<4;i++){
@@ -12168,11 +12248,447 @@ function render(){
    lastMinimapAt=nowMs;drawMinimap();
  }
 }
+/* ================================================================
+   SECTOR 7F: FULLSET — 전체 세트 픽셀 에셋 (1,892개) 그래픽 연결 (v37)
+   원본: GitHub know-009/rpg-game main assets/full_set/ (MAPPING.md 매핑)
+   개별 PNG를 GitHub Pages에서 지연 로딩한다. 1,892개를 한 번에 받지 않고
+   현재 직업·현재 지역 배경·화면에 등장한 몬스터/이펙트만 요청해 캐시한다.
+   로딩 전/실패 시에는 기존 내장 PixelLab 시트·코드 도트 그림으로 폴백해
+   게임이 절대 깨지지 않고, 로딩 중에도 바로 플레이할 수 있다.
+   게임 로직·저장 데이터·밸런스·UI는 건드리지 않는다 (그래픽 연결만 교체).
+   ================================================================ */
+const FS_BASE=(typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL?
+  UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/")+"assets/full_set/";
+const FS_DIRS=["down","down_right","right","up_right","up","up_left","left","down_left"];
+const FS={cache:new Map(),queue:[],active:0,maxActive:6,baked:new Map(),
+ theme:null,jobKey:null,bgReady:new Set(),
+ stats:{requested:0,loaded:0,failed:0}};
+/* 지연 로딩 큐: 동시 요청 6개로 제한해 휴대폰 네트워크·디코딩 부담을 줄인다.
+   prio가 높으면 큐 앞으로 간다 (지금 화면에 필요한 그림 우선). */
+function fsImg(path,prio){
+ let e=FS.cache.get(path);
+ if(e){
+   if(prio&&e.state==="queued"){ // 이미 큐에 있으면 앞으로 당긴다
+     const i=FS.queue.indexOf(e);
+     if(i>0){FS.queue.splice(i,1);FS.queue.unshift(e)}
+   }
+   return e.state==="ready"?e.img:null;
+ }
+ e={path,img:null,state:"queued"};
+ FS.cache.set(path,e);FS.stats.requested++;
+ if(prio)FS.queue.unshift(e);else FS.queue.push(e);
+ fsPump();
+ return null;
+}
+function fsPump(){
+ while(FS.active<FS.maxActive&&FS.queue.length){
+   const e=FS.queue.shift();
+   if(e.state!=="queued")continue;
+   e.state="loading";FS.active++;
+   const img=new Image();
+   img.onload=()=>{
+     e.img=img;e.state="ready";FS.active--;FS.stats.loaded++;
+     /* 배경 바닥이 다 도착하면 코드 도트로 구운 청크를 버리고 다시 굽는다.
+        그 전까지는 기존 배경으로 바로 플레이된다. */
+     const m=/^backgrounds\/([a-z_]+)\/ground_/.exec(e.path);
+     if(m&&fsBgReady(m[1])&&!FS.bgReady.has(m[1])){
+       FS.bgReady.add(m[1]);
+       if(typeof TILE_CHUNKS!=="undefined")TILE_CHUNKS.clear();
+     }
+     if(typeof renderDirty!=="undefined")renderDirty=true;
+     fsPump();
+   };
+   img.onerror=()=>{ // 실패: 폴백 유지, 같은 파일 재요청으로 네트워크를 낭비하지 않는다
+     e.state="failed";FS.active--;FS.stats.failed++;fsPump();
+   };
+   img.src=FS_BASE+e.path;
+ }
+}
+function fsPeek(path){const e=FS.cache.get(path);
+ return e&&e.state==="ready"?e.img:null}
+function fsPreload(paths,prio){for(const p of paths)fsImg(p,prio)}
+/* ---- 매핑표 1: 플레이어 직업 외형 ---- */
+const FS_JOB_ID={sword:"sword",shield:"shield",dual:"dual",bow:"bow",
+ staff:"staff",fist:"fist"};
+function fsCharPaths(id){
+ const out=["characters/shadow_ground.png"];
+ for(const d of FS_DIRS){
+   out.push(`characters/${id}_${d}_idle.png`,
+     `characters/${id}_${d}_move_0.png`,`characters/${id}_${d}_move_1.png`);
+   for(let f=0;f<6;f++)out.push(`characters/${id}_${d}_attack_${f}.png`);
+ }
+ return out;
+}
+/* ---- 매핑표 2: 몬스터 종류별 전용 외형 ----
+   시트계(skeleton·archer·brute·mage·knight·boss·goblin): 8방향 6프레임 공격.
+   신규·코드맵계(slime·wolf·spider·scorpion·imp): 8방향 대기 + 4방향 4프레임 공격.
+   scarecrow: 대기 전용. 지역 보스 boss_<theme>: 8방향 대기 + 아래 방향 6프레임 공격. */
+const FS_MON_SHEET={skeleton:1,archer:1,brute:1,mage:1,knight:1,boss:1,goblin:1};
+const FS_MON_CARD={slime:1,wolf:1,spider:1,scorpion:1,imp:1};
+function fsMonPaths(id){
+ const out=[];
+ for(const d of FS_DIRS){
+   out.push(`monsters/${id}_${d}_idle.png`);
+   if(id.indexOf("boss_")!==0)
+     out.push(`monsters/${id}_${d}_move_0.png`,`monsters/${id}_${d}_move_1.png`);
+ }
+ if(FS_MON_SHEET[id]){
+   for(const d of FS_DIRS)for(let f=0;f<6;f++)
+     out.push(`monsters/${id}_${d}_attack_${f}.png`);
+ }else if(FS_MON_CARD[id]){
+   for(const d of ["down","right","up","left"])for(let f=0;f<4;f++)
+     out.push(`monsters/${id}_${d}_attack_${f}.png`);
+ }else if(id.indexOf("boss_")===0){
+   for(let f=0;f<6;f++)out.push(`monsters/${id}_down_attack_${f}.png`);
+ }
+ if(id==="boss")for(let f=0;f<4;f++)
+   out.push(`monsters/boss_down_charge_${f}.png`,`monsters/boss_down_roar_${f}.png`);
+ return out;
+}
+function fsMonsterId(m){
+ if(!m)return null;
+ if(m.isDummy||m.kind==="dummy")return "scarecrow";
+ if(m.kind==="boss"){
+   if(typeof G!=="undefined"&&G.mode==="tower")return "boss"; // 무한 탑: 악마 군주
+   const theme=(typeof REGIONS!=="undefined"&&REGIONS[G.region])?
+     REGIONS[G.region].theme:null;
+   return theme?"boss_"+theme:"boss";
+ }
+ return (FS_MON_SHEET[m.type]||FS_MON_CARD[m.type])?m.type:null;
+}
+/* ---- 매핑표 3: 스킬 이펙트 (SKILL_ART.art → 에셋, fps·loop는 manifest.json) ---- */
+const FS_FX={
+ slash:["effects/sword/slash",6,20,0],spinSlash:["effects/sword/spin_slash",6,18,0],
+ dashSlash:["effects/sword/dash_slash",6,20,0],
+ swordBurst:["effects/sword/sword_burst",6,18,0],
+ heavySlash:["effects/sword/heavy_slash",6,16,0],
+ blinkSlash:["effects/sword/blink_slash",6,20,0],
+ swordStorm:["effects/sword/sword_storm",8,14,0],
+ shieldThrow:["effects/shield/shield_throw",6,20,0],
+ shockwave:["effects/shield/shockwave",6,18,0],
+ shieldCharge:["effects/shield/shield_charge",6,20,0],
+ shieldBash:["effects/shield/shield_charge",6,20,0], // 방패 치기 = shield_charge
+ orbitShield:["effects/shield/orbit_shield",6,18,1],
+ shieldFall:["effects/shield/shield_fall",6,18,0],
+ shieldWall:["effects/shield/shield_wall",6,14,1],
+ shieldWallBolt:["effects/shield/shield_wall_bolt",6,14,1],
+ shieldWallBurst:["effects/shield/shield_wall_burst",6,16,0],
+ arrowShot:["effects/bow/arrow_shot",4,18,0],
+ arrowFan:["effects/bow/arrow_fan",4,18,0],
+ leapShot:["effects/bow/leap_shot",4,18,0],
+ arrowRain:["effects/bow/arrow_rain",8,16,0],
+ pierceShot:["effects/bow/pierce_shot",4,18,0],
+ homingArrow:["effects/bow/homing_arrow",6,18,0],
+ barrierArrow:["effects/bow/barrier_arrow",6,14,1],
+ magicBolt:["effects/staff/magic_bolt",4,18,0],
+ magicNova:["effects/staff/magic_nova",6,18,0],
+ frostNova:["effects/staff/frost_nova",6,18,0],
+ vortexArt:["effects/staff/vortex",6,16,1],
+ chainOrb:["effects/staff/chain_lightning",6,18,0],
+ meteor:["effects/staff/meteor",8,14,0],
+ triElement:["effects/staff/tri_element",8,14,1],
+ kiWave:["effects/fist/ki_wave",4,18,0],
+ spinKick:["effects/fist/spin_kick",6,18,0],
+ blinkPunch:["effects/fist/blink_punch",4,18,0],
+ quake:["effects/fist/quake",6,16,0],
+ uppercut:["effects/fist/uppercut",6,18,0],
+ barrage:["effects/fist/barrage",6,20,0],
+ fireBurst:["effects/element/fire_burst",6,18,0],
+ iceBurst:["effects/element/ice_burst",6,18,0],
+ lightningStrike:["effects/element/lightning_strike",6,18,0],
+ cloneSpawn:["effects/common/clone_afterimage",4,14,1],
+ aftershock:["effects/common/aftershock",6,16,0],
+ crit:["effects/common/crit",4,18,0],
+ levelup:["effects/common/levelup",8,14,0],
+ heal:["effects/common/heal",6,14,1],
+ shieldBarrier:["effects/common/shield_barrier",6,14,1],
+ curse:["effects/common/curse",4,12,1],
+ bossTelegraphLine:["effects/common/boss_telegraph_line",4,14,1],
+ bossTelegraphCircle:["effects/common/boss_telegraph_circle",4,14,1]};
+function fsFxPaths(key){
+ const rec=FS_FX[key];if(!rec)return[];
+ const out=[];for(let f=0;f<rec[1];f++)out.push(`${rec[0]}_f${f}.png`);
+ return out;
+}
+/* 속성 폭발: 스킬 속성에 맞는 element 이펙트를 겹친다 */
+function fsElementFxKey(els){
+ if(!els||!els.length)return null;
+ return els[0]==="fire"?"fireBurst":els[0]==="ice"?"iceBurst":
+   els[0]==="lightning"?"lightningStrike":null;
+}
+/* ---- 매핑표 4: 배경 테마 ---- */
+const FS_BG_OBJ={
+ town:["house","shop","smithy","waypoint","scarecrow","chest"],
+ meadow:["bush","rock","tree_round"],forest:["mushroom","tree_pine","tree_round"],
+ cave:["crystal","rock","stalagmite"],desert:["cactus","pillar_broken","rock"],
+ snow:["ice_crystal","rock","tree_pine_snow"],volcano:["dead_tree","lava_rock","obsidian_pillar"],
+ swamp:["dead_tree_moss","reed","rock"],ruins:["pillar_broken","rubble","statue_broken"],
+ fortress:["armor_statue","banner","pillar"],tower:["arcane_pillar","brazier","rune_obelisk"],
+ tower_infinite:["floating_crystal","rune_stone","void_obelisk"]};
+function fsBgTheme(reg){
+ if(!reg)return"meadow";
+ if(typeof G!=="undefined"&&G.mode==="tower")return"tower_infinite";
+ return reg.theme||"meadow";
+}
+function fsBgPaths(theme){
+ const out=[];
+ for(let i=0;i<4;i++)out.push(`backgrounds/${theme}/ground_${i}.png`,
+   `backgrounds/${theme}/detail_${i}.png`);
+ out.push(`backgrounds/${theme}/wall_0.png`,`backgrounds/${theme}/wall_1.png`,
+   `backgrounds/${theme}/particle.png`);
+ for(const o of FS_BG_OBJ[theme]||[])out.push(`backgrounds/${theme}/obj_${o}.png`);
+ return out;
+}
+function fsBgReady(theme){
+ for(let i=0;i<4;i++)
+   if(!fsPeek(`backgrounds/${theme}/ground_${i}.png`))return false;
+ return true;
+}
+/* 지역 이동·직업 변경 시 그 범위만 미리 로드한다 (전부 받지 않는다).
+   render()가 매 프레임 부르지만 테마·직업이 바뀔 때만 실제로 요청한다. */
+function fsOnRegion(reg){
+ const theme=fsBgTheme(reg);
+ const jobId=(typeof P!=="undefined"&&P.firstJob)?FS_JOB_ID[P.firstJob]:"nojob";
+ if(theme!==FS.theme){
+   FS.theme=theme;
+   fsPreload(fsBgPaths(theme),1);
+   if(theme==="town"){
+     fsPreload(fsCharPaths("cleric"),1);      // 전직관 NPC
+     fsPreload(fsMonPaths("scarecrow"),1);    // 허수아비
+   }
+   /* 현재 지역에 등장하는 몬스터 종류만 미리 로드 */
+   const types=new Set();
+   if(typeof G!=="undefined"&&Array.isArray(G.monsters))
+     for(const m of G.monsters){const id=fsMonsterId(m);if(id)types.add(id)}
+   if(reg&&Array.isArray(reg.types))for(const t of reg.types)types.add(t);
+   for(const id of types)fsPreload(fsMonPaths(id),0);
+   /* 보스 예고·공통 이펙트 */
+   fsPreload(fsFxPaths("bossTelegraphCircle"),0);
+   fsPreload(fsFxPaths("bossTelegraphLine"),0);
+   fsPreload(fsFxPaths("levelup"),0);
+   fsPreload(fsFxPaths("cloneSpawn"),0);
+ }
+ if(jobId!==FS.jobKey){
+   FS.jobKey=jobId;
+   fsPreload(fsCharPaths(jobId||"nojob"),1);
+   /* 현재 직업 무기 스킬 이펙트만 미리 로드 */
+   const weapon=(typeof P!=="undefined"&&P.firstJob==="dual")?"sword":
+     (typeof P!=="undefined"&&FS_JOB_ID[P.firstJob])?P.firstJob:null;
+   if(weapon&&typeof SKILL_ART!=="undefined"&&SKILL_ART[weapon])
+     for(const s of SKILL_ART[weapon])fsPreload(fsFxPaths(s.art),0);
+ }
+}
+/* ---- 스프라이트 굽기: 피격 섬광·분신·유령 색조와 몬스터 외곽선을
+   원본 해상도로 1회 구워 캐시한다. 매 프레임은 drawImage 한 번뿐이다. ---- */
+function fsBake(path,img,variant){
+ if(!variant)return img;
+ const key=path+"|"+variant;
+ let c=FS.baked.get(key);
+ if(c){FS.baked.delete(key);FS.baked.set(key,c);return c}
+ const hostile=variant==="hostile"||variant==="hostileFlash";
+ const pad=hostile?4:0;
+ c=document.createElement("canvas");
+ c.width=img.naturalWidth+pad*2;c.height=img.naturalHeight+pad*2;
+ const g=c.getContext("2d");g.imageSmoothingEnabled=false;
+ if(hostile){ // 검은 실루엣 외곽선: 배경 테마와 무관하게 몬스터가 분리돼 보인다
+   const sil=document.createElement("canvas");
+   sil.width=img.naturalWidth;sil.height=img.naturalHeight;
+   const sg=sil.getContext("2d");sg.imageSmoothingEnabled=false;
+   sg.drawImage(img,0,0);sg.globalCompositeOperation="source-atop";
+   sg.fillStyle="#07040a";sg.fillRect(0,0,sil.width,sil.height);
+   for(const [ox,oy] of [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,-2],[-2,2],[2,2]])
+     g.drawImage(sil,pad+ox,pad+oy);
+ }
+ g.drawImage(img,pad,pad);
+ if(variant!=="hostile"){
+   g.globalCompositeOperation="source-atop";
+   g.fillStyle=(variant==="flash"||variant==="hostileFlash")?"rgba(247,236,210,.85)":
+     variant==="clone"?"rgba(110,175,255,.30)":"rgba(190,205,220,.38)"; // ghost
+   g.fillRect(0,0,c.width,c.height);
+ }
+ c._fsPad=pad;
+ if(FS.baked.size>=320)FS.baked.delete(FS.baked.keys().next().value);
+ FS.baked.set(key,c);return c;
+}
+/* 96×96 셀 스프라이트를 발 기준선(groundY)에 맞춰 그린다.
+   그림자(shadow_ground)를 스프라이트 뒤에 합성한다.
+   성공하면 몸통 윗변 y, 로딩 전/실패면 null (호출 쪽이 기존 그림으로 폴백). */
+function fsDrawSprite(path,x,groundY,displayH,variant,shadow){
+ const img=fsImg(path,1);
+ if(!img)return null;
+ const dx=Math.round(x/PIXEL_FACTOR)*PIXEL_FACTOR;
+ const dy=Math.round((groundY-displayH*95/96)/PIXEL_FACTOR)*PIXEL_FACTOR;
+ ctx.imageSmoothingEnabled=false;
+ if(shadow){
+   const sh=fsImg("characters/shadow_ground.png",1);
+   if(sh){const prev=ctx.globalAlpha;ctx.globalAlpha=prev*.85;
+     ctx.drawImage(sh,dx-displayH/2,dy,displayH,displayH);ctx.globalAlpha=prev}
+ }
+ const spr=fsBake(path,img,variant);
+ const pad=(spr._fsPad||0)*displayH/96;
+ ctx.drawImage(spr,dx-displayH/2-pad,dy-pad,displayH+pad*2,displayH+pad*2);
+ return groundY-displayH*62/96;
+}
+function fsDirName(angle){return FS_DIRS[pixelLabDirCol(angle)]}
+/* 공격 프레임: 시전 창(0.35초) 안에서 13fps로 재생한다 (요청 12~14fps) */
+function fsAttackFrame(progress,frames){
+ const elapsed=clamp(fin(progress),0,1)*.35;
+ return Math.min(frames-1,Math.floor(elapsed*13));
+}
+/* ---- 플레이어·분신·잔상 (매핑표 1) ---- */
+function fsPlayerId(kind,weapon){
+ if(kind==="player"){
+   if(typeof P!=="undefined"&&P.firstJob)return FS_JOB_ID[P.firstJob]||"nojob";
+   return "nojob"; // 무직 시작 외형
+ }
+ return FS_JOB_ID[weapon]||"sword";
+}
+function fsDrawFigure(s,angle,kind,alpha,weapon,castT,moving){
+ const id=fsPlayerId(kind,weapon);
+ const dir=fsDirName(angle);
+ let path;
+ if(castT!==null&&castT!==undefined)
+   path=`characters/${id}_${dir}_attack_${fsAttackFrame(castT,6)}.png`;
+ else if(moving)
+   path=`characters/${id}_${dir}_move_${Math.floor(G.time*8)%2}.png`;
+ else path=`characters/${id}_${dir}_idle.png`;
+ const variant=kind==="clone"?"clone":kind==="ghost"?"ghost":"";
+ const top=fsDrawSprite(path,s.x,s.y+5*zoom,86*zoom,variant,true);
+ return top!==null;
+}
+/* ---- 몬스터·보스·허수아비 (매핑표 2) ---- */
+function fsDrawMonster(s,m,x,y,flash){
+ const id=fsMonsterId(m);
+ if(!id)return null;
+ const isDummy=m.isDummy||m.kind==="dummy";
+ const faceAngle=Number.isFinite(m._faceAngle)?m._faceAngle:
+   Math.atan2(P.y-m.y,P.x-m.x);
+ const dir=fsDirName(faceAngle);
+ const attacking=fin(m._attackT)>0;
+ const progress=attacking?1-fin(m._attackT)/.35:0;
+ let path;
+ const bs=m._bs;
+ if(id==="boss"&&bs&&bs.charge&&bs.charge.phase==="dash")
+   path=`monsters/boss_down_charge_${Math.min(3,Math.floor(G.time*12)%4)}.png`;
+ else if(id==="boss"&&bs&&bs.charge&&bs.charge.phase==="windup")
+   path=`monsters/boss_down_roar_${Math.min(3,Math.floor(G.time*10)%4)}.png`;
+ else if(attacking&&FS_MON_SHEET[id])
+   path=`monsters/${id}_${dir}_attack_${fsAttackFrame(progress,6)}.png`;
+ else if(attacking&&FS_MON_CARD[id]){
+   const col=pixelLabDirCol(faceAngle);
+   const card=FS_DIRS[Math.round(col/2)*2%8]; // 가장 가까운 4방향
+   path=`monsters/${id}_${card}_attack_${fsAttackFrame(progress,4)}.png`;
+ }else if(attacking&&id.indexOf("boss_")===0)
+   path=`monsters/${id}_down_attack_${fsAttackFrame(progress,6)}.png`;
+ else if(m._moving&&id.indexOf("boss_")!==0)
+   path=`monsters/${id}_${dir}_move_${Math.floor(G.time*8+m.id)%2}.png`;
+ else path=`monsters/${id}_${dir}_idle.png`;
+ const displayH=92*m.scale*zoom*.65;
+ return fsDrawSprite(path,x,y+5*zoom,displayH,
+   isDummy?"":(flash?"hostileFlash":"hostile"),!isDummy);
+}
+/* ---- 스킬 이펙트 (매핑표 3): manifest fps·loop대로 프레임을 고른다 ---- */
+function fsFxFrame(key,progress){
+ const rec=FS_FX[key];if(!rec)return null;
+ const frames=rec[1],fps=rec[2],loop=rec[3];
+ /* 이펙트 수명(progress 0~1)을 fps 기준 프레임으로 환산한다.
+    수명이 짧아도 최소 한 바퀴는 보이게 progress 비율을 함께 쓴다. */
+ let f=Math.floor(clamp(fin(progress),0,1)*frames);
+ if(loop)f=Math.floor(G.time*fps)%frames;
+ return `${rec[0]}_f${Math.min(frames-1,f)}.png`;
+}
+function fsDrawFx(key,cx,cy,size,progress,alpha,rotate){
+ const path=fsFxFrame(key,progress);
+ if(!path)return false;
+ const img=fsImg(path,1);
+ if(!img)return false;
+ ctx.save();
+ ctx.imageSmoothingEnabled=false;
+ if(alpha!==undefined)ctx.globalAlpha*=clamp(fin(alpha,1),0,1);
+ ctx.translate(cx,cy);
+ if(rotate)ctx.rotate(rotate);
+ ctx.drawImage(img,-size/2,-size/2,size,size);
+ ctx.restore();
+ return true;
+}
+/* drawSkillEffect 앞단: 전체 세트 이펙트가 준비됐으면 그것으로 그리고,
+   아니면 false를 돌려 기존 코드 도트 이펙트로 폴백하게 한다.
+   방향성 스킬은 시전 방향으로 돌려 그린다. */
+const FS_FX_DIR={slash:1,dashSlash:1,blinkSlash:1,shieldThrow:1,shieldCharge:1,
+ shieldBash:1,arrowShot:1,arrowFan:1,leapShot:1,pierceShot:1,homingArrow:1,
+ magicBolt:1,chainOrb:1,kiWave:1,blinkPunch:1,heavySlash:1};
+const FS_FX_GROUND={spinSlash:1,spinKick:1,orbitShield:1,shockwave:1,quake:1,
+ swordBurst:1,magicNova:1,frostNova:1,vortexArt:1,arrowRain:1,meteor:1,
+ shieldFall:1,cloneSpawn:1,barrage:1,uppercut:1,swordStorm:1,triElement:1,
+ barrierArrow:1,shieldWallBurst:1};
+function fsDrawSkillEffect(e,s,a){
+ const key=e.art;
+ if(!FS_FX[key])return false;
+ const p=1-a; // 진행도 0~1
+ const z=zoom*.8;
+ const r=Math.max(1,fin(e.r,2))*32*zoom;
+ let size,cx=s.x,cy=s.y-30*z,rotate=0;
+ if(FS_FX_GROUND[key]){size=Math.max(120*z,r*2.6);cy=s.y-14*z}
+ else if(FS_FX_DIR[key]){
+   size=Math.max(110*z,r*2.2);
+   const sAng=screenAngle(fin(e.angle));
+   rotate=sAng+Math.PI/2; // 원본은 아래 방향 기준이라 화면 방향으로 돌린다
+   cx=s.x+Math.cos(sAng)*26*z;cy=s.y-32*z+Math.sin(sAng)*15*z;
+ }else size=Math.max(110*z,r*2.2);
+ const drawn=fsDrawFx(key,cx,cy,size,p,Math.min(1,a*1.6),rotate);
+ if(!drawn)return false;
+ /* 속성 폭발 겹침 (화염·냉기·번개) */
+ const elKey=fsElementFxKey(e.els);
+ if(elKey&&elKey!==key)
+   fsDrawFx(elKey,s.x,s.y-24*z,Math.max(84*z,r*1.7),p,a*.85,0);
+ return true;
+}
+/* ---- 배경 오브젝트·벽 (매핑표 4) ---- */
+function fsDrawBgObj(theme,name,x,groundY,displayH,alpha){
+ const path=`backgrounds/${theme}/obj_${name}.png`;
+ const img=fsImg(path,0);
+ if(!img)return false;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(alpha!==undefined&&alpha<1)ctx.globalAlpha=alpha;
+ const w=displayH; // 128×128
+ ctx.drawImage(img,Math.round((x-w/2)/PIXEL_FACTOR)*PIXEL_FACTOR,
+   Math.round((groundY-displayH)/PIXEL_FACTOR)*PIXEL_FACTOR,w,displayH);
+ ctx.restore();
+ return true;
+}
+function fsDrawWall(theme,variant,x,groundY,alpha){
+ const path=`backgrounds/${theme}/wall_${variant%2}.png`;
+ const img=fsImg(path,0);
+ if(!img)return false;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(alpha!==undefined&&alpha<1)ctx.globalAlpha=alpha;
+ const w=TW*zoom,h=48*zoom; // 64×48 벽 타일
+ ctx.drawImage(img,x-w/2,groundY-h+TH/2*zoom,w,h);
+ ctx.restore();
+ return true;
+}
+/* 검증·보고용 상태 (개발자 모드/콘솔에서 확인) */
+function fsStatus(){
+ return{base:FS_BASE,theme:FS.theme,job:FS.jobKey,
+   requested:FS.stats.requested,loaded:FS.stats.loaded,failed:FS.stats.failed,
+   queued:FS.queue.length,active:FS.active,cached:FS.cache.size,
+   bgReady:[...FS.bgReady]};
+}
 function elementColor(el,a=1){
  return el==="fire"?`rgba(255,106,0,${a})`:el==="ice"?`rgba(84,216,255,${a})`:
         el==="lightning"?`rgba(255,230,0,${a})`:`rgba(255,92,138,${a})`;
 }
 function drawObstacle(s,t,reg,alpha=1,tx=0,ty=0){
+ /* v37 전체 세트 배경: 벽(t=1)은 wall_0/1, 나무·바위(t=2·3)는 테마 obj로 교체.
+    로딩 전/실패 시 아래 기존 코드 도트 장애물로 폴백한다. */
+ const fsTheme=fsBgTheme(reg);
+ const fsVariant=Math.floor(bgHash(tx,ty,(BG_THEME_SEED[fsTheme]||211)+t*97)*4);
+ if(t===1&&fsDrawWall(fsTheme,fsVariant,s.x,s.y+12*zoom,alpha))return;
+ if((t===2||t===3)&&(FS_BG_OBJ[fsTheme]||[]).length){
+   const objs=FS_BG_OBJ[fsTheme];
+   const name=objs[(fsVariant+(t===3?1:0))%objs.length];
+   if(fsDrawBgObj(fsTheme,name,s.x,s.y+10*zoom,(t===2?104:84)*zoom,alpha))return;
+ }
  // 픽셀 스프라이트 캐시: 지역 테마/종류/변형별 1회만 구워 재사용한다.
  // 같은 나무·바위라도 좌표 해시로 4가지 변형이 섞여 반복감이 줄어든다.
  const theme=(reg&&reg.theme)||"meadow";
@@ -12588,6 +13104,19 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
     방향별 공격 모션을 재생한다. 아래 계열은 공격 원본(아래왼쪽 반전),
     좌우는 옆모습, 위쪽은 뒷모습 몸통에 공격 효과와 무기 궤적을 합성한다. */
  const casting=castT!==null&&castT!==undefined;
+ /* v37 전체 세트 직업 외형: 8방향 대기·이동 2프레임·방향별 6프레임 공격.
+    검사/방패병/기사/궁수/마법사/권사/무직 전용 외형 + 그림자 합성.
+    로딩 전/실패 시 아래 내장 시트·코드 도트로 폴백한다. */
+ if(fsDrawFigure(scrPt(x,y),angle,kind,alpha,primary,
+    casting?castT:null,moving)){
+   if(isClone){
+     ctx.font=`bold ${Math.max(13*zoom,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
+     ctx.fillStyle=`rgba(255,230,160,${alpha})`;
+     ctx.fillText("분신"+(chargeIdx?" "+chargeIdx:""),x,y-70*zoom);
+   }
+   ctx.globalAlpha=1;
+   return;
+ }
  const plRow=pixelLabPlayerRow(kind,primary);
  const atk=casting?pixelLabAttackFrame(angle,castT):null;
  const plCol=atk?atk.col:pixelLabDirCol(angle);
@@ -12833,6 +13362,9 @@ function drawSkillEffect(e,s,a){
    const gold=fxPalette("shield",["lightning"],a*.8);
    fxRing(s.x,s.y,Math.max(24*z,r*.82),Math.max(12*z,r*.41),gold,.9,G.time*2.4,true);
  }
+ /* v37 전체 세트 스킬 이펙트 (매핑표 3): 준비됐으면 이미지 프레임으로 그리고,
+    아니면 아래 기존 코드 도트 이펙트로 폴백한다. */
+ if(fsDrawSkillEffect(e,s,a))return;
  switch(e.art){
   case "cloneSpawn":{ // 분신 생성: 룬 원 + 도트 빛기둥 + 궤도 수정
     groundRing(18*z+p*34*z,1,1.25,true);
@@ -13207,6 +13739,10 @@ function drawProjectileShape(pr,s){
 const HOUSE_PTS=[{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0}];
 function drawHouse(ox,oy,h){
  const z=zoom,Hh=38*z,hw=TW/2*z,hh=TH/2*z;
+ /* v37 전체 세트 마을 집(obj_house): 준비되면 이미지로, 아니면 코드 도트 집 */
+ const fsCx=((h.x+h.w/2)-(h.y+h.h/2))*hw+ox;
+ const fsCy=((h.x+h.w/2)+(h.y+h.h/2))*hh+oy;
+ if(fsDrawBgObj("town","house",fsCx,fsCy+16*z,168*z))return;
  const setPt=(i,x,y)=>{HOUSE_PTS[i].x=(x-y)*hw+ox;HOUSE_PTS[i].y=(x+y)*hh+oy};
  setPt(0,h.x,h.y);setPt(1,h.x+h.w,h.y);setPt(2,h.x+h.w,h.y+h.h);setPt(3,h.x,h.y+h.h);
  const c=HOUSE_PTS;
@@ -13290,6 +13826,8 @@ function drawWaypoint(s){
  ctx.fillStyle=grad;ctx.fillRect(-6*z,-110*z,12*z,110*z);ctx.restore();
  ctx.strokeStyle=`rgba(160,215,255,${.9*pulse})`;ctx.lineWidth=2.4*z;
  ctx.beginPath();ctx.ellipse(s.x,s.y+2*z,20*z,8*z,0,0,6.29);ctx.stroke();
+ /* v37 전체 세트 웨이포인트(obj_waypoint) 겹침 */
+ fsDrawBgObj("town","waypoint",s.x,s.y+6*z,96*z);
  const bob=Math.sin(G.time*2.4)*3*z;
  ctx.fillStyle="#9fd4ff";ctx.beginPath(); // 떠 있는 수정
  ctx.moveTo(s.x,s.y-44*z+bob);ctx.lineTo(s.x+9*z,s.y-28*z+bob);
@@ -13336,7 +13874,9 @@ function clampLabelX(text,x){ // 라벨 중심 x를 화면 안으로 클램프 (
 function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
  const z=zoom*.92,x=s.x,y=s.y,bob=Math.sin(G.time*2.2)*1.5*z;
  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+3*z,15*z,6*z,0,0,6.29);ctx.fill();
- const plTop=drawPixelLab(3,0,x,y+2*z+bob,92*z,false,""); // 성직자 행
+ /* v37 전체 세트 성직자 NPC(cleric) 우선, 실패 시 내장 시트·코드 도트 폴백 */
+ const fsTop=fsDrawSprite("characters/cleric_down_idle.png",x,y+2*z+bob,92*z,"",true);
+ const plTop=fsTop!==null?fsTop:drawPixelLab(3,0,x,y+2*z+bob,92*z,false,""); // 성직자 행
  if(plTop!==null){
   ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
   ctx.fillStyle="#ffe9a8";ctx.fillText("전직관",clampLabelX("전직관",x),plTop-8*z+bob);
@@ -13365,6 +13905,14 @@ function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
 function drawTownChest(s){ // 마을 상자: 일반 4 + 고유 아이템 상자 + 세트 창고
  const z=zoom*1.0,x=s.x,y=s.y;
  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+3*z,22*z,7*z,0,0,6.29);ctx.fill();
+ /* v37 전체 세트 상자(obj_chest): 준비되면 이미지 + 라벨만, 아니면 코드 도트 */
+ if(fsDrawBgObj("town","chest",x,y+8*z,84*z)){
+   ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
+   ctx.fillStyle="#ffe9a8";ctx.fillText("상자",x,y-62*z);
+   ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
+   ctx.fillText("눌러서 열기",x,y+18*z);
+   return;
+ }
  ctx.fillStyle="#6d4a2e";ctx.fillRect(x-20*z,y-24*z,40*z,24*z); // 몸통
  ctx.fillStyle="#7d5836";ctx.beginPath(); // 뚜껑
  ctx.moveTo(x-22*z,y-24*z);ctx.lineTo(x-16*z,y-36*z);ctx.lineTo(x+16*z,y-36*z);ctx.lineTo(x+22*z,y-24*z);
@@ -13476,7 +14024,10 @@ function drawMonster(s,m){
  // 좌우는 옆모습, 위쪽은 뒷모습 몸통에 공격 효과를 합성한다.
  // 행 -1(대응 스프라이트 없음)이면 drawPixelLab이 null을 돌려 도트로 그린다.
  const atk=attacking?pixelLabAttackFrame(faceAngle,1-fin(m._attackT)/.35):null;
- const plTop=isDummy?null:drawPixelLab(pixelLabMonsterRow(m),
+ /* v37 전체 세트 몬스터 전용 외형: 종류별 스프라이트(허수아비 포함),
+    8방향 대기·이동·방향별 공격. 로딩 전/실패 시 내장 시트·도트로 폴백. */
+ const fsTop=fsDrawMonster(s,m,x,y,flash);
+ const plTop=fsTop!==null?fsTop:isDummy?null:drawPixelLab(pixelLabMonsterRow(m),
    atk?atk.col:pixelLabDirCol(faceAngle),
    x,y+5*zoom,plH,atk?atk.flip:false,flash?"hostileFlash":"hostile",atk);
  if(plTop===null&&m.kind==="boss"){ // 폴백 보스: 등 뒤 날개 + 뿔 실루엣
