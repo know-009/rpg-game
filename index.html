@@ -10,7 +10,7 @@
 <link rel="icon" href="data:,">
 <title>RPG</title>
 <meta name="theme-color" content="#10131c">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <meta name="description" content="RPG — 디아블로식 아이소메트릭 웹 RPG">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -273,7 +273,7 @@ body.editing [data-drag]::after{content:attr(data-drag);position:absolute;top:2p
  background:rgba(255,217,112,.94);color:#241e16;font-size:10px;font-weight:700;border-radius:5px;
  padding:1px 5px;pointer-events:none;white-space:nowrap;line-height:1.35}
 body.editing #editBar::after{display:none}
-body.editing .panel[data-drag],body.editing .passiveDetail,body.editing .passiveHead{position:relative}
+body.editing .panel[data-drag],body.editing .passiveDetail{position:relative}
 body.editing .editTarget{outline:3px solid #7fd4ff;outline-offset:2px}
 body.editing .editGhost{display:block!important;background:transparent!important;pointer-events:none!important}
 body.editing .editGhost>*:not(.editTarget){visibility:hidden!important}
@@ -1699,6 +1699,44 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .panelTop{position:sticky;top:0}
 .subTabs{top:64px}
 @media(max-width:700px){.subTabs{top:58px}}
+
+/* v47: 캐릭터 선택 슬롯 3개 · 모든 창 상단바 닫기 통일 · 패시브 검색 구석 버튼 */
+.passiveTabs{grid-template-columns:repeat(6,1fr)}
+.passiveTabs #passiveCloseBtn{font-weight:700}
+#passiveOverlay{position:fixed}
+#passiveSearchBtn{position:absolute;z-index:5;
+ top:calc(62px + env(safe-area-inset-top,0px));
+ right:calc(10px + env(safe-area-inset-right,0px));
+ min-width:76px;min-height:44px;padding:8px 12px;font-size:14px;font-weight:700;
+ background:rgba(18,15,11,.92)}
+#passiveSearchBtn[aria-expanded="true"]{background:#d9a83a;color:#1c1608;text-shadow:none}
+@media(max-width:700px){
+ #passiveSearchBtn{top:calc(58px + env(safe-area-inset-top,0px));min-width:68px;font-size:13px}
+}
+#charSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.charSlot{display:flex;flex-direction:column;gap:6px;min-width:0}
+.charSlotMain{flex:1;min-height:118px;text-align:left;padding:10px;line-height:1.45}
+.charSlotMain b{display:block;font-size:17px;margin-bottom:4px;word-break:keep-all}
+.charSlotMain .slotMeta{display:block;font-size:12px;color:#cbbd9d;word-break:keep-all}
+.charSlot.empty .charSlotMain{border-style:dashed;color:#e8ddc9}
+.charSlot.current .charSlotMain{border-color:#ffd970;box-shadow:inset 0 0 0 2px rgba(255,217,112,.55)}
+.charSlotDelete{min-height:40px;font-size:12px;padding:6px}
+#charSlotsMsg{min-height:20px;color:#ffd970;font-weight:700;font-size:13px;margin:4px 0}
+#backToGameBtn{width:100%;min-height:48px;margin:6px 0;font-weight:700}
+@media(max-width:700px){
+ #charSlots{gap:6px}
+ .charSlotMain{min-height:104px;padding:8px}
+ .charSlotMain b{font-size:15px}
+ .charSlotMain .slotMeta{font-size:11px}
+}
+
+/* v47 보정: 스킬 컨테이너가 물약 버튼을 가리지 않게, 검색바와 구석 버튼 겹침 제거 */
+#skills{pointer-events:none}
+.skillSlot{pointer-events:auto}
+.passiveSearchBar{padding-right:96px}
+#charSlotsMsg{grid-column:1/-1}
+#backToGameBtn{grid-column:1/-1}
+@media(max-width:700px){.passiveSearchBar{padding-right:88px}}
 </style>
 </head>
 <body>
@@ -1743,9 +1781,10 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 
 <div id="startOverlay" class="overlay open"><div class="panel" id="startBox" data-drag="시작 팝업" data-drag-width="1">
  <h1>RPG</h1>
- <p>디아블로식 아이소메트릭 전투입니다.<br>처음에는 <b>무직</b>으로 마을에서 시작합니다.<br>마을 <b>전직관 NPC</b>에게 말을 거십시오.<br>1차 전직을 해야 그 직업의 무기를 씁니다.<br>1차 직업은 6개입니다.<br>검사(검)·방패병(방패)·기사(검+방패)입니다.<br>궁수(활)·마법사(지팡이)·권사(맨손·너클)입니다.<br>전직관에서 언제든 직업을 바꿀 수 있습니다.<br>무기 드랍은 직업과 관계없이 랜덤입니다.<br>장착은 선택한 직업의 무기만 됩니다.</p>
+ <p>디아블로식 아이소메트릭 전투입니다.<br>처음에는 <b>무직</b>으로 마을에서 시작합니다.<br>마을 <b>전직관 NPC</b>에게 말을 거십시오.<br>1차 전직을 해야 그 직업의 무기를 씁니다.<br>1차 직업은 5개입니다.<br>검사(검)·방패병(방패)·궁수(활)입니다.<br>마법사(지팡이)·격투가(맨손·너클)입니다.<br>전직관에서 언제든 직업을 바꿀 수 있습니다.<br>무기 드랍은 직업과 관계없이 랜덤입니다.<br>장착은 선택한 직업의 무기만 됩니다.</p>
  <div id="updateBanner" class="updateBanner" hidden></div>
  <div id="continueBox"></div>
+ <div id="charSlots" aria-label="캐릭터 선택"></div>
  <div class="weaponGrid" id="weaponSelect"></div>
  <p class="small">마을 상자는 일반 상자 4개(각 5×10칸)입니다.<br>고유 아이템 상자와 세트 창고도 있습니다.<br>고유 아이템을 일반 상자에 넣으면 고유 상자로 갑니다.<br>고유 상자에서는 분류별로 골라 볼 수 있습니다.<br>전직관에게서 제작 화폐를 골드로 삽니다.<br>북서쪽 게이트로 1지역 초원에 들어갑니다.<br>지역이 오르면 몬스터가 강해집니다.<br>대신 드랍률과 아이템 티어가 좋아집니다.<br>스킬은 전체 합쳐 최대 3개까지 꺼냅니다.<br>숙련도 1/5/10/15/20/30마다 스킬이 하나씩 열립니다.</p>
  <p class="small">이동: 왼쪽 조이스틱 또는 WASD<br>스킬: 마우스 왼쪽·오른쪽 버튼, 스페이스바<br>꾹 누르면 쿨타임마다 연속 시전합니다.<br>화면 버튼으로도 시전할 수 있습니다.<br>스킬 배치는 메뉴의 스킬 탭에서 바꿉니다.<br>스킬은 조이스틱 방향으로 나갑니다.<br>키보드·마우스 사용 시 마우스 쪽으로 나갑니다.<br>타겟 토글을 켜면 가장 가까운 적을 자동 조준합니다.<br>물약: 1 생명력 · 2 마나<br>설정·일시정지: ESC (다시 누르면 닫힘)<br>메뉴: 오른쪽 위 메뉴 버튼<br>전직관·상자·웨이포인트 석상은 직접 누르면 됩니다.<br>나무·바위는 지나갈 수 있습니다. 벽만 막습니다.</p>
@@ -1757,21 +1796,16 @@ input[type=text],input[type=search],input[type=number],select,textarea{
   <div class="tabs">
    <button data-tab="bag">장비</button><button data-tab="skill">스킬</button><button data-tab="passive">패시브</button><button data-tab="info">정보</button><button data-tab="settings">설정</button>
   </div>
-  <div class="closeRowActs"><button id="equipOverviewTopBtn" hidden aria-pressed="false" title="착용 현황·합산 스테이터스 보기">장비</button><button id="panelClose">닫기</button></div>
+  <div class="closeRowActs"><button id="panelClose">닫기</button></div>
  </div>
  <div id="panelBody"></div>
 </div></div>
 
 <div id="passiveOverlay" role="dialog" aria-modal="true" aria-label="공통 패시브 전체화면" aria-hidden="true">
  <nav class="passiveTabs" aria-label="다른 창으로 이동">
-  <button data-passive-tab="bag">장비</button><button data-passive-tab="skill">스킬</button><button data-passive-tab="passive" class="on" aria-current="page">패시브</button><button data-passive-tab="info">정보</button><button data-passive-tab="settings">설정</button>
+  <button data-passive-tab="bag">장비</button><button data-passive-tab="skill">스킬</button><button data-passive-tab="passive" class="on" aria-current="page">패시브</button><button data-passive-tab="info">정보</button><button data-passive-tab="settings">설정</button><button id="passiveCloseBtn" aria-label="패시브 화면 닫기">닫기</button>
  </nav>
- <div class="passiveHead" id="passiveHead" data-drag="패시브 상단 바" data-drag-width="1">
-  <button id="passiveBackBtn" aria-label="패시브 화면에서 뒤로가기">← 뒤로</button>
-  <div class="passiveTitle"><b>공통 패시브</b><span id="passiveHeadInfo"></span></div>
-  <button id="passiveSearchBtn" aria-expanded="false" aria-controls="passiveSearchBar">검색</button>
-  <button id="passiveCloseBtn" aria-label="패시브 화면 닫기">닫기</button>
- </div>
+ <button id="passiveSearchBtn" aria-expanded="false" aria-controls="passiveSearchBar">검색</button>
  <div id="passiveSearchBar" class="passiveSearchBar">
   <input id="passiveSearchInput" type="search" placeholder="패시브 이름·설명·태그 검색" aria-label="패시브 이름과 설명 검색" autocomplete="off">
   <button id="passiveSearchClear">지우기</button>
@@ -1795,7 +1829,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v46"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v47"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2067,13 +2101,11 @@ const FIRST_JOBS={
   desc:"검 한 자루로 베고 돌진하는 근접 직업입니다."},
  shield:{jobName:"방패병",weaponLabel:"방패",slots:["방패"],loadout:{mode:"single",primary:"shield"},
   desc:"방패를 던지고 밀어내는 공격형 방패 직업입니다."},
- dual:{jobName:"기사",weaponLabel:"검+방패",slots:["검","방패"],loadout:{mode:"dual",primary:"sword"},
-  desc:"검과 방패를 함께 쓰는 직업입니다. 스킬은 합쳐서 3개까지 꺼냅니다."},
  bow:{jobName:"궁수",weaponLabel:"활",slots:["활"],loadout:{mode:"single",primary:"bow"},
   desc:"속사·산탄·유도 화살로 멀리서 쏘는 원거리 직업입니다. 근접 스킬이 없습니다."},
  staff:{jobName:"마법사",weaponLabel:"지팡이",slots:["지팡이"],loadout:{mode:"single",primary:"staff"},
   desc:"마력탄·회오리·메테오를 쓰는 주문 직업입니다."},
- fist:{jobName:"권사",weaponLabel:"맨손(너클)",slots:["너클"],loadout:{mode:"bare",primary:"fist"},
+ fist:{jobName:"격투가",weaponLabel:"맨손(너클)",slots:["너클"],loadout:{mode:"bare",primary:"fist"},
   desc:"너클을 끼고 맨손 스킬로 붙어서 부수는 직업입니다."}
 };
 const WEAPON_SLOTS_ALL=["검","방패","활","지팡이","너클"];
@@ -2086,7 +2118,7 @@ function canEquipSlot(slot){
 function loadoutMatchesFirstJob(mode,primary){
  const d=firstJobDef();if(!d)return true; // 무직 상태의 내부 전환은 허용 (시전·장착은 막힌다)
  if(d.loadout.mode!==mode)return false;
- return mode==="dual"||mode==="bare"||d.loadout.primary===primary;
+ return mode==="bare"||d.loadout.primary===primary;
 }
 
 /* ---- 무기·스킬 그래픽 정의 ----
@@ -2295,7 +2327,7 @@ const BOSS_NAMES=["초원의 포식자","숲의 고대수호자","동굴의 거�
 const REGION_GOALS=[
  "속성 몬스터가 없는 시작 지역","궁수형 몬스터 · 활 업적 연결 지역","좁은 맵 · 근접 몬스터 다수",
  "빠른 몬스터 · 화염 기운","얼음 속성 몬스터 중심","불 속성 몬스터 중심","독·상태이상 몬스터",
- "마법사형 몬스터 · 지팡이 업적 연결 지역","방패병·기사 · 검과 방패 업적 연결 지역",
+ "마법사형 몬스터 · 지팡이 업적 연결 지역","방패병 · 방패 업적 연결 지역",
  "강한 보스 · 탑의 문지기 처치 시 무한 탑 개방"];
 const TOWER_BOSS_EPITHETS=["수호자","파수꾼","심판자","군주","포식자","대마법사","기사","어머니","거인","왕"];
 function towerBossName(floor){
@@ -5173,7 +5205,7 @@ function currencyTotal(){
  let n=0;for(const c of CURRENCIES)n+=P.currencies[c.id]||0;return n;
 }
 /* ---- 무기 운용 / 숙련도 / 직업·전직 (LOGIC) ----
-   운용: 검만·방패만·검+방패(합쳐서 스킬 3개 선택)·활·지팡이·맨손(주먹).
+   운용: 검·방패·활·지팡이·맨손(주먹) 중 하나만 쓴다 (검+방패 동시 사용 직업 삭제).
    숙련도 1/5/10/15/20/30에서 스킬 개방, 31~50 변형 선택.
    직업: 같은 무기로 10개 지역 보스를 모두 처치하면 획득(업적 기록),
    이후 비용 없이 언제든 전직. 직업 레벨은 직업마다 따로 오르고
@@ -5311,7 +5343,6 @@ function freshJobs(){
 P.jobs=freshJobs();
 function activeWeapons(){
  const lo=P.loadout||{mode:"single",primary:P.weapon};
- if(lo.mode==="dual")return["sword","shield"];
  if(lo.mode==="bare")return["fist"];
  return[WEAPONS[lo.primary]?lo.primary:"sword"];
 }
@@ -5320,13 +5351,11 @@ function loadoutLabel(){
  const def=FIRST_JOBS[P.firstJob];
  if(def)return def.weaponLabel;
  const lo=P.loadout||{};
- if(lo.mode==="dual")return"검+방패";
  if(lo.mode==="bare")return"맨손(너클)";
  return WEAPONS[lo.primary]?WEAPONS[lo.primary].name:"검";
 }
 function normalizeSkillPicks(loadout,rawPicks){
- const weapons=loadout.mode==="dual"?["sword","shield"]
-   :[loadout.mode==="bare"?"fist":(WEAPONS[loadout.primary]?loadout.primary:"sword")];
+ const weapons=[loadout.mode==="bare"?"fist":(WEAPONS[loadout.primary]?loadout.primary:"sword")];
  const out=[],seen=new Set();
  const push=(weapon,idx)=>{
    idx=Math.floor(fin(idx,-1));
@@ -5339,21 +5368,18 @@ function normalizeSkillPicks(loadout,rawPicks){
  // 사용 스킬은 최대 3개·최소 1개다. 유효한 선택이 1~2개뿐이면
  // 임의로 채우지 않고 그 개수를 그대로 유지한다 (저장 왕복 포함).
  if(out.length)return out.slice(0,3);
- const defaults=loadout.mode==="dual"
-   ?[["sword",0],["sword",1],["shield",0]]
-   :[0,1,5].map(idx=>[weapons[0],idx]);
+ const defaults=[0,1,5].map(idx=>[weapons[0],idx]);
  for(const [weapon,idx] of defaults)push(weapon,idx);
  return out.slice(0,3);
 }
 function setLoadout(mode,primary,opts){
+ if(mode==="dual"){mode="single";primary="sword"} // 삭제된 검+방패 운용은 검 단일로
  if(!(opts&&opts.force)&&!loadoutMatchesFirstJob(mode,primary)){
    // 1차 전직한 직업의 무기 운용만 가능하다 (전직관에서 직업 변경)
    return loadoutLabel();
  }
  const old=P.loadout||{},oldPicks=Array.isArray(old.skillPicks)?old.skillPicks:[];
- const next=mode==="dual"
-   ?{mode:"dual",primary:"sword",secondary:"shield",picks:old.picks||{sword:[0,1,5],shield:[0,1,5]}}
-   :mode==="bare"
+ const next=mode==="bare"
    ?{mode:"bare",primary:"fist",secondary:null,picks:old.picks||{sword:[0,1,5],shield:[0,1,5]}}
    :{mode:"single",primary:WEAPONS[primary]?primary:"sword",secondary:null,
       picks:old.picks||{sword:[0,1,5],shield:[0,1,5]}};
@@ -5361,20 +5387,7 @@ function setLoadout(mode,primary,opts){
  const count=clamp(oldPicks.length||3,1,3);
  const idxAt=i=>oldPicks[i]&&Number.isFinite(oldPicks[i].idx)?oldPicks[i].idx:[0,1,5][i];
  let mapped;
- if(next.mode==="dual"){
-   if(old.mode==="dual")mapped=oldPicks.slice(0,count);
-   else if(count===1)
-     mapped=[{weapon:old.primary==="shield"?"shield":"sword",idx:idxAt(0)}];
-   else{
-     // 단일 무기에서 검+방패로 바꾸면 한쪽 무기만으로 채우지 않는다.
-     // 예: 활 [0,1,5] → 검0·검1·방패0, 방패 단일 → 방패·방패·검0.
-     const keep=old.primary==="shield"?"shield":"sword";
-     const other=keep==="sword"?"shield":"sword";
-     mapped=count===2
-       ?[{weapon:keep,idx:idxAt(0)},{weapon:other,idx:0}]
-       :[{weapon:keep,idx:idxAt(0)},{weapon:keep,idx:idxAt(1)},{weapon:other,idx:0}];
-   }
- }else{
+ {
    // 단일 무기로 옮길 때 같은 번호가 겹치면(검0+방패0 등) 개수가 줄지 않게
    // 비어 있는 기본 번호로 채운다.
    mapped=[];const used=new Set();
@@ -5676,7 +5689,8 @@ function sanitizeLoadout(raw,fallbackWeapon){
    if(uniq.length===3)picks[w]=uniq;
  }
  let loadout;
- if(raw&&raw.mode==="dual")loadout={mode:"dual",primary:"sword",secondary:"shield",picks};
+ // 삭제된 검+방패(dual) 구저장은 검 단일 운용으로 옮긴다 (방패 스킬 선택은 제외)
+ if(raw&&raw.mode==="dual")loadout={mode:"single",primary:"sword",secondary:null,picks};
  else if(raw&&raw.mode==="bare")loadout={mode:"bare",primary:"fist",secondary:null,picks};
  else{
    const primary=raw&&WEAPONS[raw.primary]?raw.primary:(WEAPONS[fallbackWeapon]?fallbackWeapon:"sword");
@@ -5684,10 +5698,7 @@ function sanitizeLoadout(raw,fallbackWeapon){
  }
  let rawSkillPicks=raw&&Array.isArray(raw.skillPicks)?raw.skillPicks:null;
  if(!rawSkillPicks){ // 구버전: 검3+방패3 또는 단일 무기 6개에서 전체 3개로 축소
-   if(loadout.mode==="dual")rawSkillPicks=[
-     {weapon:"sword",idx:picks.sword[0]},{weapon:"sword",idx:picks.sword[1]},
-     {weapon:"shield",idx:picks.shield[0]}];
-   else if(picks[loadout.primary])rawSkillPicks=picks[loadout.primary]
+   if(picks[loadout.primary])rawSkillPicks=picks[loadout.primary]
      .map(idx=>({weapon:loadout.primary,idx}));
  }
  loadout.skillPicks=normalizeSkillPicks(loadout,rawSkillPicks);
@@ -5814,8 +5825,8 @@ function equipItem(item,opts){
  if(bagIdx>=0)P.bag.splice(bagIdx,1);
  // 무기 운용은 1차 직업이 정한다. 장착만으로 운용이 바뀌지 않는다.
  if(opts&&opts.force){
-   if(slot==="검")setLoadout(P.equipped["방패"]?"dual":"single","sword",{force:true});
-   else if(slot==="방패")setLoadout(P.equipped["검"]?"dual":"single","shield",{force:true});
+   if(slot==="검")setLoadout("single","sword",{force:true});
+   else if(slot==="방패")setLoadout("single","shield",{force:true});
    else if(slot==="활")setLoadout("single","bow",{force:true});
    else if(slot==="지팡이")setLoadout("single","staff",{force:true});
    else if(slot==="너클")setLoadout("bare",undefined,{force:true});
@@ -5859,6 +5870,7 @@ function exportSaveCode(){
   region:G.mode==="town"?0:G.mode==="tower"?REGIONS.length-1:G.region,
   mode:G.mode,towerFloor:G.towerFloor,progress:G.progress,
   layout:(typeof customPositions!=="undefined")?customPositions:{},
+  slot:(typeof AUTO_SAVE!=="undefined")?AUTO_SAVE.slot:0,
   savedAt:Date.now()};
  return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
@@ -5908,10 +5920,11 @@ function importSaveCode(code){
  P.currentJob=(data.currentJob&&P.jobs[data.currentJob]&&P.jobs[data.currentJob].unlocked)?data.currentJob:null;
  // 1차 직업: v7 이상은 저장값 그대로(무직 null 포함), 구버전은 운용에서 추정한다
  if("firstJob" in data)
-   P.firstJob=FIRST_JOBS[data.firstJob]?data.firstJob:null;
+   // 삭제된 기사(dual) 구저장은 검사로 옮긴다. 방패는 아래에서 가방으로 돌려보낸다.
+   P.firstJob=data.firstJob==="dual"?"sword"
+     :(FIRST_JOBS[data.firstJob]?data.firstJob:null);
  else
-   P.firstJob=P.loadout.mode==="dual"?"dual"
-     :P.loadout.mode==="bare"?"fist"
+   P.firstJob=P.loadout.mode==="bare"?"fist"
      :(FIRST_JOBS[P.loadout.primary]?P.loadout.primary:"sword");
  if(P.firstJob){ // 운용을 1차 직업에 맞춘다 (스킬 선택은 가능한 범위에서 유지)
    const d=FIRST_JOBS[P.firstJob];
@@ -6114,6 +6127,12 @@ function importSaveCode(code){
    if(P.equipped[slot])P.bag.push(P.equipped[slot]);
    P.equipped[slot]=it;
  }
+ // 직업이 쓸 수 없는 착용 무기는 가방으로 돌려보낸다 (기사 삭제 구저장의 방패 등)
+ if(P.firstJob)for(const slot of WEAPON_SLOTS_ALL){
+   if(P.equipped[slot]&&!FIRST_JOBS[P.firstJob].slots.includes(slot)){
+     P.bag.push(P.equipped[slot]);delete P.equipped[slot];
+   }
+ }
  // 마을 상자: 아이템만 되살리고 구조는 ensureStorage가 현재 구조로 맞춘다.
  // 직업별 상자가 있던 구저장도 고유는 고유 상자로, 나머지는 일반 상자/가방으로
  // 옮겨져 아이템을 잃지 않는다.
@@ -6129,6 +6148,9 @@ function importSaveCode(code){
  buildSkillButtons();recomputeStats();
  P.hp=Number.isFinite(data.hp)?clamp(data.hp,1,P.stats.maxHp):P.stats.maxHp;
  P.mp=P.stats.noMana?0:(Number.isFinite(data.mp)?clamp(data.mp,0,P.stats.maxMp):P.stats.maxMp);
+ if(typeof customPositions!=="undefined"&&!(data.layout&&typeof data.layout==="object")){
+   customPositions={};applyCustomLayout(); // 저장에 배치가 없으면 기본 배치
+ }
  if(data.layout&&typeof data.layout==="object"&&typeof customPositions!=="undefined"){
    customPositions={};
    const known=new Set([...document.querySelectorAll("[data-drag]")].map(el=>el.id));
@@ -6171,10 +6193,43 @@ function importSaveCode(code){
    설정의 저장 코드 내보내기/불러오기가 그대로 동작한다. */
 // 키 이름의 v3는 구버전 저장과의 호환을 위해 유지한다. 저장 데이터 자체는 v:8이며
 // 불러오기는 v2~v8을 모두 받는다. prevKey는 새 게임으로 덮어쓰기 직전의 백업 1개용이다.
-const AUTO_SAVE={key:"jeontu-seongjang-rpg-autosave-v3",
- prevKey:"jeontu-seongjang-rpg-autosave-prev",available:null,
+const CHAR_SLOTS=3; // 캐릭터 선택 슬롯 3개. 슬롯마다 저장 키가 완전히 분리된다.
+const AUTO_SAVE={key:"jeontu-seongjang-rpg-autosave-v3", // 구버전 단일 저장 키 (슬롯 1로 이전)
+ prevKey:"jeontu-seongjang-rpg-autosave-prev",available:null,slot:0,
  lastSavedAt:0,timer:0,dirty:false,
  baseSavedAt:0,warnedNewer:false};
+function clampSlot(i){return clamp(Math.floor(fin(i))||0,0,CHAR_SLOTS-1)}
+function slotKey(i){return `jeontu-seongjang-rpg-slot-${clampSlot(i)+1}-v1`}
+function slotPrevKey(i){return `jeontu-seongjang-rpg-slot-${clampSlot(i)+1}-prev`}
+const ACTIVE_SLOT_KEY="jeontu-seongjang-rpg-active-slot";
+function storedActiveSlot(){
+ try{return clampSlot(parseInt(localStorage.getItem(ACTIVE_SLOT_KEY),10)||0)}
+ catch(e){return 0}
+}
+function setActiveSlot(i){
+ AUTO_SAVE.slot=clampSlot(i);
+ try{localStorage.setItem(ACTIVE_SLOT_KEY,String(AUTO_SAVE.slot))}catch(e){}
+ return AUTO_SAVE.slot;
+}
+/* 구버전 단일 자동 저장은 슬롯 1로 한 번만 옮긴다.
+   옮긴 뒤 구 키를 지워, 슬롯 1을 삭제해도 옛 저장이 되살아나지 않게 한다. */
+let legacyMigrated=false;
+function migrateLegacyAutoSave(){
+ if(legacyMigrated)return;legacyMigrated=true;
+ try{
+   if(AUTO_SAVE.available===null)autoSaveProbe();
+   if(!AUTO_SAVE.available)return;
+   const legacy=localStorage.getItem(AUTO_SAVE.key);
+   if(legacy&&!localStorage.getItem(slotKey(0))){
+     localStorage.setItem(slotKey(0),legacy);
+     const prev=localStorage.getItem(AUTO_SAVE.prevKey);
+     if(prev&&!localStorage.getItem(slotPrevKey(0)))
+       localStorage.setItem(slotPrevKey(0),prev);
+   }
+   if(legacy)localStorage.removeItem(AUTO_SAVE.key);
+   localStorage.removeItem(AUTO_SAVE.prevKey);
+ }catch(e){/* 이전 실패 시 구 키를 그대로 둔다 */}
+}
 function autoSaveProbe(){
  try{
    const k=AUTO_SAVE.key+"-probe";
@@ -6185,62 +6240,75 @@ function autoSaveProbe(){
 }
 function autoSaveNow(force){
  if(!G.started)return{ok:false,reason:"not-started"};
+ if(G.atMainScreen&&!force)return{ok:false,reason:"main-screen"}; // 메인화면에서 삭제한 슬롯 부활 방지
  if(AUTO_SAVE.available===null)autoSaveProbe();
  if(!AUTO_SAVE.available)return{ok:false,reason:"blocked"};
  try{
-   // 다른 창·탭이 더 최신 저장을 썼으면 옛 상태로 덮지 않는다.
-   // (게임을 두 곳에서 열어 두면 옛 창의 주기 저장이 최신 진행을
-   //  되돌려 아이템이 사라진 것처럼 보일 수 있다)
+   migrateLegacyAutoSave();
+   const key=slotKey(AUTO_SAVE.slot); // 현재 캐릭터 슬롯에만 쓴다 (다른 슬롯 덮어쓰기 없음)
+   // 다른 창·탭이 같은 슬롯에 더 최신 저장을 썼으면 옛 상태로 덮지 않는다.
    if(!force){
-     const existing=parseSaveCode(localStorage.getItem(AUTO_SAVE.key));
+     const existing=parseSaveCode(localStorage.getItem(key));
      const existingAt=existing?fin(existing.savedAt):0;
      if(existingAt>AUTO_SAVE.baseSavedAt&&existingAt>AUTO_SAVE.lastSavedAt){
        if(!AUTO_SAVE.warnedNewer){
          AUTO_SAVE.warnedNewer=true;
-         toast("다른 창에서 더 최신 저장이 발견돼 이 창의 자동 저장을 멈췄습니다. 최신 진행을 이어하려면 새로고침해 이어하기를 누르십시오.",6);
+         toast("다른 창에서 더 최신 저장이 발견돼 이 창의 자동 저장을 멈췄습니다. 최신 진행을 이어하려면 새로고침해 캐릭터를 다시 선택하십시오.",6);
        }
        return{ok:false,reason:"newer-save-exists",at:existingAt};
      }
    }
-   localStorage.setItem(AUTO_SAVE.key,exportSaveCode());
+   localStorage.setItem(key,exportSaveCode());
    AUTO_SAVE.lastSavedAt=Date.now();AUTO_SAVE.baseSavedAt=AUTO_SAVE.lastSavedAt;
    AUTO_SAVE.dirty=false;AUTO_SAVE.warnedNewer=false;
-   return{ok:true,reason:"saved",at:AUTO_SAVE.lastSavedAt};
+   return{ok:true,reason:"saved",at:AUTO_SAVE.lastSavedAt,slot:AUTO_SAVE.slot};
  }catch(e){
-   // SecurityError(차단)만 영구 차단으로 보고, 일시 오류는 dirty를 남겨 다음 주기에 재시도한다
    if(e&&e.name==="SecurityError"){AUTO_SAVE.available=false;
      return{ok:false,reason:"blocked"}}
    AUTO_SAVE.dirty=true;return{ok:false,reason:"retry"}}
 }
 function scheduleAutoSave(){
- if(!G.started)return;
+ if(!G.started||G.atMainScreen)return;
  AUTO_SAVE.dirty=true;
  clearTimeout(AUTO_SAVE.timer);
  AUTO_SAVE.timer=setTimeout(()=>autoSaveNow(),700);
 }
-function readAutoSaveCode(){
+function readSlotCode(i){
  try{
    if(AUTO_SAVE.available===null)autoSaveProbe();
    if(!AUTO_SAVE.available)return null;
-   return localStorage.getItem(AUTO_SAVE.key);
+   migrateLegacyAutoSave();
+   return localStorage.getItem(slotKey(i));
  }catch(e){AUTO_SAVE.available=false;return null}
 }
-function autoSaveMeta(){
- const code=readAutoSaveCode();if(!code)return null;
+function readAutoSaveCode(slot){
+ return readSlotCode(slot===undefined?AUTO_SAVE.slot:slot);
+}
+function slotMeta(i){
+ const code=readSlotCode(i);if(!code)return null;
  const d=parseSaveCode(code);
- if(!d||!(d.v>=2&&d.v<=8))return null; // v8 포함: 현재 버전 자동 저장도 이어하기에 표시
+ if(!d||!(d.v>=2&&d.v<=8))return null;
  const region=clamp(Math.floor(fin(d.region))||0,0,REGIONS.length-1);
- return{level:clamp(Math.floor(fin(d.level,1))||1,1,BALANCE.player.maxLevel),
+ const jobKey=d.firstJob==="dual"?"sword":d.firstJob;
+ return{slot:clampSlot(i),
+  level:clamp(Math.floor(fin(d.level,1))||1,1,BALANCE.player.maxLevel),
+  gold:Math.max(0,Math.floor(fin(d.gold))),
+  jobName:FIRST_JOBS[jobKey]?FIRST_JOBS[jobKey].jobName:"무직",
   weapon:WEAPONS[d.weapon]?WEAPONS[d.weapon].name:"검",
   place:(d.mode==="town"||d.mode==="village")?"마을"
        :d.mode==="tower"?`무한 탑 ${clamp(Math.floor(fin(d.towerFloor))||1,1,999999)}층`
                         :`${region+1}지역 ${REGIONS[region].name}`,
   savedAt:fin(d.savedAt)};
 }
-function loadAutoSave(){
- const code=readAutoSaveCode();
- if(!code)return{ok:false,reason:"자동 저장 데이터가 없습니다."};
- G.started=true;
+function autoSaveMeta(slot){
+ return slotMeta(slot===undefined?AUTO_SAVE.slot:slot);
+}
+function loadAutoSave(slot){
+ const target=clampSlot(slot===undefined?AUTO_SAVE.slot:slot);
+ const code=readSlotCode(target);
+ if(!code)return{ok:false,reason:`슬롯 ${target+1}에 저장된 캐릭터가 없습니다.`};
+ setActiveSlot(target);
+ G.started=true;G.atMainScreen=false;
  const parsed=parseSaveCode(code);
  AUTO_SAVE.baseSavedAt=parsed?fin(parsed.savedAt):0;
  AUTO_SAVE.warnedNewer=false;
@@ -6248,17 +6316,22 @@ function loadAutoSave(){
  if(!r.ok){G.started=false;return r}
  $("startOverlay").classList.remove("open");
  G.paused=false;renderDirty=true;updateHUD(true);
- toast(`이어하기 — ${r.reason.replace("불러오기 완료 — ","")}`,4);
+ toast(`슬롯 ${target+1} 이어하기 — ${r.reason.replace("불러오기 완료 — ","")}`,4);
  return r;
 }
-function clearAutoSave(){
- try{localStorage.removeItem(AUTO_SAVE.key)}catch(e){AUTO_SAVE.available=false}
- try{localStorage.removeItem(AUTO_SAVE.prevKey)}catch(e){}
- AUTO_SAVE.lastSavedAt=0;AUTO_SAVE.dirty=false;
- AUTO_SAVE.baseSavedAt=0;AUTO_SAVE.warnedNewer=false;
+function clearAutoSave(slot){
+ const target=clampSlot(slot===undefined?AUTO_SAVE.slot:slot);
+ try{localStorage.removeItem(slotKey(target))}catch(e){AUTO_SAVE.available=false}
+ try{localStorage.removeItem(slotPrevKey(target))}catch(e){}
+ if(target===0){try{localStorage.removeItem(AUTO_SAVE.key)}catch(e){}}
+ if(target===AUTO_SAVE.slot){
+   AUTO_SAVE.lastSavedAt=0;AUTO_SAVE.dirty=false;
+   AUTO_SAVE.baseSavedAt=0;AUTO_SAVE.warnedNewer=false;
+ }
  if(typeof resetWeaponArmed==="function")resetWeaponArmed();
  refreshContinueBox();
- return{ok:true};
+ if(typeof renderCharSlots==="function")renderCharSlots();
+ return{ok:true,slot:target};
 }
 function autoSaveStatusText(){
  if(AUTO_SAVE.available===null)autoSaveProbe();
@@ -6266,23 +6339,14 @@ function autoSaveStatusText(){
    return "자동 저장: 이 환경에서는 차단되어 꺼져 있습니다. 저장 코드 내보내기/불러오기를 사용하십시오.";
  const meta=autoSaveMeta();
  const when=AUTO_SAVE.lastSavedAt||(meta&&meta.savedAt)||0;
- return "자동 저장: 켜짐"+(when?` · 마지막 저장 ${new Date(when).toLocaleTimeString("ko-KR")}`:"")
-   +(meta?` · 이어하기 가능 (${meta.place}, Lv.${meta.level})`:"");
+ const filled=[0,1,2].filter(i=>slotMeta(i)).length;
+ return `자동 저장: 켜짐 · 현재 슬롯 ${AUTO_SAVE.slot+1}/3 (캐릭터 ${filled}개)`
+   +(when?` · 마지막 저장 ${new Date(when).toLocaleTimeString("ko-KR")}`:"")
+   +(meta?` · ${meta.place}, Lv.${meta.level} ${meta.jobName}`:"");
 }
 function refreshContinueBox(){
- // 실행하면 자동 저장을 바로 불러와 이어서 플레이한다 (33-loop-init).
- // 이 상자는 불러오기에 실패했을 때만 시작 화면에 남는 안내다.
- // 자동 저장 삭제·새로 시작은 설정창으로 옮겼다.
- const box=$("continueBox");if(!box)return;
- const meta=autoSaveMeta();
- if(!meta){box.innerHTML="";return}
- const when=meta.savedAt?` · ${new Date(meta.savedAt).toLocaleString("ko-KR")}`:"";
- box.innerHTML=`<div class="card" style="margin:12px 0"><h3>자동 저장</h3>
-  <p>Lv.${meta.level} ${meta.weapon} · ${meta.place}${when}</p>
-  <p class="small">자동 저장을 불러오지 못해 시작 화면이 떴습니다.
-  아래에서 새로 시작하면 자동 저장이 덮어써집니다.
-  덮어쓰기 직전 저장은 백업으로 1개 보관됩니다.
-  자동 저장 삭제와 새로 시작은 게임 안 설정창에서도 할 수 있습니다.</p></div>`;
+ // 캐릭터 선택 슬롯이 시작 화면의 본체다. 옛 이어하기 상자는 비워 둔다.
+ const box=$("continueBox");if(box)box.innerHTML="";
 }
 setInterval(()=>{if(G.started)autoSaveNow()},BALANCE.progression.autosaveSec*1000);
 addEventListener("pagehide",()=>autoSaveNow());
@@ -6784,17 +6848,17 @@ function runCrossValidation(){
     statsDiff(swordStats,backStats).max<eps&&P.jobs.sword.points===swordPoints&&
     Object.keys(P.jobs.shield.passives).length===5,
     `최대 스탯 차이 ${statsDiff(swordStats,backStats).max} · 검객 포인트 ${P.jobs.sword.points} 유지 · 방패 기사 패시브 5개 보존(잠김)`);
-  // 2) 무기 교체 왕복: 검 → 검+방패 → 활 → 맨손 → 검
+  // 2) 무기 교체 왕복: 검 → 방패 → 활 → 맨손 → 검 (검+방패 동시 사용 없음)
   const beforeWeapon=statsSnapshot();
-  setLoadout("dual");
-  const dualSkills=activeSkills();
-  check("검+방패 동시 착용 스킬 구성 (합쳐서 최대 3개)",
-    dualSkills.length===3&&
-    dualSkills.some(d=>d.weapon==="sword")&&
-    dualSkills.some(d=>d.weapon==="shield"),
-    dualSkills.map(d=>d.name).join(" · "));
+  setLoadout("single","shield");
+  const shieldSkills=activeSkills();
+  check("방패 단일 운용 스킬 구성 (최대 3개, 방패 스킬만)",
+    shieldSkills.length===3&&
+    shieldSkills.every(d=>d.weapon==="shield")&&
+    !FIRST_JOBS.dual&&FIRST_JOBS.fist.jobName==="격투가",
+    shieldSkills.map(d=>d.name).join(" · "));
   setLoadout("single","bow");setLoadout("bare");setLoadout("single","sword");
-  check("무기 교체 왕복 원상복구 (검→검+방패→활→맨손→검)",
+  check("무기 교체 왕복 원상복구 (검→방패→활→맨손→검)",
     statsDiff(beforeWeapon,statsSnapshot()).max<eps,
     `최대 스탯 차이 ${statsDiff(beforeWeapon,statsSnapshot()).max} · 운용 ${loadoutLabel()}`);
   // 2b) 활 스킬 전면 개편: 6개 전부 투사체·원거리, 근접 태그 없음
@@ -6866,7 +6930,7 @@ function runCrossValidation(){
   check("전 직업 순회 음수 스탯·NaN·잔여 버프 0건",negative===0&&nan===0,
     `음수 ${negative}건 · NaN ${nan}건 (5직업 전부 전직해 스캔)`);
   // 7) 저장 왕복: 새 형식 필드 + 구버전(v3) 호환
-  switchJob("sword");setLoadout("dual");
+  switchJob("sword");setLoadout("single","shield");
   const code=exportSaveCode(),parsed=parseSaveCode(code);
   const oldData=Object.assign({},parsed,{v:3});
   delete oldData.jobs;delete oldData.currentJob;delete oldData.loadout;
@@ -6875,7 +6939,7 @@ function runCrossValidation(){
   const oldLoadout=sanitizeLoadout(oldData.loadout,oldData.weapon);
   check("저장 코드 직업·숙련도·전직 포함 + 구버전 호환",
     parsed.v===8&&parsed.jobs&&parsed.currentJob==="sword"&&"firstJob" in parsed&&Array.isArray(parsed.storage)&&
-    parsed.loadout.mode==="dual"&&parsed.variants&&
+    parsed.loadout.mode==="single"&&parsed.loadout.primary==="shield"&&parsed.variants&&
     oldJobs.sword.unlocked===false&&oldLoadout.mode==="single",
     `v${parsed.v} · 현재 직업 ${parsed.currentJob} · 운용 ${parsed.loadout.mode} · 구버전은 직업 초기화+단일 무기 운용으로 불러옴`);
   // 7b) v35: 키스톤 실제 적용 (음수 대가·noMana·pierce·clone 포함)
@@ -12002,12 +12066,12 @@ function drawPixelLab(row,col,x,groundY,displayH,flip,variant,attack){
  return groundY-displayH*62/96; // 몸통 윗변(라벨·HP바 기준)
 }
 /* 직업 외형: 검사·무직=warrior 행0, 마법사 행1, 궁수 행2,
-   방패병·기사=knight 행8(색조로 구분: 방패병 은청/기사 금),
-   권사=대응 스프라이트가 없어 도트 캐릭터(너클·주먹)로 그린다(-1). */
+   방패병=knight 행8(은청 색조),
+   격투가=대응 스프라이트가 없어 도트 캐릭터(너클·주먹)로 그린다(-1). */
 function pixelLabPlayerRow(kind,weapon){
  if(kind==="player"){
-  if(P.firstJob==="fist")return -1; // 권사: 검 든 외형 방지, 도트 폴백
-  if(P.firstJob==="dual"||P.firstJob==="shield")return 8;
+  if(P.firstJob==="fist")return -1; // 격투가: 검 든 외형 방지, 도트 폴백
+  if(P.firstJob==="shield")return 8;
   if(P.firstJob==="bow")return 2;
   if(P.firstJob==="staff")return 1;
   return 0;
@@ -12959,8 +13023,8 @@ function render(){
    코드에서도 굽지 않는다 (fsBake·pixelLabSprite).
    ================================================================ */
 const FS_BASE=((location.hostname==="127.0.0.1"||location.hostname==="localhost")?
-  location.origin+"/":((typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL)?
-  UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/"))+"assets/full_set/"; // v45: 로컬 검증은 로컬 에셋, 라이브는 GitHub Pages
+  "":((typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL)?
+  UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/"))+"assets/full_set/"; // 로컬 검증은 상대 경로 로컬 에셋, 라이브는 GitHub Pages
 const FS_DIRS=["down","right","up","left"]; // v44: 192px 4방향(왼쪽 파일 = 오른쪽 좌우반전과 픽셀 동일)
 const FS={cache:new Map(),queue:[],active:0,maxActive:6,baked:new Map(),
  theme:null,jobKey:null,bgReady:new Set(),
@@ -13010,7 +13074,7 @@ function fsPeek(path){const e=FS.cache.get(path);
  return e&&e.state==="ready"?e.img:null}
 function fsPreload(paths,prio){for(const p of paths)fsImg(p,prio)}
 /* ---- 매핑표 1: 플레이어 직업 외형 ---- */
-const FS_JOB_ID={sword:"sword",shield:"shield",dual:"dual",bow:"bow",
+const FS_JOB_ID={sword:"sword",shield:"shield",bow:"bow",
  staff:"staff",fist:"fist"};
 function fsCharPaths(id){
  const out=["characters/shadow_ground.png"];
@@ -13163,8 +13227,7 @@ function fsOnRegion(reg){
    FS.jobKey=jobId;
    fsPreload(fsCharPaths(jobId||"nojob"),1);
    /* 현재 직업 무기 스킬 이펙트만 미리 로드 */
-   const weapon=(typeof P!=="undefined"&&P.firstJob==="dual")?"sword":
-     (typeof P!=="undefined"&&FS_JOB_ID[P.firstJob])?P.firstJob:null;
+   const weapon=(typeof P!=="undefined"&&FS_JOB_ID[P.firstJob])?P.firstJob:null;
    if(weapon&&typeof SKILL_ART!=="undefined"&&SKILL_ART[weapon])
      for(const s of SKILL_ART[weapon])fsPreload(fsFxPaths(s.art),0);
  }
@@ -13758,7 +13821,7 @@ function drawWeaponShape(x,y,sAng,weapon,swing,kind){
  ctx.restore();
 }
 /* 캐릭터 픽셀 맵 (26폭, 큰 머리 치비 비율): 샘플(검사·방패기사·궁수·
-   마법사·권사) 기준으로 직업마다 머리·스카프·투구 깃·후드·모자·머리띠와
+   마법사·격투가) 기준으로 직업마다 머리·스카프·투구 깃·후드·모자·머리띠와
    복장 색이 완전히 다르다. 그라데이션 없이 단색 3단계 명암만 쓴다.
    K=외곽선 C=복장 D=그늘 L=밝은면/장식 S=피부 H=머리/모자 M=금속
    R=붉은 장식 A=망토/강조 B=갈색 G=금 W=연한 천 */
@@ -13807,7 +13870,7 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
     좌우는 옆모습, 위쪽은 뒷모습 몸통에 공격 효과와 무기 궤적을 합성한다. */
  const casting=castT!==null&&castT!==undefined;
  /* v40 통일 도트 직업 외형: 8방향 대기·이동 2프레임·방향별 6프레임 공격.
-    검사/방패병/기사/궁수/마법사/권사/무직 전용 외형 + 그림자 합성.
+    검사/방패병/궁수/마법사/격투가/무직 전용 외형 + 그림자 합성.
     로딩 전/실패 시 아래 내장 PixelLab 원본 시트·코드 도트로 폴백한다. */
  if(fsDrawFigure(scrPt(x,y),angle,kind,alpha,primary,
     casting?castT:null,moving)){
@@ -13822,8 +13885,7 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  const plRow=pixelLabPlayerRow(kind,primary);
  const atk=casting?pixelLabAttackFrame(angle,castT):null;
  const plCol=atk?atk.col:pixelLabDirCol(angle);
- const jobTint=isPlayer&&P.firstJob==="shield"?"shieldTint":
-   isPlayer&&P.firstJob==="dual"?"goldTint":"";
+ const jobTint=isPlayer&&P.firstJob==="shield"?"shieldTint":"";
  const directionalAttack=!!(atk&&atk.dir!==0&&atk.dir!==1&&atk.dir!==7);
  const drawDirectionalWeapon=()=>{
    // 스프라이트 크기에 맞춰 무기 궤적을 키우고, 방향각 그대로 휘두른다.
@@ -13846,9 +13908,6 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
   drawPixelSprite(spr,x+Math.cos(sAng)*lean*3*zoom,
     y+5*zoom+lean*2*zoom,2.0*zoom,Math.cos(sAng)<0,
     moving?(Math.sin(G.time*10)>=0?1:-1):0);
-  // 검+방패 동시 착용이면 방패를 반대 손에 함께 그린다
-  if(isPlayer&&P.loadout&&P.loadout.mode==="dual"&&primary!=="shield")
-    drawWeaponShape(x,y,sAng+2.6,"shield",0,kind);
   drawWeaponShape(x,y,sAng,primary,swing,kind);
  }
  if(isClone){
@@ -15364,6 +15423,7 @@ function showBossWarn(boss){
 /* ---- 탑다운 메뉴 ---- */
 function setMenuOpen(open){
  G.menuOpen=!!open;
+ if(open&&typeof applyDefaultLayout==="function")applyDefaultLayout(); // 열린 뒤 실제 너비로 오른쪽 맞춤
  const menu=$("topMenu"),btn=$("menuBtn");
  if(menu)menu.classList.toggle("open",G.menuOpen);
  if(btn)btn.setAttribute("aria-expanded",String(G.menuOpen));
@@ -15457,11 +15517,11 @@ function renderPassiveFullscreen(){
    const anchor=Math.sin(rad)>.7?"end":Math.sin(rad)<-.7?"start":"middle";
    return `<text x="${half+Math.sin(rad)*R}" y="${half-Math.cos(rad)*R+9}" text-anchor="${anchor}" style="font-size:25px">${t.clock} ${t.short}</text>`;
  }).join("");
- $("passiveHeadInfo").textContent=
-   `포인트 ${P.passivePoints} · 노드 ${passiveAllocatedCount()}/${PASSIVE_NODES.length} · 시작점 ${extraStartsLeft()}개`;
  const searchBar=$("passiveSearchBar"),results=$("passiveResults");
  searchBar.classList.toggle("open",!!G.passiveSearchOpen);
- $("passiveSearchBtn").setAttribute("aria-expanded",String(!!G.passiveSearchOpen));
+ const searchBtn=$("passiveSearchBtn");
+ searchBtn.setAttribute("aria-expanded",String(!!G.passiveSearchOpen));
+ searchBtn.textContent=G.passiveSearchOpen?"검색 닫기":"검색";
  const input=$("passiveSearchInput");
  if(input&&input.value!==G.passiveSearch)input.value=G.passiveSearch;
  if(G.passiveSearchOpen&&G.passiveResultsOpen!==false&&searching){
@@ -15547,7 +15607,7 @@ function renderPassiveFullscreen(){
    `<button data-passive-foot="zoomIn" aria-label="패시브 트리 확대">＋ 확대</button>`+
    `<button data-passive-foot="fit">화면 맞춤</button>`+
    `<button data-passive-foot="reset">초기화</button>`+
-   `<span class="panelMsg" title="${totalText}">합계: ${totalText}</span>`;
+   `<span class="panelMsg" title="${totalText}">포인트 ${P.passivePoints} · 노드 ${passiveAllocatedCount()}/${PASSIVE_NODES.length} · 시작점 ${extraStartsLeft()}개 · 합계: ${totalText}</span>`;
  results.querySelectorAll("[data-passive-result]").forEach(b=>
    b.onclick=()=>{G.passiveResultsOpen=false;selectPassiveNode(b.dataset.passiveResult,true)});
  // 검색을 닫지 않고 결과에서 바로 찍는다 (검색어·결과 목록 유지)
@@ -16543,16 +16603,7 @@ function renderPanel(){
  }
  const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 132종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말"};
  $("panelTitle").textContent=titles[G.panelTab];
- const equipTopBtn=$("equipOverviewTopBtn");
- if(equipTopBtn){ // 장비창에서만, 닫기 버튼 왼쪽에 고정. 누르면 착용 현황<->부위별 전환
-   const inBag=G.panelTab==="bag";
-   equipTopBtn.hidden=!inBag;
-   equipTopBtn.classList.toggle("on",inBag&&!!G.equipOverview);
-   equipTopBtn.setAttribute("aria-pressed",String(inBag&&!!G.equipOverview));
-   equipTopBtn.title=G.equipOverview?"부위별 장비·제작 보기":"착용 현황·합산 스테이터스 보기";
-   equipTopBtn.setAttribute("aria-label",
-     G.equipOverview?"장비 (착용 현황 표시 중, 누르면 부위별 보기)":"장비 (누르면 착용 현황 보기)");
- }
+ // 장비 첫 화면(착용 현황)은 장비 탭을 다시 누르면 돌아온다. 상단바에는 닫기만 둔다.
  const body=$("panelBody");
  if(G.panelTab==="waypoint"){
    const pr=G.progress;
@@ -16860,8 +16911,7 @@ function renderPanel(){
    if(!FIRST_JOBS[G.skillView])G.skillView=P.firstJob||"sword";
    const viewKey=G.skillView,viewDef=FIRST_JOBS[viewKey];
    const isCurrent=viewKey===P.firstJob;
-   const viewWeapons=viewKey==="dual"?["sword","shield"]
-     :[viewDef.loadout.primary];
+   const viewWeapons=[viewDef.loadout.primary];
    const skillCards=viewWeapons.map(weapon=>{
      const m=fin(P.mastery[weapon]),tier=variantTier(weapon);
      const rows=WEAPONS[weapon].skills.map((name,i)=>{
@@ -16902,7 +16952,7 @@ function renderPanel(){
      </select></label>
     <p class="panelMsg">${G.jobMsg||""}</p>
     ${isCurrent?`<div class="card"><h3>스킬 배치 (사용 스킬 최대 3개)</h3>
-     <p class="small">사용 스킬은 전체 합쳐 <b>최대 3개, 최소 1개</b>입니다${viewKey==="dual"?" (검+방패 합쳐서 최대 3개)":""}.
+     <p class="small">사용 스킬은 전체 합쳐 <b>최대 3개, 최소 1개</b>입니다.
      1~2개만 꺼내 써도 됩니다. 마우스 왼쪽 버튼 · 마우스 오른쪽 버튼 · 스페이스바에 각각 지정하고,
      비워 둔 입력과 화면 버튼은 선택한 개수만큼만 동작합니다.
      이미 다른 입력에 지정된 스킬을 고르면 두 입력끼리 맞바뀌고, 새 스킬을 고르면 그 입력의 스킬만 교체됩니다.
@@ -16968,7 +17018,7 @@ function renderPanel(){
    body.innerHTML=`
     <div class="card"><h3>1차 직업</h3>
      <p>현재 1차 직업 <b>${firstJobName()}</b> · 사용 무기 <b>${loadoutLabel()}</b>.
-     1차 직업은 검사(검)·방패병(방패)·기사(검+방패)·궁수(활)·마법사(지팡이)·권사(맨손·너클) 6개이며,
+     1차 직업은 검사(검)·방패병(방패)·궁수(활)·마법사(지팡이)·격투가(맨손·너클) 5개이며,
      마을 <b>전직관 NPC</b>에게 말을 걸어 바꿀 수 있습니다. 선택한 직업의 무기만 장착·사용할 수 있고,
      무기 드랍은 직업과 관계없이 랜덤으로 떨어집니다. 2차 전직은 아직 조건이 되지 않아 전직관은 1차 전직만 해 줍니다.</p>
     </div>
@@ -17446,11 +17496,13 @@ function renderPanel(){
     <p class="small">자동 저장은 허용된 환경에서만 동작합니다. 차단된 환경에서는 조용히 꺼지고
     아래 저장 코드 방식만 사용합니다.</p>
     <p><button id="autoSaveNowBtn">지금 자동 저장</button>
-    <button id="autoSaveLoadBtn">자동 저장 이어하기</button>
-    <button id="autoSaveClearBtn">자동 저장 삭제</button>
-    <button id="newGameBtn">새로 시작</button></p>
-    <p class="small">새로 시작하면 무직으로 마을에서 다시 시작합니다.
-    덮어쓰기 직전 자동 저장은 백업으로 1개 보관됩니다.</p>
+    <button id="charSelectBtn">캐릭터 선택 (메인화면)</button>
+    <button id="newGameBtn">새로 시작</button>
+    <button id="autoSaveClearBtn">현재 슬롯 삭제</button></p>
+    <p class="small">캐릭터는 슬롯 3개에 따로 저장됩니다.
+    캐릭터 선택에서 빈 슬롯의 새 게임을 누르면, 지금 캐릭터는 저장된 채로
+    그 슬롯에서 아이템 없이 맨바닥부터 시작합니다.
+    새로 시작도 메인화면으로 이동해 빈 슬롯을 고르는 방식입니다.</p>
     <p class="panelMsg" id="autoSaveMsg"></p></div>
     <div class="card" style="margin-bottom:12px"><h3>저장 / 불러오기 (코드)</h3>
     <p>레벨·무기 운용·숙련도·변형·직업/전직·직업 패시브·공통 패시브·시작점·화폐 6종·이식용 화폐·가방·장비·10지역/무한 탑 진행을 코드로 내보내 보관하고, 구버전 코드도 불러올 수 있습니다. 나중에
@@ -17496,26 +17548,25 @@ function renderPanel(){
    $("saveImport").onclick=()=>{
      const r=importSaveCode($("saveCode").value);
      if(r.ok){AUTO_SAVE.baseSavedAt=Date.now();AUTO_SAVE.warnedNewer=false;
+       G.atMainScreen=false;autoSaveNow(true); // 불러온 캐릭터를 현재 슬롯에 저장
        closePanel();toast(r.reason,4)}else $("saveMsg").textContent=r.reason};
    $("autoSaveNowBtn").onclick=()=>{
      const r=autoSaveNow();
      $("autoSaveMsg").textContent=r.ok?"자동 저장했습니다.":autoSaveStatusText();
      if(r.ok)renderPanel()};
-   $("autoSaveLoadBtn").onclick=()=>{
-     const r=loadAutoSave();
-     if(r.ok)closePanel();else $("autoSaveMsg").textContent=r.reason};
+   $("charSelectBtn").onclick=()=>{closePanel();goMainScreen()};
    let clearArmed=false;
    $("autoSaveClearBtn").onclick=e=>{
      if(!clearArmed){clearArmed=true;
-       e.currentTarget.textContent="한 번 더 누르면 삭제";
+       e.currentTarget.textContent=`한 번 더 누르면 슬롯 ${AUTO_SAVE.slot+1} 삭제`;
        e.currentTarget.classList.add("armedDelete");return}
-     clearAutoSave();renderPanel();toast("자동 저장을 삭제했습니다.")};
-   let newGameArmed=false;
-   $("newGameBtn").onclick=e=>{
-     if(!newGameArmed){newGameArmed=true;
-       e.currentTarget.textContent="한 번 더 누르면 새로 시작 (기존 저장 덮어씀)";
-       e.currentTarget.classList.add("armedDelete");return}
-     closePanel();startGame()};
+     const slot=AUTO_SAVE.slot;
+     clearAutoSave(slot);G.started=false; // 삭제한 캐릭터 부활 방지
+     closePanel();goMainScreen();
+     toast(`슬롯 ${slot+1} 캐릭터를 삭제했습니다.`)};
+   $("newGameBtn").onclick=()=>{
+     closePanel();goMainScreen();
+     toast("빈 슬롯의 새 게임을 누르면 맨바닥부터 시작합니다. 지금 캐릭터는 저장된 채로 남습니다.",4)};
    body.querySelectorAll("[data-perf-mode]").forEach(b=>
      b.onclick=()=>applyPerfMode(b.dataset.perfMode));
    $("settingsDevBtn").onclick=()=>openPanel("dev");
@@ -17925,13 +17976,13 @@ function renderPanel(){
      내보내기/불러오기로 보관할 수 있습니다.</p></div>
     <div class="card"><h3>공통 패시브·장비·화폐·고유 아이템</h3><p>공통 패시브는 전체화면으로 열립니다.
      노드를 한 번 누르면 설명을 먼저 보고, 검색 버튼으로 이름이나 설명의 단어를 찾을 수 있습니다.
-     닫기·뒤로 버튼으로 나갈 수 있습니다. 장비창은 부위별 탭과 5열 격자로 구성되며 첫 칸은 착용 중 장비,
+     위쪽 탭 바의 닫기 버튼으로 나갈 수 있습니다. 장비창은 부위별 탭과 5열 격자로 구성되며 첫 칸은 착용 중 장비,
      다음 칸부터 고유→레어→일반 순입니다. 일반은 옵션 1~2개, 레어는 옵션 3~5개, 고유는 특수능력입니다.
      일반·레어·고유 가방 장비는 등급별로 전체 판매할 수 있습니다. 화폐는 6종(능력 범위 설정·
      옵션 고정·옵션 삭제·능력 추가·옵션 추출·티어 상승)이며, 능력 추가 화폐를 일반 장비에 사용하면 레어로 변신합니다.
      오버밸런스 고유는 세트 3~4부위를 모아야 핵심 효과가 개방되고, 고유끼리도 시너지가 납니다.</p></div>
     <div class="card"><h3>1차 직업·무기 숙련도·변형</h3><p>처음에는 무직으로 시작해 마을 전직관 NPC에게 1차 전직을 받아야 합니다.
-     1차 직업은 검사(검)·방패병(방패)·기사(검+방패)·궁수(활)·마법사(지팡이)·권사(맨손·너클) 6개이며,
+     1차 직업은 검사(검)·방패병(방패)·궁수(활)·마법사(지팡이)·격투가(맨손·너클) 5개이며,
      선택한 직업의 무기만 장착·사용할 수 있습니다. 무기 드랍은 랜덤이라 다른 직업 무기도 떨어집니다.
      사용 스킬은 전체 합쳐 최대 3개까지만 꺼낼 수 있고, 스킬 탭에서 무기별 스킬창을 드롭다운으로 볼 수 있습니다.
      숙련도 1/5/10/15/20/30에서 스킬이 열리고 31~50에서는 스킬마다 A 집중/B 확산 변형을 고릅니다.
@@ -18067,13 +18118,6 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
  else if(b.dataset.tab==="bag"){G.equipOverview=true;G._equipOverviewReset=true;G.panelTab="bag";renderPanel()}
  else{G.panelTab=b.dataset.tab;renderPanel()}
 });
-// 장비창 위쪽 닫기 버튼 왼쪽 '장비' 버튼: 착용 현황 <-> 부위별 장비 전환
-$("equipOverviewTopBtn").onclick=()=>{
- if(G.panelTab!=="bag")return;
- G.equipOverview=!G.equipOverview;
- if(G.equipOverview)G._equipOverviewReset=true;
- G.bagMsg="";renderPanel();
-};
 // 패시브 전체화면 위쪽 고정 탭: 다른 창으로 바로 이동
 document.querySelectorAll("[data-passive-tab]").forEach(b=>b.onclick=()=>{
  const tab=b.dataset.passiveTab;
@@ -18084,16 +18128,11 @@ document.querySelectorAll("[data-passive-tab]").forEach(b=>b.onclick=()=>{
  if(tab==="skill"){G.skillView=P.firstJob||G.skillView;G.jobMsg=""}
  openPanel(tab);
 });
-$("passiveBackBtn").onclick=()=>closePassiveFullscreen(false);
-$("passiveCloseBtn").onclick=()=>{
- if(G.passiveSearchOpen){ // 검색 중 닫기 = 검색창 닫기 (v45)
-   G.passiveSearchOpen=false;G.passiveSearch="";G.passiveResultsOpen=false;
-   renderPassiveFullscreen();return;
- }
- closePassiveFullscreen(false);
-};
+$("passiveCloseBtn").onclick=()=>closePassiveFullscreen(false);
+// 검색/검색 닫기는 패시브 창 구석 같은 자리의 버튼 하나로 토글한다
 $("passiveSearchBtn").onclick=()=>{
  G.passiveSearchOpen=!G.passiveSearchOpen;
+ if(!G.passiveSearchOpen){G.passiveSearch="";G.passiveResultsOpen=false}
  renderPassiveFullscreen();
  if(G.passiveSearchOpen)setTimeout(()=>$("passiveSearchInput").focus(),0);
 };
@@ -18310,8 +18349,49 @@ function clampOnePosition(id){
    applyPosition(el,pos);
  }
 }
+/* 기본 UI 배치: 스크린샷(28088) 세팅을 첫 화면 기본값으로 쓴다.
+   기준 화면 476x712의 저장코드 layout 값을 왼쪽/오른쪽·위/아래 앵커로 바꿔
+   화면 크기가 달라도 같은 자리에 붙는다. 직접 옮긴 요소(customPositions)가
+   있으면 그쪽이 우선하고, 초기화하면 이 기본 배치로 돌아온다. */
+var DEFAULT_LAYOUT={
+ status:{ax:"left",dx:0,ay:"top",dy:2,scale:.8,w:300,h:110},
+ dummyPanel:{ax:"left",dx:0,ay:"top",dy:99,scale:.75,w:136,h:60},
+ townReturnBtn:{ax:"left",dx:0,ay:"top",dy:102,scale:.7,w:132,h:44},
+ menuBtn:{ax:"right",dx:0,ay:"top",dy:0,scale:1,w:76,h:48},
+ minimap:{ax:"right",dx:0,ay:"top",dy:55,scale:1.65,w:104,h:104},
+ topMenu:{ax:"right",dx:1,ay:"top",dy:55,scale:1,w:212,h:260},
+ bossBar:{ax:"center",dx:0,ay:"top",dy:154,scale:.6,w:320,h:40},
+ bossWarn:{ax:"center",dx:0,ay:"top",dy:158,scale:.6,w:320,h:70},
+ perfBox:{ax:"right",dx:5,ay:"top",dy:162,scale:1,w:120,h:80},
+ joyBase:{ax:"left",dx:80,ay:"bottom",dy:106,scale:1,w:118,h:118},
+ skillSlot0:{ax:"right",dx:104,ay:"bottom",dy:160,scale:.75,w:62,h:92},
+ skillSlot1:{ax:"right",dx:35,ay:"bottom",dy:209,scale:.8,w:62,h:92},
+ skillSlot2:{ax:"right",dx:35,ay:"bottom",dy:119,scale:.75,w:62,h:92},
+ potionBtn:{ax:"right",dx:186,ay:"bottom",dy:70,scale:.85,w:64,h:54},
+ mpPotionBtn:{ax:"right",dx:102,ay:"bottom",dy:72,scale:.8,w:64,h:54}
+};
+function defaultLayoutEntry(id){
+ const d=DEFAULT_LAYOUT&&DEFAULT_LAYOUT[id];if(!d)return null;
+ const el=$(id);
+ const w=(el&&el.offsetWidth)||d.w,h=(el&&el.offsetHeight)||d.h;
+ const sw=w*d.scale,sh=h*d.scale;
+ const left=d.ax==="right"?innerWidth-d.dx-sw
+   :d.ax==="center"?(innerWidth-sw)/2+d.dx:d.dx;
+ const top=d.ay==="bottom"?innerHeight-d.dy-sh:d.dy;
+ return{left:clamp(left,0,Math.max(0,innerWidth-sw)),
+   top:clamp(top,0,Math.max(0,innerHeight-sh)),scale:d.scale};
+}
+function applyDefaultLayout(){
+ if(!DEFAULT_LAYOUT)return;
+ for(const id in DEFAULT_LAYOUT){
+   if(customPositions&&customPositions[id])continue;
+   const el=$(id);if(!el)continue;
+   applyPosition(el,defaultLayoutEntry(id));
+ }
+}
 function clampCustomPositions(){
  if(!customPositions)return;
+ applyDefaultLayout();
  for(const id in customPositions)clampOnePosition(id);
 }
 function clampLayoutIfCustom(id){
@@ -18330,7 +18410,8 @@ function editableElements(){
 function captureLayoutEntry(el){
  const r=el.getBoundingClientRect();
  const prev=customPositions[el.id];
- const entry={left:r.left,top:r.top,scale:prev?layoutScaleOf(prev):1};
+ const entry={left:r.left,top:r.top,scale:prev?layoutScaleOf(prev)
+   :(DEFAULT_LAYOUT&&DEFAULT_LAYOUT[el.id]?DEFAULT_LAYOUT[el.id].scale:1)};
  if(el.dataset.dragWidth)
    entry.w=Math.max(160,r.width/Math.max(.01,entry.scale));
  customPositions[el.id]=entry;
@@ -18422,7 +18503,7 @@ function endLayoutEdit(save){
 }
 function resetLayout(){
  customPositions={};
- editableElements().forEach(clearPosition);
+ applyCustomLayout(); // 기본 배치(스크린샷 세팅)로 돌아간다
  if(G.editing){setEditGhost(editSelectedId);syncEditControls()}
 }
 $("editSave").onclick=()=>endLayoutEdit(true);
@@ -18433,7 +18514,7 @@ $("editOneReset").onclick=()=>{
  if(!editSelectedId)return;
  const el=$(editSelectedId);
  delete customPositions[editSelectedId];
- clearPosition(el);
+ applyCustomLayout();
  setEditGhost(editSelectedId);syncEditControls();
  toast(`${el?el.dataset.drag:"선택한 요소"}만 기본 위치·크기로 초기화했습니다.`);
 };
@@ -18484,46 +18565,130 @@ document.addEventListener("click",e=>{
     !e.target.closest("#editBar")){
    e.preventDefault();e.stopPropagation()}
 },true);
-// 시작 화면(자동 저장이 없을 때만): 무직으로 마을에서 시작한다.
-// 기존 자동 저장이 있으면 첫 탭은 확인 단계만 띄운다 (무확인 덮어쓰기 방지).
+/* ---- 캐릭터 선택 (메인화면): 슬롯 3개 ----
+   만든 캐릭터는 그 슬롯에만 저장된다. 빈 슬롯은 새 게임으로 표시되고,
+   누르면 그 슬롯에 새 캐릭터를 만들어 맨바닥부터 시작한다.
+   메인화면에서 다른 슬롯을 골라도 기존 캐릭터는 저장된 채로 남는다.
+   차 있는 슬롯은 삭제(두 번 눌러 확정)한 뒤에만 새 게임을 만들 수 있어
+   실수로 덮어쓰지 않는다. */
 const ws=$("weaponSelect");
-let startArmed=false;
 for(const [key,d] of Object.entries(FIRST_JOBS)){
  const b=document.createElement("div");
  b.className="jobPreview";
  b.innerHTML=`<b>${d.jobName}</b>${d.weaponLabel} · ${d.desc}`;
  ws.appendChild(b);
 }
-const startBtn=document.createElement("button");
-startBtn.id="startGameBtn";
-startBtn.innerHTML="<b>마을에서 시작 (무직)</b>전직관 NPC에게 1차 전직을 받으십시오";
-startBtn.onclick=()=>{
- if(readAutoSaveCode()&&!startArmed){
-   startArmed=true;startBtn.classList.add("armedOverwrite");
-   startBtn.innerHTML="<b>기존 저장을 덮어씁니다</b>한 번 더 누르면 새로 시작합니다.";
-   return;
- }
- startArmed=false;startGame();
-};
-ws.appendChild(startBtn);
-function startGame(){
- const prevSaveCode=readAutoSaveCode(); // 덮어쓰기 직전 백업용
+let charSlotMsg="";
+function renderCharSlots(){
+ const box=$("charSlots");if(!box)return;
+ migrateLegacyAutoSave();
+ const cards=[0,1,2].map(i=>{
+   const meta=slotMeta(i);
+   const current=G.started&&AUTO_SAVE.slot===i;
+   if(!meta)return `<div class="charSlot empty">
+     <button class="charSlotMain" data-char-slot="${i}" aria-label="슬롯 ${i+1} 새 게임">
+      <b>슬롯 ${i+1} · 새 게임</b>
+      <span class="slotMeta">빈 슬롯입니다.</span>
+      <span class="slotMeta">누르면 캐릭터를 만들어</span>
+      <span class="slotMeta">맨바닥부터 시작합니다.</span>
+     </button></div>`;
+   const when=meta.savedAt?new Date(meta.savedAt).toLocaleString("ko-KR"):"";
+   return `<div class="charSlot${current?" current":""}">
+     <button class="charSlotMain" data-char-slot="${i}" aria-label="슬롯 ${i+1} Lv.${meta.level} ${meta.jobName} 이어하기">
+      <b>슬롯 ${i+1} · Lv.${meta.level} ${meta.jobName}</b>
+      <span class="slotMeta">${meta.place} · 골드 ${meta.gold.toLocaleString()}</span>
+      <span class="slotMeta">${when}</span>
+      <span class="slotMeta">${current?"지금 플레이 중인 캐릭터":"누르면 이어서 플레이"}</span>
+     </button>
+     <button class="charSlotDelete" data-char-delete="${i}">슬롯 ${i+1} 삭제</button>
+    </div>`;
+ }).join("");
+ box.innerHTML=cards+
+   `<div id="charSlotsMsg" role="status">${charSlotMsg}</div>`+
+   (G.started?`<button id="backToGameBtn">게임으로 돌아가기 (슬롯 ${AUTO_SAVE.slot+1})</button>`:"");
+ box.querySelectorAll("[data-char-slot]").forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.charSlot;
+   charSlotMsg="";
+   if(G.started&&AUTO_SAVE.slot===i&&slotMeta(i)){
+     // 지금 캐릭터를 다시 고르면 그대로 게임으로 돌아간다
+     G.atMainScreen=false;G.paused=false;
+     $("startOverlay").classList.remove("open");renderDirty=true;return;
+   }
+   if(G.started)autoSaveNow(true); // 떠나기 전에 지금 캐릭터를 그 슬롯에 저장
+   if(slotMeta(i)){
+     const r=loadAutoSave(i);
+     if(!r.ok){charSlotMsg=r.reason;renderCharSlots()}
+   }else{
+     const r=startGame(i);
+     if(r&&!r.ok){charSlotMsg=r.reason;renderCharSlots()}
+   }
+ });
+ box.querySelectorAll("[data-char-delete]").forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.charDelete;
+   if(!b.dataset.armed){
+     b.dataset.armed="1";b.classList.add("armedDelete");
+     b.textContent=`한 번 더 누르면 슬롯 ${i+1} 삭제 확정`;
+     return;
+   }
+   const wasCurrent=G.started&&AUTO_SAVE.slot===i;
+   clearAutoSave(i);
+   if(wasCurrent)G.started=false; // 삭제한 캐릭터가 자동 저장으로 되살아나지 않게
+   charSlotMsg=`슬롯 ${i+1} 캐릭터를 삭제했습니다. 빈 슬롯에서 새 게임을 시작할 수 있습니다.`;
+   renderCharSlots();
+ });
+ const back=$("backToGameBtn");
+ if(back)back.onclick=()=>{
+   G.atMainScreen=false;G.paused=false;
+   $("startOverlay").classList.remove("open");renderDirty=true;
+ };
+}
+function goMainScreen(){
+ if(G.started)autoSaveNow(true); // 지금 캐릭터를 그 슬롯에 확실히 저장
+ setMenuOpen(false);
+ $("panelOverlay").classList.remove("open");
+ if(G.passiveOpen)closePassiveFullscreen(false);
+ G.atMainScreen=true;G.paused=true;renderDirty=true;
+ charSlotMsg=G.started
+   ?`슬롯 ${AUTO_SAVE.slot+1} 캐릭터는 저장됐습니다. 빈 슬롯의 새 게임을 누르면 그 슬롯에서 처음부터 시작합니다.`:"";
+ renderCharSlots();
+ $("startOverlay").classList.add("open");
+}
+/* 새 게임: 고른 빈 슬롯에만 만들고, 아이템·획득한 것 없이 맨바닥부터 시작한다.
+   차 있는 슬롯은 덮어쓰지 않는다 (삭제 후에만 가능). */
+function startGame(slot,opts){
+ const target=clampSlot(slot===undefined?AUTO_SAVE.slot:slot);
+ if(readSlotCode(target)&&!(opts&&opts.overwrite))
+   return{ok:false,reason:`슬롯 ${target+1}에는 이미 캐릭터가 있습니다. 삭제한 뒤에 새 게임을 시작하십시오.`};
+ setActiveSlot(target);
+ // 맨바닥 초기화: 레벨·골드·아이템·패시브·진행 등 획득한 것을 전부 비운다
  P.weapon="sword";P.firstJob=null;G.skillView=null;
+ P.level=BALANCE.player.startLevel;P.xp=0;P.xpNext=BALANCE.growth.xpBase;
+ P.gold=120;P.potions=3;P.mpPotions=3;
+ P.currencies={range:1,lock:1,remove:1,special:3,extract:1,tierup:1};P.grafts=[];
+ P.passives={};P.startNodes=[];P.passivePoints=BALANCE.passive.startPoints;
+ P.bag=[];P.equipped={};giveStartingItems();
+ P.buildSets=[null,null,null];P.dummyBest=null;P.riskSel={};P.itemLog=[];
+ P.autoTarget=[false,false,false];
  P.storage=freshStorage();P.itemFilter={normal:"show",rare:"show"};
- G.started=true;G.paused=false;
- resetAutoThrottle();renderDirty=true; // 새 시작 시 자동 낮춤 0단계
+ G.selectedItemId=null;G.currencyMode=null;G.bagMsg="";G.passiveMsg="";
+ G.jobMsg="";G.jobView=null;G.equipOverview=true;G.sellArm=null;
+ G.started=true;G.atMainScreen=false;G.paused=false;
+ resetAutoThrottle();renderDirty=true;
  G.progress=freshProgress();G.regionState={};
  for(const k in P.mastery)P.mastery[k]=BALANCE.player.startMastery;
  P.variants=sanitizeVariants(null);P.jobs=freshJobs();P.currentJob=null;P.shieldPool=0;
  P.loadout={mode:"single",primary:"sword",secondary:null,
    picks:{sword:[0,1,5],shield:[0,1,5]},
    skillPicks:[0,1,5].map(idx=>({weapon:"sword",idx}))};
+ P.cooldowns=[0,0,0,0,0,0,0];resetCharges();
+ customPositions={}; // 새 캐릭터는 기본 UI 배치부터
  $("startOverlay").classList.remove("open");
  recomputeStats();P.hp=P.stats.maxHp;P.mp=P.stats.maxMp;
- buildSkillButtons();generateTownMap({quiet:true});
- if(prevSaveCode){try{localStorage.setItem(AUTO_SAVE.prevKey,prevSaveCode)}catch(e){}}
- autoSaveNow(true); // 새 게임은 확인을 거친 의도적 덮어쓰기
- setTimeout(()=>toast("무직으로 마을에서 시작합니다. 오른쪽 전직관 NPC를 눌러 1차 전직을 받으십시오. 전직해야 무기를 사용할 수 있습니다.",5),600);
+ buildSkillButtons();applyCustomLayout();generateTownMap({quiet:true});
+ AUTO_SAVE.baseSavedAt=0;AUTO_SAVE.lastSavedAt=0;AUTO_SAVE.warnedNewer=false;
+ autoSaveNow(true); // 빈 슬롯에만 쓴다. 다른 슬롯은 건드리지 않는다
+ setTimeout(()=>toast(`슬롯 ${target+1} 새 게임 — 무직으로 마을에서 시작합니다. 오른쪽 전직관 NPC를 눌러 1차 전직을 받으십시오. 전직해야 무기를 사용할 수 있습니다.`,5),600);
+ return{ok:true,slot:target};
 }
 
 /* ---- 업데이트: GitHub Pages의 version.json과 현재 버전을 비교한다.
@@ -18656,16 +18821,17 @@ function perfSample(frameMs,rawDt){
 /* ================================================================
    SECTOR 9: LOOP / INIT
    ================================================================ */
-giveStartingItems();recomputeStats();buildSkillButtons();
+giveStartingItems();recomputeStats();buildSkillButtons();applyCustomLayout();
 generateTownMap({quiet:true});G.paused=true; // 시작 화면 뒤 배경: 마을
-/* 실행하면 이어서 플레이로 바로 시작한다. 자동 저장이 있을 때만
-   불러오고, 없거나 불러오기에 실패하면 시작 화면을 그대로 둔다.
-   자동 저장 삭제·새로 시작은 설정창에 있다. */
-if(autoSaveMeta()){
- const bootLoad=loadAutoSave();
- if(!bootLoad.ok){G.started=false;G.paused=true;
-   $("startOverlay").classList.add("open");refreshContinueBox()}
-}else refreshContinueBox();
+/* 실행하면 캐릭터 선택창(슬롯 3개)이 먼저 뜬다.
+   만든 캐릭터를 누르면 그 슬롯으로 이어서 플레이하고,
+   빈 슬롯의 새 게임을 누르면 그 슬롯에서 맨바닥부터 시작한다.
+   구버전 단일 자동 저장은 슬롯 1로 옮겨진다. */
+AUTO_SAVE.slot=storedActiveSlot();
+migrateLegacyAutoSave();
+G.atMainScreen=true;
+refreshContinueBox();renderCharSlots();
+$("startOverlay").classList.add("open");
 checkForUpdate(false); // 새 버전이 있으면 설정창·안내로 표시
 /* 개발자 검증용 훅: 콘솔/자동 검증에서 로직 섹터를 직접 확인할 수 있다 */
 window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIVE_BY_ID,PASSIVE_EDGES,PASSIVE_THEMES,
@@ -18679,6 +18845,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  addDrop,clearDrops,currencyTotal,exportSaveCode,importSaveCode,recomputeStats,startGame,
  equipItem,itemHTML,itemCompareHTML,showBossWarn,hideBossWarn,codexEntryHTML,runUniqueSelfTest,
  autoSaveNow,loadAutoSave,clearAutoSave,autoSaveMeta,autoSaveStatusText,autoSaveProbe,
+ CHAR_SLOTS,slotMeta,readSlotCode,renderCharSlots,goMainScreen,slotKey,
+ DEFAULT_LAYOUT,defaultLayoutEntry,applyCustomLayout,
  placeLabel,progressSummary,travelToRegion,enterTower,generateMap,regenerateCurrentMap,
  enterTown,generateTownMap,enterVillage,generateVillage,travelWaypoint,
  startReturnChannel,stageIdx,floorNo,recLevel,recLevelRange,regionTier,
