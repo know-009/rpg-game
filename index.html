@@ -1697,9 +1697,11 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 
 /* v45: 제목 칸 제거 후 고정 위치 보정 */
 .panelTop{position:sticky;top:0}
-.subTabs{top:64px}
-@media(max-width:700px){.subTabs{top:58px}}
+.subTabs{top:0;margin-top:0}
+@media(max-width:700px){.subTabs{top:0}}
 
+/* v54: 정보 하위 탭 맨 위 고정 한 페이지 */
+#panelBody>.subTabs{position:sticky;top:0;z-index:6}
 /* v47: 캐릭터 선택 슬롯 3개 · 모든 창 상단바 닫기 통일 · 패시브 검색 구석 버튼 */
 .passiveTabs{grid-template-columns:repeat(6,1fr)}
 .passiveTabs #passiveCloseBtn{font-weight:700}
@@ -1941,7 +1943,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v53"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v54"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1950,7 +1952,8 @@ const BALANCE={
  player:{hp:230,mp:120,speed:5.4,damage:27,crit:.08,critDamage:1.7,regenHp:.8,regenMp:4.5,potionMax:5, // 물약은 종류마다 최대 5개까지만 소지 (구매·획득·불러오기 공통)
          startLevel:1,startMastery:1,maxLevel:100,masteryMax:50,deathXpLoss:.10},
  skill:{ // 종류별 수치. 스킬 이름/태그는 DATA 섹터, 수치는 여기.
-  proj:{cd:1,mana:6,mult:1.0,range:11,speed:15,count:2}, // v53: 첫 스킬 쿨타임 1초
+  basic:{cd:1,mana:0,mult:1.0,radius:2.3}, // v54: 근접 기본공격 (검·방패·너클 레벨1)
+  proj:{cd:1,mana:6,mult:1.0,range:11,speed:15,count:2}, // 첫 원거리 스킬 쿨타임 1초
   aoe:{cd:2.6,mana:14,mult:1.35,radius:3.6},
   move:{cd:3.0,mana:12,mult:1.25,dist:5.2,radius:2.3},
   big:{cd:6.0,mana:24,mult:2.0,radius:5.6},
@@ -2174,18 +2177,20 @@ const BALANCE_DEFAULT=JSON.parse(JSON.stringify(BALANCE)); // 개발자 모드 �
    목록 수정은 여기만 고친다. (명세서의 data/*.json 역할)
    ================================================================ */
 const SKILL_TYPES=["proj","aoe","move","big","special","ult","big"]; // 7번째 = 무기 고유 스킬
+const MELEE_SKILL_TYPES=["basic","proj","move","big","special","ult","big"]; // v54: 검·방패·너클은 레벨1 근접 기본, 원거리는 숙련5, 기존 숙련5 스킬 삭제
+function skillType(weapon,idx){return ["sword","shield","fist"].includes(weapon)?MELEE_SKILL_TYPES[idx]:SKILL_TYPES[idx]}
 const SKILL_ICONS=["➶","◎","»","✹","◆","☄","✦"];
 /* 스킬 수치 조회: 활은 전용 표(BALANCE.skill.bow)를, 나머지는 종류별 공용 수치를 쓴다. */
 function skillCfg(weapon,idx){
- return weapon==="bow"?BALANCE.skill.bow[idx]:BALANCE.skill[SKILL_TYPES[idx]];
+ return weapon==="bow"?BALANCE.skill.bow[idx]:BALANCE.skill[skillType(weapon,idx)];
 }
 const WEAPONS={
  sword:{name:"검",desc:"검격과 회전, 순간이동 베기. 초승달 검기와 X자 베기가 특징입니다. 고유 스킬은 검진 전개입니다.",
-  skills:["검격","회전 베기","돌진 베기","검기 폭발","강타","순간이동 베기","검진 전개"],
-  tags:[["공격","투사체","원거리","검"],["공격","범위","근접","검"],["공격","이동","근접","검"],["공격","범위","검"],["공격","근접","검"],["공격","이동","범위","근접","검"],["공격","범위","근접","검진","검"]]},
+  skills:["휘두르기","검격","돌진 베기","검기 폭발","강타","순간이동 베기","검진 전개"],
+  tags:[["공격","근접","검"],["공격","투사체","원거리","검"],["공격","이동","근접","검"],["공격","범위","검"],["공격","근접","검"],["공격","이동","범위","근접","검"],["공격","범위","근접","검진","검"]]},
  shield:{name:"방패",desc:"던지고 밀고 내리찍는 공격형 방패. 여진과 궁합이 좋습니다. 고유 스킬은 방패벽입니다. 방어력이 공격력으로 쓰입니다.",
-  skills:["방패 던지기","방패 충격파","방패 돌진","방패 회전","방패 치기","방패 낙하","방패벽"],
-  tags:[["공격","투사체","원거리","방패"],["공격","범위","근접","방패"],["공격","이동","근접","방패"],["공격","범위","근접","방패"],["공격","근접","방패"],["공격","이동","범위","여진","방패"],["공격","범위","여진","방패벽","방패"]]},
+  skills:["방패치기","방패 던지기","방패 돌진","방패 회전","방패 강타","방패 낙하","방패벽"],
+  tags:[["공격","근접","방패"],["공격","투사체","원거리","방패"],["공격","이동","근접","방패"],["공격","범위","근접","방패"],["공격","근접","방패"],["공격","이동","범위","여진","방패"],["공격","범위","여진","방패벽","방패"]]},
  bow:{name:"활",desc:"속사·산탄·관통·유도 화살만 쏘는 순수 원거리 무기입니다. 근접 스킬이 없습니다. 고유 스킬은 결계 화살입니다.",
   skills:["속사","산탄 사격","후퇴 사격","화살 비","관통 사격","만천화우","결계 화살"],
   tags:[["공격","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","이동","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","투사체","관통","원거리","활"],["공격","투사체","범위","유도","원거리","활"],["공격","투사체","범위","원거리","결계","활"]]},
@@ -2193,14 +2198,14 @@ const WEAPONS={
   skills:["마력탄","마력 폭발","얼음 스킬","마력 회오리","연쇄 마력","메테오","삼원소 진"],
   tags:[["주문","투사체","지팡이"],["주문","범위","지팡이"],["주문","이동","냉기","지팡이"],["주문","범위","회오리","지팡이"],["주문","연쇄","번개","지팡이"],["주문","범위","화염","지팡이"],["주문","범위","화염","냉기","번개","삼원소","지팡이"]]},
  fist:{name:"맨손",desc:"너클을 끼는 맨손 파이터. 기공파와 순간이동 난타로 붙어서 부숩니다. 고유 스킬은 잔상 연격진입니다.",
-  skills:["기공파","회전 킥","순간이동 펀치","지진 펀치","어퍼컷","연속 순간이동 난타","잔상 연격진"],
-  tags:[["공격","투사체","원거리","주먹"],["공격","범위","근접","주먹"],["공격","이동","근접","주먹"],["공격","범위","여진","근접","주먹"],["공격","근접","주먹"],["공격","이동","범위","근접","주먹"],["공격","범위","근접","여진","잔상","주먹"]]}
+  skills:["정권찌르기","기공파","순간이동 펀치","지진 펀치","어퍼컷","연속 순간이동 난타","잔상 연격진"],
+  tags:[["공격","근접","주먹"],["공격","투사체","원거리","주먹"],["공격","이동","근접","주먹"],["공격","범위","여진","근접","주먹"],["공격","근접","주먹"],["공격","이동","범위","근접","주먹"],["공격","범위","근접","여진","잔상","주먹"]]}
 };
 
 /* 스킬 설명 (스킬 탭 표시용). 수치는 BALANCE.skill에서 함께 보여 준다. */
 const SKILL_DESCS={
- sword:["초승달 검기를 날립니다.","주변을 회전하며 베어 범위 피해를 줍니다.","앞으로 돌진하며 베고 착지 지점을 칩니다.","목표 지점에 검기를 폭발시킵니다.","앞을 강하게 내리찍는 근접 강타입니다.","목표 지점으로 순간이동해 크게 베어 냅니다.","고유 스킬. 앞쪽에 검 다섯 자루의 검진을 일렬로 세워 일정 시간 반복해서 베어 냅니다. 치명타 폭발·근접 충격파·회오리 생성 옵션과 시너지가 납니다."],
- shield:["방패를 던져 투사체 피해를 줍니다.","주변에 충격파를 일으킵니다.","방패를 앞세워 돌진하고 착지 지점을 칩니다.","방패를 회전시켜 주변을 칩니다.","앞의 적을 방패로 강하게 치는 근접 공격입니다.","목표 지점에 방패와 함께 떨어져 여진을 일으킵니다.","고유 스킬. 목표 지점에 방패벽을 1자로 세웁니다. 벽은 일정 시간 작은 피해를 주고, 여진 피해나 다른 스킬이 벽에 닿으면 폭발합니다. 폭발 피해는 방어력으로 계산됩니다. 방패 고유 아이템의 번개 방패벽 옵션이 있으면 벽이 번개처럼 지그재그로 뻗어 나갑니다."],
+ sword:["앞을 휘둘러 근접 피해를 줍니다.","초승달 검기를 날립니다.","앞으로 돌진하며 베고 착지 지점을 칩니다.","목표 지점에 검기를 폭발시킵니다.","앞을 강하게 내리찍는 근접 강타입니다.","목표 지점으로 순간이동해 크게 베어 냅니다.","고유 스킬. 앞쪽에 검 다섯 자루의 검진을 일렬로 세워 일정 시간 반복해서 베어 냅니다. 치명타 폭발·근접 충격파·회오리 생성 옵션과 시너지가 납니다."],
+ shield:["앞의 적을 방패로 쳐 근접 피해를 줍니다.","방패를 던져 투사체 피해를 줍니다.","방패를 앞세워 돌진하고 착지 지점을 칩니다.","방패를 회전시켜 주변을 칩니다.","앞의 적을 방패로 강하게 내리치는 근접 강타입니다.","목표 지점에 방패와 함께 떨어져 여진을 일으킵니다.","고유 스킬. 목표 지점에 방패벽을 1자로 세웁니다. 벽은 일정 시간 작은 피해를 주고, 여진 피해나 다른 스킬이 벽에 닿으면 폭발합니다. 폭발 피해는 방어력으로 계산됩니다. 방패 고유 아이템의 번개 방패벽 옵션이 있으면 벽이 번개처럼 지그재그로 뻗어 나갑니다."],
  bow:["화살 3발을 시간차로 연속 발사합니다. 한 방향으로 곧게 날아갑니다. 투사체 추가만큼 발사 수가 늘어납니다.",
   "화살 7발을 넓은 부채꼴로 한꺼번에 쏩니다. 사거리는 짧습니다. 가까운 무리를 한 번에 덮습니다.",
   "뒤로 물러나며 화살 3발을 쏩니다. 착지 지점을 치지 않습니다. 거리 벌리기 전용입니다. 여진 효과는 추가 화살로 바뀝니다.",
@@ -2209,7 +2214,7 @@ const SKILL_DESCS={
   "유도 화살 10발을 모든 방향으로 한 번에 쏩니다. 화살마다 가까운 적을 따라갑니다. 투사체 추가만큼 화살이 늘어나 전 방향에 고르게 나뉩니다.",
   "고유 스킬. 목표 지점에 화살 결계를 세워 일정 시간 화살이 반복해서 떨어집니다. 투사체 추가·파편·회오리 생성 옵션과 시너지가 납니다."],
  staff:["마력탄을 날립니다.","주변에 마력을 폭발시킵니다.","냉기 기운으로 이동하며 주변을 얼립니다.","목표 지점에 마력 회오리를 일으킵니다.","연쇄 번개를 일으키는 마력탄을 쏩니다.","목표 지점에 메테오를 떨어뜨립니다.","고유 스킬. 목표 지점에 삼원소 진을 세워 화염·냉기·번개 피해가 차례로 반복됩니다. 화염·얼음·번개 데미지 옵션과 상태이상 전염·회오리 생성 옵션과 시너지가 납니다."],
- fist:["기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","회전 킥으로 주변을 칩니다.","순간이동 펀치로 적에게 붙어 칩니다.","지면을 내리쳐 지진과 여진을 일으킵니다.","앞의 적을 올려치는 근접 강타입니다.","목표 지점으로 순간이동해 연속 난타를 퍼붓습니다.","고유 스킬. 목표 지점에 잔상 연격진을 세워 잔상이 반복해서 때리고 여진을 일으킵니다. 이동 잔상·여진·근접 충격파 옵션과 시너지가 납니다."]
+ fist:["앞으로 정권을 찔러 근접 피해를 줍니다.","기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","순간이동 펀치로 적에게 붙어 칩니다.","지면을 내리쳐 지진과 여진을 일으킵니다.","앞의 적을 올려치는 근접 강타입니다.","목표 지점으로 순간이동해 연속 난타를 퍼붓습니다.","고유 스킬. 목표 지점에 잔상 연격진을 세워 잔상이 반복해서 때리고 여진을 일으킵니다. 이동 잔상·여진·근접 충격파 옵션과 시너지가 납니다."]
 };
 /* ---- 1차 직업 (마을 전직관 NPC) ----
    전직해야 그 직업의 무기만 장착·사용할 수 있다. 무기 드랍은 랜덤이라
@@ -2257,16 +2262,16 @@ const WEAPON_ART={
   icons:["◉","⟳","➤","⬇","⬆","✕","✕"]}
 };
 const SKILL_ART={
- sword:[{art:"slash",shape:"swordWave"},{art:"spinSlash"},{art:"dashSlash"},
+ sword:[{art:"spinSlash"},{art:"slash",shape:"swordWave"},{art:"dashSlash"},
   {art:"swordBurst"},{art:"heavySlash"},{art:"blinkSlash"},{art:"swordBurst"}],
- shield:[{art:"shieldThrow",shape:"shieldDisc"},{art:"shockwave"},
+ shield:[{art:"shieldBash",shape:"shieldDisc"},{art:"shieldThrow",shape:"shieldDisc"},
   {art:"shieldCharge"},{art:"orbitShield"},{art:"shieldBash",shape:"shieldDisc"},{art:"shieldFall"},{art:"shockwave"}],
  bow:[{art:"arrowShot",shape:"arrow"},{art:"arrowFan",shape:"arrow"},
   {art:"leapShot",shape:"arrow"},{art:"arrowRain"},
   {art:"pierceShot",shape:"bigArrow"},{art:"homingArrow",shape:"arrow"},{art:"arrowRain"}],
  staff:[{art:"magicBolt",shape:"orb"},{art:"magicNova"},{art:"frostNova"},
   {art:"vortexArt"},{art:"chainOrb",shape:"orb"},{art:"meteor"},{art:"vortexArt"}],
- fist:[{art:"kiWave",shape:"ki"},{art:"spinKick"},{art:"blinkPunch"},
+ fist:[{art:"uppercut"},{art:"kiWave",shape:"ki"},{art:"blinkPunch"},
   {art:"quake"},{art:"uppercut"},{art:"barrage"},{art:"quake"}]
 };
 const CLONE_REP_RE=/분신|복제/; // 분신·복제는 고유 등급 아이템에서만, 낮은 확률로
@@ -2363,6 +2368,7 @@ const JOB_DEFS={
    스킬마다 A(집중)/B(확산) 중 하나를 고른다. 변형 단계는 숙련도
    31/35/39/43/47에서 1단계씩 올라 효과가 커진다 (BALANCE.mastery). */
 const SKILL_VARIANTS={
+ basic:{A:{name:"집중",desc:"피해 증가",dmgPerTier:.08},B:{name:"확산",desc:"범위 증가",radiusPerTier:.09}},
  proj:{A:{name:"집중",desc:"피해 증가·관통",dmgPerTier:.07,pierce:true},
        B:{name:"확산",desc:"투사체 추가·피해 감소",countPerTier:1,dmgBase:-.12}},
  aoe:{A:{name:"집중",desc:"피해 증가·쿨타임 감소",dmgPerTier:.08,cdMul:.92},
@@ -2589,10 +2595,8 @@ const SPECIAL_POOL=[ // 특수 옵션 (능력 추가 화폐·레어 장신구)
  {stat:"lightning",tags:["번개","상태이상"]},
  {stat:"projectiles",count:true,tags:["투사체"]},{stat:"aftershock",count:true,tags:["여진","이동"]},
  {stat:"chain",tags:["번개","연쇄"]},{stat:"vortex",tags:["범위","회오리"]},
- {stat:"noMana",tags:["마나 삭제","생명력"]},
- {stat:"homing",tags:["투사체","원거리","유도"]},
- {stat:"pierce",tags:["투사체","원거리","관통"]}
-];
+ {stat:"noMana",tags:["마나 삭제","생명력"]}
+]; // v54: 유도·관통 부여는 고유아이템 전용 (일반·레어·능력추가 풀에서 제거)
 /* 능력 추가 전용 풀: STAT_LABELS에 있는 능력 중 일반/특수 풀에 없던 것을
    전부 모았다. 능력 추가 화폐는 AFFIX+SPECIAL+이 풀을 합쳐 뽑으므로
    이동 속도·쿨타임 감소·드랍률부터 발동 능력까지 빠짐없이 나올 수 있다.
@@ -2703,7 +2707,7 @@ const STAT_LABELS={
  potionVortex:["물약 사용 시 회오리 피해","pct"],moveGuard:["이동 중 받는 피해 감소","pct"],
  statusCrit:["상태이상 적 치명타 확률","pct"],replicateDmgPct:["복제 스킬 피해","pct"],
  replicateShield:["복제 시전 시 보호막","flat"],
- modWhirlRadius:["회전베기 범위 두 배","flag"],modDashPull:["돌진베기 적 끌어옴","flag"],
+ modWhirlRadius:["휘두르기 범위 두 배","flag"],modDashPull:["돌진베기 적 끌어옴","flag"],
  modSwordSplit:["검기 갈라져 튕김","flag"],modShieldThrowBoom:["방패 던지기 폭발","flag"],
  modShieldWallRing:["방패벽 동그랗게 적 감쌈","flag"],modShieldFallQuake:["방패 낙하 지진","flag"],
  modArrowRainHoming:["화살 비 적 추적","flag"],modPierceBounce:["관통 사격 벽에 튕김","flag"],
@@ -2721,7 +2725,7 @@ function migratedStat(stat){return LEGACY_STAT_MIGRATION[stat]||stat}
 /* 고유 아이템 147: 부위 11 x 12 + 무기별 스킬 변형 15종(v53, 무기 5종 x 3). */
 const UNIQUE_SLOTS=["검","방패","활","지팡이","너클","투구","갑옷","장갑","신발","목걸이","반지"];
 const UNIQUE_ITEMS={
- "검":["표식 검","셀프 피해 검","불꽃 검격검","번개 사슬검","얼음 파편검","분신검","복제검","여진검","흡혈검","치명검","회오리검","순간검","광역 회전검","끌어당김 돌진검","갈라짐 검기검"],
+ "검":["표식 검","셀프 피해 검","불꽃 검격검","번개 사슬검","얼음 파편검","분신검","복제검","여진검","흡혈검","치명검","회오리검","순간검","광역 휘두르기검","끌어당김 돌진검","갈라짐 검기검"],
  "방패":["자동 물약 방패","보호막 폭발 방패","분신 방패","복제 방패","낙하 방패","반사 방패","냉각 방패","회복 방패","던지기 방패","충격 방패","화염 방패","무적 방패","터지는 방패","고리 방패","지진 방패"],
  "활":["표식 활","전이 활","회오리 활","유도 활","관통 활","파편 활","번개 활","얼음 활","불화살 활","다중 활","복제 활","비 활","추적 비 활","튕김 관통 활","모임 산탄 활"],
  "지팡이":["마나 폭발 지팡이","상태 폭발 지팡이","메테오 지팡이","연쇄 지팡이","얼음 지팡이","회오리 지팡이","순간 지팡이","분신 지팡이","복제 지팡이","마나 지팡이","폭발 지팡이","속성 지팡이","갈라짐 마력 지팡이","광역 메테오 지팡이","끌어모음 회오리 지팡이"],
@@ -2730,13 +2734,13 @@ const UNIQUE_ITEMS={
  "갑옷":["물약 폭발 갑옷","보호막 루프 갑옷","무적 갑옷","생명 갑옷","반사 갑옷","회복 갑옷","화염 갑옷","얼음 갑옷","번개 갑옷","분신 갑옷","복제 갑옷","여진 갑옷"],
  "장갑":["전이 장갑","물약 폭발 장갑","주먹 장갑","번개 장갑","불 장갑","얼음 장갑","속도 장갑","흡혈 장갑","분신 장갑","복제 장갑","치명 장갑","투사체 장갑"],
  "신발":["쿨감 신발","무소모 신발","순간 신발","여진 신발","속도 신발","분신 신발","복제 신발","회오리 신발","화염 신발","얼음 신발","번개 신발","무한 신발"],
- "목걸이":["폭발 목걸이","무소모 목걸이","속성 목걸이","분신 목걸이","복제 목걸이","마나 목걸이","화염 목걸이","범위 목걸이","투사체 목걸이","치명 목걸이","속도 목걸이","레벨 목걸이"],
- "반지":["표식 반지","자동 물약 반지","화염 반지","냉기 반지","번개 반지","분신 반지","복제 반지","흡혈 반지","마나 반지","투사체 반지","범위 반지","여진 반지"]
+ "목걸이":["유도 목걸이","관통 목걸이","폭발 목걸이","무소모 목걸이","속성 목걸이","분신 목걸이","복제 목걸이","마나 목걸이","화염 목걸이","범위 목걸이","투사체 목걸이","치명 목걸이","속도 목걸이","레벨 목걸이"],
+ "반지":["유도 반지","관통 반지","표식 반지","자동 물약 반지","화염 반지","냉기 반지","번개 반지","분신 반지","복제 반지","흡혈 반지","마나 반지","투사체 반지","범위 반지","여진 반지"]
 };
 function uniqueTotal(){return UNIQUE_SLOTS.reduce((a,slot)=>a+UNIQUE_ITEMS[slot].length,0)}
 /* v53 무기별 스킬 변형 고유: 스탯 수치가 아니라 스킬 모양 자체를 바꾼다 */
 const UNIQUE_MOD_DEFS={
- "광역 회전검":{stat:"modWhirlRadius",desc:"회전베기 범위 두 배"},
+ "광역 휘두르기검":{stat:"modWhirlRadius",desc:"휘두르기 범위 두 배"},
  "끌어당김 돌진검":{stat:"modDashPull",desc:"돌진베기가 적을 끌어옴"},
  "갈라짐 검기검":{stat:"modSwordSplit",desc:"검기가 갈라져 튕김"},
  "터지는 방패":{stat:"modShieldThrowBoom",desc:"방패 던지기 폭발"},
@@ -2999,7 +3003,7 @@ const ABILITY_TRIGGER={
  potionVortex:"물약 사용 시 내 주변에 회오리 생성",moveGuard:"이동 중 받는 피해 감소",
  statusCrit:"상태이상이 걸린 적에게 치명타 확률 증가",
  replicateDmgPct:"복제된 스킬 피해 증가",replicateShield:"복제가 시전할 때 보호막 생성",
- modWhirlRadius:"회전베기 범위 두 배",modDashPull:"돌진베기가 적을 끌어옴",
+ modWhirlRadius:"휘두르기 범위 두 배",modDashPull:"돌진베기가 적을 끌어옴",
  modSwordSplit:"검기가 갈라져 다른 적에게 튕김",modShieldThrowBoom:"던진 방패가 폭발",
  modShieldWallRing:"방패벽이 동그랗게 적을 감쌈",modShieldFallQuake:"방패 낙하 지점에 지진",
  modArrowRainHoming:"화살 비가 적을 추적",modPierceBounce:"관통 사격이 벽에 튕겨 다시 날아감",
@@ -4934,7 +4938,7 @@ function uniqueBaseDef(slot,name){
 /* 부위별 서명 능력: 같은 세트·같은 규칙이라도 부위와 이름마다 능력이 달라
    똑같은 능력 조합(능력 종류 집합)의 고유 아이템이 하나도 남지 않게 한다.
    수치 범위만 다르고 능력 종류가 같은 조합도 중복으로 본다.
-   서명 선택은 147종 전체를 순서대로 배정하면서 이미 쓰인 조합을 피하므로,
+   서명 선택은 151종 전체를 순서대로 배정하면서 이미 쓰인 조합을 피하므로,
    반사 방패와 무적 방패처럼 이름만 다른 아이템도 서로 다른 능력을 갖는다. */
 const UNIQUE_SIGNATURES={
  "검":[{stat:"meleeNova",range:[.25,.50]},{stat:"critNova",range:[.20,.42]},{stat:"killNova",range:[.18,.38]},{stat:"hitBolt",range:[.12,.26]},{stat:"statusSpread",range:[.06,.14]},{stat:"moveTrail",range:[.12,.24]},{stat:"statusCrit",range:[.03,.07]},{stat:"killCdRefund",range:[.06,.14]},{stat:"projShard",range:[.15,.32]}],
@@ -5431,7 +5435,7 @@ function currencyTotal(){
 /* 마을 상자: 일반 4 (각 5x10=50칸) + 고유 아이템 상자 + 세트 아이템 창고.
    직업별 상자는 없앴다. 고유 아이템은 고유 상자 위치에 들어가고,
    고유 상자에서는 분류별로 골라 볼 수 있다.
-   고유 수집 상자는 147종을 이름별로 한 번씩 모아 수집 현황을 보여 주고,
+   고유 수집 상자는 151종을 이름별로 한 번씩 모아 수집 현황을 보여 주고,
    세트 창고는 세트마다 한 줄씩 슬롯(ㅁㅁㅁㅁㅁ)으로 보관 현황을 보여 준다. */
 function freshStorage(){
  const boxes=[];
@@ -5632,7 +5636,7 @@ function variantOf(weapon,idx){
  const tier=variantTier(weapon);if(!tier)return null;
  const choice=P.variants&&P.variants[weapon]?P.variants[weapon][idx]:null;
  if(choice!=="A"&&choice!=="B")return null;
- const type=SKILL_TYPES[idx],def=SKILL_VARIANTS[type][choice];
+ const type=skillType(weapon,idx),def=SKILL_VARIANTS[type][choice];
  return{choice,tier,type,def,
   dmgMul:(1+fin(def.dmgBase))*(1+fin(def.dmgPerTier)*tier),
   radiusMul:1+fin(def.radiusPerTier)*tier,
@@ -5655,7 +5659,7 @@ function setVariant(weapon,idx,choice){
  const when=tier?`지금부터 ${tier}단계로 적용됩니다.`
    :`효과는 ${WEAPONS[weapon].name} 숙련도 ${BALANCE.mastery.variantUnlock}부터 적용됩니다. (현재 숙련도 ${m})`;
  return{ok:true,reason:choice
-   ?`${WEAPONS[weapon].skills[idx]} 변형 ${choice}(${SKILL_VARIANTS[SKILL_TYPES[idx]][choice].name}) 선택 완료 — ${when}`
+   ?`${WEAPONS[weapon].skills[idx]} 변형 ${choice}(${SKILL_VARIANTS[skillType(weapon,idx)][choice].name}) 선택 완료 — ${when}`
    :`${WEAPONS[weapon].skills[idx]} 변형 해제 완료 — ${when}`};
 }
 /* 스킬 되돌리기/전체 초기화 (v45): 변형 선택과 사용 스킬 배치를 되돌린다.
@@ -5771,7 +5775,7 @@ function activeSkills(){
    picks:{sword:[0,1,5],shield:[0,1,5]},skillPicks:[]};
  P.loadout.skillPicks=normalizeSkillPicks(P.loadout,P.loadout.skillPicks);
  return P.loadout.skillPicks.slice(0,3).map((pick,slot)=>({
-   slot,weapon:pick.weapon,idx:pick.idx,type:SKILL_TYPES[pick.idx],
+   slot,weapon:pick.weapon,idx:pick.idx,type:skillType(pick.weapon,pick.idx),
    name:WEAPONS[pick.weapon].skills[pick.idx],
    tags:WEAPONS[pick.weapon].tags[pick.idx],req:skillReq(pick.idx),
    unlocked:skillUnlocked(pick.weapon,pick.idx),
@@ -6584,8 +6588,8 @@ setInterval(()=>{if(G.started)autoSaveNow()},BALANCE.progression.autosaveSec*100
 addEventListener("pagehide",()=>autoSaveNow());
 addEventListener("beforeunload",()=>autoSaveNow());
 
-/* ---- 고유 아이템 147종 전수 검증 ----
-   147종 전부를 실제로 만들어 장착하고, 고정 옵션·수치 범위·장착 후 스탯 반영·
+/* ---- 고유 아이템 151종 전수 검증 ----
+   151종 전부를 실제로 만들어 장착하고, 고정 옵션·수치 범위·장착 후 스탯 반영·
    가방/도감 표기까지 확인한 뒤 원래 장비·가방 상태로 되돌린다.
    빈 껍데기(규칙 없는 고유, 미연결 옵션, 스탯에 안 붙는 옵션)는 실패로 잡힌다. */
 function codexEntryHTML(slot,name){
@@ -6944,7 +6948,7 @@ function balanceReport(){
   {name:"베이스 옵션 1줄 고정 + '~의' 이름 · 장비 세트 2/3세트 (v36)",
    ok:(()=>{const it=makeItem("rare","갑옷",0);
      const ring=makeItem("normal","반지",0);
-     // 일반·레어 이름(희귀·세트 접두 포함)이 고유명 147종과 하나도 겹치지 않는다
+     // 일반·레어 이름(희귀·세트 접두 포함)이 고유명 151종과 하나도 겹치지 않는다
      const uniqueNames=new Set();
      for(const slot of UNIQUE_SLOTS)for(const n of UNIQUE_ITEMS[slot])uniqueNames.add(n);
      let nameCollision=0;
@@ -6966,7 +6970,7 @@ function balanceReport(){
        GEAR_SETS.shadow.requireSlot==="목걸이"&&
        !!GEAR_SETS.guardian.bonus[2]&&!!GEAR_SETS.guardian.bonus[3]&&
        !!GEAR_SETS.shadow.bonus[2]&&!!GEAR_SETS.shadow.bonus[3]})(),
-   detail:"일반·레어 장비는 베이스 옵션 1줄이 고정으로 붙고 이름이 그 옵션을 따릅니다 (예: 생명의 갑옷, 마력의 반지). '~의' 수식어형이라 고유명 147종과 겹치는 이름은 0개이고, 신규 베이스 롤은 접사 1줄 범위의 0.65배입니다 (기존 세이브 베이스 수치는 소급 너프 없음). 붙이는 옵션은 최대 5줄이라 총 6줄입니다. 수호 세트(머리·갑옷·다리)와 그림자 세트(반지 2개+목걸이, 목걸이 필수)는 각각 2/3세트 효과가 있습니다."},
+   detail:"일반·레어 장비는 베이스 옵션 1줄이 고정으로 붙고 이름이 그 옵션을 따릅니다 (예: 생명의 갑옷, 마력의 반지). '~의' 수식어형이라 고유명 151종과 겹치는 이름은 0개이고, 신규 베이스 롤은 접사 1줄 범위의 0.65배입니다 (기존 세이브 베이스 수치는 소급 너프 없음). 붙이는 옵션은 최대 5줄이라 총 6줄입니다. 수호 세트(머리·갑옷·다리)와 그림자 세트(반지 2개+목걸이, 목걸이 필수)는 각각 2/3세트 효과가 있습니다."},
   {name:"방어력 %는 총 방어력 수치에 곱셈 · 수치+% 통일 (v35)",
    ok:140*(1+.35)===189&&
       STAT_LABELS.armorPct[0].includes("총 방어력"),
@@ -7013,7 +7017,7 @@ function balanceReport(){
  return report;
 }
 /* ---- 교차 검증 (선반영 검증) ----
-   전직·직업 패시브·무기 교체가 공통 패시브 80노드·고유 147종 효과와
+   전직·직업 패시브·무기 교체가 공통 패시브 80노드·고유 151종 효과와
    충돌하지 않는지 실제로 왕복시켜 수치로 확인한다: 이중 적용·음수 스탯·
    잔여 버프(보호막) 누수가 0건이어야 하고, 왕복 후 스탯이 정확히
    원상복구되어야 한다. 끝나면 원래 상태로 전부 되돌린다. */
@@ -8204,7 +8208,7 @@ function executeSkill(q){
  }
  if(q.type==="proj"||q.type==="special"&&["shield","staff"].includes(weapon)){
    // 갈라짐 검기검·갈라짐 마력 지팡이: 투사체가 갈라져 더 나간다
-   const splitAdd=(weapon==="sword"&&idx===0&&P.stats.modSwordSplit>0)?2:
+   const splitAdd=(weapon==="sword"&&idx===1&&P.stats.modSwordSplit>0)?2:
      (weapon==="staff"&&idx===0&&P.stats.modBoltSplit>0)?2:0;
    const count=clamp(Math.floor(cfg.count+projAdd+(variant?variant.countAdd:0))+splitAdd||1,1,48);
    const spreadStep=.13;
@@ -8218,11 +8222,11 @@ function executeSkill(q){
       homing:(P.stats.homing>0&&abilityMatchesSkill("homing",tags))||(variant&&variant.homing),
       pierce:(P.stats.pierce>0&&abilityMatchesSkill("pierce",tags))||(variant&&variant.pierce),
       splitBounce:splitAdd>0, // 갈라진 검기·마력탄은 맞은 뒤 다른 적에게 튕긴다
-      boom:weapon==="shield"&&idx===0&&P.stats.modShieldThrowBoom>0, // 터지는 방패
+      boom:weapon==="shield"&&idx===1&&P.stats.modShieldThrowBoom>0, // 터지는 방패
       color:els[0],shape:art.shape||"orb",weapon,idx,clone:isClone,depth:q.depth||0,
       skillKey:G._skillKey,skillTags:tags});
    }
-   if(weapon==="fist"&&idx===0&&P.stats.modKiBack>0){ // 양방향 기공 너클: 뒤로도 발사
+   if(weapon==="fist"&&idx===1&&P.stats.modKiBack>0){ // 양방향 기공 너클: 뒤로도 발사
      for(let i=0;i<count;i++){
        if(G.projectiles.length>=BALANCE.perf.maxProjectiles)break;
        const spread=(i-(count-1)/2)*spreadStep;
@@ -8291,10 +8295,10 @@ function executeSkill(q){
  }else{
    let cx=ox,cy=oy;
    let radius=cfg.radius*areaMul*(variant?variant.radiusMul:1);
-   if(weapon==="sword"&&idx===1&&P.stats.modWhirlRadius>0)radius*=2; // 광역 회전검
+   if(weapon==="sword"&&idx===0&&P.stats.modWhirlRadius>0)radius*=2; // 광역 회전검
    if(weapon==="staff"&&idx===5&&P.stats.modMeteorRadius>0)radius*=2; // 광역 메테오 지팡이
    if(q.type==="aoe"){cx=ox;cy=oy} // 시전자 주변 범위: 분신이면 분신 주변
-   else if(q.type==="special"){ // 강타·어퍼컷: 시전자 앞을 친다
+   else if(q.type==="special"||q.type==="basic"){ // 기본공격·강타·어퍼컷: 시전자 앞을 친다
      cx=ox+Math.cos(q.angle)*1.7;cy=oy+Math.sin(q.angle)*1.7;
    }else if(q.type==="ult"&&(weapon==="sword"||weapon==="fist")){
      const dest=scatterPos(fin(q.tx,ox),fin(q.ty,oy));
@@ -15854,7 +15858,7 @@ function centerPassiveNode(id){
  const size=1380,half=size/2;
  G.treeCx=clamp(half+n.x,0,size);
  G.treeCy=clamp(half+n.y,0,size);
- G.treeZoom=clamp(Math.max(fin(G.treeZoom,1)||1,1.65),.75,4);
+ G.treeZoom=1.65; // v54: 줌 고정
 }
 function selectPassiveNode(id,center){
  if(!PASSIVE_BY_ID[id])return;
@@ -15871,7 +15875,7 @@ function renderPassiveFullscreen(){
  const searching=String(G.passiveSearch||"").trim().length>0;
  const selected=PASSIVE_BY_ID[G.selectedPassiveId]||null;
  const size=1380,half=size/2;
- G.treeZoom=clamp(fin(G.treeZoom,1)||1,.75,4);
+ G.treeZoom=1.65; // v54: 줌 고정
  G.treeCx=clamp(fin(G.treeCx,half),0,size);
  G.treeCy=clamp(fin(G.treeCy,half),0,size);
  const viewBox=`${G.treeCx-half/G.treeZoom} ${G.treeCy-half/G.treeZoom} ${size/G.treeZoom} ${size/G.treeZoom}`;
@@ -16005,9 +16009,9 @@ function renderPassiveFullscreen(){
        G.passiveStartMode=!G.passiveStartMode;
        G.passiveMsg=G.passiveStartMode
          ?"새 시작점으로 만들 노드를 선택한 뒤 설명 아래의 ‘새 시작점으로 찍기’를 누르십시오.":"";
-     }else if(act==="zoomIn")G.treeZoom=clamp((G.treeZoom||1)*1.35,.75,4);
-     else if(act==="zoomOut")G.treeZoom=clamp((G.treeZoom||1)/1.35,.75,4);
-     else if(act==="fit"){G.treeZoom=1;G.treeCx=half;G.treeCy=half}
+     }else if(act==="zoomIn")G.treeZoom=1.65;
+     else if(act==="zoomOut")G.treeZoom=1.65;
+     else if(act==="fit"){G.treeZoom=1.65;G.treeCx=half;G.treeCy=half}
      else if(act==="reset"){
        const n=resetPassives();G.passiveStartMode=false;
        G.passiveMsg=`패시브 초기화 완료 — ${n}개 노드 환불, 포인트 ${P.passivePoints}`;
@@ -16061,7 +16065,7 @@ function renderPassiveFullscreen(){
        const pts=[...pointers.values()];
        const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
        if(lastPinch>0&&d>0){
-         G.treeZoom=clamp(G.treeZoom*d/lastPinch,.75,4);
+         G.treeZoom=1.65;
          applyView();
        }
        lastPinch=d;pinched=true;moved=999;
@@ -16106,7 +16110,7 @@ function renderPassiveFullscreen(){
    svg.addEventListener("wheel",e=>{
      e.preventDefault();
      const before=toUser(e.clientX,e.clientY);
-     G.treeZoom=clamp(G.treeZoom*Math.exp(-e.deltaY*.0012),.75,4);
+     G.treeZoom=1.65;
      const g=viewGeom(),scale=g.scale;
      G.treeCx=clamp(before.x+half/G.treeZoom-(e.clientX-g.rect.left-g.offX)*scale,0,size);
      G.treeCy=clamp(before.y+half/G.treeZoom-(e.clientY-g.rect.top-g.offY)*scale,0,size);
@@ -16132,7 +16136,7 @@ function openPassiveFullscreen(returnPanel){
  G.passiveOpen=true;G.paused=true;renderDirty=true;
  if(!G._passiveOpenedOnce){
    G._passiveOpenedOnce=true;
-   if(innerHeight>innerWidth)G.treeZoom=1.28;
+   G.treeZoom=1.65;
  }
  const overlay=$("passiveOverlay");
  overlay.classList.add("open");
@@ -16323,7 +16327,7 @@ function buildGameDb(){
  for(const wk in WEAPONS){
    const w=WEAPONS[wk];
    w.skills.forEach((name,i)=>{
-     const type=SKILL_TYPES[i],b=skillCfg(wk,i);
+     const type=skillType(wk,i),b=skillCfg(wk,i);
      const meta=[`무기: ${w.name} · 종류: ${DB_SKILL_TYPE_LABEL[type]} · 숙련도 ${skillReq(i)}에서 개방`,
       `쿨타임 ${b.cd}초 · 마나 ${b.mana} · 피해 배율 ×${b.mult}`];
      if(b.range)meta.push(`사거리 ${b.range}`);
@@ -16388,7 +16392,7 @@ function buildGameDb(){
       meta:[`개방: 직업 레벨 ${BALANCE.job.tierJobLevels[tier]} 또는 무한 탑 ${BALANCE.job.tierTowerFloors[tier]}층`]});
    });
  }
- /* --- 고유 아이템 147종 --- */
+ /* --- 고유 아이템 151종 --- */
  for(const slot of UNIQUE_SLOTS)for(const name of UNIQUE_ITEMS[slot]){
    const def=uniqueDef(slot,name);
    push({id:`unique:${slot}:${name}`,cat:"unique",name,
@@ -16559,7 +16563,7 @@ function renderDbPanel(body){
   <div class="card" style="margin-bottom:12px"><h3>DB 무결성 검사 ${audit.pass}/${audit.total} 통과</h3>
   ${audit.failures.length
     ?`<ul class="checkList">${audit.failures.map(f=>`<li class="fail">✗ ${escapeHTML(f)}</li>`).join("")}</ul>`
-    :`<p class="small">모든 능력에 이름·설명·수치 범위가 있고, 고유 147종·스킬 35종·부위표가 정본과 일치합니다.</p>`}
+    :`<p class="small">모든 능력에 이름·설명·수치 범위가 있고, 고유 151종·스킬 35종·부위표가 정본과 일치합니다.</p>`}
   <p><button id="dbExportBtn">DB 전체를 JSON 파일로 내보내기</button></p></div>
   <div class="dbTools">
    <input type="search" id="dbSearch" placeholder="이름·설명·태그·부위 검색 (예: 쿨타임, 회오리, 신발)"
@@ -16988,7 +16992,7 @@ function renderPanel(){
  const prevGridScroll=sameTab&&prevGrid?prevGrid.scrollTop:0;
  const prevDetailScroll=sameTab&&prevDetail?prevDetail.scrollTop:0;
  // 칸을 눌러 다시 그려도 보던 위치가 초기화되지 않게 스크롤 영역을 전부 기억한다
- const SCROLL_SELS=["#panelBody",".equipRail",".slotRail",".equipGridWrap",".equipDetail",".equipOverview",".storageGrid",".pickerList"];
+ const SCROLL_SELS=["#panelBody",".equipRail",".slotRail",".railSlots",".railCraft",".equipGridWrap",".equipDetail",".equipOverview",".storageGrid",".pickerList"];
  const prevScrolls={};
  if(sameTab)for(const sel of SCROLL_SELS){
    const el=document.querySelector(sel);
@@ -17012,7 +17016,7 @@ function renderPanel(){
    panelEl.classList.toggle("waypointModal",G.panelTab==="waypoint");
    panelEl.classList.toggle("equipmentMode",G.panelTab==="bag");
  }
- const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 147종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말"};
+ const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 151종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말"};
  $("panelTitle").textContent=titles[G.panelTab];
  // 장비 첫 화면(착용 현황)은 장비 탭을 다시 누르면 돌아온다. 상단바에는 닫기만 둔다.
  const body=$("panelBody");
@@ -17337,11 +17341,11 @@ function renderPanel(){
        const varMsg=G.variantMsg&&G.variantMsg.key===weapon+"|"+i
          ?`<p class="variantMsg">${G.variantMsg.reason}</p>`:"";
        const varBtns=`<div class="acts"><span class="small">변형 선택${tier?` (${tier}단계 적용 중)`:` (효과는 숙련도 ${BALANCE.mastery.variantUnlock}부터, 지금 미리 선택 가능)`}:</span>
-            <button data-variant="${weapon}|${i}|A" class="${choice==="A"?"on":""}" aria-pressed="${choice==="A"}">${choice==="A"?"✓ ":""}A 집중 (${SKILL_VARIANTS[SKILL_TYPES[i]].A.desc})</button>
-            <button data-variant="${weapon}|${i}|B" class="${choice==="B"?"on":""}" aria-pressed="${choice==="B"}">${choice==="B"?"✓ ":""}B 확산 (${SKILL_VARIANTS[SKILL_TYPES[i]].B.desc})</button>
+            <button data-variant="${weapon}|${i}|A" class="${choice==="A"?"on":""}" aria-pressed="${choice==="A"}">${choice==="A"?"✓ ":""}A 집중 (${SKILL_VARIANTS[skillType(weapon,i)].A.desc})</button>
+            <button data-variant="${weapon}|${i}|B" class="${choice==="B"?"on":""}" aria-pressed="${choice==="B"}">${choice==="B"?"✓ ":""}B 확산 (${SKILL_VARIANTS[skillType(weapon,i)].B.desc})</button>
             <button data-variant="${weapon}|${i}|" class="${!choice?"on":""}" aria-pressed="${!choice}">${!choice?"✓ ":""}변형 없음</button>
             <span class="variantState">${choice
-              ?`현재 선택: 변형 ${choice} ${SKILL_VARIANTS[SKILL_TYPES[i]][choice].name}${tier?` · ${tier}단계 적용 중`:` · 숙련도 ${BALANCE.mastery.variantUnlock}부터 적용 (현재 ${Math.floor(m)})`}`
+              ?`현재 선택: 변형 ${choice} ${SKILL_VARIANTS[skillType(weapon,i)][choice].name}${tier?` · ${tier}단계 적용 중`:` · 숙련도 ${BALANCE.mastery.variantUnlock}부터 적용 (현재 ${Math.floor(m)})`}`
               :"현재 선택: 변형 없음"}</span>
             <span class="small">${tier>=BALANCE.mastery.variantMaxTier?"최대 단계"
               :tier?`다음 ${tier+1}단계는 숙련도 ${BALANCE.mastery.variantUnlock+tier*BALANCE.mastery.variantTierEvery}부터 자동 강화`
@@ -17563,7 +17567,7 @@ function renderPanel(){
               <span class="cellMeta">미수집</span></button>`;
         }).join("")+"</div>";
      }).join("");
-     countText=`수집 ${owned.size}/147 · 표시 ${shownGot}/${shown}`;
+     countText=`수집 ${owned.size}/151 · 표시 ${shownGot}/${shown}`;
      headNote=`<b>고유 아이템 상자</b>입니다. 고유 아이템을 넣어 이름별로 수집합니다.
       같은 이름은 한 번만 수집할 수 있고, 수집한 칸을 누르면 정보와 꺼내기 버튼이 보입니다.
       아래 <b>분류</b>에서 무기·방어구·장신구·세트·부위별로 골라 볼 수 있습니다.`;
@@ -17703,7 +17707,7 @@ function renderPanel(){
      target.items.push(it);G.storageSelId=it.id;
      if(routed)G.storageIdx=P.storage.indexOf(uniqueBox); // 들어간 위치를 바로 보여 준다
      G.storageMsg=target.kind==="unique"
-       ?`${it.name} 수집 완료! 고유 아이템 상자에 들어갔습니다. (${new Set(target.items.map(x=>x.slot+"|"+x.name)).size}/147)`
+       ?`${it.name} 수집 완료! 고유 아이템 상자에 들어갔습니다. (${new Set(target.items.map(x=>x.slot+"|"+x.name)).size}/151)`
        :`${it.name}을(를) ${target.name}에 넣었습니다. (${target.items.length}/${targetCap})`;
      scheduleAutoSave();renderPanel();updateHUD(true)});
    body.querySelectorAll("[data-withdraw]").forEach(b=>b.onclick=()=>{
@@ -17769,7 +17773,7 @@ function renderPanel(){
    const sec=["unique","set","db"].includes(G.codexSection)?G.codexSection:"unique";
    const slot=UNIQUE_SLOTS.includes(G.codexSlot)?G.codexSlot:"반지";
    const head=`<div class="codexTabs" role="tablist" aria-label="도감·DB 분류">
-     <button data-codex-sec="unique" class="${sec==="unique"?"on":""}">고유 도감 (147종)</button>
+     <button data-codex-sec="unique" class="${sec==="unique"?"on":""}">고유 도감 (151종)</button>
      <button data-codex-sec="set" class="${sec==="set"?"on":""}">세트 도감</button>
      <button data-codex-sec="db" class="${sec==="db"?"on":""}">게임 DB</button></div>`;
    if(sec==="db"){
@@ -17779,7 +17783,7 @@ function renderPanel(){
      body.innerHTML=head+setCodexHTML();
    }else{
      body.innerHTML=head+
-      `<p>무기는 부위당 15개, 그 밖은 12개, 총 147개입니다 (너클·스킬 변형 포함). 아래 부위 탭으로 골라 보십시오.
+      `<p>무기는 부위당 15개, 반지·목걸이는 14개, 그 밖은 12개, 총 151개입니다 (너클·스킬 변형 포함). 아래 부위 탭으로 골라 보십시오.
       고유 아이템은 일반 능력치가 아니라 조건부 발동·자원 전환·판정 규칙 변경 같은
       특수능력으로 이루어져 있고, 강한 효과에는 대가가 붙습니다.
       표식 반지·폭발 목걸이·전이 장갑·쿨감 신발처럼 서로 맞물리는 연계 아이템도 있습니다.
@@ -17789,15 +17793,15 @@ function renderPanel(){
       </div>
       <div class="card" style="margin:10px 0"><h3>${slot} 고유 ${UNIQUE_ITEMS[slot].length}종</h3>${
         UNIQUE_ITEMS[slot].map(name=>codexEntryHTML(slot,name)).join("")}</div>
-      <div class="card"><h3>고유 147종 전수 검증</h3>
-      <p class="small">147종 전부를 실제로 만들어 장착하고 특수능력·세트 핵심 분리·수치 범위·스탯 반영·가방/도감 표기를 확인한 뒤 원래 장비로 되돌립니다.</p>
-      <p><button id="uniqueTestBtn">147종 전수 검증 실행</button></p>
+      <div class="card"><h3>고유 151종 전수 검증</h3>
+      <p class="small">151종 전부를 실제로 만들어 장착하고 특수능력·세트 핵심 분리·수치 범위·스탯 반영·가방/도감 표기를 확인한 뒤 원래 장비로 되돌립니다.</p>
+      <p><button id="uniqueTestBtn">151종 전수 검증 실행</button></p>
       <p class="panelMsg" id="uniqueTestMsg">${t?`최근 결과: ${t.pass}/${t.total} 통과 · 실패 ${t.fail}종`+
         (t.failures.length?` — ${t.failures.map(f=>f.name).join(", ")}`:""):""}</p></div>`;
      const ub=$("uniqueTestBtn");
      if(ub)ub.onclick=()=>{
        const r=runUniqueSelfTest();renderPanel();
-       toast(`고유 147종 전수 검증: ${r.pass}/${r.total} 통과, 실패 ${r.fail}종`,4)};
+       toast(`고유 151종 전수 검증: ${r.pass}/${r.total} 통과, 실패 ${r.fail}종`,4)};
      body.querySelectorAll("[data-codex-slot]").forEach(b=>b.onclick=()=>{
        G.codexSlot=b.dataset.codexSlot;renderPanel()});
      body.querySelectorAll("[data-codex-ability]").forEach(b=>b.onclick=()=>{
@@ -18040,9 +18044,9 @@ function renderPanel(){
      <p class="small">개발자 탑 입장은 최고 기록 제한 없이 지정한 층으로 바로 들어갑니다. 일반 입장(진행·탑 탭)은 최고 기록 +1층까지만 가능합니다.</p>
    </div>
 
-   <div class="card" style="margin-top:12px"><h3>고유 147종 전수 검증</h3>
-     <p class="small">147종 전부를 실제로 만들어 장착하고 특수능력·세트 핵심 분리·수치 범위·스탯 반영·가방/도감 표기를 확인한 뒤 원래 장비로 되돌립니다.</p>
-     <div class="devRow"><button id="devUniqueTest">147종 전수 검증 실행</button></div>
+   <div class="card" style="margin-top:12px"><h3>고유 151종 전수 검증</h3>
+     <p class="small">151종 전부를 실제로 만들어 장착하고 특수능력·세트 핵심 분리·수치 범위·스탯 반영·가방/도감 표기를 확인한 뒤 원래 장비로 되돌립니다.</p>
+     <div class="devRow"><button id="devUniqueTest">151종 전수 검증 실행</button></div>
      <p class="panelMsg" id="devUniqueTestMsg">${G.uniqueTest?`최근 결과: ${G.uniqueTest.pass}/${G.uniqueTest.total} 통과 · 실패 ${G.uniqueTest.fail}종`:""}</p>
    </div>
 
@@ -18118,7 +18122,7 @@ function renderPanel(){
      </div>
    </div>
 
-   <div class="card" style="margin-top:12px"><h3>무기·고유 아이템 소환 (147종)</h3>
+   <div class="card" style="margin-top:12px"><h3>무기·고유 아이템 소환 (151종)</h3>
      ${themedPickerHTML("devUnique","고유 아이템",
        UNIQUE_SLOTS.flatMap(slot=>[{group:slot}].concat(
          UNIQUE_ITEMS[slot].map(n=>({value:slot+"|"+n,label:n})))),
@@ -18128,7 +18132,7 @@ function renderPanel(){
      <div class="devRow"><button id="devSummonEquip">소환해서 바로 장착</button>
         <button id="devSummonBag">가방에 소환</button>
         <button id="devSummonRandom">랜덤 고유 소환·장착</button>
-        <button id="devSummonAll">고유 147종 전부 가방에</button></div>
+        <button id="devSummonAll">고유 151종 전부 가방에</button></div>
      <div class="devRow">
         <button data-devitem="normal">일반 아이템 소환</button>
         <button data-devitem="rare">희귀 아이템 소환</button>
@@ -18406,7 +18410,7 @@ function renderPanel(){
      사용 스킬은 전체 합쳐 최대 3개까지만 꺼낼 수 있고, 스킬 탭에서 무기별 스킬창을 드롭다운으로 볼 수 있습니다.
      숙련도 1/5/10/15/20/30에서 스킬이 열리고 31~50에서는 스킬마다 A 집중/B 확산 변형을 고릅니다.
      같은 무기로 10개 지역 보스를 모두 처치하면 후반 직업을 얻습니다. 정보 탭의 직업 화면에서 확인하십시오.</p></div>
-    <div class="card"><h3>마을 상자·전직관·아이템 티어</h3><p>마을 상자는 일반 상자 4개(각 5×10칸), 고유 아이템 147종을 이름별로 모으는 고유 아이템 상자, 세트마다 한 줄 슬롯으로 보여 주는 세트 아이템 창고로 이뤄져 있습니다. 고유 아이템은 일반 상자에 넣어도 고유 상자로 들어가며, 고유 상자에서는 분류별로 골라 볼 수 있습니다. 생명력 흡수는 최대 생명력의 5%/초까지만 회복되고, 능력 추가로는 같은 옵션이 한 아이템에 최대 3개까지 나올 수 있습니다. 고유 아이템은 능력 범위 설정 화폐로 수치 변경만 가능합니다.
+    <div class="card"><h3>마을 상자·전직관·아이템 티어</h3><p>마을 상자는 일반 상자 4개(각 5×10칸), 고유 아이템 151종을 이름별로 모으는 고유 아이템 상자, 세트마다 한 줄 슬롯으로 보여 주는 세트 아이템 창고로 이뤄져 있습니다. 고유 아이템은 일반 상자에 넣어도 고유 상자로 들어가며, 고유 상자에서는 분류별로 골라 볼 수 있습니다. 생명력 흡수는 최대 생명력의 5%/초까지만 회복되고, 능력 추가로는 같은 옵션이 한 아이템에 최대 3개까지 나올 수 있습니다. 고유 아이템은 능력 범위 설정 화폐로 수치 변경만 가능합니다.
      상자를 누르면 화살표나 드롭다운으로 상자를 고를 수 있습니다. 전직관에게서는 제작 화폐를 골드로 살 수 있습니다.
      아이템 티어는 지역 구간에 따라 1~5로 나뉘고, 능력별 최소~최대 범위가 티어마다 다릅니다.
      능력 범위 설정 화폐는 수치 옵션 전부를 각자 티어 안에서 다시 굴리고, 옵션 삭제 화폐는 랜덤 1개를 지우며,
@@ -18415,7 +18419,7 @@ function renderPanel(){
     <div class="card"><h3>파일 섹터 구조</h3><p class="small">
      이 웹 버전은 한 파일이지만 섹터가 확실히 쪼개져 있습니다.<br>
      SECTOR 0 BALANCE — 모든 수치 한곳 (드롭률·상한·확률·범위)<br>
-     SECTOR 1 DATA — 스킬/지역/몬스터/패시브 테마/직업 패시브/변형/화폐 6종/옵션 풀/고유 147 규칙<br>
+     SECTOR 1 DATA — 스킬/지역/몬스터/패시브 테마/직업 패시브/변형/화폐 6종/옵션 풀/고유 151 규칙<br>
      SECTOR 3 LOGIC — 무기 운용·숙련도·직업/전직/패시브 적용·초기화/화폐/아이템/저장/교차·밸런스 검증<br>
      SECTOR 4 MAP — 랜덤 맵·안개·젠 규칙<br>
      SECTOR 5 COMBAT — 분신·복제·여진·속성·타격감<br>
