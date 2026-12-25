@@ -1,7 +1,7 @@
 # RPG v42 '고퀄리티 도트' 풀세트 QA 리포트
 
 - 생성: 2026-12-25 · 파이프라인 `scratch/rpg_gfx_v42/` (engine42·models42·enhance42·fx42·tiles42·build_v42) · 측정 `scratch/rpg_gfx_v42/rpg_dot_audit_v42.json`
-- 에셋 PNG **1,951개** (캐릭터 577 · 몬스터 876 · 이펙트 315 · 배경 183) + 비교 시트 `preview/` 10개
+- 에셋 PNG **1,951개** (캐릭터 577 · 몬스터 876 · 이펙트 315 · 배경 183) + 비교 시트 `preview/` 13개
 
 ## 1. 핵심 QA 수치 (v42 실측)
 | 항목 | 결과 |
