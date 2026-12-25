@@ -1737,6 +1737,14 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 #charSlotsMsg{grid-column:1/-1}
 #backToGameBtn{grid-column:1/-1}
 @media(max-width:700px){.passiveSearchBar{padding-right:88px}}
+
+/* v48: 모든 창 상단바 맨 위 같은 위치 고정 (패시브 쳐짐 수정) */
+#panelOverlay{align-items:flex-start;padding-top:0}
+#panelOverlay .panel{margin-top:0;max-height:100dvh;border-top-left-radius:0;border-top-right-radius:0}
+.panelTop,.passiveTabs{box-sizing:border-box;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
+.panelTop .tabs button,.passiveTabs button{min-height:44px}
+#passiveSearchBtn{top:calc(62px + env(safe-area-inset-top,0px))}
+@media(max-width:700px){#passiveSearchBtn{top:calc(62px + env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body>
@@ -1829,7 +1837,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v47"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v48"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
