@@ -863,6 +863,11 @@ input[type=range]{height:44px;touch-action:pan-x}
  #menuBtn{width:56px;min-height:36px;font-size:11.5px}
  #minimap{width:54px;height:54px}
 }
+/* v59 스킬 락 표시 */
+.skillBtn.holdLocked{outline:3px solid #ffd970;outline-offset:2px;box-shadow:0 0 16px rgba(255,217,112,.85)}
+.skillBtn.holdLocked::after{content:"락";position:absolute;top:-8px;left:-4px;z-index:4;
+ background:#ffd970;color:#3a2a10;font-size:10px;font-weight:800;line-height:1;
+ padding:3px 6px;border-radius:8px;pointer-events:none}
 /* 업데이트 표시 (시작 화면) */
 .updateBanner{margin:10px 0;padding:11px 13px;border:1px solid #ffd970;border-radius:11px;
  background:linear-gradient(rgba(122,99,61,.55),rgba(60,48,28,.55));color:#fff3cf;
@@ -1922,12 +1927,11 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 <div id="startOverlay" class="overlay open"><div class="panel" id="startBox">
  <h1>RPG</h1>
  <p>디아블로식 아이소메트릭 전투입니다.<br>처음에는 <b>무직</b>으로 마을에서 시작합니다.<br>마을 <b>전직관 NPC</b>에게 말을 거십시오.<br>1차 전직을 해야 그 직업의 무기를 씁니다.<br>1차 직업은 5개입니다.<br>검사(검)·방패병(방패)·궁수(활)입니다.<br>마법사(지팡이)·격투가(맨손·너클)입니다.<br>전직관에서 언제든 직업을 바꿀 수 있습니다.<br>무기 드랍은 직업과 관계없이 랜덤입니다.<br>장착은 선택한 직업의 무기만 됩니다.</p>
- <div id="updateBanner" class="updateBanner" hidden></div>
  <div id="continueBox"></div>
  <div id="charSlots" aria-label="캐릭터 선택"></div>
  <div class="weaponGrid" id="weaponSelect"></div>
  <p class="small">마을 상자는 일반 상자 4개(각 5×10칸)입니다.<br>고유 아이템 상자와 세트 창고도 있습니다.<br>고유 아이템을 일반 상자에 넣으면 고유 상자로 갑니다.<br>고유 상자에서는 분류별로 골라 볼 수 있습니다.<br>전직관에게서 제작 화폐를 골드로 삽니다.<br>북서쪽 게이트로 1지역 초원에 들어갑니다.<br>지역이 오르면 몬스터가 강해집니다.<br>대신 드랍률과 아이템 티어가 좋아집니다.<br>스킬은 전체 합쳐 최대 3개까지 꺼냅니다.<br>숙련도 1/5/10/15/20/30마다 스킬이 하나씩 열립니다.</p>
- <p class="small">이동: 왼쪽 조이스틱 또는 WASD<br>스킬: 마우스 왼쪽·오른쪽 버튼, 스페이스바<br>꾹 누르면 쿨타임마다 연속 시전합니다.<br>화면 버튼으로도 시전할 수 있습니다.<br>스킬 배치는 메뉴의 스킬 탭에서 바꿉니다.<br>스킬은 조이스틱 방향으로 나갑니다.<br>키보드·마우스 사용 시 마우스 쪽으로 나갑니다.<br>타겟 토글을 켜면 가장 가까운 적을 자동 조준합니다.<br>물약: 1 생명력 · 2 마나<br>설정·일시정지: ESC (다시 누르면 닫힘)<br>메뉴: 오른쪽 위 메뉴 버튼<br>전직관·상자·웨이포인트 석상은 직접 누르면 됩니다.<br>나무·바위는 지나갈 수 있습니다. 벽만 막습니다.</p>
+ <p class="small">이동: 왼쪽 조이스틱 또는 WASD<br>스킬: 마우스 왼쪽·오른쪽 버튼, 스페이스바<br>꾹 누르면 쿨타임마다 연속 시전합니다.<br>스킬 버튼을 길게 누르면 락이 걸려 계속 시전합니다. 맵 이동·죽으면 풀리고, 다시 누르면 풀립니다.<br>화면 버튼으로도 시전할 수 있습니다.<br>스킬 배치는 메뉴의 스킬 탭에서 바꿉니다.<br>스킬은 조이스틱 방향으로 나갑니다.<br>키보드·마우스 사용 시 마우스 쪽으로 나갑니다.<br>타겟 토글을 켜면 가장 가까운 적을 자동 조준합니다.<br>물약: 1 생명력 · 2 마나<br>설정·일시정지: ESC (다시 누르면 닫힘)<br>메뉴: 오른쪽 위 메뉴 버튼<br>전직관·상자·웨이포인트 석상은 직접 누르면 됩니다.<br>나무·바위는 지나갈 수 있습니다. 벽만 막습니다.</p>
 </div></div>
 
 <div id="panelOverlay" class="overlay"><div class="panel" id="panelBox">
@@ -1974,7 +1978,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v58"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v59";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -3421,6 +3425,19 @@ const keys={},joy={active:false,id:null,x:0,y:0,mag:0};
 /* 꾹 누르고 있는 스킬 입력 (0=마우스 왼쪽, 1=마우스 오른쪽, 2=스페이스바) */
 const heldSkill=[false,false,false];
 const heldSkillPointer=[null,null,null]; // 스킬 버튼을 누른 포인터 id (조이스틱 포인터와 구분)
+var lockedSkill=-1; // v59: 길게 눌러 락 걸린 스킬 슬롯 (한 번에 하나, -1=없음)
+function syncSkillLockUI(){
+ for(let i=0;i<3;i++){const el=$("skill"+i);
+   if(el)el.classList.toggle("holdLocked",lockedSkill===i)}
+}
+function setSkillLock(i){
+ for(let j=0;j<3;j++)if(j!==i&&heldSkillPointer[j]===null)heldSkill[j]=false;
+ lockedSkill=i;heldSkill[i]=true;syncSkillLockUI();
+}
+function clearSkillLock(){
+ if(lockedSkill>=0)heldSkill[lockedSkill]=false;
+ lockedSkill=-1;syncSkillLockUI();
+}
 /* 입력 방식: 자동 타겟 OFF인 스킬은 터치면 조이스틱 방향, 키보드·마우스면
    마우스 쪽으로 나간다. 자동 타겟 ON인 스킬만 가장 가까운 적을 조준한다.
    mouseAim은 게임 화면 위 마우스 위치(화면 좌표)다. */
@@ -7509,6 +7526,7 @@ function regenerateCurrentMap(fromExit=false){
    지역1 게이트(8,10) 반경1·허수아비(14,12)·화로(10,16). 몬스터/드롭 0(허수아비 제외).
    타일 6=집(차단) 7=웨이포인트 8=흙길 9=게이트 10=화로 */
 function generateTownMap(opts){
+ clearSkillLock();
  TILE_CHUNKS.clear();renderDirty=true; // 맵 재생성: 청크 전체 무효화
  opts=opts||{};
  const T=BALANCE.town,size=T.size;
@@ -7575,6 +7593,7 @@ function wallPoint(side,size){
  return side===0?{x:t,y:0}:side===1?{x:size-1,y:t}:side===2?{x:t,y:size-1}:{x:0,y:t};
 }
 function generateMap(regionIdx,fromExit=false,opts=null){
+ clearSkillLock();
  TILE_CHUNKS.clear();renderDirty=true; // 맵 재생성: 청크 전체 무효화
  const towerFloor=(opts&&opts.towerFloor)
    ?clamp(Math.floor(fin(opts.towerFloor))||1,1,999999):0;
@@ -9150,6 +9169,7 @@ function hurtPlayer(amount,element,cause){
  updateHUD();
 }
 function die(){
+ clearSkillLock();
  hideBossWarn();
  const el=$("deathCause"),ld=G.lastDamage;
  if(el)el.textContent=ld
@@ -16602,7 +16622,7 @@ function buildSkillButtons(){
    slotEl.className="skillSlot";slotEl.id="skillSlot"+i;
    slotEl.dataset.drag=`스킬 ${i+1} (${SKILL_INPUTS[i].label})`;
    const b=document.createElement("button");
-   b.className="skillBtn"+((desc.unlocked&&!noJob)?"":" locked");b.id="skill"+i;
+   b.className="skillBtn"+((desc.unlocked&&!noJob)?"":" locked")+(lockedSkill===i?" holdLocked":"");b.id="skill"+i;
    const varTag=(!noJob&&desc.variant)?`<span class="varTag">${desc.variant.choice}${desc.variant.tier}</span>`:"";
    const lockTag=noJob?`<span class="lockTag">전직 필요</span>`:desc.unlocked?"":`<span class="lockTag">숙련 ${desc.req}</span>`;
    const wart=WEAPON_ART[desc.weapon]||WEAPON_ART.sword;
@@ -16613,21 +16633,28 @@ function buildSkillButtons(){
      :`${SKILL_INPUTS[i].label} 지정 · ${WEAPONS[desc.weapon].name} ${desc.name} [${desc.tags.join(" · ")}]${desc.unlocked?"":` — 숙련도 ${desc.req}에서 개방`}${desc.variant?` — 변형 ${desc.variant.choice} ${desc.variant.tier}단계`:""}`;
    b.setAttribute("aria-label",noJob?`${SKILL_INPUTS[i].label} 스킬 (전직 필요)`
      :`${SKILL_INPUTS[i].label} 지정 스킬 ${desc.name}`+(desc.unlocked?"":` (숙련도 ${desc.req}에서 개방)`));
+   let holdTimer=null;
    b.addEventListener("pointerdown",e=>{e.preventDefault();
      if(G.editing)return;
-     // 터치면 조이스틱 방향, 마우스면 마지막 마우스 조준점 방향
-     // (타겟 ON인 스킬만 가장 가까운 적을 조준한다)
+     if(lockedSkill===i){clearSkillLock();heldSkillPointer[i]=null;
+       toast(`스킬 ${i+1} 락을 풀었습니다.`,1.5);return}
      inputMode=(e.pointerType==="mouse"||e.pointerType==="pen")?"mouse":"touch";
-     // 누르고 있으면 쿨타임이 끝나는 즉시 연속 시전 (update의 heldSkill 처리)
      heldSkill[i]=true;heldSkillPointer[i]=e.pointerId;
      try{b.setPointerCapture(e.pointerId)}catch(err){}
+     clearTimeout(holdTimer);
+     holdTimer=setTimeout(()=>{
+       if(heldSkillPointer[i]===e.pointerId&&lockedSkill!==i){
+         setSkillLock(i);
+         toast(`스킬 ${i+1} 락 — 맵 이동·죽으면 풀립니다. 다시 누르면 풀립니다.`,2);
+       }},600);
      castSkill(i)});
    const releaseHold=e=>{
-     // 이 버튼을 누른 손가락을 뗄 때만 공격을 멈춘다.
-     // 조이스틱(이동) 손을 떼는 이벤트가 공격을 끊지 않게 한다 (v45).
+     clearTimeout(holdTimer);
      if(e&&e.pointerId!==undefined&&heldSkillPointer[i]!==null&&
         e.pointerId!==heldSkillPointer[i])return;
-     heldSkill[i]=false;heldSkillPointer[i]=null};
+     heldSkillPointer[i]=null;
+     if(lockedSkill===i){heldSkill[i]=true;return}
+     heldSkill[i]=false};
    b.addEventListener("pointerup",releaseHold);
    b.addEventListener("pointercancel",releaseHold);
    b.addEventListener("lostpointercapture",releaseHold);
@@ -19032,14 +19059,8 @@ function renderPanel(){
     성능 표시는 FPS·엔티티 수·좌표·조이스틱 속도 배율을 보여 주며 백쿼트 키로도 켜고 끌 수 있습니다.</p>
     <p><button id="settingsDevBtn">개발자 모드 열기</button>
     <button id="settingsPerfBtn">성능 표시 켜기/끄기</button></p></div>
-    <div class="card" style="margin-bottom:12px"><h3>업데이트</h3>
-    <p>현재 버전 <b>${GAME_VERSION}</b>${updateState.latest?` · 최신 버전 <b>${updateState.latest}</b>`:""}
-    ${updateState.available?`<br><b style="color:#ffd970">새 버전이 있습니다. 업데이트 버튼을 누르면 새 APK를 바로 받아 설치합니다. 지우지 않고 덮어 업데이트되며 자동 저장은 그대로 이어집니다.</b>`
-      :updateState.error?`<br><span class="small">${updateState.error}</span>`
-      :updateState.latest?`<br><span class="small">최신 버전을 사용 중입니다.</span>`:""}</p>
-    <p class="small">업데이트는 자동으로 확인합니다 (실행할 때·30분마다·앱으로 돌아올 때).</p>
-    <p><button id="updateCheckBtn" ${updateState.checking?"disabled":""}>${updateState.checking?"확인 중…":"업데이트 확인"}</button>
-    ${updateState.available?`<button id="updateApplyBtn" style="border-color:#ffd970;font-weight:700">지금 업데이트</button>`:""}</p></div>
+    <div class="card" style="margin-bottom:12px"><h3>버전</h3>
+    <p>현재 버전 <b>${GAME_VERSION}</b></p></div>
     <div class="card" style="margin-bottom:12px"><h3>화면 효과</h3>
     <p>화면 흔들림을 켜고 끌 수 있습니다.<br>
     섬광 효과도 켜고 끌 수 있습니다.<br>
@@ -19116,8 +19137,6 @@ function renderPanel(){
     <p><button id="startEdit">버튼 위치 편집 시작</button>
     <button id="resetLayout">기본 위치로 초기화</button></p>
     <p class="small">현재 화면: ${innerWidth>innerHeight?"가로":"세로"} ${innerWidth}×${innerHeight}</p></div>`;
-   const ucb=$("updateCheckBtn");if(ucb)ucb.onclick=()=>checkForUpdate(true);
-   const uab=$("updateApplyBtn");if(uab)uab.onclick=applyUpdate;
    body.querySelectorAll("[data-item-filter]").forEach(b=>b.onclick=()=>{
      const [key,mode]=b.dataset.itemFilter.split("|");
      P.itemFilter[key]=mode;renderDirty=true;
@@ -19703,7 +19722,7 @@ addEventListener("keyup",e=>{
  if(isTextEntryTarget(e.target))return;
  keys[(e.key||"").toLowerCase()]=false;
 });
-addEventListener("blur",()=>{for(const k in keys)keys[k]=false;heldSkill.fill(false);heldSkillPointer.fill(null);joy.active=false;joy.x=joy.y=joy.mag=0;joyKnob.style.transform=""});
+addEventListener("blur",()=>{for(const k in keys)keys[k]=false;heldSkill.fill(false);heldSkillPointer.fill(null);if(lockedSkill>=0)heldSkill[lockedSkill]=true;joy.active=false;joy.x=joy.y=joy.mag=0;joyKnob.style.transform=""});
 addEventListener("popstate",()=>{
  if(G.passiveOpen)closePassiveFullscreen(true);
 });
@@ -20309,105 +20328,6 @@ function startGame(slot,opts){
  return{ok:true,slot:target};
 }
 
-/* ---- 업데이트: GitHub Pages의 version.json과 현재 버전을 비교한다.
-   새 버전이 있으면 시작 화면에 표시하고, 설정창 버튼/시작 화면 버튼을
-   누르면 자동 저장 후 새 버전 주소로 이동해 업데이트한다. ---- */
-var updateState={checking:false,latest:null,available:false,error:""};
-function versionNum(v){
- const m=String(v||"").match(/(\d+)/);return m?parseInt(m[1],10):0;
-}
-function renderUpdateBanner(){
- const el=$("updateBanner");if(!el)return;
- if(updateState.available){
-   el.hidden=false;
-   el.innerHTML=`<span><b>새 버전 ${updateState.latest} 업데이트가 있습니다</b><br>`+
-     `<span class="small">현재 ${GAME_VERSION} · 업데이트해도 자동 저장은 그대로 이어집니다.</span></span>`+
-     `<button id="updateNowBtn">지금 업데이트</button>`;
-   const b=$("updateNowBtn");if(b)b.onclick=applyUpdate;
- }else{el.hidden=true;el.innerHTML=""}
-}
-function checkForUpdate(manual){
- // 미니앱(pickle:)·오프라인에서는 확인 자체를 건너뛴다.
- // "업데이트 확인에 실패했습니다" 문구가 남지 않게 한다.
- if(location.protocol==="pickle:"||navigator.onLine===false){
-   updateState.error="";renderUpdateBanner();
-   return Promise.resolve(updateState);
- }
- if(updateState.checking)return Promise.resolve(updateState);
- updateState.checking=true;updateState.error="";
- const done=()=>{updateState.checking=false;renderUpdateBanner();
-   if(G.panelTab==="settings"&&$("panelOverlay").classList.contains("open"))
-     renderPanel();
-   return updateState};
- if(typeof fetch!=="function"){
-   updateState.error="이 환경에서는 업데이트 확인을 할 수 없습니다.";
-   return Promise.resolve(done());
- }
- return fetch(UPDATE_BASE_URL+"version.json?t="+Date.now(),
-   {cache:"no-store"}).then(r=>{
-     if(!r.ok)throw new Error("HTTP "+r.status);
-     return r.json();
-   }).then(data=>{
-     updateState.latest=data&&data.version?String(data.version):null;
-     updateState.available=!!updateState.latest&&
-       versionNum(updateState.latest)>versionNum(GAME_VERSION);
-     if(manual&&!updateState.available)
-       toast(`최신 버전입니다 (${GAME_VERSION}).`,3);
-     if(updateState.available)
-       toast(`새 버전 ${updateState.latest} 업데이트가 있습니다. 설정창에서 업데이트하십시오.`,5);
-     return done();
-   }).catch(()=>{
-     updateState.error="업데이트 확인에 실패했습니다. 인터넷 연결을 확인하십시오.";
-     if(manual)toast(updateState.error,4);
-     return done();
-   });
-}
-function applyUpdate(){
- try{autoSaveNow()}catch(e){}
- // APK: 원격 index.html만 받아 앱 안에서 바로 교체한다 (재설치 없음).
- // 주소는 android_asset 그대로라 자동 저장이 그대로 이어지고,
- // 새 이미지는 원격 우선 에셋 로딩으로 함께 받아온다.
- if(window.RpgNative&&typeof RpgNative.updateGame==="function"){
-   toast("새 버전을 받아 업데이트합니다…",4);
-   const indexUrl=UPDATE_BASE_URL+"index.html?t="+Date.now();
-   const fallbackApk=()=>{
-     // 원격 게임 파일을 못 받으면 APK 다운로드로 폴백한다
-     if(typeof RpgNative.downloadApk==="function"){
-       toast("새 버전 APK를 받습니다. 다운로드가 끝나면 설치를 눌러 주십시오.",5);
-       const apkUrl=UPDATE_BASE_URL+"RPG.apk?t="+Date.now();
-       const pageUrl=UPDATE_BASE_URL+"update.html?t="+Date.now();
-       if(typeof fetch==="function"){
-         fetch(apkUrl,{method:"HEAD",cache:"no-store"})
-           .then(r=>RpgNative.downloadApk(r.ok?apkUrl:pageUrl))
-           .catch(()=>RpgNative.downloadApk(pageUrl));
-       }else RpgNative.downloadApk(pageUrl);
-     }else RpgNative.updateGame(indexUrl);
-   };
-   if(typeof fetch==="function"){
-     fetch(indexUrl,{method:"HEAD",cache:"no-store"})
-       .then(r=>{if(r.ok)RpgNative.updateGame(indexUrl);else fallbackApk()})
-       .catch(fallbackApk);
-   }else RpgNative.updateGame(indexUrl);
-   return;
- }
- // 구버전 APK(updateGame 브리지 없음): 서버 APK를 받아 설치한다.
- // 같은 서명이라 지우지 않고 덮어 업데이트되고 저장은 그대로 이어진다.
- if(window.RpgNative&&typeof RpgNative.downloadApk==="function"){
-   toast("새 버전 APK를 받습니다. 다운로드가 끝나면 설치를 눌러 주십시오.",5);
-   const apkUrl=UPDATE_BASE_URL+"RPG.apk?t="+Date.now();
-   const pageUrl=UPDATE_BASE_URL+"update.html?t="+Date.now();
-   if(typeof fetch==="function"){
-     fetch(apkUrl,{method:"HEAD",cache:"no-store"})
-       .then(r=>RpgNative.downloadApk(r.ok?apkUrl:pageUrl))
-       .catch(()=>RpgNative.downloadApk(pageUrl));
-   }else RpgNative.downloadApk(pageUrl);
-   return;
- }
- const target=UPDATE_BASE_URL+"?v="+
-   encodeURIComponent(updateState.latest||Date.now());
- toast("새 버전으로 업데이트합니다…",3);
- setTimeout(()=>{location.assign(target)},250);
-}
 /* ================================================================
    SECTOR 8C: PERF OVERLAY — FPS/프레임 ms/엔티티 수 (기본 숨김)
    메뉴 '성능' 버튼 또는 백쿼트 키로 토글. 표시 중에도 텍스트 갱신은
@@ -20489,11 +20409,6 @@ migrateLegacyAutoSave();
 G.atMainScreen=true;
 refreshContinueBox();renderCharSlots();
 $("startOverlay").classList.add("open");
-checkForUpdate(false); // 새 버전이 있으면 설정창·안내로 표시
-// 자동 확인: 30분마다 + 앱으로 돌아올 때 (파일을 따로 받을 필요 없음)
-setInterval(()=>checkForUpdate(false),30*60*1000);
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden)checkForUpdate(false)});
 /* 개발자 검증용 훅: 콘솔/자동 검증에서 로직 섹터를 직접 확인할 수 있다 */
 window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIVE_BY_ID,PASSIVE_EDGES,PASSIVE_THEMES,
  CURRENCIES,UNIQUE_ITEMS,UNIQUE_SLOTS,AUTO_SAVE,FIRST_JOBS,SKILL_DESCS,
@@ -20529,10 +20444,10 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
    pixelFactor:PIXEL_FACTOR,renderScale:RENDER_SCALE,DPR,zoom,
    canvasW:canvas.width,canvasH:canvas.height,renderDirty,
    chunks:TILE_CHUNKS.size,sprites:spriteCache.size}),
- GAME_VERSION,UPDATE_BASE_URL,checkForUpdate,applyUpdate,openPanel,closePanel,renderPanel,uniqueTotal,UNIQUE_MOD_DEFS,
+ GAME_VERSION,UPDATE_BASE_URL,openPanel,closePanel,renderPanel,uniqueTotal,UNIQUE_MOD_DEFS,
  pixelLabMonsterRow,pixelLabPlayerRow,pixelLabAttackFrame,pixelLabDirCol,
  pixelLabSprite,pixelLabAttackEffect,drawPixelLab,MONSTER_TYPES,
- updateState:()=>updateState,bossAbilitiesFor,bossTier,buildGameDb,auditGameDb,
+ bossAbilitiesFor,bossTier,buildGameDb,auditGameDb,
  AFFIX_POOL,SPECIAL_POOL,EXTRA_ABILITY_POOL,abilityAddPool,slotAllowed,statSlotAllowed,
  STAT_LABELS,addShake,equipOverviewHTML,equippedStatSum,spawnShieldWall,
  explodeShieldWall,triggerShieldWalls,updateSigZones,castSignatureSkill,
@@ -20545,7 +20460,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  passiveMigrationPoints,pickCurrencyDrop,rollBaseOption,BASE_OPTION_NAMES,refreshItem,
  uniqueEssentialStat,uniqueEssentialRange,rollEssentialOption,fsStatus,
  allocatePassiveLine,passiveLinePath,revertOneSkill,resetAllSkills,skillResetCost,
- setCodexHTML,detonateMarksManual,explodeMark,applyMark,heldSkill,heldSkillPointer};
+ setCodexHTML,detonateMarksManual,explodeMark,applyMark,heldSkill,heldSkillPointer,
+ skillLockState:()=>lockedSkill,setSkillLock,clearSkillLock};
 /* visibilitychange 단일 핸들러: 숨김 시 rAF 정지+오디오 suspend+자동 저장,
    복귀 시 시간 기준 재설정+rAF 재개+오디오 resume+1회 렌더 */
 document.addEventListener("visibilitychange",()=>{
