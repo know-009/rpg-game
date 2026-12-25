@@ -58,7 +58,7 @@ button:disabled{opacity:.45}
 #shieldFill{position:absolute;left:0;top:0;height:100%;width:0;pointer-events:none;
  background:repeating-linear-gradient(115deg,rgba(150,210,255,.55) 0 6px,rgba(190,230,255,.72) 6px 12px);
  box-shadow:inset -2px 0 0 rgba(220,245,255,.95);transition:width .18s ease-out} #mpFill{background:linear-gradient(90deg,#1d3f73,#3d6fc2)}
-#xpFill{background:linear-gradient(90deg,#8a6a1d,#d9b84a)} .bar span{position:absolute;inset:0;text-align:center;font-size:10px;line-height:12px;text-shadow:0 1px 2px #000}
+#xpFill{background:linear-gradient(90deg,#8a6a1d,#d9b84a)} .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1;text-shadow:0 1px 2px #000;white-space:nowrap}
 #regionBox{top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);text-align:center;
  background:rgba(18,15,11,.66);border:1px solid rgba(168,140,90,.45);border-radius:10px;padding:6px 14px;min-width:170px}
 #regionName{font-size:17px;font-weight:700;letter-spacing:.04em;white-space:nowrap;word-break:keep-all}
@@ -185,7 +185,7 @@ button.armedDelete{border-color:#ff9a8a;background:linear-gradient(#6b2a20,#3d1a
 .skillBtn .lockTag{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);height:12px;
  line-height:12px;font-size:9px;z-index:4;
  background:rgba(0,0,0,.82);color:#ffd970;border-radius:999px;padding:0 6px;white-space:nowrap;pointer-events:none}
-.skillBtn .varTag{position:absolute;top:3px;left:6px;font-size:9px;color:#ffd970;z-index:2;pointer-events:none}
+.skillBtn .varTag{position:absolute;top:-7px;left:-4px;font-size:8px;line-height:11px;height:12px;padding:0 4px;border-radius:6px;background:rgba(30,22,12,.92);border:1px solid #8a764f;color:#ffd970;z-index:4;pointer-events:none;white-space:nowrap}
 .checkList{margin:6px 0;padding-left:18px;line-height:1.55;font-size:13px}
 .checkList .fail{color:#ff9a8a}
 /* 2단계: 패시브 트리 / 화폐 / 옵션 행 */
@@ -280,7 +280,7 @@ body.editing #topMenu.editShow{display:grid!important}
 body.editing #editBar.editShow{display:flex!important}
 /* 가로 화면 (휴대폰 landscape) */
 @media (orientation:landscape) and (max-height:560px){
- #status{width:250px;padding:5px 8px}#status .bar{height:10px;margin:2px 0}
+ #status{width:250px;padding:5px 8px}#status .bar{height:16px;margin:2px 0}
  #minimap{width:88px;height:88px}#menuBtns{flex-wrap:nowrap;max-width:none}#menuBtns button{min-height:44px;min-width:44px;font-size:11px;padding:6px 8px}
  #perfBox{top:calc(158px + env(safe-area-inset-top,0px));font-size:10px;padding:5px 7px}
  #regionBox{top:calc(6px + env(safe-area-inset-top,0px));padding:4px 10px}#regionName{font-size:14px}
@@ -387,7 +387,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  outline:3px solid #ffd970;outline-offset:2px}
 #status{width:min(252px,55vw);background:rgba(18,15,11,.68);padding:7px 9px;backdrop-filter:blur(2px)}
 #status .row{font-size:12.5px}
-#status .bar{height:11px;margin:3px 0}
+#status .bar{height:16px;margin:3px 0}
 #regionLine{display:flex;gap:6px;align-items:baseline;min-width:0;font-size:11.5px;color:#d8c69c}
 #regionName{font-size:12.5px;font-weight:700;white-space:nowrap}
 #monsterInfo{font-size:11px;color:#cbbd9d;white-space:normal;line-height:1.25}
@@ -710,7 +710,7 @@ input[type=range]{height:44px;touch-action:pan-x}
 /* 상태창을 조금 압축하고 몬스터 정보 줄바꿈을 살린다.
    허수아비/마을 귀환은 상태창 아래 자리로 내려 겹치지 않게 한다. */
 #status{padding:6px 8px}
-#status .bar{height:10px;margin:2px 0}
+#status .bar{height:16px;margin:2px 0}
 #regionLine{align-items:flex-start}
 #monsterInfo br{display:block}
 .dummyPanel{transform:none}
@@ -1754,7 +1754,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v38"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v41"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -11742,7 +11742,7 @@ function buildTileChunk(cx,cy,reg,m){
      g.moveTo(ft.sx,ft.sy-hh);g.lineTo(ft.sx+hw,ft.sy);
      g.lineTo(ft.sx,ft.sy+hh);g.lineTo(ft.sx-hw,ft.sy);g.closePath();g.clip();
      g.drawImage(gimg,ft.sx-hw,ft.sy-hh,TW*zoom,TH*zoom);
-     if(bgHash(ft.x,ft.y,seed+103)<.38){
+     if(bgHash(ft.x,ft.y,seed+103)<.14){
        const di=Math.floor(bgHash(ft.x,ft.y,seed+107)*4)%4;
        const dimg=fsPeek(`backgrounds/${fsGround}/detail_${di}.png`);
        if(dimg)g.drawImage(dimg,ft.sx-hw,ft.sy-hh,TW*zoom,TH*zoom);
