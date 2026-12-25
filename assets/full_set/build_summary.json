@@ -1,0 +1,178 @@
+{
+ "characters": {
+  "sword": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "staff": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "bow": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "cleric": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "dual": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "fist": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 72
+  },
+  "shield": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 72
+  },
+  "nojob": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 72
+  }
+ },
+ "monsters": {
+  "goblin": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "skeleton": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "brute": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "boss": {
+   "source": "PixelLab 원본 8방향",
+   "files": 220
+  },
+  "archer": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "mage": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "knight": {
+   "source": "PixelLab 원본 8방향",
+   "files": 72
+  },
+  "imp": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 40
+  },
+  "scarecrow": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 24
+  },
+  "wolf": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 40
+  },
+  "spider": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 40
+  },
+  "scorpion": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 40
+  },
+  "slime": {
+   "source": "절차적 2.5D 8방향 (신규)",
+   "files": 40
+  }
+ },
+ "bosses": {
+  "boss_meadow": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_forest": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_cave": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_desert": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_snow": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_volcano": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_swamp": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_ruins": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_fortress": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_tower": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 14
+  },
+  "boss_tower_infinite": {
+   "source": "PixelLab 보스 8방향 + 테마 팔레트",
+   "files": 0
+  }
+ },
+ "backgrounds": {
+  "town": {
+   "objs": 6
+  },
+  "meadow": {
+   "objs": 3
+  },
+  "forest": {
+   "objs": 3
+  },
+  "cave": {
+   "objs": 3
+  },
+  "desert": {
+   "objs": 3
+  },
+  "snow": {
+   "objs": 3
+  },
+  "volcano": {
+   "objs": 3
+  },
+  "swamp": {
+   "objs": 3
+  },
+  "ruins": {
+   "objs": 3
+  },
+  "fortress": {
+   "objs": 3
+  },
+  "tower": {
+   "objs": 3
+  },
+  "tower_infinite": {
+   "objs": 3
+  }
+ },
+ "effects": {
+  "frames": 268,
+  "strips": 47
+ }
+}

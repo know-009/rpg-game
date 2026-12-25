@@ -1,0 +1,26 @@
+{
+ "characters": {
+  "n": 577,
+  "colors_median": 17,
+  "colors_max": 29,
+  "semi_px": 0
+ },
+ "monsters": {
+  "n": 876,
+  "colors_median": 14,
+  "colors_max": 21,
+  "semi_px": 0
+ },
+ "effects": {
+  "n": 315,
+  "colors_median": 23,
+  "colors_max": 163,
+  "semi_px": 183392
+ },
+ "backgrounds": {
+  "n": 183,
+  "colors_median": 4,
+  "colors_max": 168,
+  "semi_px": 0
+ }
+}
