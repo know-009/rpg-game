@@ -58,7 +58,9 @@ button:disabled{opacity:.45}
 #shieldFill{position:absolute;left:0;top:0;height:100%;width:0;pointer-events:none;
  background:repeating-linear-gradient(115deg,rgba(150,210,255,.55) 0 6px,rgba(190,230,255,.72) 6px 12px);
  box-shadow:inset -2px 0 0 rgba(220,245,255,.95);transition:width .18s ease-out} #mpFill{background:linear-gradient(90deg,#1d3f73,#3d6fc2)}
-#xpFill{background:linear-gradient(90deg,#8a6a1d,#d9b84a)} .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1;text-shadow:0 1px 2px #000;white-space:nowrap}
+#xpFill{background:linear-gradient(90deg,#8a6a1d,#d9b84a)} .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:13px;text-shadow:0 1px 2px #000}
+#shieldText{font-size:10px;line-height:12px;color:#a8d8ff;text-align:right;min-height:0}
+#shieldText:empty{display:none}
 #regionBox{top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);text-align:center;
  background:rgba(18,15,11,.66);border:1px solid rgba(168,140,90,.45);border-radius:10px;padding:6px 14px;min-width:170px}
 #regionName{font-size:17px;font-weight:700;letter-spacing:.04em;white-space:nowrap;word-break:keep-all}
@@ -185,7 +187,7 @@ button.armedDelete{border-color:#ff9a8a;background:linear-gradient(#6b2a20,#3d1a
 .skillBtn .lockTag{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);height:12px;
  line-height:12px;font-size:9px;z-index:4;
  background:rgba(0,0,0,.82);color:#ffd970;border-radius:999px;padding:0 6px;white-space:nowrap;pointer-events:none}
-.skillBtn .varTag{position:absolute;top:-7px;left:-4px;font-size:8px;line-height:11px;height:12px;padding:0 4px;border-radius:6px;background:rgba(30,22,12,.92);border:1px solid #8a764f;color:#ffd970;z-index:4;pointer-events:none;white-space:nowrap}
+.skillBtn .varTag{position:absolute;top:auto;left:50%;transform:translateX(-50%);bottom:14px;font-size:8px;line-height:10px;padding:0 3px;border-radius:5px;background:rgba(30,22,12,.85);color:#ffd970;z-index:3;pointer-events:none}
 .checkList{margin:6px 0;padding-left:18px;line-height:1.55;font-size:13px}
 .checkList .fail{color:#ff9a8a}
 /* 2단계: 패시브 트리 / 화폐 / 옵션 행 */
@@ -280,7 +282,7 @@ body.editing #topMenu.editShow{display:grid!important}
 body.editing #editBar.editShow{display:flex!important}
 /* 가로 화면 (휴대폰 landscape) */
 @media (orientation:landscape) and (max-height:560px){
- #status{width:250px;padding:5px 8px}#status .bar{height:16px;margin:2px 0}
+ #status{width:250px;padding:5px 8px}#status .bar{height:13px;margin:2px 0}
  #minimap{width:88px;height:88px}#menuBtns{flex-wrap:nowrap;max-width:none}#menuBtns button{min-height:44px;min-width:44px;font-size:11px;padding:6px 8px}
  #perfBox{top:calc(158px + env(safe-area-inset-top,0px));font-size:10px;padding:5px 7px}
  #regionBox{top:calc(6px + env(safe-area-inset-top,0px));padding:4px 10px}#regionName{font-size:14px}
@@ -387,7 +389,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  outline:3px solid #ffd970;outline-offset:2px}
 #status{width:min(252px,55vw);background:rgba(18,15,11,.68);padding:7px 9px;backdrop-filter:blur(2px)}
 #status .row{font-size:12.5px}
-#status .bar{height:16px;margin:3px 0}
+#status .bar{height:15px;margin:3px 0} /* v41: HP/MP 숫자 잘림 방지 */
 #regionLine{display:flex;gap:6px;align-items:baseline;min-width:0;font-size:11.5px;color:#d8c69c}
 #regionName{font-size:12.5px;font-weight:700;white-space:nowrap}
 #monsterInfo{font-size:11px;color:#cbbd9d;white-space:normal;line-height:1.25}
@@ -710,7 +712,7 @@ input[type=range]{height:44px;touch-action:pan-x}
 /* 상태창을 조금 압축하고 몬스터 정보 줄바꿈을 살린다.
    허수아비/마을 귀환은 상태창 아래 자리로 내려 겹치지 않게 한다. */
 #status{padding:6px 8px}
-#status .bar{height:16px;margin:2px 0}
+#status .bar{height:15px;margin:2px 0}
 #regionLine{align-items:flex-start}
 #monsterInfo br{display:block}
 .dummyPanel{transform:none}
@@ -1670,6 +1672,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 <section id="status" class="hud" data-drag="상태창">
  <div class="row"><b id="charInfo">Lv.1</b><span id="goldInfo">골드 0</span></div>
  <div class="bar" id="hpBar"><i id="hpFill"></i><i id="shieldFill" aria-hidden="true"></i><span id="hpText"></span></div>
+ <div id="shieldText" aria-label="보호막 수치"></div>
  <div class="bar"><i id="mpFill"></i><span id="mpText"></span></div>
  <div class="bar" style="height:8px"><i id="xpFill"></i></div>
  <div id="masteryGauges" aria-label="현재 착용 무기 숙련도 게이지"></div>
@@ -1754,7 +1757,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v42"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v41"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1883,6 +1886,11 @@ const BALANCE={
          {tier:5,regions:[9,10],recLv:[56,100],mult:3.05,uniqueMult:1.55}],
   tierUpMaxUses:2, // 티어 상승 화폐: 한 아이템에 총 2번까지, 한 번에 옵션 1개만 상승 (각 옵션은 아이템 티어+1까지)
   baseOptionMul:.65, // 베이스 옵션 신규 롤은 접사 1줄 범위의 0.65배 (기존 세이브 베이스 수치는 소급 너프 없음)
+  // 고유 필수 옵션 1줄(v39): 부위 필수 스탯을 아이템 티어 배율(mult)로 굴린다.
+  // 같은 티어 희귀 접사 1줄(티어 배율×1.35)의 약 74% 수준이라, 특수능력만으로
+  // 방어구·무기가 약해 높은 탑에서 못 입는 문제를 메우되 희귀 3~5줄의
+  // 원시 스탯 총량을 넘지 않는다. 티어가 오를수록 함께 커진다.
+  uniqueEssentialMul:1.0,
   shopPrices:{range:250,lock:400,remove:200,special:600,extract:500,tierup:800}, // NPC 화폐 가격 (추후 조정)
   optionCount:{normal:[1,2],rare:[3,5]}, // 일반 1~2개, 레어 3~5개, 고유는 특수능력
   // 일반 옵션 수치 범위 (동일 확률로 뽑고, 수치는 범위 안에서 균일 롤)
@@ -4257,6 +4265,35 @@ function rollBaseOption(item){
  opt.base=true;
  return opt;
 }
+/* 고유 아이템 부위별 필수 옵션 1줄 (v39, Kim 지시).
+   특수능력만 있어 갑옷 방어력이 약해 높은 탑에서 못 입는 문제를 막는다.
+   부위 성격에 맞는 필수 스탯 하나를 아이템 티어 배율로 굴려 baseOption
+   자리에 [필수]로 붙인다. 제작 규칙은 기존 고유와 같다: 능력 범위 설정
+   화폐로 수치만 다시 굴리고, 고정/삭제/추출/티어 상승/능력 추가/이식은
+   전부 불가하다 (baseOption은 그 화폐들의 대상이 아니고, 고유 자체도
+   12-logic-currency에서 차단된다). */
+const UNIQUE_ESSENTIAL={
+ "검":"flatDmg","활":"flatDmg","지팡이":"flatDmg","너클":"flatDmg", // 무기=피해
+ "방패":"armorFlat","갑옷":"armorFlat", // 방패·갑옷=방어력
+ "투구":"hp", // 투구=생명력
+ "장갑":"cooldownPct", // 장갑=쿨타임 감소
+ "신발":"moveSpeedPct", // 신발=이동 속도
+ "목걸이":"critDamagePct","반지":"crit"}; // 장신구=치명타 계열
+function uniqueEssentialStat(slot){return UNIQUE_ESSENTIAL[slot]||"hp"}
+function uniqueEssentialRange(slot,tier){
+ const stat=uniqueEssentialStat(slot);
+ const base=affixRange(stat);
+ const mult=itemTierDef(tier).mult*BALANCE.item.uniqueEssentialMul;
+ return[base[0]*mult,base[1]*mult];
+}
+function rollEssentialOption(item){
+ const stat=uniqueEssentialStat(item.slot);
+ const tier=item.itemTier||1;
+ const range=uniqueEssentialRange(item.slot,tier);
+ const opt=makeOption({stat},{fixed:true,tier,rarity:"unique",range});
+ opt.base=true;opt.essential=true;
+ return opt;
+}
 /* 착용한 장비 세트 조각 수와 보너스. 그림자 세트는 목걸이가 없으면 0으로 센다. */
 function gearSetCounts(){
  const counts={};
@@ -4331,11 +4368,30 @@ function refreshItem(item){
    if(item.gearSet&&(!GEAR_SETS[item.gearSet]||
       !GEAR_SETS[item.gearSet].slots.includes(item.slot)))item.gearSet=null;
    item.gearSetName=item.gearSet?GEAR_SETS[item.gearSet].name:null;
-   // 이름은 베이스 옵션이 정한다 (예: 생명의 갑옷, 희귀 수호 마력의 투구)
-   item.name=`${item.rarity==="rare"?"희귀 ":""}`+
-     `${item.gearSet?GEAR_SETS[item.gearSet].short+" ":""}`+
+   // 이름은 베이스 옵션이 정한다 (예: 생명의 갑옷, 수호 마력의 투구).
+   // 일반/희귀 등급 접두어는 붙이지 않는다 (v39, 등급은 색·표기로 구분).
+   item.name=`${item.gearSet?GEAR_SETS[item.gearSet].short+" ":""}`+
      `${BASE_OPTION_NAMES[item.baseOption.stat]} ${slotDisplayName(item.slot)}`;
- }else{item.baseOption=null;item.gearSet=null;item.gearSetName=null}
+ }else{
+   item.gearSet=null;item.gearSetName=null;
+   // 고유 필수 옵션 1줄: 없거나 부위 필수 스탯이 아니면 새로 굴려 붙인다
+   // (기존 세이브 고유 아이템 마이그레이션). 이미 붙은 수치는 보존한다.
+   const eo=item.baseOption;
+   if(!eo||migratedStat(eo.stat)!==uniqueEssentialStat(item.slot)||
+      !Number.isFinite(eo.value))
+     item.baseOption=rollEssentialOption(item);
+   else{
+     eo.stat=uniqueEssentialStat(item.slot);
+     eo.base=true;eo.fixed=true;eo.essential=true;eo.locked=false;
+     if(!Number.isFinite(eo.tier))eo.tier=item.itemTier;
+     eo.tier=clamp(Math.floor(eo.tier)||1,1,BALANCE.item.tiers.length);
+     if(!Array.isArray(eo.range)||eo.range.length!==2||
+        !Number.isFinite(eo.range[0])||!Number.isFinite(eo.range[1]))
+       eo.range=uniqueEssentialRange(item.slot,eo.tier);
+     if(eo.value<eo.range[0])eo.range[0]=eo.value;
+     if(eo.value>eo.range[1])eo.range[1]=eo.value;
+   }
+ }
  if(item.rarity==="unique"){
    item.tier=uniqueTier(item.name,item.slot);
    item.abilityTags=uniqueDef(item.slot,item.name).abilityTags;
@@ -4347,7 +4403,8 @@ function refreshItem(item){
  if(item.baseOption&&Number.isFinite(item.baseOption.value)){
    stats[item.baseOption.stat]=(stats[item.baseOption.stat]||0)+item.baseOption.value;
    lines.push(optionLabel(item.baseOption)+
-     ` (${optionRangeText(item,item.baseOption)}) [베이스]`);
+     ` (${optionRangeText(item,item.baseOption)}) `+
+     (item.rarity==="unique"?"[필수]":"[베이스]"));
  }
  for(const opt of item.options){
    if(Number.isFinite(opt.value))stats[opt.stat]=(stats[opt.stat]||0)+opt.value;
@@ -4382,7 +4439,7 @@ function weightedPickDefs(pool,slot,count){
 function makeItem(rarity,slotOverride,regionIdx){
  if(rarity==="magic")rarity="rare"; // 구버전 호출 호환: 등급은 일반·레어·고유만 사용
  if(rarity!=="rare")rarity="normal";
- const slot=slotOverride||choice(UNIQUE_SLOTS),names={normal:"낡은",rare:"희귀"};
+ const slot=slotOverride||choice(UNIQUE_SLOTS);
  const r=regionIdx===undefined
    ?(G.mode==="town"?0:Math.min(REGIONS.length-1,stageIdx()))
    :clamp(Math.floor(fin(regionIdx)),0,REGIONS.length-1);
@@ -4399,7 +4456,7 @@ function makeItem(rarity,slotOverride,regionIdx){
    options[options.length-1]=makeOption(sp,{special:true,tier:itemTier,rarity});
  }
  const gearSetId=gearSetIdForSlot(slot);
- const item={id:uid++,name:`${names[rarity]} ${slot}`,slot,rarity,ilvl:tier.ilvl,
+ const item={id:uid++,name:slot,slot,rarity,ilvl:tier.ilvl, // 이름은 refreshItem이 베이스 옵션으로 정한다
   itemTier,tierUpUses:0,options,
   gearSet:gearSetId&&Math.random()<(BALANCE.item.gearSetChance[rarity]||0)?gearSetId:null,
   tags:(SLOT_TAGS[slot]||[]).concat([slot]),cost:"",overpowered:false};
@@ -5818,7 +5875,7 @@ function importSaveCode(code){
        slotAllowed(d,slot)&&!options.some(o=>o.stat===d.stat)));
      while(options.length<minOptions&&candidates.length)
        options.push(makeOption(candidates.pop(),{tier:itemTier,rarity}));
-     name=`${rarity==="rare"?"희귀":"낡은"} ${slot}`;
+     name=slot; // 이름은 refreshItem이 베이스 옵션으로 정한다 (등급 접두어 없음)
      if(Array.isArray(raw.tags))
        for(const t of raw.tags)if(KNOWN_TAGS.has(t)&&!tags.includes(t))tags.push(t);
    }
@@ -5829,6 +5886,10 @@ function importSaveCode(code){
    seenItemIds.add(itemId);if(uid<=itemId)uid=itemId+1;
    if(rarity!=="unique"&&!(raw.baseOption&&typeof raw.baseOption==="object"&&
       BASE_OPTION_NAMES[migratedStat(raw.baseOption.stat)]&&
+      Number.isFinite(raw.baseOption.value)))baseMigrated++;
+   // v39: 필수 옵션이 없던 구세이브 고유 아이템도 마이그레이션 대상이다
+   if(rarity==="unique"&&!(raw.baseOption&&typeof raw.baseOption==="object"&&
+      migratedStat(raw.baseOption.stat)===uniqueEssentialStat(slot)&&
       Number.isFinite(raw.baseOption.value)))baseMigrated++;
    return refreshItem({id:itemId,name,slot,rarity,options,tags,cost,overpowered,ilvl,tier,
      itemTier,tierUpUses,sellLocked:!!raw.sellLocked,
@@ -5903,7 +5964,7 @@ function importSaveCode(code){
    `${droppedOnLoad}개가 형식이 깨져 제외됐습니다`);
  updateHUD();
  if(baseMigrated>0)
-   toast(`구세이브 장비 ${baseMigrated}개에 베이스 옵션 1줄이 새로 붙었습니다. 기존 옵션은 그대로입니다.`,5);
+   toast(`구세이브 장비 ${baseMigrated}개에 베이스/필수 옵션 1줄이 새로 붙었습니다. 기존 옵션은 그대로입니다.`,5);
  else if(passiveRefundNote)toast(passiveRefundNote,5);
  return{ok:true,reason:`불러오기 완료 — Lv.${P.level}, ${placeLabel()}, ${firstJobName()}(${loadoutLabel()})${P.currentJob?" · "+JOB_DEFS[P.currentJob].jobName:""}, 패시브 ${passiveAllocatedCount()}개, 화폐 ${currencyTotal()}개${passiveRefundNote?` · ${passiveRefundNote}`:""}${droppedOnLoad?` · ⚠ 읽을 수 없는 아이템 ${droppedOnLoad}개 제외`:""}`};
 }
@@ -6047,7 +6108,12 @@ function codexEntryHTML(slot,name){
      :`${fmt(r1)} (티어1) → ${fmt(r5)} (티어5)`;
  }).join(" · ");
  const open=G.openCodex===slot+"|"+name;
+ const essStat=uniqueEssentialStat(slot);
+ const ess1=uniqueEssentialRange(slot,1),ess5=uniqueEssentialRange(slot,5);
+ const essText=`${formatStat(essStat,ess1[0])} ~ ${formatStat(essStat,ess1[1])} (티어1) → `+
+  `${formatStat(essStat,ess5[0])} ~ ${formatStat(essStat,ess5[1])} (티어5)`;
  return `<div class="item"><b class="r-unique">${name}</b>${d.setId?` <span class="tag">${d.setName} · ${d.setNeed}부위 핵심 개방</span>`:CLONE_REP_RE.test(name)?' <span class="tag">분신·복제 · 초희귀</span>':""}`+
+  `<br><span class="small"><span class="abilityLine">필수 옵션: ${essText}</span></span>`+
   `<br><span class="small"><span class="abilityLine">특수능력: ${optText}</span></span>`+
   `<div class="abilityTags">태그: ${d.abilityTags.join(" / ")}</div>`+
   `<span class="small">${[...new Set(d.options.map(o=>abilityTriggerText(o.stat)))].join(" · ")}<br>${d.cost}</span>`+
@@ -6098,15 +6164,32 @@ function runUniqueSelfTest(){
        if((STAT_LABELS[opt.stat]||[])[1]==="flag"&&opt.value!==1)
          problems.push(`${opt.stat} 부여 옵션 값이 1이 아닙니다`);
      });
+     // v39 부위 필수 옵션 1줄: 부위 스탯·티어 범위·설명 줄·도감 표기
+     const ess=item.baseOption;
+     if(!ess||ess.stat!==uniqueEssentialStat(slot)||!ess.essential)
+       problems.push("부위 필수 옵션이 없습니다");
+     else{
+       const er=uniqueEssentialRange(slot,ess.tier||item.itemTier||1);
+       if(ess.value<er[0]-eps||ess.value>er[1]+eps)
+         problems.push(`필수 옵션 수치 ${ess.value}가 범위 ${er}를 벗어났습니다`);
+       if(!item.lines.some(l=>l.includes("[필수]")&&l.includes(optionLabel(ess))))
+         problems.push("설명에 필수 옵션 줄이 없습니다");
+       if(Math.abs(fin(item.stats[ess.stat])-
+          (ess.value+item.options.filter(o=>o.stat===ess.stat)
+            .reduce((a,o)=>a+fin(o.value),0)))>1e-6)
+         problems.push("필수 옵션이 스탯 합계에 반영되지 않았습니다");
+     }
      if(item.lines.length<item.options.length)problems.push("아이템 설명 줄이 옵션보다 적습니다");
      const codex=codexEntryHTML(slot,name);
      if(!codex.includes(name)||!codex.includes(def.cost))
        problems.push("도감 표기에 이름/대가가 없습니다");
+     if(!codex.includes("필수 옵션"))problems.push("도감 표기에 필수 옵션이 없습니다");
      for(const t of def.abilityTags)if(!codex.includes(t)){problems.push(`도감 표기에 태그 ${t}가 없습니다`);break}
      if(name==="회오리 활"&&!["활","원거리","범위","회오리","상태이상"].every(t=>def.abilityTags.includes(t)))
        problems.push(`회오리 활 태그가 다릅니다: ${def.abilityTags.join("/")}`);
      const bagHtml=itemHTML(item,"");
      if(!bagHtml.includes(name))problems.push("가방 표기에 이름이 없습니다");
+     if(!bagHtml.includes("[필수]"))problems.push("가방 표기에 필수 옵션 줄이 없습니다");
      for(const opt of item.options)
        if(!bagHtml.includes(optionLabel(opt))){
          problems.push(`가방 표기에 옵션 ${optionLabel(opt)}가 없습니다`);break}
@@ -6389,6 +6472,25 @@ function balanceReport(){
         const cand=opts.filter(o=>!o.count&&!o.locked&&!o.fixed&&o.tier<capTier);
         return cand.length===1&&cand[0].stat==="mp"}),
    detail:"한 아이템에 총 2번, 한 번에 랜덤 1개만 오르고 각 옵션은 아이템 티어+1까지 갈 수 있습니다 (T2→T3, T5→T6). 개수 옵션(투사체 등)은 후보에서 제외돼 설계 상한을 넘지 않고, 적격 옵션이 없으면 화폐를 소모하지 않습니다."},
+  {name:"고유 부위 필수 옵션 1줄 · 이름 등급 접두어 제거 (v39)",
+   ok:(()=>{const armor=makeUnique("갑옷","무적 갑옷",0,8); // 지역9=티어5
+     const shoes=makeUnique("신발","순간 신발",0,8);
+     const rare=makeItem("rare","갑옷",8),normal=makeItem("normal","갑옷",0);
+     const er=uniqueEssentialRange("갑옷",5);
+     // 필수 방어력은 같은 티어 희귀 접사 1줄 최대의 60~85% 수준
+     const rareLineMax=scaledOptionRange({stat:"armorFlat"},5,"rare")[1];
+     const ratio=er[1]/rareLineMax;
+     return armor.baseOption&&armor.baseOption.stat==="armorFlat"&&
+       armor.baseOption.value>=er[0]&&armor.baseOption.value<=er[1]&&
+       shoes.baseOption&&shoes.baseOption.stat==="moveSpeedPct"&&
+       UNIQUE_SLOTS.every(slot=>uniqueEssentialRange(slot,5)[1]>
+         uniqueEssentialRange(slot,1)[1])&&
+       ratio>.6&&ratio<.85&&
+       !rare.name.startsWith("희귀 ")&&!normal.name.startsWith("일반 ")&&
+       !normal.name.startsWith("낡은 ")})(),
+   detail:(()=>{const er=uniqueEssentialRange("갑옷",5);
+     const wr=uniqueEssentialRange("검",5),sr=uniqueEssentialRange("신발",5);
+     return `고유마다 부위 필수 옵션 1줄(무기 피해·갑옷/방패 방어력·투구 생명력·장갑 쿨타임 감소·신발 이동 속도·장신구 치명타 계열)이 아이템 티어 배율로 붙습니다. 티어5 갑옷 방어력 ${Math.round(er[0])}~${Math.round(er[1])} · 검 피해 ${Math.round(wr[0])}~${Math.round(wr[1])} · 신발 이동 속도 +${Math.round(sr[0]*100)}~${Math.round(sr[1]*100)}%로, 같은 티어 희귀 접사 1줄의 약 74% 수준입니다. 일반·희귀 이름 앞 등급 접두어는 없습니다.`})()},
   {name:"지역/탑 몬스터 스케일 단조 증가",
    ok:rows.every((r,i)=>i===0||r.normalHp>rows[i-1].normalHp),
    detail:rows.map((r,i)=>`${["1지역","5지역","10지역","탑 10층","탑 20층"][i]} 일반 체력 ${r.normalHp.toLocaleString()}/피해 ${r.normalDmg} · 보스 체력 ${r.bossHp.toLocaleString()}/피해 ${r.bossDmg}`).join(" | ")}
@@ -6634,6 +6736,25 @@ function runCrossValidation(){
     extractOk&&rangeRes.ok&&rangeItem.baseOption&&
     rangeItem.name.includes(BASE_OPTION_NAMES[rangeItem.baseOption.stat]),
     `베이스 ${BASE_OPTION_NAMES[baseStat]} 반지는 추출되지 않고, 범위 설정 후에도 이름 ${rangeItem.name} 유지`);
+  // 고유 필수 옵션: 범위 설정으로 수치만 변경, 나머지 제작은 전부 차단.
+  // 필수 옵션이 없던 구세이브 형태(baseOption 없음)도 refreshItem이 붙인다.
+  const uniqItem=makeUnique("갑옷","무적 갑옷",0,8);
+  uniqItem.baseOption=null;refreshItem(uniqItem);
+  const essMigrated=!!(uniqItem.baseOption&&
+    uniqItem.baseOption.stat==="armorFlat"&&uniqItem.baseOption.essential);
+  P.bag.push(uniqItem);
+  for(const c of CURRENCIES)P.currencies[c.id]=(P.currencies[c.id]||0)+5;
+  const uniqRange=applyCurrency("range",uniqItem);
+  const essAfter=uniqItem.baseOption;
+  const essRange=uniqueEssentialRange("갑옷",essAfter?essAfter.tier:5);
+  const blocked=["special","remove","tierup","lock","extract"]
+    .every(id=>!applyCurrency(id,uniqItem).ok);
+  const graftBlocked=!applyGraft(0,uniqItem).ok||P.grafts.length===0;
+  check("고유 필수 옵션 제작 규칙 (수치 변경만 가능·구세이브 마이그레이션)",
+    essMigrated&&uniqRange.ok&&essAfter&&
+    essAfter.value>=essRange[0]-1e-6&&essAfter.value<=essRange[1]+1e-6&&
+    blocked&&graftBlocked&&P.bag.includes(uniqItem),
+    `필수 방어력 ${essAfter?Math.round(essAfter.value):"-"} (티어5 범위 ${Math.round(essRange[0])}~${Math.round(essRange[1])}) · 능력 추가/삭제/티어 상승/고정/추출/이식 전부 차단`);
   P.passives=savedPassives2;P.equipped=savedEquipped2;
   P.currencies=savedCurrencies;P.grafts=savedGrafts;
   recomputeStats();
@@ -11424,8 +11545,11 @@ function pixelLabAttackEffect(row,frame){
    const diff=Math.abs(r-b.data[i])+Math.abs(g-b.data[i+1])+
      Math.abs(bl-b.data[i+2])+Math.abs(alpha-b.data[i+3]);
    const ellipse=Math.pow((x-48)/24,2)+Math.pow((y-54)/38,2);
-   if(diff>60&&sat>105&&Math.max(r,g,bl)>140&&
-      (ellipse>1||(Math.max(r,g,bl)>215&&sat>120))){
+   // 몸통 밖(ellipse>1)의 변화 픽셀은 어두운 화살대·무기 날도 포함한다
+   // (궁수 마법 화살이 검은 점으로 뭉개지지 않게). 몸통 안은 밝고
+   // 채도 높은 빛 픽셀만 뽑아 중복 몸통이 보이지 않게 한다.
+   if((ellipse>1&&diff>55)||
+      (diff>60&&sat>105&&Math.max(r,g,bl)>215&&sat>120)){
      out.data[i]=r;out.data[i+1]=g;out.data[i+2]=bl;out.data[i+3]=alpha;
    }
  }
@@ -11497,19 +11621,10 @@ function pixelLabSprite(row,col,displayH,flip,variant,attack){
    "rgba(190,205,220,.38)";
   g.fillRect(0,0,size,size);
  }
- { // 몬스터(hostile)는 검은 실루엣 외곽선을 구워 배경과 분리한다 (1회 캐시)
+ { // v39: 굵은 검은 실루엣 외곽선 제거 — 원본 셀을 축소 없이 그대로 쓴다.
+   // 몬스터 구분은 발밑 위험색 링(drawMonster)이 맡는다.
   const out=c.getContext("2d");out.imageSmoothingEnabled=false;
-  if(variant==="hostile"||variant==="hostileFlash"){
-   const sil=document.createElement("canvas");sil.width=size;sil.height=size;
-   const sg=sil.getContext("2d");sg.imageSmoothingEnabled=false;
-   sg.drawImage(src,0,0);sg.globalCompositeOperation="source-atop";
-   sg.fillStyle="#07040a";sg.fillRect(0,0,size,size);
-   const o=Math.max(2,Math.round(size*.030)),d=Math.round(o*.72);
-   const inset=Math.round(size*.032),inner=size-inset*2;
-   for(const [ox,oy] of [[-o,0],[o,0],[0,-o],[0,o],[-d,-d],[d,-d],[-d,d],[d,d]])
-     out.drawImage(sil,inset+ox,inset+oy,inner,inner);
-   out.drawImage(src,inset,inset,inner,inner);
-  }else out.drawImage(src,0,0);
+  out.drawImage(src,0,0);
  }
  if(PIXELLAB.cache.size>=640)PIXELLAB.cache.delete(PIXELLAB.cache.keys().next().value);
  PIXELLAB.cache.set(key,c);return c;
@@ -11742,7 +11857,7 @@ function buildTileChunk(cx,cy,reg,m){
      g.moveTo(ft.sx,ft.sy-hh);g.lineTo(ft.sx+hw,ft.sy);
      g.lineTo(ft.sx,ft.sy+hh);g.lineTo(ft.sx-hw,ft.sy);g.closePath();g.clip();
      g.drawImage(gimg,ft.sx-hw,ft.sy-hh,TW*zoom,TH*zoom);
-     if(bgHash(ft.x,ft.y,seed+103)<.14){
+     if(bgHash(ft.x,ft.y,seed+103)<.14){ // v41: 마을 바닥 장식 도배 방지 38%→14%
        const di=Math.floor(bgHash(ft.x,ft.y,seed+107)*4)%4;
        const dimg=fsPeek(`backgrounds/${fsGround}/detail_${di}.png`);
        if(dimg)g.drawImage(dimg,ft.sx-hw,ft.sy-hh,TW*zoom,TH*zoom);
@@ -12485,13 +12600,15 @@ function render(){
  }
 }
 /* ================================================================
-   SECTOR 7F: FULLSET — 전체 세트 픽셀 에셋 (1,892개) 그래픽 연결 (v37)
+   SECTOR 7F: FULLSET — 전체 세트 픽셀 에셋 그래픽 연결 (v40 통일 도트)
    원본: GitHub know-009/rpg-game main assets/full_set/ (MAPPING.md 매핑)
-   개별 PNG를 GitHub Pages에서 지연 로딩한다. 1,892개를 한 번에 받지 않고
-   현재 직업·현재 지역 배경·화면에 등장한 몬스터/이펙트만 요청해 캐시한다.
-   로딩 전/실패 시에는 기존 내장 PixelLab 시트·코드 도트 그림으로 폴백해
-   게임이 절대 깨지지 않고, 로딩 중에도 바로 플레이할 수 있다.
-   게임 로직·저장 데이터·밸런스·UI는 건드리지 않는다 (그래픽 연결만 교체).
+
+   v37 세트는 24색 양자화·굵은 검은 외곽선으로 반려됐고, v39 SDXL
+   세트도 폐기됐다. v40 '통일 도트' 풀세트(피클, 커밋 c4baafe)가
+   기존 경로·이름 1:1로 교체됐으므로 캐릭터·몬스터·보스·이펙트·
+   배경을 다시 연결한다. 로딩 전/실패 시에는 내장 PixelLab 원본
+   시트·코드 도트 VFX로 폴백한다. 굵은 검은 실루엣 외곽선은
+   코드에서도 굽지 않는다 (fsBake·pixelLabSprite).
    ================================================================ */
 const FS_BASE=(typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL?
   UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/")+"assets/full_set/";
@@ -12680,8 +12797,9 @@ function fsBgReady(theme){
    if(!fsPeek(`backgrounds/${theme}/ground_${i}.png`))return false;
  return true;
 }
-/* 지역 이동·직업 변경 시 그 범위만 미리 로드한다 (전부 받지 않는다).
-   render()가 매 프레임 부르지만 테마·직업이 바뀔 때만 실제로 요청한다. */
+/* 지역 이동 시 그 지역 배경만 미리 로드한다 (v39: 캐릭터·몬스터·이펙트는
+   원본 시트·코드 도트라 받지 않는다).
+   render()가 매 프레임 부르지만 테마가 바뀔 때만 실제로 요청한다. */
 function fsOnRegion(reg){
  const theme=fsBgTheme(reg);
  const jobId=(typeof P!=="undefined"&&P.firstJob)?FS_JOB_ID[P.firstJob]:"nojob";
@@ -12721,21 +12839,11 @@ function fsBake(path,img,variant){
  const key=path+"|"+variant;
  let c=FS.baked.get(key);
  if(c){FS.baked.delete(key);FS.baked.set(key,c);return c}
- const hostile=variant==="hostile"||variant==="hostileFlash";
- const pad=hostile?4:0;
+ const pad=0; // v39: 굵은 검은 실루엣 외곽선 제거 (원본 디테일 그대로)
  c=document.createElement("canvas");
- c.width=img.naturalWidth+pad*2;c.height=img.naturalHeight+pad*2;
+ c.width=img.naturalWidth;c.height=img.naturalHeight;
  const g=c.getContext("2d");g.imageSmoothingEnabled=false;
- if(hostile){ // 검은 실루엣 외곽선: 배경 테마와 무관하게 몬스터가 분리돼 보인다
-   const sil=document.createElement("canvas");
-   sil.width=img.naturalWidth;sil.height=img.naturalHeight;
-   const sg=sil.getContext("2d");sg.imageSmoothingEnabled=false;
-   sg.drawImage(img,0,0);sg.globalCompositeOperation="source-atop";
-   sg.fillStyle="#07040a";sg.fillRect(0,0,sil.width,sil.height);
-   for(const [ox,oy] of [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,-2],[-2,2],[2,2]])
-     g.drawImage(sil,pad+ox,pad+oy);
- }
- g.drawImage(img,pad,pad);
+ g.drawImage(img,0,0);
  if(variant!=="hostile"){
    g.globalCompositeOperation="source-atop";
    g.fillStyle=(variant==="flash"||variant==="hostileFlash")?"rgba(247,236,210,.85)":
@@ -13340,9 +13448,9 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
     방향별 공격 모션을 재생한다. 아래 계열은 공격 원본(아래왼쪽 반전),
     좌우는 옆모습, 위쪽은 뒷모습 몸통에 공격 효과와 무기 궤적을 합성한다. */
  const casting=castT!==null&&castT!==undefined;
- /* v37 전체 세트 직업 외형: 8방향 대기·이동 2프레임·방향별 6프레임 공격.
+ /* v40 통일 도트 직업 외형: 8방향 대기·이동 2프레임·방향별 6프레임 공격.
     검사/방패병/기사/궁수/마법사/권사/무직 전용 외형 + 그림자 합성.
-    로딩 전/실패 시 아래 내장 시트·코드 도트로 폴백한다. */
+    로딩 전/실패 시 아래 내장 PixelLab 원본 시트·코드 도트로 폴백한다. */
  if(fsDrawFigure(scrPt(x,y),angle,kind,alpha,primary,
     casting?castT:null,moving)){
    if(isClone){
@@ -13413,7 +13521,7 @@ function fxPalette(weapon,els,alpha=1){
   shadow:`rgba(12,9,6,${alpha*.82})`
  };
 }
-function fxDot(){return Math.max(2.05,PIXEL_FACTOR*1.35)}
+function fxDot(){return Math.max(2.4,PIXEL_FACTOR*1.5)} // v39: 두껍고 선명한 풀 이펙트 (얇은 호선 금지)
 function fxPx(x,y,col,s=1){
  const d=fxDot(),size=Math.max(d,d*s);
  ctx.fillStyle=col;
@@ -13598,8 +13706,8 @@ function drawSkillEffect(e,s,a){
    const gold=fxPalette("shield",["lightning"],a*.8);
    fxRing(s.x,s.y,Math.max(24*z,r*.82),Math.max(12*z,r*.41),gold,.9,G.time*2.4,true);
  }
- /* v37 전체 세트 스킬 이펙트 (매핑표 3): 준비됐으면 이미지 프레임으로 그리고,
-    아니면 아래 기존 코드 도트 이펙트로 폴백한다. */
+ /* v40 통일 도트 스킬 이펙트: 준비됐으면 이미지 프레임으로 그리고,
+    아니면 아래 코드 도트 VFX로 폴백한다. */
  if(fsDrawSkillEffect(e,s,a))return;
  switch(e.art){
   case "cloneSpawn":{ // 분신 생성: 룬 원 + 도트 빛기둥 + 궤도 수정
@@ -13857,6 +13965,40 @@ function drawSkillEffect(e,s,a){
       fxDebris(s.x,s.y-8*z,r,boom,seed,bp,20,34*z);
     }
     break}
+  case "crit":{ // 치명타: 두꺼운 금빛 십자 섬광 + 파편
+    const cx=s.x,cy=s.y-34*z,rr=(26+p*30)*z;
+    fxSpike(cx,cy,-1.57,rr,3.2,pal);fxSpike(cx,cy,1.57,rr*.8,3.2,pal);
+    fxSpike(cx,cy,0,rr,3.2,pal);fxSpike(cx,cy,3.14,rr,3.2,pal);
+    fxDiamond(cx,cy,13*z,13*z,pal.shadow);
+    fxDiamond(cx,cy,10*z,10*z,pal.main);
+    fxDiamond(cx,cy,5*z,5*z,pal.core);
+    fxDebris(cx,cy,rr,p,seed,pal,12,10*z);
+    break}
+  case "heal":{ // 회복: 솟는 십자 빛 + 룬 링
+    groundRing(30*z+p*16*z,1,1.2,true);
+    for(let i=-1;i<=1;i++){
+      const x=s.x+i*20*z,y=s.y-18*z-p*44*z;
+      fxRect(x-3*z,y-13*z,6*z,26*z,i===0?pal.core:pal.light);
+      fxRect(x-10*z,y-3*z,20*z,6*z,i===0?pal.light:pal.main);
+    }
+    fxDebris(s.x,s.y-10*z,36*z,p,seed,pal,10,26*z);
+    break}
+  case "curse":{ // 저주: 보랏빛 룬 링 + 떨어지는 파편
+    groundRing(38*z,1,1.35,true);
+    for(let i=0;i<8;i++){
+      const ang=i/8*6.283+G.time*2.4;
+      const x=s.x+Math.cos(ang)*30*z;
+      const y=s.y-52*z+p*40*z+Math.sin(ang)*8*z;
+      fxDiamond(x,y,5*z,7*z,i%2?pal.main:pal.accent);
+      fxPx(x,y,pal.core,.9);
+    }
+    break}
+  case "shieldWallBurst":{ // 방패벽 폭발: 방패 파편 + 충격 링
+    groundRing(r*(.4+p*.8),1,1.6,true);
+    fxShield(s.x,s.y-30*z,.9+p*.5,pal,a);
+    fxBurst(s.x,s.y-26*z,r*.8,pal,p,10,seed);
+    fxDebris(s.x,s.y-12*z,r,p,seed,pal,16,22*z);
+    break}
   default:
     fxBurst(s.x+Math.cos(sAng)*26*z,s.y-36*z+Math.sin(sAng)*14*z,27*z,pal,p,8,seed);
     crescent(s.x,s.y-36*z,48*z,sAng,4.6,1.95);
@@ -14110,7 +14252,7 @@ function clampLabelX(text,x){ // 라벨 중심 x를 화면 안으로 클램프 (
 function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
  const z=zoom*.92,x=s.x,y=s.y,bob=Math.sin(G.time*2.2)*1.5*z;
  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+3*z,15*z,6*z,0,0,6.29);ctx.fill();
- /* v37 전체 세트 성직자 NPC(cleric) 우선, 실패 시 내장 시트·코드 도트 폴백 */
+ /* v40 통일 도트 성직자 NPC 우선, 실패 시 내장 PixelLab 원본 시트 폴백 */
  const fsTop=fsDrawSprite("characters/cleric_down_idle.png",x,y+2*z+bob,92*z,"",true);
  const plTop=fsTop!==null?fsTop:drawPixelLab(3,0,x,y+2*z+bob,92*z,false,""); // 성직자 행
  if(plTop!==null){
@@ -14260,8 +14402,8 @@ function drawMonster(s,m){
  // 좌우는 옆모습, 위쪽은 뒷모습 몸통에 공격 효과를 합성한다.
  // 행 -1(대응 스프라이트 없음)이면 drawPixelLab이 null을 돌려 도트로 그린다.
  const atk=attacking?pixelLabAttackFrame(faceAngle,1-fin(m._attackT)/.35):null;
- /* v37 전체 세트 몬스터 전용 외형: 종류별 스프라이트(허수아비 포함),
-    8방향 대기·이동·방향별 공격. 로딩 전/실패 시 내장 시트·도트로 폴백. */
+ /* v40 통일 도트 몬스터 전용 외형: 종류별 스프라이트(허수아비 포함),
+    8방향 대기·이동·방향별 공격. 로딩 전/실패 시 내장 원본 시트·도트로 폴백. */
  const fsTop=fsDrawMonster(s,m,x,y,flash);
  const plTop=fsTop!==null?fsTop:isDummy?null:drawPixelLab(pixelLabMonsterRow(m),
    atk?atk.col:pixelLabDirCol(faceAngle),
@@ -14343,36 +14485,50 @@ function drawDrop(s,d){
  pixelShadow(s.x,s.y+2*zoom,10*zoom,.4);
  const colors={normal:"#cfcfcf",rare:"#f2d24b",unique:"#e09a3d"};
  const jackpot=d.kind==="item"&&d.item.rarity==="unique"&&(d.item.stats.clone||d.item.stats.replicate);
- // 고유 아이템은 연한 주황 빛줄기, 세트 아이템은 초록 빛줄기가 하늘에서 일자로 내려온다
+ // 고유 아이템은 진한 주황 빛줄기, 세트 아이템은 초록 빛줄기가 하늘에서
+ // 일자로 내려온다 (v39: 훨씬 굵고 진하게 — 멀리서도 바로 보인다)
  const beamSet=d.kind==="item"&&(d.item.gearSet||d.item.setId);
  const beamUnique=d.kind==="item"&&d.item.rarity==="unique"&&!beamSet;
  if(beamSet||beamUnique){
-   const pulse=.5+.3*Math.sin(G.time*4+d.x*2);
-   const rgb=beamSet?"110,230,140":"255,170,80";
-   const gKey=(beamSet?"beamSet|":"beamUniq|")+zoom.toFixed(3);
+   const pulse=.82+.18*Math.sin(G.time*4+d.x*2);
+   const rgb=beamSet?"80,255,140":"255,150,40";
+   const beamH=240*zoom;
+   const gKey=(beamSet?"beamSet39|":"beamUniq39|")+zoom.toFixed(3);
    let grad=GRAD_CACHE.get(gKey);
-   if(!grad){grad=ctx.createLinearGradient(0,-170*zoom,0,0);
-     grad.addColorStop(0,`rgba(${rgb},0)`);
-     grad.addColorStop(1,`rgba(${rgb},.42)`);GRAD_CACHE.set(gKey,grad)}
+   if(!grad){grad=ctx.createLinearGradient(0,-beamH,0,0);
+     grad.addColorStop(0,`rgba(${rgb},.12)`);
+     grad.addColorStop(.55,`rgba(${rgb},.55)`);
+     grad.addColorStop(1,`rgba(${rgb},.92)`);GRAD_CACHE.set(gKey,grad)}
    ctx.save();ctx.translate(s.x,s.y);ctx.globalAlpha=pulse;
    ctx.fillStyle=grad;
-   ctx.fillRect(-2.5*zoom,-170*zoom,5*zoom,170*zoom);
-   ctx.fillStyle=`rgba(${rgb},.55)`;
-   ctx.fillRect(-.8*zoom,-170*zoom,1.6*zoom,170*zoom);
+   ctx.fillRect(-8*zoom,-beamH,16*zoom,beamH); // 바깥 빛기둥
+   ctx.fillStyle=`rgba(${rgb},.85)`;
+   ctx.fillRect(-3.6*zoom,-beamH,7.2*zoom,beamH); // 중간 기둥
+   ctx.fillStyle="rgba(255,252,240,.95)";
+   ctx.fillRect(-1.4*zoom,-beamH,2.8*zoom,beamH); // 흰 코어
+   // 옆으로 흩어지는 빛 파편
+   ctx.fillStyle=`rgba(${rgb},.9)`;
+   for(let i=0;i<5;i++){
+     const fy=-((G.time*90+i*47+d.x*13)%200)*zoom;
+     const fx=((i*37)%17-8)*zoom;
+     ctx.fillRect(fx-1.6*zoom,fy,3.2*zoom,7*zoom);
+   }
    ctx.restore();
-   ctx.strokeStyle=`rgba(${rgb},${.75*pulse})`;ctx.lineWidth=1.8*zoom;
+   ctx.strokeStyle=`rgba(${rgb},${.95*pulse})`;ctx.lineWidth=3.2*zoom;
+   ctx.beginPath();ctx.ellipse(s.x,s.y+2,17*zoom,7*zoom,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle=`rgba(255,252,240,${.8*pulse})`;ctx.lineWidth=1.6*zoom;
    ctx.beginPath();ctx.ellipse(s.x,s.y+2,11*zoom,4.5*zoom,0,0,6.29);ctx.stroke();
  }
  if(jackpot){ // 초희귀 분신·복제 고유: 빛기둥으로 멀리서도 보인다
-   const pulse=.55+.45*Math.sin(G.time*6);
-   const gKey="jack|"+zoom.toFixed(3);
+   const pulse=.75+.25*Math.sin(G.time*6);
+   const gKey="jack39|"+zoom.toFixed(3);
    let grad=GRAD_CACHE.get(gKey);
-   if(!grad){grad=ctx.createLinearGradient(0,-120*zoom,0,0);
-     grad.addColorStop(0,"rgba(255,217,112,0)");
-     grad.addColorStop(1,"rgba(255,217,112,.5)");GRAD_CACHE.set(gKey,grad)}
+   if(!grad){grad=ctx.createLinearGradient(0,-260*zoom,0,0);
+     grad.addColorStop(0,"rgba(255,217,112,.15)");
+     grad.addColorStop(1,"rgba(255,217,112,.9)");GRAD_CACHE.set(gKey,grad)}
    ctx.save();ctx.translate(s.x,s.y);ctx.globalAlpha=pulse;
    ctx.fillStyle=grad;
-   ctx.fillRect(-7*zoom,-120*zoom,14*zoom,120*zoom);ctx.restore();
+   ctx.fillRect(-12*zoom,-260*zoom,24*zoom,260*zoom);ctx.restore();
    ctx.strokeStyle=`rgba(255,230,160,${.9*pulse})`;ctx.lineWidth=2.4*zoom;
    ctx.beginPath();ctx.ellipse(s.x,s.y+2,16*zoom,6*zoom,0,0,6.29);ctx.stroke();
  }
@@ -14647,8 +14803,8 @@ function updateHUD(force){
  setHudWidth("hpFill",P.hp/P.stats.maxHp*100);
  const shieldNow=Math.max(0,fin(P.shieldPool));
  setHudWidth("shieldFill",P.stats.maxHp>0?clamp(shieldNow/P.stats.maxHp*100,0,100):0);
- setHudText("hpText",`${Math.ceil(fin(P.hp))} / ${P.stats.maxHp}`+
-   (shieldNow>=1?` +보호막 ${Math.ceil(shieldNow)}`:""));
+ setHudText("hpText",`${Math.ceil(fin(P.hp))} / ${P.stats.maxHp}`);
+ setHudText("shieldText",shieldNow>=1?`보호막 ${Math.ceil(shieldNow)}`:"");
  setHudWidth("mpFill",P.stats.maxMp?P.mp/P.stats.maxMp*100:0);
  setHudText("mpText",P.stats.noMana?"마나 없음 (생명력 시전)":`${Math.floor(fin(P.mp))} / ${P.stats.maxMp}`);
  setHudWidth("xpFill",P.xpNext>0?P.xp/P.xpNext*100:0);
@@ -15357,8 +15513,11 @@ function buildGameDb(){
    push({id:`unique:${slot}:${name}`,cat:"unique",name,
     sub:`${slot} 고유 · 고유 등급 ${uniqueTier(name,slot)}${def.setName?` · ${def.setName} (${def.setNeed}부위부터 핵심 개방)`:""}`,
     desc:def.cost,tags:def.abilityTags,slots:[slot],
-    meta:def.options.map(o=>
-      `${STAT_LABELS[o.stat][0]} ${dbRangeText(o.stat,optionBaseRange(o))} — ${abilityTriggerText(o.stat)}`)});
+    meta:[`필수 옵션: ${STAT_LABELS[uniqueEssentialStat(slot)][0]} `+
+      `${dbRangeText(uniqueEssentialStat(slot),uniqueEssentialRange(slot,1))} (티어1) → `+
+      `${dbRangeText(uniqueEssentialStat(slot),uniqueEssentialRange(slot,5))} (티어5)`]
+      .concat(def.options.map(o=>
+      `${STAT_LABELS[o.stat][0]} ${dbRangeText(o.stat,optionBaseRange(o))} — ${abilityTriggerText(o.stat)}`))});
  }
  /* --- 세트·시너지 --- */
  for(const id in UNIQUE_SETS){
@@ -15650,10 +15809,11 @@ function itemHTML(item,acts,equippedSlot){
   `${special?` <span class="explainTag">${open?"설명 ▴":"설명 ▾"}</span>`:""}${opt.linked?"":' <span class="tag">미연결</span>'}</button>`+
   (special&&open?abilityExplainHTML(opt.stat):"");
  }).join("");
+ const baseTag=item.rarity==="unique"?"필수":"베이스";
  const baseRow=item.baseOption
-   ?`<div class="optRow baseOpt" aria-label="${item.name} 베이스 옵션 ${optionLabel(item.baseOption)}, ${optionRangeText(item,item.baseOption)}">`+
+   ?`<div class="optRow baseOpt" aria-label="${item.name} ${baseTag} 옵션 ${optionLabel(item.baseOption)}, ${optionRangeText(item,item.baseOption)}">`+
      `${optionLabel(item.baseOption)} <span class="optRange">(${optionRangeText(item,item.baseOption).replace(" ~ ","~")})</span>`+
-     ` <span class="optTier">T${item.baseOption.tier||item.itemTier||1}</span> <span class="lockTag">[베이스]</span></div>`
+     ` <span class="optTier">T${item.baseOption.tier||item.itemTier||1}</span> <span class="lockTag">[${baseTag}]</span></div>`
    :"";
  const bonus=activeUniqueBonuses();
  const setDef=item.setId?UNIQUE_SETS[item.setId]:null;
@@ -15670,7 +15830,7 @@ function itemHTML(item,acts,equippedSlot){
   <div class="itemHead"><div class="itemHeadMain"><b class="itemName r-${item.rarity}">${item.name}</b></div>
   ${acts?`<div class="acts itemTopActs">${acts}</div>`:""}</div>
   <div class="itemMeta">[${item.slot} · ${rarityLabel(item.rarity)} · 아이템 티어 ${item.itemTier||1}]${item.rarity==="unique"?` · 고유 등급 ${item.tier||uniqueTier(item.name,item.slot)} · 특수능력`:` · 옵션 ${item.options.length}개`}${tierUp?` · <b>티어 상승 ${tierUp}/${BALANCE.item.tierUpMaxUses}회</b>`:""}${equippedSlot?" · 착용 중":""}${item.sellLocked?" · 판매 잠금":""}${sel?" · 선택됨":""}</div>
-  <div class="optHead">${item.baseOption?`베이스 1줄 + 옵션 ${item.options.length}개`:`옵션 ${item.options.length}개`}${item.options.some(o=>isSpecialOption(item,o))?" · 특수능력을 누르면 설명":""}</div>
+  <div class="optHead">${item.baseOption?`${baseTag} 1줄 + 옵션 ${item.options.length}개`:`옵션 ${item.options.length}개`}${item.options.some(o=>isSpecialOption(item,o))?" · 특수능력을 누르면 설명":""}</div>
   ${baseRow}${optRows||'<p class="small">옵션이 없습니다.</p>'}
   ${setDef?`<div class="setLine"><b>${setDef.name}</b> · 착용 ${setCount}/${setDef.need}부위${setCount>=setDef.need?" · 핵심 개방":""}</div>
    <div class="setDesc">${setDef.desc}</div>`:""}
@@ -16550,7 +16710,7 @@ function renderPanel(){
    const bagRows=bagList.map(it=>
      `<div class="bagStoreRow"><span><b class="r-${it.rarity}">${it.name}</b>
       <span class="small">[${it.slot} · ${rarityLabel(it.rarity)} · 티어 ${it.itemTier||1}${it.tierUpUses?` · 티어 상승 ${it.tierUpUses}회`:""}]</span><br>
-      <span class="small">${it.options.map(o=>optionLabel(o)).join(" · ")}</span></span>
+      <span class="small">${it.baseOption?optionLabel(it.baseOption)+(it.rarity==="unique"?" [필수]":" [베이스]")+" · ":""}${it.options.map(o=>optionLabel(o)).join(" · ")}</span></span>
       <button data-deposit="${it.id}" ${(box.kind==="general"&&it.rarity==="unique"
         ?(uniqueBox&&uniqueBox.items.length>=storageCap(uniqueBox))
         :box.items.length>=cap)?"disabled":""}>넣기</button></div>`).join("");
@@ -16569,6 +16729,7 @@ function renderPanel(){
     ${storedSel?`<div class="item${storedSel.tierUpUses?` tierUp${storedSel.tierUpUses}`:""}">
       <b class="r-${storedSel.rarity}">${storedSel.name}</b>
       <span class="small">[${storedSel.slot} · ${rarityLabel(storedSel.rarity)} · 아이템 티어 ${storedSel.itemTier||1}${storedSel.tierUpUses?` · 티어 상승 ${storedSel.tierUpUses}회`:""}]</span>
+      ${storedSel.baseOption?`<div class="optRow baseOpt">${optionLabel(storedSel.baseOption)} <span class="optRange">(${optionRangeText(storedSel,storedSel.baseOption)})</span> <span class="optTier">T${storedSel.baseOption.tier||storedSel.itemTier||1}</span> <span class="lockTag">[${storedSel.rarity==="unique"?"필수":"베이스"}]</span></div>`:""}
       ${storedSel.options.map((o,i)=>{
         const special=isSpecialOption(storedSel,o);
         const open=G.openAbility===storedSel.id+"|"+i;
@@ -18062,7 +18223,8 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  MAP_RISKS,MONSTER_BEHAVIORS,ARMOR_NO_DAMAGE_STATS,activeMapRisks,mapRiskTotals,
  mapRiskText,showMapBanner,toggleSellLock,saveBuildSet,loadBuildSet,findItemAnywhere,
  destroyItem,logItemRemoval,repairDuplicateItemIds,GEAR_SETS,gearSetBonuses,gearSetCounts,
- passiveMigrationPoints,pickCurrencyDrop,rollBaseOption,BASE_OPTION_NAMES,refreshItem};
+ passiveMigrationPoints,pickCurrencyDrop,rollBaseOption,BASE_OPTION_NAMES,refreshItem,
+ uniqueEssentialStat,uniqueEssentialRange,rollEssentialOption,fsStatus};
 /* visibilitychange 단일 핸들러: 숨김 시 rAF 정지+오디오 suspend+자동 저장,
    복귀 시 시간 기준 재설정+rAF 재개+오디오 resume+1회 렌더 */
 document.addEventListener("visibilitychange",()=>{
