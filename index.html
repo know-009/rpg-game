@@ -1795,7 +1795,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v45"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v46"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -7837,12 +7837,12 @@ function executeSkill(q){
          pierce:statPierce||!!(variant&&variant.pierce),
          shape:art.shape||"arrow",weapon,idx,clone:isClone,
          skillKey:G._skillKey,skillTags:tags}});
-     addArt(ox,oy,2.1,.52);
+     /* v46: 시전 자리의 화살 부채 스프라이트(addArt)는 뺐다. 날아가는 화살 자체가
+        v45 도트 화살이므로 시전 자리에 같은 화살을 하나 더 깔면 중복으로 보인다. */
    }else if(idx===1){ // 산탄 사격: 넓은 부채꼴로 한꺼번에 발사
      const count=clamp(cfg.count+projAdd,1,48);
      fan(ox,oy,count,cfg.spread*(variant?variant.radiusMul:1),
        {homing:statHoming,pierce:statPierce});
-     addArt(ox,oy,2.6,.55);
      spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.2*areaMul);
    }else if(idx===2){ // 후퇴 사격: 뒤로 물러나며 발사 (착지 피해 없음)
      const count=clamp(cfg.count+projAdd+Math.floor(afterAdd),1,48);
@@ -7859,7 +7859,6 @@ function executeSkill(q){
      // 복제 반복은 다시 물러나지 않고 원래 자리에서 쏜다
      const fx2=q.caster==="repeat"?ox:dx,fy2=q.caster==="repeat"?oy:dy;
      fan(fx2,fy2,count,cfg.spread,{homing:statHoming,pierce:statPierce});
-     addArt(fx2,fy2,2.2,.55);
    }else if(idx===3){ // 화살 비: 목표 지점에 파도를 나눠 내린다
      const dest=scatterPos(fin(q.tx,ox),fin(q.ty,oy));
      let cx=dest.x,cy=dest.y;
@@ -7878,7 +7877,6 @@ function executeSkill(q){
      const count=clamp(cfg.count+projAdd+(variant?variant.countAdd:0),1,48);
      fan(ox,oy,count,cfg.spread,
        {homing:statHoming||!!(variant&&variant.homing),pierce:true});
-     addArt(ox,oy,2.4,.55);
    }else{ // 만천화우: 유도 화살을 전 방향(360도)으로 한 번에 발사
      const count=clamp(cfg.count+projAdd,1,48);
      const radiusMul=variant?variant.radiusMul:1;
@@ -7887,7 +7885,6 @@ function executeSkill(q){
      for(let i=0;i<count;i++)
        fire(ox,oy,q.angle+i/count*Math.PI*2,count,
          {homing:true,homingRange:12*radiusMul,pierce:statPierce});
-     addArt(ox,oy,3.4,.66);
      spawnVortex(ox,oy,3.6*areaMul); // 전 방향 스킬이라 회오리도 시전자 중심
    }
    addShake(idx===5?5:idx===3?3:1.2);
@@ -7909,7 +7906,8 @@ function executeSkill(q){
       color:els[0],shape:art.shape||"orb",weapon,idx,clone:isClone,depth:q.depth||0,
       skillKey:G._skillKey,skillTags:tags});
    }
-   addArt(ox,oy,2.1,.52);
+   /* v46: 시전 자리 스킬 이펙트(addArt) 대신 날아가는 투사체가 v45 도트 스프라이트다
+      (검기=slash, 방패=shield_throw, 마력탄=magic_bolt, 기공파=ki_wave). */
    spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.2*areaMul); // 범위 태그 투사체 스킬
    if(q.type==="special"&&abilityMatchesSkill("chain",tags)&&
       (P.stats.lightning||P.stats.chain>0||(variant&&variant.chainAdd))){
@@ -8122,11 +8120,8 @@ function drawSigZones(ox,oy,hw,hh){
    ctx.fillStyle="rgba(8,6,14,.22)";
    ctx.beginPath();ctx.ellipse(sx,sy,z.r*hw*0.92,z.r*hh*0.92,0,0,6.29);ctx.fill();
    ctx.restore();
-   /* v44 전체 세트 고유 존 이펙트: 검진·결계 화살·삼원소 진·잔상(사람 실루엣 없는 잔상 베일) */
-   fsDrawFx(z.kind==="swordArray"?"swordStorm":
-     z.kind==="arrowWard"?"barrierArrow":
-     z.kind==="triElement"?"triElement":"cloneSpawn",
-     sx,sy-12*zoom,Math.min(148*zoom,Math.max(118*zoom,z.r*hw*2)),0,.94,0); // v45: 존 이펙트 상한(캐릭터 2배 이내)
+   /* v46: 존 도트 이펙트는 여기서 먼저 그리고 drawSigZoneTop에서 또 그려 두 번 겹쳤다.
+      이펙트 위에 한 번만 그리도록 drawSigZoneTop으로 일원화한다. */
    if(z.segments){ // 검진: 작은 도트 검 다섯 자루
      const bl=fsBladeSprite();
      for(let k=0;k<z.segments.length;k++){
@@ -12679,17 +12674,8 @@ function render(){
  if(m.chest)pushDrawable(m.chest.x+m.chest.y-.1,"chest").chest=m.chest;
  pushDrawable(P.x+P.y,"player");
  DRAW_LIST.sort((a,b)=>a.d-b.d);
- // 이동 스킬 돌진 궤적: 출발점부터 현재 위치까지 잔상 선을 남긴다
- if(Array.isArray(G.dashes))for(const d of G.dashes){
-   const x0=(d.x0-d.y0)*hw+ox,y0=(d.x0+d.y0)*hh+oy-18*zoom;
-   const x1=(d.x-d.y)*hw+ox,y1=(d.x+d.y)*hh+oy-18*zoom;
-   ctx.save();
-   ctx.globalAlpha=.45*(1-clamp(d.t/d.dur,0,1))+.15;
-   ctx.strokeStyle=d.clone?"#7fb0ff":"#ffd970";
-   ctx.lineWidth=Math.max(2,5*zoom);ctx.lineCap="round";
-   ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
-   ctx.restore();
- }
+ /* v46: 이동 스킬 돌진 궤적을 그리던 노란/파란 직선(옛 코드 선)은 제거.
+    돌진 경로에는 이미 v45 도트 캐릭터 잔상(G.ghosts)이 남는다. */
  for(const d of DRAW_LIST){
    if(d.kind==="tile"){
      // 나무·바위는 통과 가능: 가까이 가면 반투명해져 캐릭터가 가려지지 않는다
@@ -12728,35 +12714,37 @@ function render(){
    }else if(e.kind==="levelPillar"){ // 수직 빛기둥: 매 프레임 플레이어를 따라간다
      const V=BALANCE.levelUpVfx;
      const psx=(P.x-P.y)*hw+ox,psy=(P.x+P.y)*hh+oy;
-     /* v37 전체 세트 레벨업 빛기둥(common/levelup) 겹침 */
-     fsDrawFx("levelup",psx,psy-46*zoom,150*zoom,
+     /* v46: 레벨업 빛기둥은 v45 도트(common/levelup)만. 옛 코드 그라데이션 기둥·타원은
+        스프라이트가 없을 때(로딩 전)만 폴백으로 그린다. */
+     const fsPillar=fsDrawFx("levelup",psx,psy-46*zoom,150*zoom,
        clamp(1-e.life/Math.max(.001,V.pillarLife),0,1),.9,0);
-     const age=V.pillarLife-e.life;
-     let alpha=1;
-     if(age<V.attackSec)alpha=age/V.attackSec;
-     else if(age>V.holdEndSec)
-       alpha=clamp(1-(age-V.holdEndSec)/(V.pillarLife-V.holdEndSec),0,1);
-     const prog=clamp(age/V.pillarLife,0,1);
-     const haloW=(V.haloWStart+(V.haloWEnd-V.haloWStart)*prog)*zoom;
-     const coreW=(V.coreWStart+(V.coreWEnd-V.coreWStart)*prog)*zoom;
-     const topY=psy-V.pillarHeight*zoom;
-     if(!e._gradHalo){ // 생성 경로가 달라도 1회만 만든다
-       e._gradHalo=ctx.createLinearGradient(0,-1,0,0);
-       e._gradHalo.addColorStop(0,"rgba(255,210,63,0)");
-       e._gradHalo.addColorStop(1,"rgba(255,210,63,.55)");
-       e._gradCore=ctx.createLinearGradient(0,-1,0,0);
-       e._gradCore.addColorStop(0,"rgba(255,248,214,0)");
-       e._gradCore.addColorStop(1,"rgba(255,248,214,.9)");
+     if(!fsPillar){
+       const age=V.pillarLife-e.life;
+       let alpha=1;
+       if(age<V.attackSec)alpha=age/V.attackSec;
+       else if(age>V.holdEndSec)
+         alpha=clamp(1-(age-V.holdEndSec)/(V.pillarLife-V.holdEndSec),0,1);
+       const prog=clamp(age/V.pillarLife,0,1);
+       const haloW=(V.haloWStart+(V.haloWEnd-V.haloWStart)*prog)*zoom;
+       const coreW=(V.coreWStart+(V.coreWEnd-V.coreWStart)*prog)*zoom;
+       if(!e._gradHalo){ // 생성 경로가 달라도 1회만 만든다
+         e._gradHalo=ctx.createLinearGradient(0,-1,0,0);
+         e._gradHalo.addColorStop(0,"rgba(255,210,63,0)");
+         e._gradHalo.addColorStop(1,"rgba(255,210,63,.55)");
+         e._gradCore=ctx.createLinearGradient(0,-1,0,0);
+         e._gradCore.addColorStop(0,"rgba(255,248,214,0)");
+         e._gradCore.addColorStop(1,"rgba(255,248,214,.9)");
+       }
+       ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=alpha;
+       ctx.translate(psx,psy);ctx.scale(1,V.pillarHeight*zoom);
+       ctx.fillStyle=e._gradHalo;ctx.fillRect(-haloW/2,-1,haloW,1);
+       ctx.fillStyle=e._gradCore;ctx.fillRect(-coreW/2,-1,coreW,1);
+       ctx.restore();
+       ctx.save();ctx.globalCompositeOperation="lighter";
+       ctx.fillStyle=`rgba(255,244,184,${.5*alpha})`;
+       ctx.beginPath();ctx.ellipse(psx,psy+4*zoom,haloW,haloW*.34,0,0,6.29);ctx.fill();
+       ctx.restore();
      }
-     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=alpha;
-     ctx.translate(psx,psy);ctx.scale(1,V.pillarHeight*zoom);
-     ctx.fillStyle=e._gradHalo;ctx.fillRect(-haloW/2,-1,haloW,1);
-     ctx.fillStyle=e._gradCore;ctx.fillRect(-coreW/2,-1,coreW,1);
-     ctx.restore();
-     ctx.save();ctx.globalCompositeOperation="lighter";
-     ctx.fillStyle=`rgba(255,244,184,${.5*alpha})`;
-     ctx.beginPath();ctx.ellipse(psx,psy+4*zoom,haloW,haloW*.34,0,0,6.29);ctx.fill();
-     ctx.restore();
    }else if(e.kind==="levelRing"){ // 지면 링 (delay 후 확장)
      const age=e.max-e.life;
      if(age>=fin(e.delay)){
@@ -12784,53 +12772,57 @@ function render(){
      ctx.beginPath();ctx.arc(0,0,1,0,6.29);ctx.fill();
      ctx.restore();
    }else if(e.kind==="ring"){
-     /* v37 전체 세트 여진(common/aftershock) 겹침 (적 링은 예고색 유지) */
-     if(!e.enemy)fsDrawFx("aftershock",sx,sy-10*zoom,
-       Math.max(90*zoom,e.r*TW*zoom),1-a,a*.8,0);
-     const pal=e.enemy?hostilePalette(a):fxPalette(e.weapon||"staff",e.els,a); // v45: 링도 시전 무기 팔레트
-     fxRing(sx,sy,e.r*TW/2*zoom*Math.max(.18,a),e.r*TH/2*zoom*Math.max(.18,a),
-       pal,e.enemy?1.8:1.35,G.time*2.2);
-     fxRing(sx,sy,e.r*TW/2*zoom,e.r*TH/2*zoom,
-       e.enemy?hostilePalette(a*.55):fxPalette(e.weapon||"staff",e.els,a*.45),.9,-G.time*1.4,true);
-   }else if(e.kind==="trail"){
-     // 휘두름 궤적: 겹친 도트 초승달
-     const pal=fxPalette(e.weapon||"sword",e.els,a*.92);
-     const ang=screenAngle(fin(e.angle))+(1-a)*.7;
-     fxCrescent(sx,sy-17*zoom,34*zoom,ang,pal,1.75,4.6);
-     fxCrescent(sx,sy-17*zoom,25*zoom,ang-.18,
-       fxPalette(e.weapon||"sword",e.els,a*.55),1.45,3.1);
+     /* v46: 아군 링은 v45 여진(aftershock) 도트만 그리고 옛 코드 점선 링은 지운다.
+        적 링(자폭·장판)은 v45 대응 그림이 없어 위험 표시 링을 그대로 두며,
+        스프라이트 로딩 전에는 아군 링도 기존 코드 링으로 폴백한다. */
+     const fsRing=!e.enemy&&fsDrawFx("aftershock",sx,sy-10*zoom,
+       Math.max(90*zoom,e.r*TW*zoom),1-a,a*.85,0);
+     if(!fsRing){
+       const pal=e.enemy?hostilePalette(a):fxPalette(e.weapon||"staff",e.els,a);
+       fxRing(sx,sy,e.r*TW/2*zoom*Math.max(.18,a),e.r*TH/2*zoom*Math.max(.18,a),
+         pal,e.enemy?1.8:1.35,G.time*2.2);
+       fxRing(sx,sy,e.r*TW/2*zoom,e.r*TH/2*zoom,
+         e.enemy?hostilePalette(a*.55):fxPalette(e.weapon||"staff",e.els,a*.45),.9,-G.time*1.4,true);
+     }
    }else if(e.kind==="bolt"){
      const s2x=(e.x2-e.y2)*hw+ox,s2y=(e.x2+e.y2)*hh+oy;
-     const pal=fxPalette("staff",["lightning"],a);
-     let bx=sx,by=sy-17*zoom;
      const tx2=s2x,ty2=s2y-17*zoom;
-     for(let i=1;i<=5;i++){
-       const tt=i/5;
-       const nx=sx+(tx2-sx)*tt+(i<5?Math.sin(G.time*37+i*2.7)*7*zoom:0);
-       const ny=sy-17*zoom+(ty2-(sy-17*zoom))*tt+(i<5?Math.cos(G.time*31+i*2.1)*5*zoom:0);
-       fxLine(bx,by+2*zoom,nx,ny+2*zoom,pal.shadow,2.5);
-       fxLine(bx,by,nx,ny,pal.main,1.7);
-       fxLine(bx,by,nx,ny,pal.core,.85);
-       if(i===2||i===4)fxLine(nx,ny,nx+(i===2?-16:14)*zoom,ny+13*zoom,pal.light,.9,true);
-       bx=nx;by=ny;
+     /* v46: 옛 코드 지그재그 선 대신 v45 연쇄 번개(chain_lightning) 스프라이트를
+        시전자→대상 사이에 늘여 그린다. 로딩 전에만 기존 코드 번개로 폴백. */
+     const fsBolt=fsDrawBolt(sx,sy-17*zoom,tx2,ty2,1-a,a);
+     if(!fsBolt){
+       const pal=fxPalette("staff",["lightning"],a);
+       let bx=sx,by=sy-17*zoom;
+       for(let i=1;i<=5;i++){
+         const tt=i/5;
+         const nx=sx+(tx2-sx)*tt+(i<5?Math.sin(G.time*37+i*2.7)*7*zoom:0);
+         const ny=sy-17*zoom+(ty2-(sy-17*zoom))*tt+(i<5?Math.cos(G.time*31+i*2.1)*5*zoom:0);
+         fxLine(bx,by+2*zoom,nx,ny+2*zoom,pal.shadow,2.5);
+         fxLine(bx,by,nx,ny,pal.main,1.7);
+         fxLine(bx,by,nx,ny,pal.core,.85);
+         if(i===2||i===4)fxLine(nx,ny,nx+(i===2?-16:14)*zoom,ny+13*zoom,pal.light,.9,true);
+         bx=nx;by=ny;
+       }
+       fxBurst(tx2,ty2,17*zoom,pal,1-a,6,Math.floor(sx+sy)%997);
      }
-     fxBurst(tx2,ty2,17*zoom,pal,1-a,6,Math.floor(sx+sy)%997);
-     /* v37 전체 세트 번개(element/lightning_strike) 겹침 */
+     /* v45 전체 세트 번개 낙뢰(element/lightning_strike)는 착탄 지점에만 */
      fsDrawFx("lightningStrike",tx2,ty2-6*zoom,86*zoom,1-a,a,0);
    }else if(e.kind==="vortex"){
-     /* v37 전체 세트 회오리(staff/vortex, loop) 겹침 */
-     fsDrawFx("vortexArt",sx,sy-22*zoom,Math.min(176*zoom,Math.max(92*zoom,e.r*54*zoom)),1-a,a*.9,0); // v45 크기 보정
-     const pal=fxPalette("staff",e.els,a*.9);
-     fxRing(sx,sy,e.r*30*zoom,e.r*15*zoom,pal,1.1,G.time*3,true);
-     for(let i=0;i<4;i++){
-       const yy=sy-(8+i*13)*zoom,rr=e.r*(30-i*4.5)*zoom;
-       fxRing(sx,yy,rr,rr*.42,i%2?fxPalette("staff",e.els,a*.55):pal,
-         1.05,G.time*(4+i)+i,true);
-     }
-     for(let i=0;i<12;i++){
-       const ang=G.time*5+i*.83,rr=e.r*(13+((i*29)%10)*1.7)*zoom;
-       fxPx(sx+Math.cos(ang)*rr,sy-10*zoom-((i*19)%46)*zoom+Math.sin(ang)*rr*.34,
-         i%4?pal.light:pal.accent,.9);
+     /* v46: v45 회오리(staff/vortex) 도트만. 옛 코드 회오리 링·점은 스프라이트 로딩 전에만 폴백. */
+     const fsVortex=fsDrawFx("vortexArt",sx,sy-22*zoom,Math.min(176*zoom,Math.max(92*zoom,e.r*54*zoom)),1-a,a*.9,0); // v45 크기 보정
+     if(!fsVortex){
+       const pal=fxPalette("staff",e.els,a*.9);
+       fxRing(sx,sy,e.r*30*zoom,e.r*15*zoom,pal,1.1,G.time*3,true);
+       for(let i=0;i<4;i++){
+         const yy=sy-(8+i*13)*zoom,rr=e.r*(30-i*4.5)*zoom;
+         fxRing(sx,yy,rr,rr*.42,i%2?fxPalette("staff",e.els,a*.55):pal,
+           1.05,G.time*(4+i)+i,true);
+       }
+       for(let i=0;i<12;i++){
+         const ang=G.time*5+i*.83,rr=e.r*(13+((i*29)%10)*1.7)*zoom;
+         fxPx(sx+Math.cos(ang)*rr,sy-10*zoom-((i*19)%46)*zoom+Math.sin(ang)*rr*.34,
+           i%4?pal.light:pal.accent,.9);
+       }
      }
    }
  }
@@ -12838,6 +12830,9 @@ function render(){
  for(const pr of G.projectiles){
    const sx=(pr.x-pr.y)*hw+ox,sy=(pr.x+pr.y)*hh+oy;
    if(sx<-80||sx>W+80||sy<-80||sy>H+80)continue;
+   /* v46: 아군 투사체는 v45 도트 스프라이트로 그리고 옛 코드 화살대·초승달·마름모와
+      형광 꼬리 점은 그리지 않는다 (아주 옅은 흙먼지 잔상만 남김). */
+   if(fsDrawProjectile(pr,sx,sy,ox,oy,hw,hh))continue;
    if(pr.trail&&pr.trail.length>3){ // 잔상: 본색·밝은면·흰 코어가 섞인 도트 꼬리
      const pts=pr.trail.length/2;
      const trailPal=pr.from==="monster"?hostilePalette(.9):
@@ -13291,12 +13286,34 @@ function fsDrawFx(key,cx,cy,size,progress,alpha,rotate){
  ctx.restore();
  return true;
 }
+/* v46: 연쇄 번개 줄기 — v45 chain_lightning 스프라이트를 시전자→대상 사이에
+   회전·늘이기 해서 그린다 (옛 코드 지그재그 fxLine 대체). */
+function fsDrawBolt(x1,y1,x2,y2,progress,alpha){
+ const path=fsFxFrame("chainOrb",progress);
+ if(!path)return false;
+ const img=fsImg(path,1);
+ if(!img)return false;
+ const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+ if(len<8)return false;
+ const h=len*1.14,w=Math.max(32*zoom,h*.45);
+ ctx.save();
+ ctx.imageSmoothingEnabled=false;
+ if(alpha!==undefined)ctx.globalAlpha*=clamp(fin(alpha,1),0,1);
+ ctx.translate((x1+x2)/2,(y1+y2)/2);
+ ctx.rotate(Math.atan2(dy,dx)-Math.PI/2); // 원본은 ↓ 방향 기준
+ ctx.drawImage(img,-w/2,-h/2,w,h);
+ ctx.restore();
+ return true;
+}
 /* drawSkillEffect 앞단: 전체 세트 이펙트가 준비됐으면 그것으로 그리고,
    아니면 false를 돌려 기존 코드 도트 이펙트로 폴백하게 한다.
    방향성 스킬은 시전 방향으로 돌려 그린다. */
 const FS_FX_DIR={slash:1,dashSlash:1,blinkSlash:1,shieldThrow:1,shieldCharge:1,
  shieldBash:1,arrowShot:1,arrowFan:1,leapShot:1,pierceShot:1,homingArrow:1,
  magicBolt:1,chainOrb:1,kiWave:1,blinkPunch:1,heavySlash:1};
+/* v46: 방패 계열은 정면을 보는 방패 그림이라 진행 방향으로 돌리면 옆으로 누워 어색하다.
+   방향 회전을 적용하지 않는 이펙트 모음. */
+const FS_FX_UPRIGHT={shieldThrow:1,shieldCharge:1,shieldBash:1};
 const FS_FX_GROUND={spinSlash:1,spinKick:1,orbitShield:1,shockwave:1,quake:1,
  swordBurst:1,magicNova:1,frostNova:1,vortexArt:1,arrowRain:1,meteor:1,
  shieldFall:1,cloneSpawn:1,barrage:1,uppercut:1,swordStorm:1,triElement:1,
@@ -13314,7 +13331,10 @@ function fsDrawSkillEffect(e,s,a){
  else if(FS_FX_DIR[key]){
    size=Math.min(128*zoom,Math.max(80*zoom,r*1.5))*sc;
    const sAng=screenAngle(fin(e.angle));
-   rotate=sAng+Math.PI/2; // 원본은 아래 방향 기준이라 화면 방향으로 돌린다
+   /* v46: 원본 스프라이트는 ↓(아래)가 정면이다(화살촉·기공파 배 등). canvas 회전이
+      시계방향(+)이므로 아래를 화면 방향 sAng으로 돌리려면 sAng-90°다.
+      v45의 sAng+90°는 180° 반대로 그려 화살·기공파가 뒤로 향했다. */
+   rotate=FS_FX_UPRIGHT[key]?0:sAng-Math.PI/2;
    cx=s.x+Math.cos(sAng)*24*z;cy=s.y-30*z+Math.sin(sAng)*13*z;
  }else size=Math.max(84*zoom,r*1.8)*sc;
  const drawn=fsDrawFx(key,cx,cy,size,p,Math.min(1,a*1.6),rotate);
@@ -14040,13 +14060,14 @@ function drawSkillEffect(e,s,a){
        ang,r*len,2.15,pal,iso);
    }
  };
- if(e.clone){ // 분신이 쓴 스킬: 금색 룬 링
-   const gold=fxPalette("shield",["lightning"],a*.8);
-   fxRing(s.x,s.y,Math.max(24*z,r*.82),Math.max(12*z,r*.41),gold,.9,G.time*2.4,true);
- }
  /* v40 통일 도트 스킬 이펙트: 준비됐으면 이미지 프레임으로 그리고,
     아니면 아래 코드 도트 VFX로 폴백한다. */
  if(fsDrawSkillEffect(e,s,a))return;
+ /* v46: 분신 금색 룬 링 같은 옛 코드 도형은 v45 스프라이트 위에 겹치지 않게 폴백에서만 그린다. */
+ if(e.clone){ // 분신이 쓴 스킬(폴백): 금색 룬 링
+   const gold=fxPalette("shield",["lightning"],a*.8);
+   fxRing(s.x,s.y,Math.max(24*z,r*.82),Math.max(12*z,r*.41),gold,.9,G.time*2.4,true);
+ }
  switch(e.art){
   case "cloneSpawn":{ // 분신 생성: 룬 원 + 도트 빛기둥 + 궤도 수정
     groundRing(18*z+p*34*z,1,1.25,true);
@@ -14343,8 +14364,66 @@ function drawSkillEffect(e,s,a){
  }
  fxElementMotif(s.x,s.y-18*z,Math.max(r*.72,34*z),e.els,p,a*.9);
 }
+/* ================================================================
+   v46: 날아가는 투사체도 v45 도트 스프라이트로 그린다.
+   v45까지는 시전 순간의 스킬 이펙트만 도트로 바뀌고, 실제로 날아가는
+   화살·검기·방패·마력탄·기공파는 아래 drawProjectileShape의 옛 코드 도형
+   (흰 화살대·초승달·마름모)과 형광 꼬리 점으로 그려져 한 화면에 둘 다 보였다.
+   이제 투사체 본체가 도트 스프라이트이고 뒤에는 아주 옅은 흙먼지 잔상만 남긴다.
+   원본 스프라이트는 ↓가 정면이므로 회전 = 진행 화면각 - 90°.
+   ================================================================ */
+const FS_PROJ={
+ /* frame:도형이 셀 중앙에 오는 대표 프레임, size:표시 배율(zoom 곱), ax·ay:셀 중앙 보정(256 기준) */
+ arrowShot:{frame:2,size:72,ax:0,ay:-2},
+ leapShot:{frame:2,size:76,ax:-14,ay:-7},
+ pierceShot:{frame:2,size:104,ax:1,ay:-1},
+ slash:{frame:2,size:112,ax:34,ay:25},
+ shieldThrow:{frame:2,size:84,ax:-2,ay:-15},
+ magicBolt:{frame:2,size:98,ax:-1,ay:0},
+ kiWave:{frame:2,size:106,ax:0,ay:10}
+};
+function fsProjectileKey(pr){
+ if(pr.from==="monster")return null; // 적 투사체는 v45 대응 그림이 없어 기존 위험 표식 도형을 유지
+ if(pr.shape==="bigArrow")return "pierceShot";
+ if(pr.shape==="arrow")return pr.idx===2?"leapShot":"arrowShot";
+ if(pr.shape==="swordWave")return "slash";
+ if(pr.shape==="shieldDisc")return "shieldThrow";
+ if(pr.shape==="ki")return "kiWave";
+ if(pr.shape==="orb")return pr.weapon==="staff"?"magicBolt":null;
+ return null;
+}
+function fsDrawProjectile(pr,sx,sy,ox,oy,hw,hh){
+ const key=fsProjectileKey(pr);
+ if(!key)return false;
+ const rec=FS_FX[key],cfg=FS_PROJ[key];
+ if(!rec||!cfg)return false;
+ const img=fsImg(`${rec[0]}_f${cfg.frame}.png`,1);
+ if(!img)return false;
+ const z=zoom;
+ const ang=Math.atan2((fin(pr.vx)+fin(pr.vy))*.5,fin(pr.vx)-fin(pr.vy));
+ const size=cfg.size*z,off=size/256,cy=sy-20*z;
+ const rot=key==="shieldThrow"?0:ang-Math.PI/2; // 방패는 정면 그림이라 돌리지 않는다
+ ctx.save();
+ ctx.imageSmoothingEnabled=false;
+ ctx.translate(sx-cfg.ax*off,cy-cfg.ay*off);
+ ctx.rotate(rot);
+ ctx.drawImage(img,-size/2,-size/2,size,size);
+ ctx.restore();
+ /* 지금까지의 형광 꼬리 점 대신: 아주 옅은 흙먼지·바람 잔상만 남긴다 */
+ if(Array.isArray(pr.trail)&&pr.trail.length>7){
+   const pts=pr.trail.length/2;
+   for(let i=2;i<pts-1;i+=2){
+     const t=i/pts;
+     const bx=(pr.trail[i*2]-pr.trail[i*2+1])*hw+ox;
+     const by=(pr.trail[i*2]+pr.trail[i*2+1])*hh+oy-16*z;
+     fxPx(bx,by+fxDot()*.4,`rgba(196,180,150,${(t*t*.30).toFixed(3)})`,.55+t*.35);
+   }
+ }
+ return true;
+}
 /* 투사체 모양: 검기/방패/화살/파편/마력탄/기공파가 서로 다르다.
-   외곽선·면·하이라이트·코어를 겹친 도트 스프라이트로 그린다. */
+   (v46부터 아군 투사체는 fsDrawProjectile이 도트 스프라이트로 그린다.
+    이 코드 도형은 적 투사체·스프라이트 로딩 전 폴백에만 쓰인다.) */
 function drawProjectileShape(pr,s){
  const z=zoom;
  const ang=Math.atan2((fin(pr.vx)+fin(pr.vy))*.5,fin(pr.vx)-fin(pr.vy));
