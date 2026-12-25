@@ -1844,7 +1844,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v49"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v50"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -1879,10 +1879,10 @@ const BALANCE={
           rareHp:4.5,rareDamage:1.6,uniqueHp:10,uniqueDamage:2.1,bossHp:30,bossDamage:3.2,
           regionHp:1.45,regionDamage:1.24,towerHp:1.24,towerDamage:1.10}, // 지역·층이 오를수록 체력·공격력 가파르게 증가
  drop:{bossUnique:.20, // 고유 확률 절반으로 축소 (보스 17.5%)
-       potion:.012,potionCap:.025,currency:.008, // 제작화폐 기본 0.8% (v45 하향, 기존 2.5%의 약 1/3) // 물약 기본 1.2% (기존 6%의 1/5), 드랍 보정을 받아도 최대 2.5%
+       potion:.012,potionCap:.025,currency:.004, // 제작화폐 기본 0.4% (v50 절반 하향, v45 0.8%의 절반) // 물약 기본 1.2% (기존 6%의 1/5), 드랍 보정을 받아도 최대 2.5%
        // 레벨이 높을수록 고유 드랍 소폭 증가 (몬스터 희귀도 계수는 rollDrops)
        levelUniquePerLevel:.00006,levelUniqueCap:.005,
-       bossCurrencyCount:2,eliteCurrencyBonus:.05, // v45: 보스 확정 2개, 레어/고유 추가 5% // 보스 화폐 확정, 레어/고유 몬스터 추가 확률
+       bossCurrencyCount:1,eliteCurrencyBonus:.025, // v50 절반: 보스 확정 1개, 레어/고유 추가 2.5% // 보스 화폐 확정, 레어/고유 몬스터 추가 확률
        // 제작 화폐 종류별 드랍 비율 (합 100): 능력추가 40·옵션삭제 40·범위 16·고정 1.5·티어 1.5·추출 1
        currencyWeights:{special:40,remove:40,range:16,lock:1.5,tierup:1.5,extract:1},
        labelRadius:9,labelMax:24,mergeRadius:1.8}, // 바닥 라벨: 가까운 것/중요한 것만, 동시 표시 상한
@@ -8541,7 +8541,7 @@ function rollDrops(m){
  const currencyChance=(BALANCE.drop.currency+((rare||uniq)?BALANCE.drop.eliteCurrencyBonus:0))*
    (1+clamp(fin(P.stats.dropPct),0,2))*(1+risk.currency);
  const currencyRolls=boss?BALANCE.drop.bossCurrencyCount+Math.round(risk.currency*4):
-   (Math.random()<currencyChance?1:0)+(Math.random()<risk.currency*.25?1:0);
+   (Math.random()<currencyChance?1:0)+(Math.random()<risk.currency*.125?1:0);
  for(let i=0;i<currencyRolls;i++){
    const cur=pickCurrencyDrop();
    addDrop({x:m.x+rand(-.5,.5),y:m.y+rand(-.5,.5),kind:"currency",currencyId:cur.id,name:cur.name});
@@ -12141,8 +12141,10 @@ function buildTileChunk(cx,cy,reg,m){
  const size=m.size,x0=cx*8,y0=cy*8;
  const c=document.createElement("canvas");
  // 청크도 메인 캔버스와 같은 도트 해상도로 굽는다 (1:1 drawImage, 확대 없음)
- c.width=Math.ceil(544*zoom*RENDER_SCALE);c.height=Math.ceil(272*zoom*RENDER_SCALE);
- const g=c.getContext("2d");g.setTransform(RENDER_SCALE,0,0,RENDER_SCALE,0,0);
+ // v50: 배경 청크는 0.7배 해상도로 굽는다 (렉·발열 감소, 캐릭터·이펙트 유지)
+ const BG_SCALE=RENDER_SCALE*.7;
+ c.width=Math.ceil(544*zoom*BG_SCALE);c.height=Math.ceil(272*zoom*BG_SCALE);
+ const g=c.getContext("2d");g.setTransform(BG_SCALE,0,0,BG_SCALE,0,0);
  g.imageSmoothingEnabled=false;
  const hw=TW/2*zoom,hh=TH/2*zoom,obstacles=[],detailTiles=[];
  const pal=bgPalette(reg),theme=(reg&&reg.theme)||"meadow";
@@ -12562,7 +12564,7 @@ function drawAmbientMotes(reg){
  const n=theme==="snow"||theme==="volcano"?40:28;
  const dot=Math.max(1.5,PIXEL_FACTOR*1.05);
  if(!drawAmbientMotes._seeds){drawAmbientMotes._seeds=[];
-   for(let i=0;i<40;i++)drawAmbientMotes._seeds.push(
+   for(let i=0;i<24;i++)drawAmbientMotes._seeds.push(
      [bgHash(i,17,991),bgHash(i,43,991),bgHash(i,71,991)])}
  for(let i=0;i<n;i++){
    const h1=drawAmbientMotes._seeds[i][0];
@@ -12708,7 +12710,17 @@ function render(){
    const t=m.tiles[pt.y*size+pt.x];
    if((t!==4&&t!==5)||!m.explored[pt.y*size+pt.x])continue;
    const sx=(pt.x-pt.y)*hw+ox,sy=(pt.x+pt.y)*hh+oy;
-   if(sx<-90||sx>W+90||sy<-70||sy>H+70)continue;
+   if(sx<-90||sx>W+90||sy<-320*zoom||sy>H+70)continue;
+   // v50: 다음 맵 포탈 하늘색 빛줄기 (지형에 가려도 보이게, 라벨보다 먼저)
+   if(t===5){const beamH=260*zoom,pulse=.75+.25*Math.sin(G.time*3);
+     const grad=ctx.createLinearGradient(sx,sy-beamH,sx,sy);
+     grad.addColorStop(0,"rgba(125,211,252,0)");
+     grad.addColorStop(1,`rgba(125,211,252,${.55*pulse})`);
+     ctx.fillStyle=grad;
+     ctx.beginPath();ctx.moveTo(sx-7*zoom,sy);ctx.lineTo(sx-16*zoom,sy-beamH);
+     ctx.lineTo(sx+16*zoom,sy-beamH);ctx.lineTo(sx+7*zoom,sy);ctx.closePath();ctx.fill();
+     ctx.fillStyle=`rgba(224,242,254,${.8*pulse})`;
+     ctx.fillRect(sx-2*zoom,sy-beamH,4*zoom,beamH);}
    ctx.fillStyle="#f0dfae";ctx.font=`bold ${Math.max(15*zoom,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    const portalLabel=t===4
      ?(G.mode==="tower"?(G.towerFloor>1?"◀ 이전 층":"◀ 탑 입구")
@@ -13469,25 +13481,7 @@ function drawObstacle(s,t,reg,alpha=1,tx=0,ty=0){
    const name=objs[(fsVariant+(t===3?1:0))%objs.length];
    if(fsDrawBgObj(fsTheme,name,s.x,s.y+10*zoom,(t===2?104:84)*zoom,alpha))return;
  }
- // 픽셀 스프라이트 캐시: 지역 테마/종류/변형별 1회만 구워 재사용한다.
- // 같은 나무·바위라도 좌표 해시로 4가지 변형이 섞여 반복감이 줄어든다.
- const theme=(reg&&reg.theme)||"meadow";
- const towerTier=G.mode==="tower"?Math.min(6,Math.floor((Math.max(1,G.towerFloor)-1)/10)):0;
- const variant=Math.floor(bgHash(tx,ty,(BG_THEME_SEED[theme]||211)+t*97)*4);
- const dims=t===1?[40,36]:t===2?[36,44]:[36,28];
- const okey="obs2|"+t+"|"+theme+"|"+variant+"|"+towerTier;
- let spr=drawObstacle._cache&&drawObstacle._cache.get(okey);
- if(!spr){
-   spr=cachedSprite(okey,dims[0],dims[1],
-     g=>drawObstacleShape(g,t,reg,variant,towerTier),true);
-   if(!drawObstacle._cache)drawObstacle._cache=new Map();
-   if(drawObstacle._cache.size>120)drawObstacle._cache.clear();
-   drawObstacle._cache.set(okey,spr);
- }
- const unit=(t===1?2.08:t===2?2.16:2.2)*zoom;
- if(alpha<1)ctx.globalAlpha=alpha;
- drawPixelSprite(spr,s.x,s.y+(t===1?12:9)*zoom,unit,false);
- if(alpha<1)ctx.globalAlpha=1;
+ // v50: 옛 폴백 그래픽 삭제. 에셋 로딩 전에는 그리지 않는다.
 }
 function drawObstacleShape(g,t,reg,variant=0,towerTier=0){
  const pal=bgPalette(reg),theme=(reg&&reg.theme)||"meadow";
@@ -13918,12 +13912,9 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  if(plTop!==null&&directionalAttack&&(atk.dir===2||atk.dir===6))
    drawDirectionalWeapon();
  if(plTop===null){
-  /* 폴백(기존 도트): 시전 동작으로 몸이 방향으로 살짝 기울고 내려앉는다 */
-  const lean=Math.round(swing*2)/2;
-  drawPixelSprite(spr,x+Math.cos(sAng)*lean*3*zoom,
-    y+5*zoom+lean*2*zoom,2.0*zoom,Math.cos(sAng)<0,
-    moving?(Math.sin(G.time*10)>=0?1:-1):0);
-  drawWeaponShape(x,y,sAng,primary,swing,kind);
+  /* v50: 옛 폴백 그래픽 삭제. 스프라이트 로딩 전에는 그림자만 표시한다. */
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  ctx.beginPath();ctx.ellipse(x,y+5*zoom,16*zoom,6*zoom,0,0,6.29);ctx.fill();
  }
  if(isClone){
    ctx.font=`bold ${Math.max(13*zoom,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
@@ -14899,30 +14890,11 @@ function drawMonster(s,m){
  const plTop=fsTop!==null?fsTop:isDummy?null:drawPixelLab(pixelLabMonsterRow(m),
    atk?atk.col:pixelLabDirCol(faceAngle),
    x,y+5*zoom,plH,atk?atk.flip:false,flash?"hostileFlash":"hostile",atk);
- if(plTop===null&&m.kind==="boss"){ // 폴백 보스: 등 뒤 날개 + 뿔 실루엣
-   const bw=30*sc,bh=spr.height*unit/(spr._density||1);
-   ctx.fillStyle=flash?"#e8d8c8":"#4a2c30";
-   ctx.beginPath(); // 왼쪽 날개
-   ctx.moveTo(x-8*sc,y+4*zoom-bh*.72);ctx.lineTo(x-bw,y+4*zoom-bh*.98);
-   ctx.lineTo(x-bw*.82,y+4*zoom-bh*.55);ctx.lineTo(x-bw*.95,y+4*zoom-bh*.38);
-   ctx.lineTo(x-bw*.6,y+4*zoom-bh*.3);ctx.lineTo(x-8*sc,y+4*zoom-bh*.34);
-   ctx.closePath();ctx.fill();
-   ctx.beginPath(); // 오른쪽 날개
-   ctx.moveTo(x+8*sc,y+4*zoom-bh*.72);ctx.lineTo(x+bw,y+4*zoom-bh*.98);
-   ctx.lineTo(x+bw*.82,y+4*zoom-bh*.55);ctx.lineTo(x+bw*.95,y+4*zoom-bh*.38);
-   ctx.lineTo(x+bw*.6,y+4*zoom-bh*.3);ctx.lineTo(x+8*sc,y+4*zoom-bh*.34);
-   ctx.closePath();ctx.fill();
-   ctx.fillStyle=flash?"#f7ecd2":"#d8c9a8"; // 뿔
-   ctx.beginPath();
-   ctx.moveTo(x-11*sc,y+4*zoom-bh*.9);ctx.lineTo(x-17*sc,y+4*zoom-bh*1.12);
-   ctx.lineTo(x-6*sc,y+4*zoom-bh*.96);ctx.closePath();ctx.fill();
-   ctx.beginPath();
-   ctx.moveTo(x+11*sc,y+4*zoom-bh*.9);ctx.lineTo(x+17*sc,y+4*zoom-bh*1.12);
-   ctx.lineTo(x+6*sc,y+4*zoom-bh*.96);ctx.closePath();ctx.fill();
+ if(plTop===null){ // v50: 옛 폴백 그래픽 삭제. 로딩 전에는 그림자만 표시한다.
+   ctx.fillStyle="rgba(0,0,0,.35)";
+   ctx.beginPath();ctx.ellipse(x,y+5*zoom,18*sc,7*sc,0,0,6.29);ctx.fill();
  }
- if(plTop===null)drawPixelSprite(spr,x,y+5*zoom,unit,flip,
-   isDummy?0:(m._moving?(Math.sin(G.time*9+m.id)>=0?1:-1):0));
- const topY=plTop!==null?plTop:y+5*zoom-spr.height*unit/(spr._density||1)+unit;
+ const topY=plTop!==null?plTop:y-60*zoom;
  if(m.isDummy||m.kind==="dummy"){
    ctx.font=`bold ${Math.max(15*zoom,8*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
    ctx.fillStyle="#ffe9a8";ctx.fillText("허수아비 · DPS 테스트",x,topY-6*zoom);
