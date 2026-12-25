@@ -19236,7 +19236,14 @@ function applyUpdate(){
  // 같은 서명이라 지우지 않고 덮어 업데이트되고 저장은 그대로 이어진다.
  if(window.RpgNative&&typeof RpgNative.downloadApk==="function"){
    toast("새 버전 APK를 받습니다. 다운로드가 끝나면 설치를 눌러 주십시오.",5);
-   RpgNative.downloadApk(UPDATE_BASE_URL+"RPG.apk?t="+Date.now());
+   // 서버에 RPG.apk가 있으면 바로 받고, 없으면 조각 파일을 모아 받는 페이지를 연다
+   const apkUrl=UPDATE_BASE_URL+"RPG.apk?t="+Date.now();
+   const pageUrl=UPDATE_BASE_URL+"update.html?t="+Date.now();
+   if(typeof fetch==="function"){
+     fetch(apkUrl,{method:"HEAD",cache:"no-store"})
+       .then(r=>RpgNative.downloadApk(r.ok?apkUrl:pageUrl))
+       .catch(()=>RpgNative.downloadApk(pageUrl));
+   }else RpgNative.downloadApk(pageUrl);
    return;
  }
  // 구버전 APK(브리지 없음)는 게임 파일만 받아 적용한다
