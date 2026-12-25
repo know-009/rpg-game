@@ -1745,6 +1745,10 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .panelTop .tabs button,.passiveTabs button{min-height:44px}
 #passiveSearchBtn{top:calc(62px + env(safe-area-inset-top,0px))}
 @media(max-width:700px){#passiveSearchBtn{top:calc(62px + env(safe-area-inset-top,0px))}}
+
+/* v49: 패시브 상단바 삭제·다른 창과 동일한 상단바로 통일 */
+#passiveOverlay .passiveTop{margin:0;padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(12px + env(safe-area-inset-left,0px))}
+@media(max-width:700px){#passiveOverlay .passiveTop{margin:0;padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(12px + env(safe-area-inset-left,0px))}}
 </style>
 </head>
 <body>
@@ -1810,9 +1814,12 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 </div></div>
 
 <div id="passiveOverlay" role="dialog" aria-modal="true" aria-label="공통 패시브 전체화면" aria-hidden="true">
- <nav class="passiveTabs" aria-label="다른 창으로 이동">
-  <button data-passive-tab="bag">장비</button><button data-passive-tab="skill">스킬</button><button data-passive-tab="passive" class="on" aria-current="page">패시브</button><button data-passive-tab="info">정보</button><button data-passive-tab="settings">설정</button><button id="passiveCloseBtn" aria-label="패시브 화면 닫기">닫기</button>
- </nav>
+ <div class="panelTop passiveTop">
+  <div class="tabs">
+   <button data-passive-tab="bag">장비</button><button data-passive-tab="skill">스킬</button><button data-passive-tab="passive" class="on" aria-current="page">패시브</button><button data-passive-tab="info">정보</button><button data-passive-tab="settings">설정</button>
+  </div>
+  <div class="closeRowActs"><button id="passiveCloseBtn" aria-label="패시브 화면 닫기">닫기</button></div>
+ </div>
  <button id="passiveSearchBtn" aria-expanded="false" aria-controls="passiveSearchBar">검색</button>
  <div id="passiveSearchBar" class="passiveSearchBar">
   <input id="passiveSearchInput" type="search" placeholder="패시브 이름·설명·태그 검색" aria-label="패시브 이름과 설명 검색" autocomplete="off">
@@ -1837,7 +1844,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v48"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v49"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -13030,9 +13037,9 @@ function render(){
    시트·코드 도트 VFX로 폴백한다. 굵은 검은 실루엣 외곽선은
    코드에서도 굽지 않는다 (fsBake·pixelLabSprite).
    ================================================================ */
-const FS_BASE=((location.hostname==="127.0.0.1"||location.hostname==="localhost")?
+const FS_BASE=((location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostname==="localhost")?
   "":((typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL)?
-  UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/"))+"assets/full_set/"; // 로컬 검증은 상대 경로 로컬 에셋, 라이브는 GitHub Pages
+  UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/"))+"assets/full_set/"; // APK(file:)·로컬은 번들 에셋, 웹 미리보기는 GitHub Pages
 const FS_DIRS=["down","right","up","left"]; // v44: 192px 4방향(왼쪽 파일 = 오른쪽 좌우반전과 픽셀 동일)
 const FS={cache:new Map(),queue:[],active:0,maxActive:6,baked:new Map(),
  theme:null,jobKey:null,bgReady:new Set(),
