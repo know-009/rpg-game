@@ -1,35 +1,32 @@
-# RPG v40 '통일 도트' 풀세트 (`outputs/rpg_dot_v40/`)
+# RPG v42 '고퀄리티 도트' 풀세트 (`outputs/rpg_dot_v42/`)
 
-2026-12-25 · PNG 1,951개 · 파이프라인 `scratch/rpg_dot_generator/` · 점검 `scratch/rpg_dot_audit_v40.json`
+2026-12-25 · 에셋 PNG 1,951개 · 파이프라인 `scratch/rpg_gfx_v42/` · 점검 `scratch/rpg_gfx_v42/rpg_dot_audit_v42.json`
 
-## 무엇이 바뀌었나 (v39 SDXL 세트 → v40)
-- **8방향이 진짜 회전**: v39는 `down`/`up` 2장을 가로 압축·기울임으로 파생(압축 IoU 0.71~0.94). v40은 PixelLab 원본 8방향 + 절차적 2.5D 8방향 렌더(실제 yaw 회전, 좌우만 정확한 거울 반전) → 압축 IoU 0.73~0.81(대칭 생물 제외).
-- **픽셀 그리드 통일**: 96×96 셀, 1px 네이티브 도트, 외곽선 `#01020a` 1px, 발 앵커 y≈92, 키 높이 휴머노이드 56~64px.
-- **색 수**: 스프라이트당 중앙값 캐릭터 17색(최대 29) · 몬스터 14색(최대 21) · 이펙트 23색(v39는 899~2,598색).
-- **크로마키 구멍 0**: 알파는 0/255 이진(캐릭터·몬스터 반투명 0px). v39의 shield 몸통 소실(3,063px) 같은 파손 없음.
-- **배경**: ground_0..3은 깨끗한 64×32 아이소 타일(테마별 3~4톤 벽돌/풀/모래/눈/용암…), detail_0..3은 투명 여백을 가진 작은 모티프(불투명 커버리지 5~10%), wall 64×48, obj 128×128은 SDXL 원본을 28색으로 양자화.
-- **이펙트**: v39 SDXL 이펙트 47종을 24색으로 양자화(모양 유지, 색 파편화 제거) + 가로 스트립 재생성.
+## 무엇이 바뀌었나 (v40 → v42, 디테일·명암·질감 3단계 상향)
+- **절차적 9종 재설계**(권사·방패병·무직 / 임프·늑대·거미·전갈·슬라임·허수아비):
+  v40의 15~35파츠 3톤 모델을 **43~77파츠 6~7톤 램프** 모델로 다시 지었습니다.
+  얼굴(눈·눈썹·코·입)·상투·도복 깃·허리띠 매듭·손목 붕대·너클 / 투구 볏·층진 어깨판·방패 보스·검 혈조 / 박쥐날개·뿔·발톱·화살꼬리 / 갈기·송곳니·발톱 / 갑각 마디·집게발·독침 / 광택·속핵·거품을 넣고,
+  역광 림라이트·스페큘러(금속·슬라임)·파츠 경계 AO·재질 텍스처(천 주름/털/키틴/금속/나무결/밀짚/비늘/배판)를 적용했습니다. 8방향 yaw 회전·발 앵커 y=92·1px 그리드·#01020a 외곽선은 그대로입니다.
+- **PixelLab 캐릭터 5종·몬스터 7종**: v40 알파 마스크를 **100% 유지**한 채 대비 커브·색온도(암부 청보라, 명부 아이보리)·림라이트·스페큘러·외곽선 통일로 명암과 질감을 높였습니다.
+- **지역보스 10종**: 테마 팔레트에 더해 **금 왕관·보석·테마 오라 입자·눈빛·테마 림라이트**로 보스마다 위엄과 개성을 더했습니다(8방향 높이 편차 1px).
+- **스킬 이펙트 47종**: SDXL 원본을 단순 양자화하지 않고 **발광 코어(흰-노랑)·스파크 입자·잔상 궤적·디더 헤일로**로 재셰이딩했습니다(프레임 28색 내외, 알파 이진, 스트립 재생성).
+- **배경 12테마**: 타일을 6~8톤 재질(벽돌 이음/하이라이트/균열/이끼, 풀잎·꽃, 암반·결정, 모래 물결, 눈 더미·반짝임, 용암 발광 균열, 늪 웅덩이, 판석 룬)과 타일 베벨로 다시 그렸고, 오브젝트 39종은 AI 리터치(원본 알파 마스크 제한) 또는 후처리로 강화했습니다.
 
 ## 구성
 - `characters/` 577 = 8외형×72 + shadow_ground.png
-  - PixelLab 원본 8방향(진짜 회전): `sword`, `staff`, `bow`, `cleric`, `dual`
-  - 절차적 2.5D 신규 제작: `fist`(권사), `shield`(방패병), `nojob`(무직)
 - `monsters/` 876 = 13종 + 지역보스 10종
-  - PixelLab 원본: `goblin`, `skeleton`, `brute`, `boss`, `archer`, `mage`, `knight`
-  - 지역보스 10종: PixelLab `boss` 8방향 + 테마 팔레트 (`boss_meadow` … `boss_tower`)
-  - 절차적 신규: `imp`, `wolf`, `spider`, `scorpion`, `slime`, `scarecrow`
 - `effects/` 315 = 47종 268프레임 + strips 47
 - `backgrounds/` 183 = 12테마 × (ground 4 + detail 4 + wall 2 + obj 3~6 + particle + preview)
-- `preview/` 비교 시트: `compare_characters_old_vs_new_1/2.png`, `compare_monsters_old_vs_new.png`, `compare_town_tiles_old_vs_new.png`, `compare_town_preview_old_vs_new.png`, `compare_effects_old_vs_new.png`, `characters_lineup_v40.png`, `bosses_lineup_v40.png`
-- `manifest.json`, `qa_stats.json`, `build_summary.json`
+- `preview/` 비교 시트 · `manifest.json` · `qa_stats.json` · `build_summary.json` · `qa_report.md`
 
 ## 생성 방식
-1. **PixelLab 시트** `work/rpg-review-20261225/v38/original_pixellab_sheet.png` (17×9, 96×96, 64색, 진짜 8방향 + 공격 9프레임)에서 v37 가공본(8방향 idle·move 2·attack 6)을 그대로 채택.
-2. **절차적 2.5D → 1px 도트 렌더러** (`scratch/rpg_dot_generator/engine.py`): 파츠(타원체·상자)를 24° 내려다보는 정사영 카메라로 8 yaw 렌더 → 광선·타원체 교차 z-버퍼 → 3톤 램프 셰이딩 → 파츠 경계 1px 어둠선 + 실루엣 `#01020a` 외곽선 → 발 앵커 y=92 정렬. 모든 색은 3톤 램프로만 사용(스프라이트당 ≤24색).
-3. **배경 타일** (`tiles.py`): 아이소 다이아몬드 마스크 + 격자 주기 패턴(이음매 0px), detail은 커버리지 5~10% 모티프, wall은 윗면·좌우면 3면 음영.
-4. **quantize**: SDXL 오브젝트/이펙트는 Median-Cut 28/24색, 무디더.
+1. **절차적 엔진 v42** (`engine42.py`): 정사영 24° 카메라 + Ell/Box 광선교차 z버퍼 → 법선 보정(스케일 공간 교차점) → 램버트+림라이트+스페큘러+재질 텍스처+AO → 7단 램프(암부/명부 hue shift) → 실루엣 안쪽 1px 림/코어섀도 → 4이웃 외곽선 #01020a.
+2. **후처리 강화** (`enhance42.py`): v40 스프라이트의 알파 마스크를 유지한 색·명암·림라이트 강화.
+3. **이펙트** (`fx42.py`): SDXL 원본 → 발광 코어·스파크·잔상·헤일로 → 28색 양자화.
+4. **배경** (`tiles42.py`): 테마별 8톤 팔레트 + 재질/베벨/균열/발광 절차 타일 + 오브젝트 AI 리터치(마스크 제한, IoU≥0.88) · 미달분 후처리.
 
 ## 정직한 한계
-- 절차적 신규 9종(fist·shield·nojob·imp·wolf·spider·scorpion·slime·scarecrow)은 PixelLab 원본보다 디테일이 단순한 플랫 3톤 도트다(크기·그리드·외곽선·팔레트·8방향 회전은 동일).
-- PixelLab 원본 일부(cleric·dual·brute·goblin)는 방향별 idle 높이 편차 3~5px(원본 아트 그대로).
-- 이펙트는 v39 SDXL 그림을 24색으로 양자화해 유지(재작성 아님).
+- 절차적 9종은 3D 파츠 렌더 기반이라 손그림 도트 질감과 다르며 색 수가 28~57색으로 늘었습니다.
+- PixelLab 12종·보스는 실루엣 유지 제약 때문에 디테일 추가 없이 명암·색·림라이트 강화에 그쳤습니다.
+- ComfyUI(집 PC) 터널 오프라인 → SDXL img2img 미사용. AI 리터치는 정적 오브젝트에만 사용했습니다.
+- 자세한 수치와 한계는 `qa_report.md` 참조.

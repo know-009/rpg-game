@@ -1,26 +1,152 @@
 {
  "characters": {
   "n": 577,
-  "colors_median": 17,
-  "colors_max": 29,
+  "colors_median": 18,
+  "colors_max": 57,
   "semi_px": 0
  },
  "monsters": {
   "n": 876,
-  "colors_median": 14,
-  "colors_max": 21,
+  "colors_median": 18,
+  "colors_max": 38,
   "semi_px": 0
  },
  "effects": {
   "n": 315,
-  "colors_median": 23,
-  "colors_max": 163,
-  "semi_px": 183392
+  "colors_median": 27,
+  "colors_max": 199,
+  "semi_px": 0
  },
  "backgrounds": {
   "n": 183,
-  "colors_median": 4,
-  "colors_max": 168,
+  "colors_median": 9,
+  "colors_max": 195,
   "semi_px": 0
+ },
+ "silhouette_iou_v40_vs_v42": {
+  "sword": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "staff": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "bow": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "cleric": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "dual": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "fist": {
+   "min": 0.852,
+   "mean": 0.881
+  },
+  "shield": {
+   "min": 0.857,
+   "mean": 0.903
+  },
+  "nojob": {
+   "min": 0.853,
+   "mean": 0.898
+  },
+  "goblin": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "skeleton": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "brute": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "boss": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "archer": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "mage": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "knight": {
+   "min": 1.0,
+   "mean": 1.0
+  },
+  "imp": {
+   "min": 0.553,
+   "mean": 0.72
+  },
+  "wolf": {
+   "min": 0.708,
+   "mean": 0.78
+  },
+  "spider": {
+   "min": 0.566,
+   "mean": 0.639
+  },
+  "scorpion": {
+   "min": 0.577,
+   "mean": 0.675
+  },
+  "slime": {
+   "min": 0.885,
+   "mean": 0.897
+  },
+  "scarecrow": {
+   "min": 0.867,
+   "mean": 0.885
+  },
+  "boss_meadow": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_forest": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_cave": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_desert": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_snow": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_volcano": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_swamp": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_ruins": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_fortress": {
+   "min": 0.959,
+   "mean": 0.974
+  },
+  "boss_tower": {
+   "min": 0.959,
+   "mean": 0.974
+  }
  }
 }
