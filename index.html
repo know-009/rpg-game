@@ -1700,8 +1700,12 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .subTabs{top:0;margin-top:0}
 @media(max-width:700px){.subTabs{top:0}}
 
-/* v54: 정보 하위 탭 맨 위 고정 한 페이지 */
-#panelBody>.subTabs{position:sticky;top:0;z-index:6}
+/* v55: 정보 하위 탭은 본문 스크롤 밖, 상단바 바로 아래에 붙인다.
+   본문 안에 넣으면 스크롤 위치에 따라 가운데 떠 보일 수 있어 분리했다. */
+#panelSubTabs{flex:none}
+#panelSubTabs:empty{display:none}
+#panelSubTabs .subTabs{position:static;margin:0 -12px;padding:6px 12px;
+ background:var(--panel,#17151f);border-bottom:2px solid var(--ink,#10131c)}
 /* v47: 캐릭터 선택 슬롯 3개 · 모든 창 상단바 닫기 통일 · 패시브 검색 구석 버튼 */
 .passiveTabs{grid-template-columns:repeat(6,1fr)}
 .passiveTabs #passiveCloseBtn{font-weight:700}
@@ -1909,6 +1913,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
   </div>
   <div class="closeRowActs"><button id="panelClose">닫기</button></div>
  </div>
+ <div id="panelSubTabs"></div>
  <div id="panelBody"></div>
 </div></div>
 
@@ -1943,7 +1948,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v54"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v55"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2183,6 +2188,17 @@ const SKILL_ICONS=["➶","◎","»","✹","◆","☄","✦"];
 /* 스킬 수치 조회: 활은 전용 표(BALANCE.skill.bow)를, 나머지는 종류별 공용 수치를 쓴다. */
 function skillCfg(weapon,idx){
  return weapon==="bow"?BALANCE.skill.bow[idx]:BALANCE.skill[skillType(weapon,idx)];
+}
+/* 스킬 피해 표기: 공격력의 몇%인지 (개수가 있으면 1발/1회와 합계) */
+function skillDamagePctText(weapon,idx){
+ const cfg=skillCfg(weapon,idx);
+ const pct=Math.round(cfg.mult*100);
+ const type=skillType(weapon,idx);
+ const multi=weapon==="bow"||type==="proj"||
+   (type==="special"&&["shield","staff"].includes(weapon));
+ const n=multi?(cfg.waves||cfg.count||1):1;
+ if(n>1)return `공격력의 ${pct}% × ${n}${cfg.waves?"차례":"발"}`;
+ return `공격력의 ${pct}% 피해`;
 }
 const WEAPONS={
  sword:{name:"검",desc:"검격과 회전, 순간이동 베기. 초승달 검기와 X자 베기가 특징입니다. 고유 스킬은 검진 전개입니다.",
@@ -2764,19 +2780,19 @@ const OVERPOWERED=/분신|복제|쿨타임|생명 갑옷|무한|순간|투사체
 const UNIQUE_SETS={
  clone:{name:"분신 군단 세트",need:4,tags:["분신","세트"],
   desc:"3부위: 분신 +1 · 4부위: 분신 추가 +1, 시전 보호막·분신 쿨타임 감소",
-  bonus:{3:{clone:1,cloneCdPct:.12,damagePct:-.07},4:{clone:1,castShield:18,cloneCdPct:.10}}},
+  bonus:{3:{clone:1,cloneCdPct:.12,damagePct:-.035},4:{clone:1,castShield:18,cloneCdPct:.10}}},
  replicate:{name:"행동 복제 세트",need:4,tags:["복제","세트"],
   desc:"3부위: 행동 복제 +1, 복제 피해 증가 · 4부위: 행동 복제 추가 +1, 복제 시전 보호막",
-  bonus:{3:{replicate:1,replicateDmgPct:.15,manaPct:.10},4:{replicate:1,replicateShield:14,replicateDmgPct:.15}}},
+  bonus:{3:{replicate:1,replicateDmgPct:.075,manaPct:.10},4:{replicate:1,replicateShield:14,replicateDmgPct:.075}}},
  projectile:{name:"만천화우 세트",need:3,tags:["투사체","원거리","세트"],
   desc:"3부위: 투사체 +2 · 4부위: 투사체 추가 +1과 파편 발동",
-  bonus:{3:{projectiles:2,damagePct:-.08},4:{projectiles:1,projShard:.35}}},
+  bonus:{3:{projectiles:2,damagePct:-.04},4:{projectiles:1,projShard:.175}}},
  time:{name:"순간·무한 세트",need:3,tags:["이동","쿨타임","세트"],
   desc:"3부위: 쿨타임 대폭 감소와 이동 잔상 · 4부위: 시간 압축 강화",
-  bonus:{3:{cooldownPct:.22,moveTrail:.30},4:{cooldownPct:.13,speedPct:.06}}},
+  bonus:{3:{cooldownPct:.22,moveTrail:.15},4:{cooldownPct:.13,speedPct:.06}}},
  element:{name:"삼속성 세트",need:3,tags:["화염","냉기","번개","상태이상","세트"],
   desc:"3부위: 화염·냉기·번개를 모두 부여하고 상태이상 적에게 강해짐",
-  bonus:{3:{fire:10,ice:10,lightning:10,elementChancePct:.20,statusDmgPct:.25}}},
+  bonus:{3:{fire:5,ice:5,lightning:5,elementChancePct:.20,statusDmgPct:.125}}},
  immortal:{name:"불멸 세트",need:4,tags:["생명력","흡혈","방어","세트"],
   desc:"3부위: 큰 보호막과 초과 회복 전환 · 4부위: 마나 삭제와 저체력 보호막",
   bonus:{3:{shield:160,hitShield:18,overhealShield:.35},
@@ -2786,13 +2802,13 @@ const UNIQUE_SETS={
    전투 적용은 11-logic-items의 activeUniqueBonuses가 이 표만 읽는다. */
 const UNIQUE_SYNERGIES=[
  {name:"감전 화염",desc:"화염과 번개 고유가 만나 상태이상 폭발이 강해집니다.",
-  condText:"화염 속성 + 번개 속성을 함께 보유",bonus:{statusDmgPct:.18,hitBolt:.25},
+  condText:"화염 속성 + 번개 속성을 함께 보유",bonus:{statusDmgPct:.09,hitBolt:.125},
   test:c=>c.fire&&c.lightning},
  {name:"냉기 파편",desc:"냉기와 파편 고유가 만나 투사체 명중 파편이 강해집니다.",
-  condText:"냉기 속성 + 투사체 파편 능력을 함께 보유",bonus:{projShard:.30,statusSpread:.10},
+  condText:"냉기 속성 + 투사체 파편 능력을 함께 보유",bonus:{projShard:.15,statusSpread:.10},
   test:c=>c.ice&&c.projShard},
  {name:"분신 복제",desc:"분신 세트와 복제 세트 조각이 함께 작동합니다.",
-  condText:"분신 세트 2부위 + 복제 세트 2부위 착용",bonus:{cloneCdPct:.15,replicateDmgPct:.12},
+  condText:"분신 세트 2부위 + 복제 세트 2부위 착용",bonus:{cloneCdPct:.15,replicateDmgPct:.06},
   test:(c,counts)=>(counts.clone||0)>=2&&(counts.replicate||0)>=2},
  {name:"회오리 여진",desc:"회오리가 적을 모으고 여진이 그 중심을 칩니다.",
   condText:"회오리 생성 + 여진을 함께 보유",bonus:{aftershock:1,areaPct:.08},
@@ -2801,22 +2817,22 @@ const UNIQUE_SYNERGIES=[
   condText:"생명력 흡수 + (마나 삭제 또는 불멸 세트 2부위)",bonus:{leech:.01,overhealShield:.30},
   test:(c,counts)=>c.leech&&(c.noMana||(counts.immortal||0)>=2)},
  {name:"연쇄 폭발",desc:"치명타 폭발과 연쇄 번개가 서로를 증폭합니다.",
-  condText:"치명타 폭발 + 감전 연쇄를 함께 보유",bonus:{critNova:.35,chain:2},
+  condText:"치명타 폭발 + 감전 연쇄를 함께 보유",bonus:{critNova:.175,chain:2},
   test:c=>c.critNova&&c.chain},
  {name:"잔상 지진",desc:"이동 잔상과 여진이 함께 지면을 울립니다.",
-  condText:"이동 잔상 + 여진을 함께 보유",bonus:{moveTrail:.30,aftershock:1},
+  condText:"이동 잔상 + 여진을 함께 보유",bonus:{moveTrail:.15,aftershock:1},
   test:c=>c.moveTrail&&c.aftershock},
  {name:"물약 폭발 루프",desc:"피격 시 물약이 자동 사용되고, 소모 없이 폭발이 반복됩니다. 셀프 피해 스킬까지 있으면 스킬만 눌러도 루프가 돕니다.",
-  condText:"물약 폭발 + 피격 시 물약 자동 사용 (+ 물약 소모 없음)",bonus:{potionNova:.25},
+  condText:"물약 폭발 + 피격 시 물약 자동 사용 (+ 물약 소모 없음)",bonus:{potionNova:.125},
   test:c=>c.potionNova&&c.autoPotion},
  {name:"표식 연쇄 폭발",desc:"표식 적이 죽으면 폭발하고, 폭발이 옆 적에게 표식을 전이해 연쇄가 이어집니다. 터질 때마다 쿨타임이 줄어듭니다.",
-  condText:"표식 부여 + 표식 폭발 (+ 표식 전이·쿨감)",bonus:{markExplode:.20,markCdRefund:.05},
+  condText:"표식 부여 + 표식 폭발 (+ 표식 전이·쿨감)",bonus:{markExplode:.10,markCdRefund:.05},
   test:c=>c.markOnHit&&c.markExplode},
  {name:"보호막 루프",desc:"보호막이 깨지면 폭발하고 물약이 충전되며, 물약이 다시 보호막을 채웁니다.",
-  condText:"보호막 파괴 폭발/물약 충전 + 보호막 생성 능력",bonus:{shieldBreakNova:.20},
+  condText:"보호막 파괴 폭발/물약 충전 + 보호막 생성 능력",bonus:{shieldBreakNova:.10},
   test:c=>(c.shieldBreakNova||c.shieldPotion)&&(c.castShield||c.hitShield||c.shield)},
  {name:"셀프 피해 각성",desc:"스킬을 쓸 때마다 셀프 피해를 입는 대신 피해가 오르고, 그 피해가 자동 물약을 발동시킵니다.",
-  condText:"셀프 피해 대가 + 피격 시 물약 자동 사용",bonus:{recklessPct:.10},
+  condText:"셀프 피해 대가 + 피격 시 물약 자동 사용",bonus:{recklessPct:.05},
   test:c=>c.recklessPct&&c.autoPotion},
  {name:"상태이상 소용돌이",desc:"회오리 안에서 상태이상이 더 잘 전염됩니다.",
   condText:"상태이상 전염 + 회오리 생성을 함께 보유",bonus:{statusSpread:.20,areaPct:.06},
@@ -2903,7 +2919,7 @@ const GEAR_SETS={
  shadow:{name:"그림자 세트",short:"그림자",slots:["반지","목걸이"],requireSlot:"목걸이",
   tags:["세트","치명타","파밍"],
   desc:"반지 2개+목걸이 세트 (목걸이 필수). 2세트: 치명타와 분신 쿨타임 감소 · 3세트: 치명타 피해와 드랍률, 획득 범위",
-  bonus:{2:{crit:.04,cloneCdPct:.08},3:{critDamagePct:.25,dropPct:.03,pickupPct:.30}}}
+  bonus:{2:{crit:.04,cloneCdPct:.08},3:{critDamagePct:.125,dropPct:.03,pickupPct:.30}}}
 };
 function gearSetIdForSlot(slot){
  for(const id in GEAR_SETS)if(GEAR_SETS[id].slots.includes(slot))return id;
@@ -4357,9 +4373,22 @@ function tierFromIlvl(ilvl){ // 구저장 아이템 티어 추정
  const v=fin(ilvl,1);
  return v<1.3?1:v<1.85?2:v<2.35?3:v<2.85?4:5;
 }
+/* v55: 아이템 데미지 수치 전부 절반 (Kim 지시).
+   초반부터 아이템 몇 개로 몬스터가 한방에 죽어, 공격력·원소피해 등
+   아이템에서 오는 데미지 수치를 절반으로 줄인다. 패시브·스킬 배율은 그대로다.
+   새 아이템은 이 범위에서 절반으로 굴리고, 기존 세이브 아이템은
+   불러올 때 한 번만 절반으로 줄인다 (dmgHalvedV55 표시). */
+const ITEM_DAMAGE_STATS=new Set(["flatDmg","elemDmg","fire","ice","lightning",
+ "damagePct","attackPct","spellPct","meleePct","projPct","areaDmgPct","movePct",
+ "eliteDmgPct","bossDmgPct","executePct","lowHpDmgPct","statusDmgPct",
+ "critDamagePct","dmgMult","fullMpDmg","recklessPct","replicateDmgPct",
+ "levelDmg","thornsPct","critNova","killNova","hitBolt","frostNova","meleeNova",
+ "projShard","potionNova","markExplode","shieldBreakNova","manaBurnNova",
+ "statusNova","hitBoltCounter","potionVortex","moveTrail"]);
 function optionBaseRange(def){
- if(def.range)return def.range.slice();
- return affixRange(def.stat).slice();
+ const base=def.range?def.range.slice():affixRange(def.stat).slice();
+ if(ITEM_DAMAGE_STATS.has(def.stat))return[base[0]/2,base[1]/2];
+ return base;
 }
 function scaledOptionRange(def,tier,rarity){
  const base=optionBaseRange(def);
@@ -4677,7 +4706,7 @@ const UNIQUE_ESSENTIAL={
 function uniqueEssentialStat(slot){return UNIQUE_ESSENTIAL[slot]||"hp"}
 function uniqueEssentialRange(slot,tier){
  const stat=uniqueEssentialStat(slot);
- const base=affixRange(stat);
+ const base=optionBaseRange({stat});
  const mult=itemTierDef(tier).mult*BALANCE.item.uniqueEssentialMul;
  return[base[0]*mult,base[1]*mult];
 }
@@ -6092,7 +6121,7 @@ function exportSaveCode(){
   storage:P.storage,itemFilter:P.itemFilter,autoTarget:P.autoTarget,
   buildSets:P.buildSets,dummyBest:P.dummyBest,riskSel:P.riskSel,
   itemLog:Array.isArray(P.itemLog)?P.itemLog.slice(0,30):[],
-  passivePoints:P.passivePoints,passives:P.passives,startNodes:P.startNodes,passivePerLevel:BALANCE.growth.passivePerLevel,
+  passivePoints:P.passivePoints,passives:P.passives,startNodes:P.startNodes,passivePerLevel:BALANCE.growth.passivePerLevel,dmgHalvedV55:true,
   currencies:P.currencies,grafts:P.grafts,bag:P.bag,equipped:P.equipped,
   region:G.mode==="town"?0:G.mode==="tower"?REGIONS.length-1:G.region,
   mode:G.mode,towerFloor:G.towerFloor,progress:G.progress,
@@ -6240,6 +6269,23 @@ function importSaveCode(code){
      detail:String(e.detail||"").slice(0,200)}));
  const seenItemIds=new Set();
  let droppedOnLoad=0,baseMigrated=0; // 구세이브 비고유 아이템에 베이스 옵션이 새로 붙은 개수
+ // v55: 아이템 데미지 절반을 기존 세이브에도 한 번만 적용한다
+ const halveDmgOpt=o=>{
+   if(o&&ITEM_DAMAGE_STATS.has(migratedStat(o.stat))){
+     if(Number.isFinite(o.value))o.value/=2;
+     if(Array.isArray(o.range))o.range=o.range.map(v=>Number.isFinite(v)?v/2:v);
+     if(Array.isArray(o._baseRange))o._baseRange=o._baseRange.map(v=>Number.isFinite(v)?v/2:v);
+   }
+   return o;
+ };
+ const halveItemDmg=item=>{
+   if(!data.dmgHalvedV55&&item){
+     (item.options||[]).forEach(halveDmgOpt);
+     if(item.baseOption)halveDmgOpt(item.baseOption);
+   }
+   return item;
+ };
+ if(!data.dmgHalvedV55)for(const g of P.grafts)halveDmgOpt(g);
  const revive=raw=>{
    if(!raw||typeof raw!=="object"){droppedOnLoad++;return null}
    // options가 깨져 있어도 아이템 자체는 버리지 않는다 (옵션은 아래에서 보충)
@@ -6336,7 +6382,7 @@ function importSaveCode(code){
    if(rarity==="unique"&&!(raw.baseOption&&typeof raw.baseOption==="object"&&
       migratedStat(raw.baseOption.stat)===uniqueEssentialStat(slot)&&
       Number.isFinite(raw.baseOption.value)))baseMigrated++;
-   return refreshItem({id:itemId,name,slot,rarity,options,tags,cost,overpowered,ilvl,tier,
+   return refreshItem(halveItemDmg({id:itemId,name,slot,rarity,options,tags,cost,overpowered,ilvl,tier,
      itemTier,tierUpUses,sellLocked:!!raw.sellLocked,
      // 베이스 옵션·장비 세트는 저장된 그대로 이어받는다 (없으면 refreshItem이 새로 붙인다)
      baseOption:raw.baseOption&&typeof raw.baseOption==="object"
@@ -6349,7 +6395,7 @@ function importSaveCode(code){
            ?[clamp(raw.baseOption.range[0],-10,10000),clamp(raw.baseOption.range[1],-10,10000)]:null}
        :null,
      gearSet:GEAR_SETS[raw.gearSet]&&GEAR_SETS[raw.gearSet].slots.includes(slot)
-       ?raw.gearSet:null});
+       ?raw.gearSet:null}));
  };
  P.bag=(Array.isArray(data.bag)?data.bag:[]).map(revive).filter(Boolean);
  P.equipped={};
@@ -6903,6 +6949,7 @@ function balanceReport(){
   {name:"패시브 옵션 연동 (능력 추가 풀 + 분신·복제)",
    ok:(()=>{const pool=new Set(abilityAddPool().map(d=>d.stat));
      pool.add("clone");pool.add("replicate");
+     pool.add("homing");pool.add("pierce"); // v54: 유도·관통은 고유 전용이라 능력 추가 풀에 없다
      const inTree=new Set();
      for(const n of PASSIVE_NODES)for(const e of n.effects)inTree.add(e.stat);
      const missing=[...pool].filter(st=>!inTree.has(st));
@@ -16329,7 +16376,7 @@ function buildGameDb(){
    w.skills.forEach((name,i)=>{
      const type=skillType(wk,i),b=skillCfg(wk,i);
      const meta=[`무기: ${w.name} · 종류: ${DB_SKILL_TYPE_LABEL[type]} · 숙련도 ${skillReq(i)}에서 개방`,
-      `쿨타임 ${b.cd}초 · 마나 ${b.mana} · 피해 배율 ×${b.mult}`];
+      `쿨타임 ${b.cd}초 · 마나 ${b.mana} · ${skillDamagePctText(wk,i)}`];
      if(b.range)meta.push(`사거리 ${b.range}`);
      if(b.radius)meta.push(`반경 ${b.radius}`);
      if(b.count)meta.push(`기본 개수 ${b.count}개 (투사체 추가 옵션으로 증가)`);
@@ -16501,7 +16548,7 @@ function auditGameDb(){
  // 제거된 중복 옵션(critRefund, 구세이브 전용)만 제외하고 전부 가능해야 한다
  const abilityStats=new Set(abilityAddPool().map(d=>d.stat));
  for(const stat in STAT_LABELS){
-   if(["clone","replicate","shieldWallLightning","critRefund"].includes(stat)||
+   if(["clone","replicate","shieldWallLightning","critRefund","homing","pierce"].includes(stat)||
       stat.startsWith("mod")){
      check(!abilityStats.has(stat),`능력 추가에 있으면 안 되는 옵션: ${stat}`);continue;
    }
@@ -17354,7 +17401,7 @@ function renderPanel(){
          ?`<div class="acts"><button data-skill-pick="${weapon}|${i}" class="${order>=0?"on":""}">${order>=0?`${SKILL_INPUTS[order].label} 사용 중 · 눌러서 해제`:P.loadout.skillPicks.length<3?"사용 스킬로 추가":"사용 스킬로 교체"}</button>`+
           `<button data-skill-revert="${weapon}|${i}">이 스킬 되돌리기 (${skillResetCost(false)}골드)</button></div>`:"";
        return `<div class="item skillDescCard"><b>${name}</b>
-        <span class="small">[${WEAPONS[weapon].tags[i].join(" · ")}] · 숙련도 ${skillReq(i)} 개방${un?" ✓":" · 잠김"} · 쿨타임 ${cfg.cd}초 · 마나 ${cfg.mana} · ${weapon==="bow"?"화살·파도 1회 배율":"피해 배율"} ${cfg.mult}</span>
+        <span class="small">[${WEAPONS[weapon].tags[i].join(" · ")}] · 숙련도 ${skillReq(i)} 개방${un?" ✓":" · 잠김"} · 쿨타임 ${cfg.cd}초 · 마나 ${cfg.mana} · <b>${skillDamagePctText(weapon,i)}</b></span>
         <p style="margin:5px 0">${SKILL_DESCS[weapon][i]}</p>${pickBtn}${varBtns}</div>`;
      }).join("");
      return `<div class="card" style="margin:10px 0"><h3>${WEAPONS[weapon].name} 스킬 · 숙련도 ${Math.floor(m)}/${BALANCE.player.masteryMax}${tier?` · 변형 ${tier}단계`:""}</h3>
@@ -17855,7 +17902,7 @@ function renderPanel(){
     <button id="settingsPerfBtn">성능 표시 켜기/끄기</button></p></div>
     <div class="card" style="margin-bottom:12px"><h3>업데이트</h3>
     <p>현재 버전 <b>${GAME_VERSION}</b>${updateState.latest?` · 최신 버전 <b>${updateState.latest}</b>`:""}
-    ${updateState.available?`<br><b style="color:#ffd970">새 버전이 있습니다. 업데이트 버튼을 누르면 파일을 따로 받지 않고 앱 안에서 바로 업데이트됩니다. 자동 저장은 그대로 이어집니다.</b>`
+    ${updateState.available?`<br><b style="color:#ffd970">새 버전이 있습니다. 업데이트 버튼을 누르면 새 APK를 바로 받아 설치합니다. 지우지 않고 덮어 업데이트되며 자동 저장은 그대로 이어집니다.</b>`
       :updateState.error?`<br><span class="small">${updateState.error}</span>`
       :updateState.latest?`<br><span class="small">최신 버전을 사용 중입니다.</span>`:""}</p>
     <p class="small">업데이트는 자동으로 확인합니다 (실행할 때·30분마다·앱으로 돌아올 때).</p>
@@ -18431,24 +18478,29 @@ function renderPanel(){
    </div>`;
  }
  // 정보 탭 하위 메뉴 (진행·직업·도감·밸런스·도움말은 전부 정보 안에 있다)
- if(["progress","job","db","codex","balance","help"].includes(G.panelTab)){
-   const subs=[["progress","진행·탑"],["job","직업"],["codex","도감·DB"],["balance","밸런스"],["help","도움말"]];
-   body.insertAdjacentHTML("afterbegin",
-     `<div class="subTabs" role="tablist" aria-label="정보 하위 메뉴">`+
-     subs.map(([k,label])=>`<button data-info-sub="${k}" class="${G.panelTab===k?"on":""}">${label}</button>`).join("")+
-     `</div>`);
-   body.querySelectorAll("[data-info-sub]").forEach(b=>b.onclick=()=>{
-     sfx("ui_tab");G.infoSub=b.dataset.infoSub;G.panelTab=b.dataset.infoSub;
-     if(b.dataset.infoSub==="codex"&&!G.codexSection)G.codexSection="unique";
-     renderPanel()});
- }
- if(G.panelTab==="dev"){
-   body.insertAdjacentHTML("afterbegin",
-     `<div class="subTabs"><button id="devBackSettings">← 설정으로 돌아가기</button></div>`);
-   const back=$("devBackSettings");if(back)back.onclick=()=>openPanel("settings");
+ // v55: 본문(#panelBody) 밖 상단바 바로 아래 #panelSubTabs에 그려서
+ // 스크롤 위치와 무관하게 항상 맨 위에 붙어 한 페이지로 보이게 한다.
+ const subTabsEl=$("panelSubTabs");
+ if(subTabsEl){
+   if(["progress","job","db","codex","balance","help"].includes(G.panelTab)){
+     const subs=[["progress","진행·탑"],["job","직업"],["codex","도감·DB"],["balance","밸런스"],["help","도움말"]];
+     subTabsEl.innerHTML=
+       `<div class="subTabs" role="tablist" aria-label="정보 하위 메뉴">`+
+       subs.map(([k,label])=>`<button data-info-sub="${k}" class="${G.panelTab===k?"on":""}">${label}</button>`).join("")+
+       `</div>`;
+     subTabsEl.querySelectorAll("[data-info-sub]").forEach(b=>b.onclick=()=>{
+       sfx("ui_tab");G.infoSub=b.dataset.infoSub;G.panelTab=b.dataset.infoSub;
+       if(b.dataset.infoSub==="codex"&&!G.codexSection)G.codexSection="unique";
+       renderPanel()});
+   }else if(G.panelTab==="dev"){
+     subTabsEl.innerHTML=
+       `<div class="subTabs"><button id="devBackSettings">← 설정으로 돌아가기</button></div>`;
+     const back=$("devBackSettings");if(back)back.onclick=()=>openPanel("settings");
+   }else subTabsEl.innerHTML="";
  }
  G.lastPanelTab=G.panelTab;
  if(panelEl)panelEl.scrollTop=sameTab?prevPanelScroll:0;
+ if(!sameTab)body.scrollTop=0;
  const grid=document.querySelector(".equipGridWrap");
  const detail=document.querySelector(".equipDetail");
  if(grid)grid.scrollTop=sameTab?prevGridScroll:0;
@@ -19180,7 +19232,14 @@ function checkForUpdate(manual){
 }
 function applyUpdate(){
  try{autoSaveNow()}catch(e){}
- // APK: 파일 다운로드 없이 앱 안에서 새 버전을 받아 바로 적용한다 (저장 유지)
+ // APK: 서버(고정 주소)에 올린 APK 파일을 바로 받아 설치한다.
+ // 같은 서명이라 지우지 않고 덮어 업데이트되고 저장은 그대로 이어진다.
+ if(window.RpgNative&&typeof RpgNative.downloadApk==="function"){
+   toast("새 버전 APK를 받습니다. 다운로드가 끝나면 설치를 눌러 주십시오.",5);
+   RpgNative.downloadApk(UPDATE_BASE_URL+"RPG.apk?t="+Date.now());
+   return;
+ }
+ // 구버전 APK(브리지 없음)는 게임 파일만 받아 적용한다
  if(window.RpgNative&&typeof RpgNative.updateGame==="function"){
    toast("새 버전을 받아 업데이트합니다…",4);
    RpgNative.updateGame(UPDATE_BASE_URL+"index.html?t="+Date.now());
