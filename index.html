@@ -8031,7 +8031,7 @@ function explodeShieldWall(wall){
  try{
   for(const seg of wall.segments){
     areaDamage(seg.x,seg.y,BALANCE.shieldWall.radius,dmg,wall.els,wall.angle,1);
-    addEffect({kind:"ring",x:seg.x,y:seg.y,r:BALANCE.shieldWall.radius,life:.4,max:.4,els:wall.els});
+    addEffect({kind:"ring",weapon:"shield",x:seg.x,y:seg.y,r:BALANCE.shieldWall.radius,life:.4,max:.4,els:wall.els}); // v45: 방패 금빛 링
     /* v37 전체 세트 방패벽 폭발(shield_wall_burst) 이펙트 */
     addEffect({kind:"skill",art:"shieldWallBurst",x:seg.x,y:seg.y,angle:wall.angle,
       r:BALANCE.shieldWall.radius,life:.45,max:.45,els:wall.els,weapon:"shield"});
@@ -8094,46 +8094,76 @@ function updateSigZones(dt){
   }
  }
 }
+/* v45: 검진(검 5자루)용 작은 도트 검 스프라이트 (한 번만 그려 캐시) */
+let _fsBladeSpr=null;
+function fsBladeSprite(){
+ if(_fsBladeSpr)return _fsBladeSpr;
+ const c=document.createElement("canvas");c.width=16;c.height=28;
+ const g=c.getContext("2d");g.imageSmoothingEnabled=false;
+ const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ R(3,0,10,26,"#01020a");           // 외곽
+ R(5,2,6,15,"#82b6e0");            // 날
+ R(6,2,2,14,"#c8e6f6");            // 날 하이라이트
+ R(4,17,8,4,"#01020a");            // 코등이 외곽
+ R(5,18,6,2,"#ecc66a");            // 코등이 금
+ R(6,21,4,5,"#01020a");            // 자루 외곽
+ R(7,22,2,4,"#6f4c1c");            // 자루
+ R(5,26,6,2,"#01020a");            // 자루 끝
+ R(6,26,4,1,"#c99a3e");
+ _fsBladeSpr=c;return c;
+}
 function drawSigZones(ox,oy,hw,hh){
  const toScr=(x,y)=>[(x-y)*hw+ox,(x+y)*hh+oy];
  if(Array.isArray(G.sigZones))for(const z of G.sigZones){
    const[sx,sy]=toScr(z.x,z.y);
-   if(sx<-260||sx>innerWidth+260||sy<-260||sy>innerHeight+260)continue;
-   const col=z.kind==="triElement"?"rgba(196,154,255,.85)":
-     z.kind==="arrowWard"?"rgba(165,232,94,.85)":
-     z.kind==="afterimage"?"rgba(255,176,58,.85)":"rgba(90,176,255,.85)";
-   /* v37 전체 세트 고유 존 이펙트 겹침: 검진·결계 화살·삼원소 진·잔상 */
+   if(sx<-280||sx>innerWidth+280||sy<-280||sy>innerHeight+280)continue;
+   /* v45: 원색 타원 링·반투명 채움 제거. 어두운 지면 그림자만 깔고 도트 존 이펙트를 그린다. */
+   ctx.save();
+   ctx.fillStyle="rgba(8,6,14,.22)";
+   ctx.beginPath();ctx.ellipse(sx,sy,z.r*hw*0.92,z.r*hh*0.92,0,0,6.29);ctx.fill();
+   ctx.restore();
+   /* v44 전체 세트 고유 존 이펙트: 검진·결계 화살·삼원소 진·잔상(사람 실루엣 없는 잔상 베일) */
    fsDrawFx(z.kind==="swordArray"?"swordStorm":
      z.kind==="arrowWard"?"barrierArrow":
      z.kind==="triElement"?"triElement":"cloneSpawn",
-     sx,sy-16*zoom,Math.max(150*zoom,z.r*hw*2),0,.9,0);
-   ctx.strokeStyle=col;ctx.lineWidth=3;
-   ctx.beginPath();ctx.ellipse(sx,sy,z.r*hw,z.r*hh,0,0,6.29);ctx.stroke();
-   ctx.fillStyle=col.replace(".85",".12");
-   ctx.beginPath();ctx.ellipse(sx,sy,z.r*hw,z.r*hh,0,0,6.29);ctx.fill();
-   if(z.segments)for(const seg of z.segments){
-     const[px,py]=toScr(seg.x,seg.y);
-     ctx.fillStyle="#d8ecff";ctx.fillRect(px-2,py-26,4,26);
-     ctx.fillStyle="#f2c94c";ctx.fillRect(px-5,py-8,10,3);
+     sx,sy-12*zoom,Math.min(148*zoom,Math.max(118*zoom,z.r*hw*2)),0,.94,0); // v45: 존 이펙트 상한(캐릭터 2배 이내)
+   if(z.segments){ // 검진: 작은 도트 검 다섯 자루
+     const bl=fsBladeSprite();
+     for(let k=0;k<z.segments.length;k++){
+       const seg=z.segments[k];const[px,py]=toScr(seg.x,seg.y);
+       const bob=Math.sin(G.time*3.2+k*1.3)*1.6*zoom;
+       ctx.drawImage(bl,Math.round(px-8),Math.round(py-27*zoom+bob),Math.round(16*zoom),Math.round(28*zoom));
+     }
    }
  }
  if(Array.isArray(G.shieldWalls))for(const wall of G.shieldWalls){
-   ctx.lineCap="square";
+   const sz=82*zoom, bottomOff=0.469*sz; // shield_wall 프레임: 방패 밑변 124/128
+   ctx.save();ctx.lineCap="round";
    for(let i=0;i<wall.segments.length;i++){
      const seg=wall.segments[i],[sx,sy]=toScr(seg.x,seg.y);
-     if(sx<-160||sx>innerWidth+160||sy<-160||sy>innerHeight+160)continue;
+     if(sx<-180||sx>innerWidth+180||sy<-180||sy>innerHeight+180)continue;
      if(i>0){const[px,py]=toScr(wall.segments[i-1].x,wall.segments[i-1].y);
-       ctx.strokeStyle=wall.lightning?"rgba(255,230,120,.9)":"rgba(200,215,235,.75)";
-       ctx.lineWidth=wall.lightning?3:5;
-       ctx.beginPath();ctx.moveTo(px,py-18);ctx.lineTo(sx,sy-18);ctx.stroke();}
-     /* v37 전체 세트 방패벽(shield_wall / 번개 shield_wall_bolt) 겹침 */
-     fsDrawFx(wall.lightning?"shieldWallBolt":"shieldWall",
-       sx,sy-18*zoom,76*zoom,0,.95,0);
-     ctx.fillStyle=wall.lightning?"#ffe678":"#c8d7eb";
-     ctx.fillRect(sx-9,sy-34,18,34);
-     ctx.fillStyle="#f2c94c";ctx.fillRect(sx-9,sy-34,18,4);
-     ctx.fillStyle="#6b4a12";ctx.fillRect(sx-2,sy-26,4,18);
+       /* 세그먼트를 잇는 가는 어두운 금빛 마력선 (네모 기둥·굵은 흰 선 제거) */
+       ctx.strokeStyle=wall.lightning?"rgba(201,154,62,.6)":"rgba(111,76,28,.62)";
+       ctx.lineWidth=Math.max(1.5,2.2*zoom);
+       ctx.beginPath();ctx.moveTo(px,py-5*zoom);ctx.lineTo(sx,sy-5*zoom);ctx.stroke();}
+     /* v45 다크판타지 문장 방패 1기씩 세워 방패벽을 만든다 (바닥 기준선에 세움) */
+     fsDrawFx(wall.lightning?"shieldWallBolt":"shieldWall",sx,sy-2*zoom-bottomOff,sz,0,.97,0);
    }
+   ctx.restore();
+ }
+}
+/* v45: 고유 존 이펙트(검진·결계 화살·삼원소 진·잔상)는 지면 충격파·여진 위에 한 번 더 그려 묻히지 않게 한다 */
+function drawSigZoneTop(ox,oy,hw,hh){
+ if(!Array.isArray(G.sigZones))return;
+ const toScr=(x,y)=>[(x-y)*hw+ox,(x+y)*hh+oy];
+ for(const z of G.sigZones){
+   const[sx,sy]=toScr(z.x,z.y);
+   if(sx<-280||sx>innerWidth+280||sy<-280||sy>innerHeight+280)continue;
+   fsDrawFx(z.kind==="swordArray"?"swordStorm":
+     z.kind==="arrowWard"?"barrierArrow":
+     z.kind==="triElement"?"triElement":"cloneSpawn",
+     sx,sy-12*zoom,Math.min(148*zoom,Math.max(118*zoom,z.r*hw*2)),0,.94,0);
  }
 }
 function areaDamage(cx,cy,radius,dmg,els,angle=0,depth=0){
@@ -12757,11 +12787,11 @@ function render(){
      /* v37 전체 세트 여진(common/aftershock) 겹침 (적 링은 예고색 유지) */
      if(!e.enemy)fsDrawFx("aftershock",sx,sy-10*zoom,
        Math.max(90*zoom,e.r*TW*zoom),1-a,a*.8,0);
-     const pal=e.enemy?hostilePalette(a):fxPalette("staff",e.els,a);
+     const pal=e.enemy?hostilePalette(a):fxPalette(e.weapon||"staff",e.els,a); // v45: 링도 시전 무기 팔레트
      fxRing(sx,sy,e.r*TW/2*zoom*Math.max(.18,a),e.r*TH/2*zoom*Math.max(.18,a),
        pal,e.enemy?1.8:1.35,G.time*2.2);
      fxRing(sx,sy,e.r*TW/2*zoom,e.r*TH/2*zoom,
-       e.enemy?hostilePalette(a*.55):fxPalette("staff",e.els,a*.45),.9,-G.time*1.4,true);
+       e.enemy?hostilePalette(a*.55):fxPalette(e.weapon||"staff",e.els,a*.45),.9,-G.time*1.4,true);
    }else if(e.kind==="trail"){
      // 휘두름 궤적: 겹친 도트 초승달
      const pal=fxPalette(e.weapon||"sword",e.els,a*.92);
@@ -12789,7 +12819,7 @@ function render(){
      fsDrawFx("lightningStrike",tx2,ty2-6*zoom,86*zoom,1-a,a,0);
    }else if(e.kind==="vortex"){
      /* v37 전체 세트 회오리(staff/vortex, loop) 겹침 */
-     fsDrawFx("vortexArt",sx,sy-22*zoom,Math.max(110*zoom,e.r*64*zoom),1-a,a*.9,0);
+     fsDrawFx("vortexArt",sx,sy-22*zoom,Math.min(176*zoom,Math.max(92*zoom,e.r*54*zoom)),1-a,a*.9,0); // v45 크기 보정
      const pal=fxPalette("staff",e.els,a*.9);
      fxRing(sx,sy,e.r*30*zoom,e.r*15*zoom,pal,1.1,G.time*3,true);
      for(let i=0;i<4;i++){
@@ -12804,6 +12834,7 @@ function render(){
      }
    }
  }
+ drawSigZoneTop(ox,oy,hw,hh); // v45: 존 이펙트를 지면 이펙트 위에 겹쳐 보이게
  for(const pr of G.projectiles){
    const sx=(pr.x-pr.y)*hw+ox,sy=(pr.x+pr.y)*hh+oy;
    if(sx<-80||sx>W+80||sy<-80||sy>H+80)continue;
@@ -12932,8 +12963,9 @@ function render(){
    시트·코드 도트 VFX로 폴백한다. 굵은 검은 실루엣 외곽선은
    코드에서도 굽지 않는다 (fsBake·pixelLabSprite).
    ================================================================ */
-const FS_BASE=(typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL?
-  UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/")+"assets/full_set/";
+const FS_BASE=((location.hostname==="127.0.0.1"||location.hostname==="localhost")?
+  location.origin+"/":((typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL)?
+  UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/"))+"assets/full_set/"; // v45: 로컬 검증은 로컬 에셋, 라이브는 GitHub Pages
 const FS_DIRS=["down","right","up","left"]; // v44: 192px 4방향(왼쪽 파일 = 오른쪽 좌우반전과 픽셀 동일)
 const FS={cache:new Map(),queue:[],active:0,maxActive:6,baked:new Map(),
  theme:null,jobKey:null,bgReady:new Set(),
@@ -13021,53 +13053,53 @@ function fsMonsterId(m){
 }
 /* ---- 매핑표 3: 스킬 이펙트 (SKILL_ART.art → 에셋, fps·loop는 manifest.json) ---- */
 const FS_FX={
- slash:["effects/sword/slash",6,20,0],spinSlash:["effects/sword/spin_slash",6,18,0],
- dashSlash:["effects/sword/dash_slash",6,20,0],
- swordBurst:["effects/sword/sword_burst",6,18,0],
- heavySlash:["effects/sword/heavy_slash",6,16,0],
- blinkSlash:["effects/sword/blink_slash",6,20,0],
- swordStorm:["effects/sword/sword_storm",8,14,0],
- shieldThrow:["effects/shield/shield_throw",6,20,0],
- shockwave:["effects/shield/shockwave",6,18,0],
- shieldCharge:["effects/shield/shield_charge",6,20,0],
- shieldBash:["effects/shield/shield_charge",6,20,0], // 방패 치기 = shield_charge
- orbitShield:["effects/shield/orbit_shield",6,18,1],
- shieldFall:["effects/shield/shield_fall",6,18,0],
- shieldWall:["effects/shield/shield_wall",6,14,1],
- shieldWallBolt:["effects/shield/shield_wall_bolt",6,14,1],
- shieldWallBurst:["effects/shield/shield_wall_burst",6,16,0],
- arrowShot:["effects/bow/arrow_shot",4,18,0],
- arrowFan:["effects/bow/arrow_fan",4,18,0],
- leapShot:["effects/bow/leap_shot",4,18,0],
- arrowRain:["effects/bow/arrow_rain",8,16,0],
- pierceShot:["effects/bow/pierce_shot",4,18,0],
- homingArrow:["effects/bow/homing_arrow",6,18,0],
- barrierArrow:["effects/bow/barrier_arrow",6,14,1],
- magicBolt:["effects/staff/magic_bolt",4,18,0],
- magicNova:["effects/staff/magic_nova",6,18,0],
- frostNova:["effects/staff/frost_nova",6,18,0],
- vortexArt:["effects/staff/vortex",6,16,1],
- chainOrb:["effects/staff/chain_lightning",6,18,0],
- meteor:["effects/staff/meteor",8,14,0],
- triElement:["effects/staff/tri_element",8,14,1],
- kiWave:["effects/fist/ki_wave",4,18,0],
- spinKick:["effects/fist/spin_kick",6,18,0],
- blinkPunch:["effects/fist/blink_punch",4,18,0],
- quake:["effects/fist/quake",6,16,0],
- uppercut:["effects/fist/uppercut",6,18,0],
- barrage:["effects/fist/barrage",6,20,0],
- fireBurst:["effects/element/fire_burst",6,18,0],
- iceBurst:["effects/element/ice_burst",6,18,0],
- lightningStrike:["effects/element/lightning_strike",6,18,0],
- cloneSpawn:["effects/common/clone_afterimage",4,14,1],
- aftershock:["effects/common/aftershock",6,16,0],
- crit:["effects/common/crit",4,18,0],
- levelup:["effects/common/levelup",8,14,0],
- heal:["effects/common/heal",6,14,1],
- shieldBarrier:["effects/common/shield_barrier",6,14,1],
- curse:["effects/common/curse",4,12,1],
- bossTelegraphLine:["effects/common/boss_telegraph_line",4,14,1],
- bossTelegraphCircle:["effects/common/boss_telegraph_circle",4,14,1]};
+ slash:["effects/sword/slash",6,20,0,1.0],spinSlash:["effects/sword/spin_slash",6,18,0,0.95],
+ dashSlash:["effects/sword/dash_slash",6,20,0,1.0],
+ swordBurst:["effects/sword/sword_burst",6,18,0,0.95],
+ heavySlash:["effects/sword/heavy_slash",6,16,0,1.0],
+ blinkSlash:["effects/sword/blink_slash",6,20,0,1.0],
+ swordStorm:["effects/sword/sword_storm",8,14,0,1.0],
+ shieldThrow:["effects/shield/shield_throw",6,20,0,0.95],
+ shockwave:["effects/shield/shockwave",6,18,0,0.95],
+ shieldCharge:["effects/shield/shield_charge",6,20,0,1.0],
+ shieldBash:["effects/shield/shield_charge",6,20,0,1.0], // 방패 치기 = shield_charge
+ orbitShield:["effects/shield/orbit_shield",6,18,1,0.95],
+ shieldFall:["effects/shield/shield_fall",6,18,0,1.0],
+ shieldWall:["effects/shield/shield_wall",6,14,1,1.0],
+ shieldWallBolt:["effects/shield/shield_wall_bolt",6,14,1,1.0],
+ shieldWallBurst:["effects/shield/shield_wall_burst",6,16,0,0.85],
+ arrowShot:["effects/bow/arrow_shot",4,18,0,1.0],
+ arrowFan:["effects/bow/arrow_fan",4,18,0,1.0],
+ leapShot:["effects/bow/leap_shot",4,18,0,1.0],
+ arrowRain:["effects/bow/arrow_rain",8,16,0,1.05],
+ pierceShot:["effects/bow/pierce_shot",4,18,0,1.0],
+ homingArrow:["effects/bow/homing_arrow",6,18,0,1.0],
+ barrierArrow:["effects/bow/barrier_arrow",6,14,1,1.0],
+ magicBolt:["effects/staff/magic_bolt",4,18,0,0.95],
+ magicNova:["effects/staff/magic_nova",6,18,0,1.0],
+ frostNova:["effects/staff/frost_nova",6,18,0,1.0],
+ vortexArt:["effects/staff/vortex",6,16,1,1.0],
+ chainOrb:["effects/staff/chain_lightning",6,18,0,1.0],
+ meteor:["effects/staff/meteor",8,14,0,1.05],
+ triElement:["effects/staff/tri_element",8,14,1,1.0],
+ kiWave:["effects/fist/ki_wave",4,18,0,1.0],
+ spinKick:["effects/fist/spin_kick",6,18,0,0.92],
+ blinkPunch:["effects/fist/blink_punch",4,18,0,1.0],
+ quake:["effects/fist/quake",6,16,0,1.0],
+ uppercut:["effects/fist/uppercut",6,18,0,1.0],
+ barrage:["effects/fist/barrage",6,20,0,1.0],
+ fireBurst:["effects/element/fire_burst",6,18,0,1.0],
+ iceBurst:["effects/element/ice_burst",6,18,0,1.0],
+ lightningStrike:["effects/element/lightning_strike",6,18,0,1.0],
+ cloneSpawn:["effects/common/clone_afterimage",4,14,1,1.0],
+ aftershock:["effects/common/aftershock",6,16,0,0.9],
+ crit:["effects/common/crit",4,18,0,0.72],
+ levelup:["effects/common/levelup",8,14,0,1.0],
+ heal:["effects/common/heal",6,14,1,0.86],
+ shieldBarrier:["effects/common/shield_barrier",6,14,1,1.0],
+ curse:["effects/common/curse",4,12,1,0.88],
+ bossTelegraphLine:["effects/common/boss_telegraph_line",4,14,1,1.0],
+ bossTelegraphCircle:["effects/common/boss_telegraph_circle",4,14,1,1.0]};
 function fsFxPaths(key){
  const rec=FS_FX[key];if(!rec)return[];
  const out=[];for(let f=0;f<rec[1];f++)out.push(`${rec[0]}_f${f}.png`);
@@ -13157,7 +13189,7 @@ function fsBake(path,img,variant){
  if(variant!=="hostile"){
    g.globalCompositeOperation="source-atop";
    g.fillStyle=(variant==="flash"||variant==="hostileFlash")?"rgba(247,236,210,.85)":
-     variant==="clone"?"rgba(110,175,255,.30)":"rgba(190,205,220,.38)"; // ghost
+     variant==="clone"?"rgba(120,170,235,.13)":"rgba(190,205,220,.24)"; // v45: 분신=실제 캐릭터 모습 유지(옅은 푸른 기만), ghost=옅은 회청
    g.fillRect(0,0,c.width,c.height);
  }
  c._fsPad=pad;
@@ -13271,24 +13303,26 @@ const FS_FX_GROUND={spinSlash:1,spinKick:1,orbitShield:1,shockwave:1,quake:1,
  barrierArrow:1,shieldWallBurst:1};
 function fsDrawSkillEffect(e,s,a){
  const key=e.art;
- if(!FS_FX[key])return false;
+ const rec=FS_FX[key];
+ if(!rec)return false;
  const p=1-a; // 진행도 0~1
  const z=zoom*.8;
  const r=Math.max(1,fin(e.r,2))*32*zoom;
+ const sc=fin(rec[4],1)||1; // v45: 이펙트별 크기 배율(5번째 값)
  let size,cx=s.x,cy=s.y-30*z,rotate=0;
- if(FS_FX_GROUND[key]){size=Math.max(120*z,r*2.6);cy=s.y-14*z}
+ if(FS_FX_GROUND[key]){size=Math.min(166*zoom,Math.max(92*zoom,r*1.72))*sc;cy=s.y-12*z}
  else if(FS_FX_DIR[key]){
-   size=Math.max(110*z,r*2.2);
+   size=Math.min(128*zoom,Math.max(80*zoom,r*1.5))*sc;
    const sAng=screenAngle(fin(e.angle));
    rotate=sAng+Math.PI/2; // 원본은 아래 방향 기준이라 화면 방향으로 돌린다
-   cx=s.x+Math.cos(sAng)*26*z;cy=s.y-32*z+Math.sin(sAng)*15*z;
- }else size=Math.max(110*z,r*2.2);
+   cx=s.x+Math.cos(sAng)*24*z;cy=s.y-30*z+Math.sin(sAng)*13*z;
+ }else size=Math.max(84*zoom,r*1.8)*sc;
  const drawn=fsDrawFx(key,cx,cy,size,p,Math.min(1,a*1.6),rotate);
  if(!drawn)return false;
- /* 속성 폭발 겹침 (화염·냉기·번개) */
+ /* 속성 폭발 겹침 (화염·냉기·번개) — v45: 캐릭터보다 조금 큰 보조 폭발 */
  const elKey=fsElementFxKey(e.els);
  if(elKey&&elKey!==key)
-   fsDrawFx(elKey,s.x,s.y-24*z,Math.max(84*z,r*1.7),p,a*.85,0);
+   fsDrawFx(elKey,s.x,s.y-24*z,Math.min(112*zoom,Math.max(70*z,r*1.25))*sc,p,a*.85,0);
  return true;
 }
 /* ---- 배경 오브젝트·벽 (매핑표 4) ---- */
@@ -13723,7 +13757,7 @@ function drawFigure(s,angle,kind,alpha,skillIdx,weapon,castT,chargeIdx){
  alpha=clamp(fin(alpha,1),0,1);
  const primary=WEAPON_ART[weapon]?weapon:"sword";
  const art=WEAPON_ART[primary];
- ctx.globalAlpha=isPlayer?1:isClone?.92*alpha:.5*alpha;
+ ctx.globalAlpha=isPlayer?1:isClone?.7*alpha:.46*alpha; // v45: 분신=반투명 실제 캐릭터 스프라이트
  if(isClone){ // 분신 발밑 금색 링: 본체와 한눈에 구분
    ctx.strokeStyle=`rgba(255,217,112,${.85*alpha})`;ctx.lineWidth=2.2*zoom;
    ctx.beginPath();ctx.ellipse(s.x,s.y+3*zoom,17*zoom,7*zoom,0,0,6.29);ctx.stroke();

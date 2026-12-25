@@ -1,5 +1,195 @@
 {
- "frames": 268,
- "effects": 47,
- "issues": {}
+ "effects": {
+  "aftershock": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "arrow_fan": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "arrow_rain": {
+   "frames": 8,
+   "max_cols": 24
+  },
+  "arrow_shot": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "barrage": {
+   "frames": 6,
+   "max_cols": 5
+  },
+  "barrier_arrow": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "blink_punch": {
+   "frames": 4,
+   "max_cols": 4
+  },
+  "blink_slash": {
+   "frames": 6,
+   "max_cols": 8
+  },
+  "boss_telegraph_circle": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "boss_telegraph_line": {
+   "frames": 4,
+   "max_cols": 4
+  },
+  "chain_lightning": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "clone_afterimage": {
+   "frames": 4,
+   "max_cols": 5
+  },
+  "crit": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "curse": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "dash_slash": {
+   "frames": 6,
+   "max_cols": 10
+  },
+  "fire_burst": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "frost_nova": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "heal": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "heavy_slash": {
+   "frames": 6,
+   "max_cols": 10
+  },
+  "homing_arrow": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "ice_burst": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "ki_wave": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "leap_shot": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "levelup": {
+   "frames": 8,
+   "max_cols": 24
+  },
+  "lightning_strike": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "magic_bolt": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "magic_nova": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "meteor": {
+   "frames": 8,
+   "max_cols": 24
+  },
+  "orbit_shield": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "pierce_shot": {
+   "frames": 4,
+   "max_cols": 24
+  },
+  "quake": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shield_barrier": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shield_charge": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shield_fall": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shield_throw": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shield_wall_bolt": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shield_wall_burst": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shield_wall": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "shockwave": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "slash": {
+   "frames": 6,
+   "max_cols": 10
+  },
+  "spin_kick": {
+   "frames": 6,
+   "max_cols": 24
+  },
+  "spin_slash": {
+   "frames": 6,
+   "max_cols": 9
+  },
+  "sword_burst": {
+   "frames": 6,
+   "max_cols": 10
+  },
+  "sword_storm": {
+   "frames": 8,
+   "max_cols": 9
+  },
+  "tri_element": {
+   "frames": 8,
+   "max_cols": 24
+  },
+  "uppercut": {
+   "frames": 6,
+   "max_cols": 5
+  },
+  "vortex": {
+   "frames": 6,
+   "max_cols": 24
+  }
+ },
+ "issues": [],
+ "total_effects": 47,
+ "total_frames": 268
 }

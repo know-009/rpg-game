@@ -1,0 +1,73 @@
+{
+ "set": "rpg_dot_v45_full",
+ "date": "2026-12-25",
+ "version": "v45",
+ "scope": "47종 스킬 이펙트 전수 재제작(256×256, 128 논리 그리드 ×2 = v44 캐릭터와 같은 2px 도트 밀도) + index.html 이펙트 배율/렌더 코드 수정",
+ "effects": {
+  "count": 47,
+  "frames": 268,
+  "max_colors": 24,
+  "issues": []
+ },
+ "ai_assisted": [
+  "arrow",
+  "barrier_arrow",
+  "boss_circle",
+  "chain_lightning",
+  "crit",
+  "curse",
+  "fire_burst",
+  "frost_nova",
+  "heal",
+  "ice_burst",
+  "ki_wave",
+  "levelup",
+  "lightning_strike",
+  "magic_bolt",
+  "magic_circle",
+  "meteor",
+  "quake",
+  "shield_barrier",
+  "shield_burst",
+  "shield_wall",
+  "shockwave",
+  "spin_kick",
+  "tri_element",
+  "vortex"
+ ],
+ "code_changes": [
+  "FS_FX 5번째 값(배율) 추가, fsDrawSkillEffect 크기 공식 축소(지면 max 166*zoom, 방향 max 128*zoom) → 캐릭터(76 CSS px) 대비 1.2~1.9배",
+  "drawSigZones: 원색 타원 링/반투명 채움/네모 기둥 제거 — 방패벽은 문장 방패 도트 1기씩 세워 구성, 검진은 작은 도트 검 스프라이트",
+  "분신: clone_afterimage 사람 실루엣 3명 → 추상적 푸른 잔상 베일(사람 형태 없음). 실제 분신(G.clones)·잔상(ghost)은 내 캐릭터 스프라이트 그대로 반투명(alpha .7/.46, 옅은 푸른 기)",
+  "분신 존(잔상 연격진) 이펙트를 지면 충격파 위에 다시 그려 묻히지 않게(drawSigZoneTop)",
+  "kind:\"ring\" 팔레트를 시전 무기로(방패벽 폭발 링이 보라색이던 것 금빛으로)",
+  "FS_BASE: 127.0.0.1/localhost 로 열면 로컬 assets 사용(라이브는 기존 GitHub Pages URL)",
+  "버전 v45 / sw.js 캐시 jeontu-rpg-v45"
+ ],
+ "ingame_check": {
+  "viewport": "390x844 DPR2",
+  "classes": [
+   "검사(sword, 7스킬)",
+   "방패병(shield, 7스킬)",
+   "궁수(bow, 7스킬)",
+   "마법사(staff, 7스킬)",
+   "권사(fist, 7스킬)"
+  ],
+  "common": [
+   "crit",
+   "fireBurst",
+   "iceBurst",
+   "lightningStrike",
+   "heal",
+   "curse",
+   "cloneSpawn",
+   "levelup",
+   "aftershock(ring)"
+  ],
+  "clone_figure": "clone charge(분신) 실제 캐릭터 스프라이트 반투명 확인",
+  "console_errors": 0,
+  "request_failed": 0,
+  "http_errors": 0
+ },
+ "notes": "성직자는 플레이어 직업이 아니라 마을 NPC(전직관)이며, 성직 계열 연출은 공통 heal(회복)·신성 금빛 룬 링으로 검증했다."
+}
