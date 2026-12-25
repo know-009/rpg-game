@@ -1,354 +1,39 @@
 {
- "characters": {
-  "sword": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "staff": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "bow": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "cleric": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "dual": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "fist": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 72
-  },
-  "shield": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 72
-  },
-  "nojob": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 72
-  }
- },
- "monsters": {
-  "goblin": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "skeleton": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "brute": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "boss": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 220
-  },
-  "archer": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "mage": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "knight": {
-   "source": "PixelLab 8방향 + v42 명암·림라이트 강화",
-   "files": 72
-  },
-  "imp": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 40
-  },
-  "scarecrow": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 24
-  },
-  "wolf": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 40
-  },
-  "spider": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 40
-  },
-  "scorpion": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 40
-  },
-  "slime": {
-   "source": "v42 절차적 고밀도 8방향 (재설계)",
-   "files": 40
-  }
- },
- "bosses": {
-  "boss_meadow": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_forest": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_cave": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_desert": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_snow": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_volcano": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_swamp": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_ruins": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_fortress": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  },
-  "boss_tower": {
-   "source": "PixelLab 보스 8방향 + 테마 팔레트 + v42 왕관·오라·림라이트",
-   "files": 14
-  }
- },
- "backgrounds": {
-  "town": {
-   "objs": 6,
-   "obj_mode": {
-    "obj_chest": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    },
-    "obj_house": {
-     "mode": "ai_retouch",
-     "iou": 0.973
-    },
-    "obj_scarecrow": {
-     "mode": "ai_retouch",
-     "iou": 0.909
-    },
-    "obj_shop": {
-     "mode": "ai_retouch",
-     "iou": 0.977
-    },
-    "obj_smithy": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.63
-    },
-    "obj_waypoint": {
-     "mode": "ai_retouch",
-     "iou": 0.998
-    }
-   }
-  },
-  "meadow": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_bush": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    },
-    "obj_rock": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    },
-    "obj_tree_round": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    }
-   }
-  },
-  "forest": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_mushroom": {
-     "mode": "ai_retouch",
-     "iou": 0.997
-    },
-    "obj_tree_pine": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.85
-    },
-    "obj_tree_round": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    }
-   }
-  },
-  "cave": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_crystal": {
-     "mode": "ai_retouch",
-     "iou": 0.923
-    },
-    "obj_rock": {
-     "mode": "ai_retouch",
-     "iou": 0.935
-    },
-    "obj_stalagmite": {
-     "mode": "ai_retouch",
-     "iou": 0.998
-    }
-   }
-  },
-  "desert": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_cactus": {
-     "mode": "ai_retouch",
-     "iou": 0.996
-    },
-    "obj_pillar_broken": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.777
-    },
-    "obj_rock": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    }
-   }
-  },
-  "snow": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_ice_crystal": {
-     "mode": "ai_retouch",
-     "iou": 0.999
-    },
-    "obj_rock": {
-     "mode": "ai_retouch",
-     "iou": 0.934
-    },
-    "obj_tree_pine_snow": {
-     "mode": "ai_retouch",
-     "iou": 0.998
-    }
-   }
-  },
-  "volcano": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_dead_tree": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    },
-    "obj_lava_rock": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    },
-    "obj_obsidian_pillar": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    }
-   }
-  },
-  "swamp": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_dead_tree_moss": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    },
-    "obj_reed": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.488
-    },
-    "obj_rock": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    }
-   }
-  },
-  "ruins": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_pillar_broken": {
-     "mode": "ai_retouch",
-     "iou": 0.99
-    },
-    "obj_rubble": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    },
-    "obj_statue_broken": {
-     "mode": "ai_retouch",
-     "iou": 0.998
-    }
-   }
-  },
-  "fortress": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_armor_statue": {
-     "mode": "ai_retouch",
-     "iou": 0.911
-    },
-    "obj_banner": {
-     "mode": "ai_retouch",
-     "iou": 0.999
-    },
-    "obj_pillar": {
-     "mode": "ai_retouch",
-     "iou": 1.0
-    }
-   }
-  },
-  "tower": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_arcane_pillar": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.808
-    },
-    "obj_brazier": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.858
-    },
-    "obj_rune_obelisk": {
-     "mode": "ai_retouch",
-     "iou": 0.997
-    }
-   }
-  },
-  "tower_infinite": {
-   "objs": 3,
-   "obj_mode": {
-    "obj_floating_crystal": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.791
-    },
-    "obj_rune_stone": {
-     "mode": "ai_retouch",
-     "iou": 0.999
-    },
-    "obj_void_obelisk": {
-     "mode": "post_enhance(ai rejected)",
-     "iou": 0.786
-    }
-   }
-  }
+ "set": "rpg_dot_v44_full",
+ "date": "2026-12-25",
+ "status": "complete: 31/31 entities at v44 quality (192x192, 4 dirs, 36 frames each), effects 47 (268 frames), backgrounds 12 themes 2x, code patch applied",
+ "entities_total": 31,
+ "entities_v44": [
+  "shield", "fist", "nojob", "sword", "bow", "dual", "staff", "cleric",
+  "wolf", "goblin", "skeleton", "brute", "archer", "mage", "knight", "imp", "spider", "scorpion", "slime", "scarecrow", "boss",
+  "boss_meadow", "boss_forest", "boss_cave", "boss_desert", "boss_snow", "boss_volcano", "boss_swamp", "boss_ruins", "boss_fortress", "boss_tower"
+ ],
+ "entities_placeholder": 0,
+ "characters": 8,
+ "monsters": 13,
+ "bosses": 10,
+ "boss_special_frames": {"boss_down_charge": 4, "boss_down_roar": 4},
+ "entities_qa": {
+  "files": 1116,
+  "passed": 1116,
+  "failed": 0,
+  "issues": 0
  },
  "effects": {
+  "count": 47,
   "frames": 268,
-  "strips": 47
- }
+  "strips": 47,
+  "issues": 0
+ },
+ "backgrounds": {
+  "themes": 12,
+  "tiles": 120,
+  "objects": 39,
+  "particles": 12,
+  "previews": 12
+ },
+ "character_frame_counts": {
+  "bow": 36, "cleric": 36, "dual": 36, "fist": 36, "nojob": 36, "shield": 36, "staff": 36, "sword": 36, "shadow": 1
+ },
+ "notes": "attack sheets regenerated with identity-preserving prompt (same character as reference); QA 1116/1116 after fix_components + bright-boundary outline ring"
 }

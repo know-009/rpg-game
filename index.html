@@ -1757,7 +1757,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v42"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
+const GAME_VERSION="v44"; // 업데이트 비교용 버전 (GitHub version.json과 비교)
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2831,19 +2831,21 @@ function resetMinimapCache(){
    if(m.explored[y*m.size+x])paintMinimapTile(x,y);
 }
 /* 발열 절전 모드 표: fpsCap/도트 내부 해상도(pixelShort)/이펙트·파티클·잔상 상한.
-   월드는 짧은 변 pixelShort 픽셀로만 그리고 CSS로 확대한다. 후반에 엔티티가
+   v44: 192px 2배 도트 에셋에 맞춰 기본 pixelShort 800(자동 단계 800→280). 월드는 짧은 변 pixelShort 픽셀로만 그리고 CSS로 확대한다. 후반에 엔티티가
    많아져도 채우는 픽셀 수가 화면 해상도와 무관하게 일정하게 묶인다. */
 const PERF_MODES={
- auto:   {label:"자동",     fpsCap:60,dprCap:2,   pixelShort:400,maxEffects:240,maxParticles:340,maxGhosts:180,hudIntervalMs:90, minimapIntervalMs:120},
- high:   {label:"선명한 도트",fpsCap:60,dprCap:3,  pixelShort:520,maxEffects:320,maxParticles:460,maxGhosts:240,hudIntervalMs:90, minimapIntervalMs:120},
- saver45:{label:"절전",     fpsCap:45,dprCap:1.5, pixelShort:340,maxEffects:180,maxParticles:260,maxGhosts:130,hudIntervalMs:120,minimapIntervalMs:150},
- saver30:{label:"최대 절전",fpsCap:30,dprCap:1.25,pixelShort:280,maxEffects:120,maxParticles:180,maxGhosts:90,hudIntervalMs:150,minimapIntervalMs:200}};
+ auto:   {label:"자동",     fpsCap:60,dprCap:2,   pixelShort:800,maxEffects:240,maxParticles:340,maxGhosts:180,hudIntervalMs:90, minimapIntervalMs:120},
+ high:   {label:"선명한 도트",fpsCap:60,dprCap:3,  pixelShort:990,maxEffects:320,maxParticles:460,maxGhosts:240,hudIntervalMs:90, minimapIntervalMs:120},
+ saver45:{label:"절전",     fpsCap:45,dprCap:1.5, pixelShort:540,maxEffects:180,maxParticles:260,maxGhosts:130,hudIntervalMs:120,minimapIntervalMs:150},
+ saver30:{label:"최대 절전",fpsCap:30,dprCap:1.25,pixelShort:400,maxEffects:120,maxParticles:180,maxGhosts:90,hudIntervalMs:150,minimapIntervalMs:200}};
 /* 자동 품질은 한 번에 뚝 떨어뜨리지 않는다: 도트 해상도를 조금씩
    (400→380→360→340→320→300→280) 내리고, 프레임 상한도 단계적으로
    낮춘다. 여유가 오래 지속되면 한 단계씩 다시 올린다. */
-const AUTO_STEPS=[{fpsCap:60,dprCap:2,pixelShort:400},{fpsCap:60,dprCap:2,pixelShort:380},
- {fpsCap:55,dprCap:1.75,pixelShort:360},{fpsCap:50,dprCap:1.5,pixelShort:340},
- {fpsCap:45,dprCap:1.5,pixelShort:320},{fpsCap:40,dprCap:1.25,pixelShort:300},
+const AUTO_STEPS=[{fpsCap:60,dprCap:2,pixelShort:800},{fpsCap:60,dprCap:2,pixelShort:760},
+ {fpsCap:60,dprCap:2,pixelShort:720},{fpsCap:58,dprCap:1.75,pixelShort:680},
+ {fpsCap:55,dprCap:1.75,pixelShort:620},{fpsCap:50,dprCap:1.5,pixelShort:560},
+ {fpsCap:45,dprCap:1.5,pixelShort:500},{fpsCap:40,dprCap:1.25,pixelShort:440},
+ {fpsCap:35,dprCap:1.25,pixelShort:380},{fpsCap:30,dprCap:1.25,pixelShort:320},
  {fpsCap:30,dprCap:1.25,pixelShort:280}];
 const PERF_MODE_KEY="jeontu-seongjang-rpg-perf-mode";
 /* 화면 효과 ON/OFF: 흔들림·섬광. 설정창에서 켜고 끄며 기기에 저장된다. */
@@ -12612,7 +12614,7 @@ function render(){
    ================================================================ */
 const FS_BASE=(typeof UPDATE_BASE_URL==="string"&&UPDATE_BASE_URL?
   UPDATE_BASE_URL:"https://know-009.github.io/rpg-game/")+"assets/full_set/";
-const FS_DIRS=["down","down_right","right","up_right","up","up_left","left","down_left"];
+const FS_DIRS=["down","right","up","left"]; // v44: 192px 4방향(왼쪽 파일 = 오른쪽 좌우반전과 픽셀 동일)
 const FS={cache:new Map(),queue:[],active:0,maxActive:6,baked:new Map(),
  theme:null,jobKey:null,bgReady:new Set(),
  stats:{requested:0,loaded:0,failed:0}};
@@ -12672,27 +12674,15 @@ function fsCharPaths(id){
  }
  return out;
 }
-/* ---- 매핑표 2: 몬스터 종류별 전용 외형 ----
-   시트계(skeleton·archer·brute·mage·knight·boss·goblin): 8방향 6프레임 공격.
-   신규·코드맵계(slime·wolf·spider·scorpion·imp): 8방향 대기 + 4방향 4프레임 공격.
-   scarecrow: 대기 전용. 지역 보스 boss_<theme>: 8방향 대기 + 아래 방향 6프레임 공격. */
-const FS_MON_SHEET={skeleton:1,archer:1,brute:1,mage:1,knight:1,boss:1,goblin:1};
-const FS_MON_CARD={slime:1,wolf:1,spider:1,scorpion:1,imp:1};
+/* ---- 매핑표 2: 몬스터 종류별 전용 외형 (v44 통일 규격) ----
+   전 종(일반 13 + 지역 보스 10): 4방향(앞·옆·뒤·옆반전) × idle 1 + move 2 + attack 6(6프레임).
+   무한 탑 보스 boss 만 아래 방향 돌진(charge)·포효(roar) 4프레임을 추가로 가진다. */
 function fsMonPaths(id){
  const out=[];
  for(const d of FS_DIRS){
-   out.push(`monsters/${id}_${d}_idle.png`);
-   if(id.indexOf("boss_")!==0)
-     out.push(`monsters/${id}_${d}_move_0.png`,`monsters/${id}_${d}_move_1.png`);
- }
- if(FS_MON_SHEET[id]){
-   for(const d of FS_DIRS)for(let f=0;f<6;f++)
-     out.push(`monsters/${id}_${d}_attack_${f}.png`);
- }else if(FS_MON_CARD[id]){
-   for(const d of ["down","right","up","left"])for(let f=0;f<4;f++)
-     out.push(`monsters/${id}_${d}_attack_${f}.png`);
- }else if(id.indexOf("boss_")===0){
-   for(let f=0;f<6;f++)out.push(`monsters/${id}_down_attack_${f}.png`);
+   out.push(`monsters/${id}_${d}_idle.png`,
+     `monsters/${id}_${d}_move_0.png`,`monsters/${id}_${d}_move_1.png`);
+   for(let f=0;f<6;f++)out.push(`monsters/${id}_${d}_attack_${f}.png`);
  }
  if(id==="boss")for(let f=0;f<4;f++)
    out.push(`monsters/boss_down_charge_${f}.png`,`monsters/boss_down_roar_${f}.png`);
@@ -12707,7 +12697,7 @@ function fsMonsterId(m){
      REGIONS[G.region].theme:null;
    return theme?"boss_"+theme:"boss";
  }
- return (FS_MON_SHEET[m.type]||FS_MON_CARD[m.type])?m.type:null;
+ return m.type||null; // v44: 모든 몬스터 종류가 4방향 풀세트
 }
 /* ---- 매핑표 3: 스킬 이펙트 (SKILL_ART.art → 에셋, fps·loop는 manifest.json) ---- */
 const FS_FX={
@@ -12839,7 +12829,7 @@ function fsBake(path,img,variant){
  const key=path+"|"+variant;
  let c=FS.baked.get(key);
  if(c){FS.baked.delete(key);FS.baked.set(key,c);return c}
- const pad=0; // v39: 굵은 검은 실루엣 외곽선 제거 (원본 디테일 그대로)
+ const pad=0; // v44: 외곽선 #01020a 는 스프라이트 PNG 에 내장 (런타임 외곽선 불필요)
  c=document.createElement("canvas");
  c.width=img.naturalWidth;c.height=img.naturalHeight;
  const g=c.getContext("2d");g.imageSmoothingEnabled=false;
@@ -12851,29 +12841,29 @@ function fsBake(path,img,variant){
    g.fillRect(0,0,c.width,c.height);
  }
  c._fsPad=pad;
- if(FS.baked.size>=320)FS.baked.delete(FS.baked.keys().next().value);
+ if(FS.baked.size>=120)FS.baked.delete(FS.baked.keys().next().value); // 192px(144KB/장) 대응 상한
  FS.baked.set(key,c);return c;
 }
-/* 96×96 셀 스프라이트를 발 기준선(groundY)에 맞춰 그린다.
+/* 192×192 셀 스프라이트(v44)를 발 기준선(groundY)에 맞춰 그린다. (96px 시절 95/96·62/96 비율 그대로)
    그림자(shadow_ground)를 스프라이트 뒤에 합성한다.
    성공하면 몸통 윗변 y, 로딩 전/실패면 null (호출 쪽이 기존 그림으로 폴백). */
 function fsDrawSprite(path,x,groundY,displayH,variant,shadow){
  const img=fsImg(path,1);
  if(!img)return null;
  const dx=Math.round(x/PIXEL_FACTOR)*PIXEL_FACTOR;
- const dy=Math.round((groundY-displayH*95/96)/PIXEL_FACTOR)*PIXEL_FACTOR;
+ const dy=Math.round((groundY-displayH*191/192)/PIXEL_FACTOR)*PIXEL_FACTOR;
  ctx.imageSmoothingEnabled=false;
  if(shadow){
    const sh=fsImg("characters/shadow_ground.png",1);
    if(sh){const prev=ctx.globalAlpha;ctx.globalAlpha=prev*.85;
-     ctx.drawImage(sh,dx-displayH/2,dy,displayH,displayH);ctx.globalAlpha=prev}
+     ctx.drawImage(sh,dx-displayH/2,dy,displayH,displayH);ctx.globalAlpha=prev} // shadow_ground 도 192×192
  }
  const spr=fsBake(path,img,variant);
- const pad=(spr._fsPad||0)*displayH/96;
+ const pad=(spr._fsPad||0)*displayH/img.naturalWidth; // 192px 원본 기준 pad 비율
  ctx.drawImage(spr,dx-displayH/2-pad,dy-pad,displayH+pad*2,displayH+pad*2);
  return groundY-displayH*62/96;
 }
-function fsDirName(angle){return FS_DIRS[pixelLabDirCol(angle)]}
+function fsDirName(angle){return FS_DIRS[Math.round(pixelLabDirCol(angle)/2)%4]} // 8→4방향
 /* 공격 프레임: 시전 창(0.35초) 안에서 13fps로 재생한다 (요청 12~14fps) */
 function fsAttackFrame(progress,frames){
  const elapsed=clamp(fin(progress),0,1)*.35;
@@ -12916,15 +12906,9 @@ function fsDrawMonster(s,m,x,y,flash){
    path=`monsters/boss_down_charge_${Math.min(3,Math.floor(G.time*12)%4)}.png`;
  else if(id==="boss"&&bs&&bs.charge&&bs.charge.phase==="windup")
    path=`monsters/boss_down_roar_${Math.min(3,Math.floor(G.time*10)%4)}.png`;
- else if(attacking&&FS_MON_SHEET[id])
+ else if(attacking)
    path=`monsters/${id}_${dir}_attack_${fsAttackFrame(progress,6)}.png`;
- else if(attacking&&FS_MON_CARD[id]){
-   const col=pixelLabDirCol(faceAngle);
-   const card=FS_DIRS[Math.round(col/2)*2%8]; // 가장 가까운 4방향
-   path=`monsters/${id}_${card}_attack_${fsAttackFrame(progress,4)}.png`;
- }else if(attacking&&id.indexOf("boss_")===0)
-   path=`monsters/${id}_down_attack_${fsAttackFrame(progress,6)}.png`;
- else if(m._moving&&id.indexOf("boss_")!==0)
+ else if(m._moving)
    path=`monsters/${id}_${dir}_move_${Math.floor(G.time*8+m.id)%2}.png`;
  else path=`monsters/${id}_${dir}_idle.png`;
  const displayH=92*m.scale*zoom*.65;

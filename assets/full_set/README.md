@@ -1,32 +1,74 @@
-# RPG v42 '고퀄리티 도트' 풀세트 (`outputs/rpg_dot_v42/`)
+# RPG v44 '손그림풍 다크판타지 2배 도트' 풀세트 (`outputs/rpg_dot_v44_full/`)
 
-2026-12-25 · 에셋 PNG 1,951개 · 파이프라인 `scratch/rpg_gfx_v42/` · 점검 `scratch/rpg_gfx_v42/rpg_dot_audit_v42.json`
+2026-12-25 · 파이프라인 `scratch/rpg_gfx_v44_full/` · 승인 디자인 틀 `outputs/rpg_dot_v44_design/`
 
-## 무엇이 바뀌었나 (v40 → v42, 디테일·명암·질감 3단계 상향)
-- **절차적 9종 재설계**(권사·방패병·무직 / 임프·늑대·거미·전갈·슬라임·허수아비):
-  v40의 15~35파츠 3톤 모델을 **43~77파츠 6~7톤 램프** 모델로 다시 지었습니다.
-  얼굴(눈·눈썹·코·입)·상투·도복 깃·허리띠 매듭·손목 붕대·너클 / 투구 볏·층진 어깨판·방패 보스·검 혈조 / 박쥐날개·뿔·발톱·화살꼬리 / 갈기·송곳니·발톱 / 갑각 마디·집게발·독침 / 광택·속핵·거품을 넣고,
-  역광 림라이트·스페큘러(금속·슬라임)·파츠 경계 AO·재질 텍스처(천 주름/털/키틴/금속/나무결/밀짚/비늘/배판)를 적용했습니다. 8방향 yaw 회전·발 앵커 y=92·1px 그리드·#01020a 외곽선은 그대로입니다.
-- **PixelLab 캐릭터 5종·몬스터 7종**: v40 알파 마스크를 **100% 유지**한 채 대비 커브·색온도(암부 청보라, 명부 아이보리)·림라이트·스페큘러·외곽선 통일로 명암과 질감을 높였습니다.
-- **지역보스 10종**: 테마 팔레트에 더해 **금 왕관·보석·테마 오라 입자·눈빛·테마 림라이트**로 보스마다 위엄과 개성을 더했습니다(8방향 높이 편차 1px).
-- **스킬 이펙트 47종**: SDXL 원본을 단순 양자화하지 않고 **발광 코어(흰-노랑)·스파크 입자·잔상 궤적·디더 헤일로**로 재셰이딩했습니다(프레임 28색 내외, 알파 이진, 스트립 재생성).
-- **배경 12테마**: 타일을 6~8톤 재질(벽돌 이음/하이라이트/균열/이끼, 풀잎·꽃, 암반·결정, 모래 물결, 눈 더미·반짝임, 용암 발광 균열, 늪 웅덩이, 판석 룬)과 타일 베벨로 다시 그렸고, 오브젝트 39종은 AI 리터치(원본 알파 마스크 제한) 또는 후처리로 강화했습니다.
+> **진행 상태: 완료.** 엔티티 **31종 전부 v44 품질**(캐릭터 8 + 일반 몬스터 13 + 지역 보스 10, 각 36프레임 = 1116장, **QA 1116/1116 통과**), 스킬 이펙트 47종(268프레임), 배경 12테마 2x, 코드 패치·저장소 반영 완료. placeholder 0개.
 
-## 구성
-- `characters/` 577 = 8외형×72 + shadow_ground.png
-- `monsters/` 876 = 13종 + 지역보스 10종
-- `effects/` 315 = 47종 268프레임 + strips 47
-- `backgrounds/` 183 = 12테마 × (ground 4 + detail 4 + wall 2 + obj 3~6 + particle + preview)
-- `preview/` 비교 시트 · `manifest.json` · `qa_stats.json` · `build_summary.json` · `qa_report.md`
+## 1. v44 고정 규격 (샘플 그대로 계승)
+| 항목 | 값 |
+|---|---|
+| 셀 | **192×192 RGBA**, 발 앵커 y=184, 중심 x=96 |
+| 방향 | **4방향** `down`(앞)·`right`(옆)·`up`(뒤)·`left`(=right 좌우반전, 픽셀 동일) |
+| 프레임 | 엔티티당 **36장** = 4방향 × (idle 1 + move 2 + attack 6) |
+| 색 | 24색 이내(3~4톤 + hue-shift, 디더 없음, 공용 팔레트) |
+| 알파/외곽 | 알파 0/255 이진 · 외곽선 `#01020a` 1px · 연결요소 1개 · 마젠타 잔여 0 |
 
-## 생성 방식
-1. **절차적 엔진 v42** (`engine42.py`): 정사영 24° 카메라 + Ell/Box 광선교차 z버퍼 → 법선 보정(스케일 공간 교차점) → 램버트+림라이트+스페큘러+재질 텍스처+AO → 7단 램프(암부/명부 hue shift) → 실루엣 안쪽 1px 림/코어섀도 → 4이웃 외곽선 #01020a.
-2. **후처리 강화** (`enhance42.py`): v40 스프라이트의 알파 마스크를 유지한 색·명암·림라이트 강화.
-3. **이펙트** (`fx42.py`): SDXL 원본 → 발광 코어·스파크·잔상·헤일로 → 28색 양자화.
-4. **배경** (`tiles42.py`): 테마별 8톤 팔레트 + 재질/베벨/균열/발광 절차 타일 + 오브젝트 AI 리터치(마스크 제한, IoU≥0.88) · 미달분 후처리.
+### 완성 엔티티 31종 (v44 품질, QA 1116/1116)
+| 구분 | 엔티티 | 키(px) | 생성 |
+|---|---|---|---|
+| 캐릭터 8 | `fist` `shield` `sword` `nojob` `bow` `dual` `staff` `cleric` | 120~124 | `fist`·`shield` 승인 샘플 재사용, 나머지 6종 `images --edit` 3면 시트(idle+attack) |
+| 일반 몬스터 13 | `wolf` `goblin` `skeleton` `brute` `archer` `mage` `knight` `imp` `spider` `scorpion` `slime` `scarecrow` `boss` | 76~126 | `wolf` 샘플 재사용, `scarecrow` idle 1장(공격 파생), 나머지 idle+attack 시트 |
+| 지역 보스 10 | `boss_meadow` `boss_forest` `boss_cave` `boss_desert` `boss_snow` `boss_volcano` `boss_swamp` `boss_ruins` `boss_fortress` `boss_tower` | 126 | `images --edit` 3면 시트(idle+attack) |
+| 보스 전용 | `boss_down_charge_0..3` · `boss_down_roar_0..3` | 126 | 새 v44 `boss_down_idle` 에서 파생(`boss_special44.py`) |
 
-## 정직한 한계
-- 절차적 9종은 3D 파츠 렌더 기반이라 손그림 도트 질감과 다르며 색 수가 28~57색으로 늘었습니다.
-- PixelLab 12종·보스는 실루엣 유지 제약 때문에 디테일 추가 없이 명암·색·림라이트 강화에 그쳤습니다.
-- ComfyUI(집 PC) 터널 오프라인 → SDXL img2img 미사용. AI 리터치는 정적 오브젝트에만 사용했습니다.
-- 자세한 수치와 한계는 `qa_report.md` 참조.
+- 3면 시트(1152×384, 마젠타 배경) → 마젠타 크로마키 → 목표 높이 INTER_AREA → 23색 양자화 → `fix_components`(분리 조각 정리/1px 다리) → 스페클/구멍 정리 → `#01020a` 외곽선(밝은 경계는 1px 링 추가) → 발 앵커 정렬.
+- 공격 프레임: idle→attack 자세 보간(휘두름 준비 2프레임 + 공격 자세 3프레임 + 복귀 1프레임), move 는 2프레임 바운스.
+- **공격 시트 주인공 표류 보정**: 첫 atk 생성 프롬프트에서는 16종이 참조 앵커(방패 기사·늑대)로 표류했다. `gen_atk_fix.py` 의 '참조 이미지의 같은 캐릭터 유지' 프롬프트 + 종별 공격 묘사로 16종(nojob·bow·staff·cleric·skeleton·archer·mage·imp·slime·boss·boss_forest·boss_cave·boss_snow·boss_volcano·boss_ruins·boss_tower)을 재생성해 전부 동일 캐릭터로 교정·육안 확인했다.
+
+## 2. 스킬 이펙트 47종 재제작 (전수 점검 완료)
+- 기존 v42 SDXL 유래 128×128·27색 이펙트 47종(268프레임)을 전수 감사(`fx_audit_v42.json`): 빈 프레임 0·준투명 0이지만 **27색·SDXL 번짐**, 그리고 다수(arrow_shot·magic_bolt·pierce_shot·shot계·meteor·shield_wall·telegraph 등)가 **프레임 간 변화가 거의 없는 정적 그림**이었다(프레임 차이 <1.5).
+- 전 47종을 **256×256(2x)·알파 이진·24색 이내·3~4톤 램프·`#01020a` 외곽선**으로 절차 재제작: 268프레임 + 스트립 47장. `FS_FX` 매핑의 프레임 수·루프(1)·fps 를 그대로 따름.
+- 계열 팔레트: 검 은빛-청+금 스파크 / 방패 황동+강철 / 궁 에메랄드 / 마법 보라·냉기·화염·번개 / 권기 주황 / 치유 초록 / 저주 보라 / 경고 적.
+- 전 프레임 24색 이하·준투명 0 (`fx_qa.json`: issues 0). 미리보기 `preview/fx_overview_v44.png`, 비교 `preview/fx_compare_v42_vs_v44.png`.
+- 코드 변경 불필요: `fsDrawFx` 는 CSS 크기로 그리므로 256px 원본이 그대로 선명해진다.
+
+## 3. 배경 2x (12테마)
+- 타일 재드로잉(`tiles44.py`): ground 128×64 ×4, detail 128×64 ×4, wall 128×96 ×2 → 12테마 **120장** (단일 픽셀 디테일, 벽돌 32×16·판석 64×32·풀잎/꽃·모래결·눈·용암 균열·늪 웅덩이·룬).
+- 오브젝트(`bg44.py`): 39종 256×256 — Scale2x(EPX) 업스케일 + 24색 정리. (AI 2x 재드로잉은 크레딧 복구 후 선택)
+- particle 96×24 ×12, 테마 다이오라마 preview 768×576 (`backgrounds/<theme>/preview.png`, `preview/bg_themes_grid_v44.png`).
+- 코드 변경 불필요: 타일은 `TW*zoom`·오브젝트는 `displayH` 로 그려지므로 2x 원본이 그대로 또렷해진다.
+
+## 4. 게임 코드 변경 (`scratch/rpg_gfx_v44_full/patch_index_v44.py`)
+1. `FS_DIRS` 8방향 → `["down","right","up","left"]`, `fsDirName = FS_DIRS[Math.round(pixelLabDirCol(a)/2)%4]`.
+2. `fsMonPaths` — 전 몬스터(일반 13+보스 10) 4방향 × (idle+move2+attack6) 통일, `FS_MON_SHEET`/`FS_MON_CARD` 분기 제거, `fsMonsterId` 는 `m.type`.
+3. `fsDrawMonster` — 공격은 전 종 `monsters/<id>_<dir>_attack_<0..5>` (카드 4프레임·보스 down 전용 제거).
+4. `fsDrawSprite` — 96px 비율 상수 → 192px (`95/96→191/192`, pad 스케일 `/img.naturalWidth`), 반환 62/96 유지.
+5. `fsBake` — 몬스터 외곽선 pad 4→8, 오프셋 ±3/±2 → ±6/±4, `FS.baked` 상한 320→120.
+6. `PERF_MODES`/`AUTO_STEPS` — **기본 pixelShort 800(2배 도트)**, 선명 990, 절전 540, 최대 절전 400; 자동 단계 800→280.
+7. `GAME_VERSION=\"v42\"→\"v44\"`, `version.json` v44, `sw.js` 캐시 `jeontu-rpg-v44`.
+
+### 로컬 검증 (Playwright 390×844, `scratch/rpg_v44_test/`)
+- 마을: FS 로드 146/146 실패 0 · 초원/숲: 304/304 실패 0 · 네트워크 4xx 0 · 콘솔 오류 0 · 실패 요청 0.
+- DPR 2.75(폰 유사): 캔버스 775×1677(130만 px 상한), rAF 60.5fps(데스크톱 헤드리스 기준 — 폰 실측 온도는 미측정).
+- 캡처: `test_final/ingame_v44_390x844.png`(마을) · `ingame_v44_hunting_390x844.png` · `ingame_v44_skill_390x844.png` · `test_shots/local_dpr_*`.
+
+## 5. 폴더
+```
+characters/   8외형×36 + shadow_ground.png (192×192)
+monsters/     13종+보스10×36 + boss_down_charge_0..3 · roar_0..3
+effects/      <family>/<name>_f<k>.png (256×256, 268장) · strips/<name>_strip.png (47장)
+backgrounds/  <theme>/{ground_0..3,detail_0..3,wall_0..1,particle,obj_*,preview}.png
+preview/      v44_entities_4dir · v44_sword_frames · fx_overview_v44 · fx_compare_v42_vs_v44 · bg_themes_grid_v44 · bg_objects_2x_v44
+qa_v44_full.json · fx_qa.json · fx_audit_v42.json · manifest.json · build_summary.json
+```
+
+## 6. 재현·유지보수
+```
+python3 scratch/rpg_gfx_v44_full/gen44.py all        # 시트 없는 종 생성(있는 건 건너뜀)
+python3 scratch/rpg_gfx_v44_full/build44.py all      # 192×192 4방향 36프레임 처리
+python3 scratch/rpg_gfx_v44_full/qa44full.py         # QA (1116/1116)
+python3 scratch/rpg_gfx_v44_full/preview_entities44.py  # 미리보기 3종
+python3 scratch/rpg_gfx_v44_full/make_docs44.py      # 배경/FX 미리보기·manifest
+```
+- 미리보기: `preview/v44_entities_4dir.png`(31종 4방향 idle) · `preview/v44_entities_attack.png`(31종 right 공격 6프레임) · `preview/v44_entities_down_frames.png`(down 풀 9프레임).
+- 실제 폰(갤럭시) 발열·프레임은 pixelShort 800 기본 + 자동 강등(800→280)으로 실측 확인 필요.
