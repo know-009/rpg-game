@@ -25,7 +25,7 @@ button{min-height:52px;padding:12px 20px;font-size:16px;font-weight:700;
 "use strict";
 // APK를 조각 파일(apk-parts/part-NN.txt, base64)로 나눠 서버에 올려 두고,
 // 이 페이지가 조각을 모아 하나의 RPG.apk로 다운로드한다.
-var PARTS=8;
+var PARTS=23;
 function b64ToBytes(text){
   var bin=atob(text),bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
