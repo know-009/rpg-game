@@ -33,3 +33,18 @@
 - fsBake: clone/ghost 색조 대폭 약화, drawFigure: clone alpha .7 / ghost .46
 - kind:"ring" 팔레트를 시전 무기로, 방패벽 폭발 링 weapon:"shield"
 - FS_BASE 로컬(localhost) 분기, GAME_VERSION v45, sw.js jeontu-rpg-v45
+
+## v46 투사체·이펙트 옛 코드 겹침 제거
+- **날아가는 투사체를 v45 도트 스프라이트로** (`fsDrawProjectile`, `FS_PROJ`):
+  화살=arrow_shot, 후퇴 사격=leap_shot, 관통=pierce_shot, 검기=slash, 방패=shield_throw, 마력탄=magic_bolt, 기공파=ki_wave.
+  옛 코드 도형(흰 화살대·초승달·마름모)과 형광 꼬리 점은 아군 투사체에서 그리지 않는다(뒤에는 아주 옅은 흙먼지 점만).
+  적 투사체(from:"monster")는 v45 대응 그림이 없어 기존 위험 표식 도형 유지.
+- **방향 회전 180° 오류 수정**: 스프라이트 원본은 ↓가 정면이므로 `rotate = screenAngle - 90°` (v45는 +90°라 화살·기공파가 뒤로 향했음).
+  방패 계열(shieldThrow/shieldCharge/shieldBash)은 정면 방패 그림이라 회전하지 않는다(FS_FX_UPRIGHT).
+- **시전 자리 이펙트(addArt) 정리**: 직접 투사체를 쏘는 스킬(궁수 0·1·2·4·5, 검사 0, 방패 0·4, 마법사 0·4, 권사 0)은 날아가는 투사체가 곧 v45 스프라이트라 시전 자리 스프라이트를 뺀다.
+- **나머지 옛 코드 겹침 제거**: 여진/표식 링(kind:"ring")은 aftershock 도트만, 연쇄 번개(kind:"bolt")는 chain_lightning 스프라이트를 시전자→대상으로 늘여 그림, 회오리(kind:"vortex")는 vortex 도트만, 레벨업 빛기둥은 levelup 도트만, 분신 시전 금색 룬 링은 폴백 전용,
+  고유 존 이펙트(drawSigZones+drawSigZoneTop) 중복 드로잉 제거(위쪽 한 번만), 이동 스킬 돌진 궤적 직선 제거(캐릭터 잔상이 궤적 역할), 미사용 kind:"trail" 분기 삭제.
+- 스프라이트 로딩 전/실패 시에는 기존 코드 이펙트로 폴백.
+- 검증: Playwright 390×844(DPR2) 전 직업 35스킬 + 공통(여진·연쇄 번개·회오리·레벨업·분신·존·돌진·치명타·화살 비) 캡처, 콘솔 오류 0·요청 실패 0.
+- preview/v46_*_390x844.png — v46 인게임 검증 스크린샷(궁수 속사·산탄·후퇴·화살 비·관통·만천화우, 검사 검기·회전베기, 방패 던지기·치기·돌진, 마력탄·회오리·메테오, 기공파·어퍼컷·회전킥, 연쇄 번개·여진·존·레벨업)
+- GAME_VERSION v46, sw.js jeontu-rpg-v46
