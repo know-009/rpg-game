@@ -1100,6 +1100,10 @@ body.editing [data-drag]::after{background:var(--gold);border-radius:2px}
 .railCurrency{display:flex;justify-content:space-between;align-items:center;gap:6px;
  min-height:44px;padding:5px 7px;font-size:12px;line-height:1.2;text-align:left;word-break:keep-all}
 .railCurrency b{color:#ffd970;white-space:nowrap}
+.railCurrency.godhammer span{background:linear-gradient(90deg,#ff5a5a,#ffb35a,#ffe95a,#6aff8a,#5ac8ff,#b45aff,#ff5a5a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;animation:godRainbow 2.2s linear infinite;text-shadow:none}
+@keyframes godRainbow{to{background-position:200% 0}}
+.godPick{display:flex;flex-wrap:wrap;gap:4px;max-height:180px;overflow:auto}
+.godPick button{font-size:11px;padding:4px 6px}
 .railCurrency.on{background:#d9a83a;color:#1c1608;text-shadow:none;
  box-shadow:inset 0 0 0 2px #ffe9a8,inset 0 -4px 0 rgba(0,0,0,.28),3px 3px 0 rgba(0,0,0,.5)}
 .railCurrency.on b{color:#1c1608}
@@ -1978,7 +1982,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="v60";
+const GAME_VERSION="v61";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2021,7 +2025,7 @@ const BALANCE={
           rareHp:4.5,rareDamage:1.6,uniqueHp:10,uniqueDamage:2.1,bossHp:30,bossDamage:3.2,
           regionHp:1.55,regionDamage:1.30,towerHp:1.24,towerDamage:1.10}, // v56: 지역 스케일 강화 (Lv.24 6지역 사냥 방지) // 지역·층이 오를수록 체력·공격력 가파르게 증가
  drop:{bossUnique:.20, // 고유 확률 절반으로 축소 (보스 17.5%)
-       potion:.012,potionCap:.025,currency:.004, // 제작화폐 기본 0.4% (v50 절반 하향, v45 0.8%의 절반) // 물약 기본 1.2% (기존 6%의 1/5), 드랍 보정을 받아도 최대 2.5%
+       potion:.012,potionCap:.025,currency:.004,godHammer:.0001, // v61 신의 망치: 1만 마리당 1개 수준 // 제작화폐 기본 0.4% (v50 절반 하향, v45 0.8%의 절반) // 물약 기본 1.2% (기존 6%의 1/5), 드랍 보정을 받아도 최대 2.5%
        // 레벨이 높을수록 고유 드랍 소폭 증가 (몬스터 희귀도 계수는 rollDrops)
        levelUniquePerLevel:.00006,levelUniqueCap:.005,
        bossCurrencyCount:1,eliteCurrencyBonus:.025, // v50 절반: 보스 확정 1개, 레어/고유 추가 2.5% // 보스 화폐 확정, 레어/고유 몬스터 추가 확률
@@ -2129,7 +2133,7 @@ const BALANCE={
   shopPrices:{range:250,lock:400,remove:200,special:600,extract:500,tierup:800}, // NPC 화폐 가격 (추후 조정)
   optionCount:{normal:[1,2],rare:[3,5]}, // 일반 1~2개, 레어 3~5개, 고유는 특수능력
   // 일반 옵션 수치 범위 (동일 확률로 뽑고, 수치는 범위 안에서 균일 롤)
-  ranges:{damagePct:[.05,.14],hp:[20,85],mp:[12,50],crit:[.015,.07],critDamagePct:[.1,.32],
+  ranges:{damagePct:[.05,.14],hp:[20,85],mp:[12,50],crit:[.008,.032], // v61 치명타: 아이템+노드로 간신히 100%critDamagePct:[.1,.32],
    areaPct:[.03,.12],speedPct:[.03,.11],armorPct:[.03,.09],leech:[.005,.0225], // v53: 흡수 비율 절반,
    projPct:[.05,.16],cooldownPct:[.03,.14],mpRegenPct:[.08,.28],
    chain:[1,3],manaPct:[-.12,-.04],cloneCdPct:[.04,.12],
@@ -2159,11 +2163,11 @@ const BALANCE={
   // 부위별 옵션 가중치 (기본 1): 신발=이동 속도, 장갑=쿨타임 감소,
   // 방어구(투구·갑옷·장갑·신발)=방어력·생명력, 반지·목걸이=흡수·쿨타임 등 특수능력 쪽
   slotWeights:{
-   "검":{flatDmg:6,elemDmg:3,attackPct:3,crit:2},
+   "검":{flatDmg:10,elemDmg:4,attackPct:6,crit:3,damagePct:4,critDamagePct:3},
    "방패":{armorFlat:9,armorPct:5,hp:3,flatDmg:3},
-   "활":{flatDmg:6,projPct:4,elemDmg:3,crit:2},
-   "지팡이":{flatDmg:7,elemDmg:4,damagePct:3,mp:2},
-   "너클":{flatDmg:6,meleePct:4,cooldownPct:3},
+   "활":{flatDmg:10,projPct:7,elemDmg:4,crit:3,damagePct:4},
+   "지팡이":{flatDmg:11,elemDmg:7,damagePct:6,crit:2},
+   "너클":{flatDmg:10,meleePct:7,cooldownPct:4,crit:3,damagePct:4},
    "신발":{moveSpeedPct:7,speedPct:3,armorPct:3,hp:3,dropPct:2},
    "장갑":{cooldownPct:7,leech:7,crit:3,armorPct:3,hp:3,dropPct:2},
    "투구":{armorPct:5,hp:5,mp:2,armorFlat:3,dropPct:2},
@@ -2622,7 +2626,8 @@ const CURRENCIES=[
  {id:"remove",name:"옵션 삭제 화폐",desc:"사용 버튼을 누르면 삭제 가능한 옵션 중 (베이스 옵션 제외) 랜덤하게 1개가 삭제됩니다 (고정 옵션 제외)"},
  {id:"special",name:"능력 추가 화폐",desc:"일반 장비를 옵션 3개 레어로 변신 · 레어 장비에 옵션 1개 추가. 이동 속도·쿨타임 감소·드랍률 상승 같은 일반 옵션부터 특수능력까지 전부 나올 수 있고, 같은 옵션은 최대 3개까지 붙습니다"},
  {id:"extract",name:"옵션 추출 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개를 골라 (베이스 옵션은 추출되지 않습니다) 아이템을 없애고 그 옵션을 이식용 화폐로 변환합니다 (고정·고유 능력 옵션 제외)"},
- {id:"tierup",name:"티어 상승 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있습니다 (예: T5 아이템 옵션은 T6까지). 한 아이템에 총 2번까지, 개수 옵션·고정 옵션 제외"}
+ {id:"tierup",name:"티어 상승 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있습니다 (예: T5 아이템 옵션은 T6까지). 한 아이템에 총 2번까지, 개수 옵션·고정 옵션 제외"},
+ {id:"godhammer",name:"신의 망치",desc:"레어 아이템 하나의 옵션 5개를 전부 원하는 대로 선택해 바꿉니다. 드롭률은 1만 마리당 1개 수준입니다. 상점·퀘스트로는 얻을 수 없습니다."}
 ];
 /* ---- 옵션 풀 (순수 데이터; 수치 범위는 BALANCE.item.ranges) ----
    랜덤은 동일 확률 원칙. 개수 옵션(분신·복제·투사체·여진)은
@@ -2680,7 +2685,7 @@ const EXTRA_ABILITY_POOL=[
  {stat:"manaShield",tags:["마나","방어","보호막"]},
  {stat:"fullMpDmg",tags:["마나"]},{stat:"lowHpShield",tags:["생명력","보호막"]},
  {stat:"moveTrail",tags:["이동","속도"]},{stat:"statusSpread",tags:["상태이상"]},
- {stat:"levelDmg",tags:["공격","주문"]}, // v53: 치명타 쿨타임 감소(critRefund)는 중복이라 풀에서 제거
+ {stat:"levelDmg",tags:["공격","주문"]},{stat:"critRefund",tags:["치명타","쿨타임"]}, // v61 치명타 쿨타임 감소 복원
  {stat:"moveShield",tags:["이동","보호막"]},{stat:"hitBlink",tags:["피격","이동"]},
  {stat:"hitBoltCounter",tags:["피격","번개","연쇄"]},{stat:"killPotion",tags:["처치","물약"]},
  {stat:"potionVortex",tags:["물약","회오리","범위"]},{stat:"moveGuard",tags:["이동","방어"]},
@@ -2695,10 +2700,24 @@ const EXTRA_ABILITY_POOL=[
  {stat:"manaBurnNova",tags:["마나","폭발","연계"]},{stat:"statusNova",tags:["상태이상","폭발","연계"]}
 ];
 /* 능력 추가 가능 옵션 전체 (중복 제거). 최종 보고·DB·검증이 이 목록을 쓴다. */
+/* v61 특수능력 체크표: 둘다 29종만 레어(능력 추가)에 등장하고,
+   고유 54종은 고유 아이템 메인 전용이다 (둘다는 고유 보조 옵션). */
+const UNIQUE_ONLY_STATS=new Set(["projectiles","aftershock","vortex","noMana",
+ "knockbackPct","hitBolt","frostNova","meleeNova","projShard","castShield",
+ "hitShield","overhealShield","manaShield","lowHpShield","moveTrail",
+ "statusSpread","levelDmg","moveShield","hitBlink","hitBoltCounter",
+ "potionVortex","moveGuard","statusCrit","replicateShield","potionNova",
+ "autoPotion","potionFree","markOnHit","markExplode","markSpread",
+ "shieldBreakNova","shieldPotion","manaBurnNova","statusNova","clone",
+ "replicate","homing","pierce","shieldWallLightning",
+ "potionFreeHp","potionFreeMp","autoPotionHp","autoPotionMp","hpToMp",
+ "auraPull","auraPush","auraVortex","auraShield","auraSpeed","auraBolt","auraHeal"]);
 function abilityAddPool(){
  const seen=new Set(),out=[];
  for(const d of AFFIX_POOL.concat(SPECIAL_POOL,EXTRA_ABILITY_POOL)){
-  if(seen.has(d.stat))continue;seen.add(d.stat);out.push(d);
+  if(seen.has(d.stat))continue;seen.add(d.stat);
+  if(UNIQUE_ONLY_STATS.has(d.stat))continue; // 고유 메인 전용은 레어에 안 붙음
+  out.push(d);
  }
  return out;
 }
@@ -2710,8 +2729,12 @@ const ARMOR_NO_DAMAGE_STATS=new Set(["damagePct","attackPct","spellPct","meleePc
  "statusDmgPct","dmgMult","fullMpDmg","levelDmg","critNova","killNova","hitBolt",
  "meleeNova","projShard","moveTrail","elementChancePct","leech",
  "hitBoltCounter","potionVortex","statusCrit","replicateDmgPct"]);
+const WEAPON_NO_STATS=new Set(["hp","mp","armorPct","armorFlat","regenHp","regenMp","shield"]);
 function slotAllowed(def,slot){
  if(!def||!slot)return true;
+ // v61 무기에는 공격 옵션 위주: 생명력·마나·방어력 옵션은 안 뜬다 (방패 방어력만 예외)
+ if(WEAPON_SLOTS_ALL.includes(slot)&&WEAPON_NO_STATS.has(def.stat)&&
+    !(slot==="방패"&&(def.stat==="armorPct"||def.stat==="armorFlat")))return false;
  if(slot==="갑옷"&&ARMOR_NO_DAMAGE_STATS.has(def.stat))return false;
  if(Array.isArray(def.slots))return def.slots.includes(slot);
  if(Array.isArray(def.excludeSlots))return !def.excludeSlots.includes(slot);
@@ -2774,7 +2797,15 @@ const STAT_LABELS={
  modScatterFocus:["산탄 한 점에 모임","flag"],modBoltSplit:["마력탄 갈라짐","flag"],
  modMeteorRadius:["메테오 범위 두 배","flag"],modVortexPull:["마력 회오리 끌어모음 강화","flag"],
  modBlinkChain:["순간이동 펀치 연쇄 이동","flag"],modQuakeFissure:["지진펀치 균열 생성","flag"],
- modKiBack:["기공파 뒤로도 발사","flag"]
+ modKiBack:["기공파 뒤로도 발사","flag"],
+ potionFreeHp:["생명력 물약 소모 없음","flag"],potionFreeMp:["마나 물약 소모 없음","flag"],
+ autoPotionHp:["피격 시 생명력 물약 자동 사용","flag"],
+ autoPotionMp:["마나 부족 시 마나 물약 자동 사용","flag"],
+ hpToMp:["생명력을 마나로 전환 (생명력 1·마나로 피해 흡수)","flag"],
+ auraPull:["끌어모으기 오라 (6초마다)","flag"],auraPush:["밀어내기 오라 (7초마다)","flag"],
+ auraVortex:["회오리 발사 오라 (8초마다)","flag"],auraShield:["보호막 오라 (10초마다)","flag"],
+ auraSpeed:["속도 오라 (12초마다 5초간)","flag"],auraBolt:["자동 번개 오라 (5초마다)","flag"],
+ auraHeal:["자동 치유 오라 (9초마다)","flag"]
 };
 /* 구세이브 변환 전용: 없어진 옵션은 같은 수치로 바꾼다.
    v32 이전 공격 속도→쿨타임 감소, v34 이전 물리/주문 데미지→피해(통일).
@@ -2786,16 +2817,16 @@ function migratedStat(stat){return LEGACY_STAT_MIGRATION[stat]||stat}
 const UNIQUE_SLOTS=["검","방패","활","지팡이","너클","투구","갑옷","장갑","신발","목걸이","반지"];
 const UNIQUE_ITEMS={
  "검":["표식 검","셀프 피해 검","불꽃 검격검","번개 사슬검","얼음 파편검","분신검","복제검","여진검","흡혈검","치명검","회오리검","순간검","광역 휘두르기검","끌어당김 돌진검","갈라짐 검기검"],
- "방패":["자동 물약 방패","보호막 폭발 방패","분신 방패","복제 방패","낙하 방패","반사 방패","냉각 방패","회복 방패","던지기 방패","충격 방패","화염 방패","무적 방패","터지는 방패","고리 방패","지진 방패"],
- "활":["표식 활","전이 활","회오리 활","유도 활","관통 활","파편 활","번개 활","얼음 활","불화살 활","다중 활","복제 활","비 활","추적 비 활","튕김 관통 활","모임 산탄 활"],
- "지팡이":["마나 폭발 지팡이","상태 폭발 지팡이","메테오 지팡이","연쇄 지팡이","얼음 지팡이","회오리 지팡이","순간 지팡이","분신 지팡이","복제 지팡이","마나 지팡이","폭발 지팡이","속성 지팡이","갈라짐 마력 지팡이","광역 메테오 지팡이","끌어모음 회오리 지팡이"],
+ "방패":["셀프 피해 방패","밀어내기 방패","자동 물약 방패","보호막 폭발 방패","분신 방패","복제 방패","낙하 방패","반사 방패","냉각 방패","회복 방패","던지기 방패","충격 방패","화염 방패","무적 방패","터지는 방패","고리 방패","지진 방패"],
+ "활":["셀프 피해 활","회오리 발사 활","표식 활","전이 활","회오리 활","유도 활","관통 활","파편 활","번개 활","얼음 활","불화살 활","다중 활","복제 활","비 활","추적 비 활","튕김 관통 활","모임 산탄 활"],
+ "지팡이":["셀프 피해 지팡이","자동 번개 지팡이","마나 폭발 지팡이","상태 폭발 지팡이","메테오 지팡이","연쇄 지팡이","얼음 지팡이","회오리 지팡이","순간 지팡이","분신 지팡이","복제 지팡이","마나 지팡이","폭발 지팡이","속성 지팡이","갈라짐 마력 지팡이","광역 메테오 지팡이","끌어모음 회오리 지팡이"],
  "너클":["셀프 피해 너클","표식 너클","분신 너클","복제 너클","순간 너클","회오리 너클","화염 너클","얼음 너클","번개 너클","치명 너클","흡혈 너클","여진 너클","연쇄 펀치 너클","균열 지진 너클","양방향 기공 너클"],
- "투구":["자동 물약 투구","표식 투구","분신 투구","복제 투구","치명 투구","속성 투구","마나 투구","화염 투구","범위 투구","투사체 투구","쿨타임 투구","레벨 투구"],
- "갑옷":["물약 폭발 갑옷","보호막 루프 갑옷","무적 갑옷","생명 갑옷","반사 갑옷","회복 갑옷","화염 갑옷","얼음 갑옷","번개 갑옷","분신 갑옷","복제 갑옷","여진 갑옷"],
- "장갑":["전이 장갑","물약 폭발 장갑","주먹 장갑","번개 장갑","불 장갑","얼음 장갑","속도 장갑","흡혈 장갑","분신 장갑","복제 장갑","치명 장갑","투사체 장갑"],
- "신발":["쿨감 신발","무소모 신발","순간 신발","여진 신발","속도 신발","분신 신발","복제 신발","회오리 신발","화염 신발","얼음 신발","번개 신발","무한 신발"],
- "목걸이":["유도 목걸이","관통 목걸이","폭발 목걸이","무소모 목걸이","속성 목걸이","분신 목걸이","복제 목걸이","마나 목걸이","화염 목걸이","범위 목걸이","투사체 목걸이","치명 목걸이","속도 목걸이","레벨 목걸이"],
- "반지":["유도 반지","관통 반지","표식 반지","자동 물약 반지","화염 반지","냉기 반지","번개 반지","분신 반지","복제 반지","흡혈 반지","마나 반지","투사체 반지","범위 반지","여진 반지"]
+ "투구":["셀프 피해 투구","자동 치유 투구","생명 자동 물약 투구","자동 물약 투구","표식 투구","분신 투구","복제 투구","치명 투구","속성 투구","마나 투구","화염 투구","범위 투구","투사체 투구","쿨타임 투구","레벨 투구"],
+ "갑옷":["셀프 피해 갑옷","보호막 오라 갑옷","마나 심장 갑옷","쌍둥이 자동 물약 갑옷","물약 폭발 갑옷","보호막 루프 갑옷","무적 갑옷","생명 갑옷","반사 갑옷","회복 갑옷","화염 갑옷","얼음 갑옷","번개 갑옷","분신 갑옷","복제 갑옷","여진 갑옷"],
+ "장갑":["셀프 피해 장갑","마나 자동 물약 장갑","전이 장갑","물약 폭발 장갑","주먹 장갑","번개 장갑","불 장갑","얼음 장갑","속도 장갑","흡혈 장갑","분신 장갑","복제 장갑","치명 장갑","투사체 장갑"],
+ "신발":["셀프 피해 신발","속도 오라 신발","쿨감 신발","무소모 신발","순간 신발","여진 신발","속도 신발","분신 신발","복제 신발","회오리 신발","화염 신발","얼음 신발","번개 신발","무한 신발"],
+ "목걸이":["셀프 피해 목걸이","끌어모으기 목걸이","마나 무소모 목걸이","피의 심장 목걸이","유도 목걸이","관통 목걸이","폭발 목걸이","무소모 목걸이","속성 목걸이","분신 목걸이","복제 목걸이","마나 목걸이","화염 목걸이","범위 목걸이","투사체 목걸이","치명 목걸이","속도 목걸이","레벨 목걸이"],
+ "반지":["셀프 피해 반지","생명 무소모 반지","유도 반지","관통 반지","표식 반지","자동 물약 반지","화염 반지","냉기 반지","번개 반지","분신 반지","복제 반지","흡혈 반지","마나 반지","투사체 반지","범위 반지","여진 반지"]
 };
 function uniqueTotal(){return UNIQUE_SLOTS.reduce((a,slot)=>a+UNIQUE_ITEMS[slot].length,0)}
 /* v53 무기별 스킬 변형 고유: 스탯 수치가 아니라 스킬 모양 자체를 바꾼다 */
@@ -3029,7 +3060,7 @@ const ABILITY_TAGS={
  modPierceBounce:["활","원거리","관통"],modScatterFocus:["활","원거리"],
  modBoltSplit:["지팡이","주문","투사체"],modMeteorRadius:["지팡이","주문","범위"],
  modVortexPull:["지팡이","주문","회오리"],modBlinkChain:["너클","이동"],
- modQuakeFissure:["너클","여진"],modKiBack:["너클","투사체"]};
+ modQuakeFissure:["너클","여진"],modKiBack:["너클","투사체"],potionFreeHp:["물약","생명력"],potionFreeMp:["물약","마나"],autoPotionHp:["물약","피격"],autoPotionMp:["물약","마나"],hpToMp:["생명력","마나","전환"],auraPull:["오라","유틸리티"],auraPush:["오라","유틸리티"],auraVortex:["오라","회오리"],auraShield:["오라","보호막"],auraSpeed:["오라","속도"],auraBolt:["오라","번개"],auraHeal:["오라","치유"]};
 const ABILITY_TRIGGER={
  vortex:"범위·회오리 태그 스킬을 쓰면 그 자리에 회오리 생성",
  statusSpread:"상태이상을 걸 때 주변 적에게 전염",
@@ -3070,7 +3101,7 @@ const ABILITY_TRIGGER={
  modScatterFocus:"산탄이 한 점에 모여 발사",modBoltSplit:"마력탄이 갈라져 나감",
  modMeteorRadius:"메테오 범위 두 배",modVortexPull:"마력 회오리가 적을 강하게 끌어모음",
  modBlinkChain:"순간이동 펀치가 다음 적에게 연쇄 이동",modQuakeFissure:"지진펀치가 균열을 남김",
- modKiBack:"기공파가 뒤로도 발사"};
+ modKiBack:"기공파가 뒤로도 발사",potionFreeHp:"생명력 물약 소모 없음",potionFreeMp:"마나 물약 소모 없음",autoPotionHp:"피격 시 생명력 물약 자동 사용",autoPotionMp:"마나가 부족하면 마나 물약 자동 사용",hpToMp:"생명력 1, 피해는 마나가 흡수 (보호막 그대로)",auraPull:"6초마다 주변 적 끌어모으기",auraPush:"7초마다 주변 적 밀어내기",auraVortex:"8초마다 회오리 발사",auraShield:"10초마다 보호막 생성",auraSpeed:"12초마다 5초간 속도 증가",auraBolt:"5초마다 자동 번개",auraHeal:"9초마다 자동 치유"};
 function abilityTriggerText(stat){return ABILITY_TRIGGER[stat]||"상시 적용"}
 /* 특수능력을 눌렀을 때 보여 주는 자세한 설명: 무엇을 하는지 + 발동 조건.
    수치는 실제 전투 코드(17-combat/18-update) 기준이다. */
@@ -3405,7 +3436,7 @@ const G={started:false,paused:true,time:0,region:0,mode:"region",towerFloor:0,sc
  mapRisk:[],lastDamage:null,inputBuffer:null,_hitstopAt:-9}; // 마을 허수아비 DPS 측정
 const P={x:60,y:60,vx:0,vy:0,face:0,level:BALANCE.player.startLevel,xp:0,xpNext:BALANCE.growth.xpBase,
  hp:BALANCE.player.hp,mp:BALANCE.player.mp,gold:120,potions:3,mpPotions:3,weapon:"sword",
- currencies:{range:1,lock:1,remove:1,special:3,extract:1,tierup:1},grafts:[], // 화폐 6종 + 이식용 화폐
+ currencies:{range:1,lock:1,remove:1,special:3,extract:1,tierup:1,godhammer:0},grafts:[], // 화폐 6종 + 이식용 화폐
  mastery:{sword:BALANCE.player.startMastery,shield:BALANCE.player.startMastery,
   bow:BALANCE.player.startMastery,staff:BALANCE.player.startMastery,fist:BALANCE.player.startMastery},
  loadout:{mode:"single",primary:"sword",secondary:null,
@@ -4913,7 +4944,7 @@ function affixWeight(slot,stat){
  // v53: 흡수 옵션 등장 확률 절반 (드랍·제작 공통)
  if(stat==="leech"||stat==="manaLeech")return base*.5;
  // v53: 쿨타임 감소 중복 옵션 등장도 절반으로 줄인다
- if(stat==="cooldownPct"||stat==="cloneCdPct"||stat==="killCdRefund"||stat==="markCdRefund")
+ if(stat==="cooldownPct"||stat==="cloneCdPct"||stat==="killCdRefund"||stat==="markCdRefund"||stat==="critRefund")
    return base*.5;
  return base;
 }
@@ -4956,7 +4987,36 @@ function makeItem(rarity,slotOverride,regionIdx){
 }
 /* 고유 아이템 정의: 일반 능력치가 아니라 조건부 발동·전환·규칙 변경 특수능력.
    오버밸런스 핵심은 세트 보너스로 분리하고, 조각 자체에는 작은 발동 능력만 둔다. */
+/* v61 신규 고유: 메인(고유 전용) + 보조(둘다) 구조 */
+const UNIQUE_EXPLICIT={
+ "셀프 피해 방패":[{stat:"recklessPct",range:[.18,.38]},{stat:"thornsPct",range:[.2,.45]}],
+ "셀프 피해 활":[{stat:"recklessPct",range:[.18,.38]},{stat:"critNova",range:[.2,.42]}],
+ "셀프 피해 지팡이":[{stat:"recklessPct",range:[.18,.38]},{stat:"fullMpDmg",range:[.05,.12]}],
+ "셀프 피해 투구":[{stat:"recklessPct",range:[.18,.38]},{stat:"killHeal",range:[5,14]}],
+ "셀프 피해 갑옷":[{stat:"recklessPct",range:[.18,.38]},{stat:"thornsPct",range:[.2,.45]}],
+ "셀프 피해 장갑":[{stat:"recklessPct",range:[.18,.38]},{stat:"killCdRefund",range:[.06,.16]}],
+ "셀프 피해 신발":[{stat:"recklessPct",range:[.18,.38]},{stat:"regenHp",range:[.4,1.2]}],
+ "셀프 피해 목걸이":[{stat:"recklessPct",range:[.18,.38]},{stat:"dmgMult",range:[.03,.08]}],
+ "셀프 피해 반지":[{stat:"recklessPct",range:[.18,.38]},{stat:"critNova",range:[.2,.42]}],
+ "생명 무소모 반지":[{stat:"potionFreeHp"},{stat:"regenHp",range:[.4,1.2]}],
+ "마나 무소모 목걸이":[{stat:"potionFreeMp"},{stat:"regenMp",range:[.4,1.2]}],
+ "생명 자동 물약 투구":[{stat:"autoPotionHp"},{stat:"killHeal",range:[5,14]}],
+ "마나 자동 물약 장갑":[{stat:"autoPotionMp"},{stat:"killMp",range:[4,11]}],
+ "쌍둥이 자동 물약 갑옷":[{stat:"autoPotion"},{stat:"autoPotionMp"},{stat:"regenHp",range:[.4,1.2]}],
+ "마나 심장 갑옷":[{stat:"hpToMp"},{stat:"manaShield",range:[.2,.42]}],
+ "피의 심장 목걸이":[{stat:"noMana"},{stat:"killHeal",range:[6,16]}],
+ "끌어모으기 목걸이":[{stat:"auraPull"},{stat:"pickupPct",range:[.2,.5]}],
+ "밀어내기 방패":[{stat:"auraPush"},{stat:"thornsPct",range:[.2,.45]}],
+ "회오리 발사 활":[{stat:"auraVortex"},{stat:"chain",range:[1,3]}],
+ "보호막 오라 갑옷":[{stat:"auraShield"},{stat:"shield",range:[30,80]}],
+ "속도 오라 신발":[{stat:"auraSpeed"},{stat:"killCdRefund",range:[.06,.16]}],
+ "자동 번개 지팡이":[{stat:"auraBolt"},{stat:"lightning"}],
+ "자동 치유 투구":[{stat:"auraHeal"},{stat:"regenHp",range:[.5,1.4]}]};
 function uniqueBaseDef(slot,name){
+ const explicit=UNIQUE_EXPLICIT[name];
+ if(explicit)return{options:explicit.map(o=>Object.assign({},o)),
+   tags:(SLOT_TAGS[slot]||[]).concat([slot,"고유 전용"]),
+   cost:"대가: 메인 능력 조건을 맞추지 못하면 약함",setId:null,set:null};
  const mod=UNIQUE_MOD_DEFS[name];
  if(mod){
    const options=[{stat:mod.stat}];
@@ -5316,6 +5376,27 @@ function loadBuildSet(idx){
 }
 /* ---- 화폐 사용 (LOGIC) ----
    성공할 때만 수량을 차감한다. 불가 조건은 이유를 반환하고 차감하지 않는다. */
+/* v61 신의 망치: 레어 옵션 5개 전부 선택 */
+function applyGodHammer(item,selStats){
+ if(!item||item.rarity!=="rare")return{ok:false,reason:"신의 망치는 레어 아이템에만 사용할 수 있습니다."};
+ if((P.currencies.godhammer||0)<=0)return{ok:false,reason:"신의 망치가 없습니다."};
+ if(!Array.isArray(selStats)||selStats.length!==5)
+   return{ok:false,reason:"옵션을 5개 선택하십시오."};
+ const counts={};
+ for(const st of selStats){counts[st]=(counts[st]||0)+1;
+   if(counts[st]>BALANCE.item.maxSameOption)
+     return{ok:false,reason:`같은 옵션은 최대 ${BALANCE.item.maxSameOption}개까지입니다.`};
+   const def=abilityAddPool().find(d=>d.stat===st);
+   if(!def||!slotAllowed(def,item.slot))
+     return{ok:false,reason:`${st} 옵션은 이 부위에 붙을 수 없습니다.`};}
+ item.options=selStats.map(st=>{
+   const def=abilityAddPool().find(d=>d.stat===st);
+   return makeOption(def,{special:!AFFIX_POOL.some(d=>d.stat===st),
+     tier:item.itemTier,rarity:"rare"});});
+ if(!G.devInfinite)P.currencies.godhammer--;
+ refreshItem(item);recomputeStats();scheduleAutoSave();
+ return{ok:true,reason:`신의 망치 사용 완료 — ${item.name} 옵션 5개를 선택한 대로 바꿨습니다.`};
+}
 function applyCurrency(kindId,item,optIdx){
  const cur=CURRENCIES.find(c=>c.id===kindId);
  if(!cur)return{ok:false,reason:"없는 화폐입니다."};
@@ -5325,7 +5406,9 @@ function applyCurrency(kindId,item,optIdx){
  const opt=item.options[optIdx];
  const needOption=()=>opt?null:{ok:false,reason:"적용할 옵션을 클릭하십시오."};
  let result=null;
- if(kindId==="special"){
+ if(kindId==="godhammer"){
+   return{ok:false,reason:"신의 망치는 옵션 5개를 선택한 뒤 확정 버튼을 누르십시오."};
+ }else if(kindId==="special"){
    if(item.rarity==="unique")
      return{ok:false,reason:"고유 아이템은 능력 추가를 사용할 수 없습니다. 고유는 능력 범위 설정 화폐로 수치 변경만 가능합니다."};
    if(item.rarity==="rare"&&item.options.length>=BALANCE.item.maxOptions)
@@ -5484,6 +5567,8 @@ function applyGraft(graftIdx,item){
    return{ok:false,reason:"고유 아이템은 이식이 안 됩니다. 수치 변경(능력 범위 설정)만 가능합니다."};
  if(graft.stat==="clone"||graft.stat==="replicate")
    return{ok:false,reason:"분신·복제는 세트 보너스라 이식할 수 없습니다."};
+ if(UNIQUE_ONLY_STATS.has(graft.stat))
+   return{ok:false,reason:"고유 전용 능력은 레어 아이템에 이식할 수 없습니다."};
  if(!statSlotAllowed(graft.stat,item.slot))
    return{ok:false,reason:`${formatStat(graft.stat,graft.value)} 옵션은 ${item.slot} 부위에 붙을 수 없습니다. (드랍률은 무기 제외, 생명력 흡수는 장갑·반지, 피해/원소 데미지는 무기)`};
  const sameOpts=item.options.filter(o=>o.stat===graft.stat);
@@ -6055,7 +6140,7 @@ function shieldCap(stats){
    Math.max(0,(fin(P.level,1)||1)-1)*5));
  // 초과 회복·마나 전환 보호막도 상한에 포함한다. 빠지면 갑옷 초과회복
  // 옵션만 있을 때 상한이 0이라 보호막이 쌓이지도 보이지도 않았다.
- return Math.max(0,fin(s.shield)+fin(s.castShield)*3+fin(s.hitShield)*3+
+ return Math.max(0,fin(s.shield)+fin(s.auraShield)*160+fin(s.castShield)*3+fin(s.hitShield)*3+
    fin(s.lowHpShield)+maxHp*clamp(fin(s.overhealShield),0,1)+
    maxMp*clamp(fin(s.manaShield),0,1));
 }
@@ -6079,7 +6164,9 @@ function recomputeStats(){
   modWhirlRadius:0,modDashPull:0,modSwordSplit:0,modShieldThrowBoom:0,
   modShieldWallRing:0,modShieldFallQuake:0,modArrowRainHoming:0,modPierceBounce:0,
   modScatterFocus:0,modBoltSplit:0,modMeteorRadius:0,modVortexPull:0,
-  modBlinkChain:0,modQuakeFissure:0,modKiBack:0};
+  modBlinkChain:0,modQuakeFissure:0,modKiBack:0,
+  potionFreeHp:0,potionFreeMp:0,autoPotionHp:0,autoPotionMp:0,hpToMp:0,
+  auraPull:0,auraPush:0,auraVortex:0,auraShield:0,auraSpeed:0,auraBolt:0,auraHeal:0};
  const apply=o=>{for(const k in o){const v=o[k];
    if(Number.isFinite(v))s[k]=(fin(s[k])+v)}}; // NaN 옵션이 전체 스탯으로 번지지 않게
  const _pt=passiveTotals();apply(_pt.capped); // 공통 패시브 (상한 적용)
@@ -6103,6 +6190,9 @@ function recomputeStats(){
  if(!Number.isFinite(P.level)||P.level<1)P.level=1;
  s.maxHp=Math.max(40,Math.round(fin(s.hp,BALANCE.player.hp)+(P.level-1)*14));
  s.maxMp=s.noMana?0:Math.max(20,Math.round(fin(s.mp,BALANCE.player.mp)+(P.level-1)*5));
+ if(s.hpToMp&&!s.noMana){ // v61 생명력→마나 전환: 생명력 1, 마나가 생명력 몫까지 흡수
+   s.maxMp=Math.round(s.maxMp+s.maxHp);s.maxHp=1;}
+ s.crit=Math.min(1,fin(s.crit)); // 치명타 상한 100%
  // v57 총 피해: 기본+피해+원소+화염+얼음+번개를 전부 합친 뒤 피해 %를 곱한다
  s.damage=Math.max(1,(fin(s.damage,BALANCE.player.damage)+fin(s.flatDmg)+fin(s.elemDmg)
    +fin(s.fire)+fin(s.ice)+fin(s.lightning))*
@@ -7890,6 +7980,7 @@ function leechHeal(rawAmount){
 function healWithOverheal(amount){
  amount=Math.max(0,fin(amount));
  if(!amount||!P.stats)return;
+ if(P.stats.hpToMp){P.mp=clamp(P.mp+amount,0,P.stats.maxMp);P.hp=1;return}
  const before=P.hp;
  P.hp=clamp(P.hp+amount,0,P.stats.maxHp);
  const excess=Math.max(0,before+amount-P.stats.maxHp);
@@ -7963,6 +8054,44 @@ function detonateMarksManual(){
  }
  if(n)toast(`표식 수동 폭발 ${n}개 — 자동 폭발보다 ${BALANCE.synergy.manualDetonateMul}배 강합니다.`,2);
  return n;
+}
+/* v61 유틸리티 오라·자동시전 (고유 전용, 재사용시간마다 켜짐) */
+function utilityAuraTick(){
+ if(!P.stats||G.mode==="town"||!(P.hp>0))return;
+ if(!G._auraAt)G._auraAt={};
+ const ready=(k,cd)=>{if(G.time-fin(G._auraAt[k],-99)<cd)return false;G._auraAt[k]=G.time;return true};
+ const st=P.stats;
+ if(st.auraPull&&ready("pull",6)){
+   for(const m of queryMonsters(P.x,P.y,7)){if(m.isDummy)continue;
+     const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>1.2){m.x+=(P.x-m.x)/d*Math.min(2.2,d-1.2);m.y+=(P.y-m.y)/d*Math.min(2.2,d-1.2)}}
+   addEffect({kind:"ring",x:P.x,y:P.y,r:7,life:.5,max:.5,els:["ice"]});
+   addText(P.x,P.y-1.8,"끌어모으기!","#a8ecff",14);}
+ if(st.auraPush&&ready("push",7)){
+   for(const m of queryMonsters(P.x,P.y,4.5)){if(m.isDummy)continue;
+     const d=Math.hypot(m.x-P.x,m.y-P.y)||1;m.x+=(m.x-P.x)/d*2.6;m.y+=(m.y-P.y)/d*2.6}
+   procArea(P.x,P.y,4.5,.35,[]);
+   addText(P.x,P.y-1.8,"밀어내기!","#ffd970",14);}
+ if(st.auraVortex&&ready("vortex",8)){
+   const t=nearestMonster(11),x=t?t.x:P.x,y=t?t.y:P.y;
+   addEffect({kind:"vortex",x,y,r:3.2,life:2.4,max:2.4,els:[],
+     dmg:fin(st.damage)*.55,depth:1});
+   addText(P.x,P.y-1.8,"회오리 발사!","#a8ecff",14);}
+ if(st.auraShield&&ready("shield",10)){
+   addShield(40+fin(st.maxHp)*.08);
+   addText(P.x,P.y-1.8,"보호막 오라","#9fd8ff",14);}
+ if(st.auraSpeed&&ready("speed",12)){
+   G._auraSpeedUntil=G.time+5;
+   addText(P.x,P.y-1.8,"속도 오라!","#b8ffb0",14);}
+ if(st.auraBolt&&ready("bolt",5)){
+   const t=nearestMonster(10);
+   if(t)chainLightning(t,fin(st.damage)*.7,Math.min(BALANCE.caps.chainJumps,3+fin(st.chain)),1);}
+ if(st.auraHeal&&ready("heal",9)){
+   healWithOverheal(Math.max(20,fin(st.hpToMp?st.maxMp:st.maxHp)*.08));
+   addText(P.x,P.y-1.8,"자동 치유","#b8ffb0",14);}
+ // 마나 자동 물약: 마나가 35% 아래면 자동 사용
+ if((st.autoPotionMp)&&!st.noMana&&(P.mpPotions||0)>0&&st.maxMp>0&&
+    P.mp<st.maxMp*.35&&G.time-fin(G._autoMpAt,-99)>=1){
+   G._autoMpAt=G.time;useMpPotion(true);}
 }
 function potionNovaBurst(){
  if(fin(P.stats.potionVortex)>0){ // 물약 사용 시 회오리
@@ -8889,7 +9018,7 @@ function checkQuestComplete(region){
  const q=questState(region);
  if(q.done||q.kills<BALANCE.quest.monsterKills||q.boss<BALANCE.quest.bossKills)return false;
  q.done=true;
- for(const c of CURRENCIES)P.currencies[c.id]=(P.currencies[c.id]||0)+BALANCE.quest.currencyReward;
+ for(const c of CURRENCIES)if(c.id!=="godhammer")P.currencies[c.id]=(P.currencies[c.id]||0)+BALANCE.quest.currencyReward;
  sfx("quest_complete");
  toast(`${region+1}지역 퀘스트 완료! 모든 제작화폐 ${BALANCE.quest.currencyReward}개씩 받았습니다.`,5);
  scheduleAutoSave();updateHUD(true);
@@ -9019,6 +9148,8 @@ function rollDrops(m){
    const cur=pickCurrencyDrop();
    if(cur)addDrop({x:m.x+rand(-.5,.5),y:m.y+rand(-.5,.5),kind:"currency",currencyId:cur.id,name:cur.name});
  }
+ if(Math.random()<BALANCE.drop.godHammer) // 신의 망치 0.01%
+   addDrop({x:m.x,y:m.y,kind:"currency",currencyId:"godhammer",name:"신의 망치"});
 }
 function pickCurrencyDrop(){ // 비율은 100 기준 절대 비중. 합이 100보다 작으면 나머지는 무드랍(null)
  const w=BALANCE.drop.currencyWeights||{};
@@ -9121,6 +9252,9 @@ function hurtPlayer(amount,element,cause){
      if(P.stats.frostNova)procArea(P.x,P.y,2.8,P.stats.frostNova,["ice"]);
      sfx("shield_hit");
      addText(P.x,P.y-1.2,"보호막","#9fc6d8",13);updateHUD();return}}
+ if(P.stats.hpToMp&&amount>0){ // 생명력 대신 마나가 피해를 흡수 (보호막은 그대로 먼저)
+   const absorbed=Math.min(P.mp,amount);P.mp-=absorbed;amount-=absorbed;
+   if(amount<=0){addText(P.x,P.y-1.2,"마나 흡수","#9fd8ff",13);updateHUD();return}}
  if(P.stats.thornsPct>0){const near=nearestMonster(3.2);
    if(near)damageMonster(near,amount*fin(P.stats.thornsPct),[],Math.atan2(near.y-P.y,near.x-P.x),true,1)}
  if(P.stats.hitBoltCounter>0&&!G._procDepth){ // 피격 시 번개 반격
@@ -9161,7 +9295,7 @@ function hurtPlayer(amount,element,cause){
    addText(P.x,P.y-1.6,"순간이동!","#a8ecff",14);
  }
  // 연계: 피격 시 물약 자동 사용 (물약 폭발·무소모와 맞물림)
- if(P.hp>0&&fin(P.stats.autoPotion)>0&&P.potions>0&&P.hp<P.stats.maxHp&&
+ if(P.hp>0&&(fin(P.stats.autoPotion)>0||fin(P.stats.autoPotionHp)>0)&&P.potions>0&&P.hp<P.stats.maxHp&&
     G.time-fin(G._autoPotionAt,-99)>=BALANCE.synergy.autoPotionSafetyCd&&
     synergyReady("autoPotion",BALANCE.synergy.passiveAutoPotionCd)){
    G._autoPotionAt=G.time;usePotion(true);
@@ -9709,6 +9843,7 @@ function update(dt){
      wx/=wl;wy/=wl;
      if(fin(P.castAnim)<=0)P.face=Math.atan2(wy,wx); // v58 시전 중 이동이 공격 방향을 덮지 않음
      const spd=fin(P.stats.speed,BALANCE.player.speed)*speedMul*
+       (G.time<fin(G._auraSpeedUntil)?1.3:1)*
        (fin(P.curseMoveUntil)>fin(G.time)?BALANCE.bossSkill.curseMoveMul:1); // 보스 이동 속도 저주
      const beforeX=P.x,beforeY=P.y;
      tryMove(P,wx*spd*dt,wy*spd*dt);
@@ -9750,6 +9885,7 @@ function update(dt){
  const regenMul=G.mode==="town"?BALANCE.town.regenMul:1; // 마을 회복 x10
  P.hp=clamp(P.hp+(BALANCE.player.regenHp+fin(P.stats.regenHp))*regenMul*dt,0,P.stats.maxHp);
  if(!P.stats.noMana)P.mp=clamp(P.mp+(BALANCE.player.regenMp+fin(P.stats.regenMp))*(1+fin(P.stats.mpRegenPct))*regenMul*dt,0,P.stats.maxMp); // 마나 재생 %는 고정 재생까지 합친 총량에 곱한다
+ utilityAuraTick();
  G.levelTint=Math.max(0,fin(G.levelTint)-dt);
  if(G.returnChannel){
    G.returnChannel.left-=dt;
@@ -9826,7 +9962,7 @@ function update(dt){
        m._shield=Math.max(fin(m._shield),fin(m.maxHp)*BB.shielderShieldPct);
        addEffect({kind:"ring",x:m.x,y:m.y,r:BB.shielderRadius,life:.5,max:.5,els:["ice"],enemy:true});
        addText(m.x,m.y-1.8,"보호막 부여","#9fd8ff",13,{yOffset:48});
-       sfx("boss_shield");
+       // v61: 적 보호막 부여 소리 삭제 (Kim 지시)
      }
      if(bossOverride||behOverride){/* 돌진·자폭 도화선 중에는 행동 AI가 이동을 맡는다 */}
      else if(aggro){
@@ -10060,17 +10196,19 @@ function usePotion(auto){
  if(P.potions<=0){if(!auto)toast("생명력 물약이 없습니다");return}
  if(P.hp>=P.stats.maxHp&&!(fin(P.stats.potionNova)>0)&&!(fin(P.stats.potionVortex)>0)){
    if(!auto)toast("생명력이 가득합니다");return}
- if(!G.devInfinite&&!(fin(P.stats.potionFree)>0))P.potions--; // 물약 소모 없음 연계
+ if(!G.devInfinite&&!(fin(P.stats.potionFree)>0)&&!(fin(P.stats.potionFreeHp)>0))P.potions--; // 물약 소모 없음 (생명력용 분리)
  healWithOverheal(P.stats.maxHp*.45);sfx("potion"); // 넘친 회복은 보호막 전환
  addEffect({kind:"skill",art:"heal",x:P.x,y:P.y,angle:0,r:2,life:.6,max:.6,els:[],weapon:"staff"});
  potionNovaBurst(); // 물약 폭발 연계
  toast(auto?"피격으로 생명력 물약 자동 사용":"생명력 물약 사용 (1)");updateHUD(true);
 }
-function useMpPotion(){
- if((P.mpPotions||0)<=0){toast("마나 물약이 없습니다");return}
- if(P.stats.noMana){toast("마나가 없어 마나 물약을 쓸 수 없습니다");return}
- if(P.mp>=P.stats.maxMp&&!(fin(P.stats.potionNova)>0)&&!(fin(P.stats.potionVortex)>0)){toast("마나가 가득합니다");return}
- if(!G.devInfinite&&!(fin(P.stats.potionFree)>0))P.mpPotions--;P.mp=clamp(P.mp+P.stats.maxMp*.45,0,P.stats.maxMp);sfx("potion");potionNovaBurst();toast("마나 물약 사용 (2)");updateHUD(true);
+function useMpPotion(auto){
+ if((P.mpPotions||0)<=0){if(!auto)toast("마나 물약이 없습니다");return}
+ if(P.stats.noMana){if(!auto)toast("마나가 없어 마나 물약을 쓸 수 없습니다");return}
+ if(P.mp>=P.stats.maxMp&&!(fin(P.stats.potionNova)>0)&&!(fin(P.stats.potionVortex)>0)){if(!auto)toast("마나가 가득합니다");return}
+ if(!G.devInfinite&&!(fin(P.stats.potionFree)>0)&&!(fin(P.stats.potionFreeMp)>0))P.mpPotions--;
+ P.mp=clamp(P.mp+P.stats.maxMp*.45,0,P.stats.maxMp);sfx("potion");potionNovaBurst();
+ toast(auto?"마나 부족으로 마나 물약 자동 사용":"마나 물약 사용 (2)");updateHUD(true);
 }
 
 /* ================================================================
@@ -17376,10 +17514,23 @@ function renderPanel(){
      if(mode==="remove")acts+=`<button data-currency-item="remove|${it.id}">옵션 삭제 사용 (랜덤)</button>`;
      if(mode==="tierup")acts+=`<button data-currency-item="tierup|${it.id}">티어 상승 사용 (랜덤 1개 · ${it.tierUpUses||0}/${BALANCE.item.tierUpMaxUses}회)</button>`;
      if(mode==="graft")acts+=`<button data-graft-item="${it.id}">여기에 이식</button>`;
+     if(mode==="godhammer"){
+       if(it.rarity!=="rare")acts+=`<span class="actsHint">신의 망치는 레어 아이템에만 사용합니다.</span>`;
+       else{
+         const sel=(G.godPick&&G.godPick.id===it.id)?G.godPick.sel:[];
+         const cands=abilityAddPool().filter(d=>slotAllowed(d,it.slot));
+         acts+=`<div><b>신의 망치 — 옵션 5개 선택 (${sel.length}/5)</b>`+
+          `<div class="godPick">`+cands.map(d=>{
+            const n=sel.filter(x=>x===d.stat).length;
+            return `<button data-god-stat="${d.stat}|${it.id}" class="${n?"on":""}">${(STAT_LABELS[d.stat]||[d.stat])[0]}${n?` ×${n}`:""}</button>`}).join("")+`</div>`+
+          `<button data-god-clear="${it.id}">선택 초기화</button>`+
+          `<button data-god-confirm="${it.id}" ${sel.length===5?"":"disabled"}>신의 망치 확정 (5개 적용)</button></div>`;
+       }
+     }
      return acts;
    };
    const currencyRail=CURRENCIES.map(c=>
-     `<button data-currency="${c.id}" class="railCurrency${mode===c.id?" on":""}" title="${c.desc}" aria-pressed="${mode===c.id}">`+
+     `<button data-currency="${c.id}" class="railCurrency${c.id==="godhammer"?" godhammer":""}${mode===c.id?" on":""}" title="${c.desc}" aria-pressed="${mode===c.id}">`+
      `<span>${c.name.replace(/ 화폐$/,"")}</span><b>×${P.currencies[c.id]||0}</b></button>`).join("")+
      P.grafts.map((g,i)=>`<button data-graft-sel="${i}" class="railCurrency graft${mode==="graft"&&G.graftIdx===i?" on":""}" aria-pressed="${mode==="graft"&&G.graftIdx===i}">`+
      `<span>${g.name}</span><b>이식</b></button>`).join("");
@@ -17503,6 +17654,21 @@ function renderPanel(){
      const found=findItemById(+b.dataset.graftItem);
      const r=applyGraft(G.graftIdx||0,found?found.item:null);
      if(r.ok)G.currencyMode=null;
+     say(r)});
+   body.querySelectorAll("[data-god-stat]").forEach(b=>b.onclick=()=>{
+     const [stat,id]=b.dataset.godStat.split("|");
+     if(!G.godPick||G.godPick.id!==+id)G.godPick={id:+id,sel:[]};
+     if(G.godPick.sel.length<5&&
+        G.godPick.sel.filter(x=>x===stat).length<BALANCE.item.maxSameOption)
+       G.godPick.sel.push(stat);
+     renderPanel()});
+   body.querySelectorAll("[data-god-clear]").forEach(b=>b.onclick=()=>{
+     G.godPick={id:+b.dataset.godClear,sel:[]};renderPanel()});
+   body.querySelectorAll("[data-god-confirm]").forEach(b=>b.onclick=()=>{
+     const found=findItemById(+b.dataset.godConfirm);
+     const sel=(G.godPick&&G.godPick.id===+b.dataset.godConfirm)?G.godPick.sel:[];
+     const r=applyGodHammer(found?found.item:null,sel);
+     if(r.ok){G.godPick=null;G.currencyMode=null}
      say(r)});
    body.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{
      const it=P.bag.find(i=>i.id==b.dataset.equip);
@@ -17707,7 +17873,7 @@ function renderPanel(){
      return `<button data-first-job="${k}" class="${cur?"on":""}" ${cur?"disabled":""}>
       <b>${d.jobName}</b><span class="small">${d.weaponLabel} 무기만 사용 가능<br>${d.desc}${cur?"<br><b>현재 직업</b>":""}</span></button>`;
    }).join("");
-   const shopRows=CURRENCIES.map(c=>{
+   const shopRows=CURRENCIES.filter(c=>c.id!=="godhammer").map(c=>{
      const price=BALANCE.item.shopPrices[c.id]||0;
      return `<div class="shopRow"><span><b>${c.name}</b> · 보유 ${P.currencies[c.id]||0}개<br>
       <span class="small">${c.desc}</span></span>
@@ -19431,7 +19597,7 @@ $("startOverlay").classList.add("open");
 window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIVE_BY_ID,PASSIVE_EDGES,PASSIVE_THEMES,
  CURRENCIES,UNIQUE_ITEMS,UNIQUE_SLOTS,AUTO_SAVE,FIRST_JOBS,SKILL_DESCS,
  allocatePassive,refundPassive,resetPassives,passiveTotals,extraStartsLeft,
- applyCurrency,applyGraft,makeItem,makeUnique,uniqueDef,randomUnique,rollDrops,
+ applyCurrency,applyGodHammer,utilityAuraTick,applyGraft,makeItem,makeUnique,uniqueDef,randomUnique,rollDrops,
  affixWeight,weightedPickDefs,abilityMatchesSkill,ABILITY_TAGS,ABILITY_TRIGGER,
  ABILITY_DESC,abilityDescText,abilityExplainHTML,isSpecialOption,mouseAim,mouseAimWorld,
  inputMode:()=>inputMode,joystickAimWorld,startLayoutEdit,endLayoutEdit,
