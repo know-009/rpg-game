@@ -1990,6 +1990,29 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 #tutPopup .tutBox small{display:block;margin-top:12px;color:#ffd76a;font-size:13px}
 .optRow.tutSparkle{animation:tutSparkle .5s ease-in-out 6 alternate;border-color:#ffd23f!important}
 @keyframes tutSparkle{from{background:#2a2008}to{background:#8a6a10;box-shadow:0 0 16px 4px rgba(255,210,63,.9)}}
+
+/* v1.0.4 메모 적용: 상단바 완전 통일 + 튜토리얼 안내 */
+#panelOverlay .panel,#passiveOverlay{background:var(--screen-bg)!important}
+.panelTop,#passiveOverlay .passiveTop{display:flex!important;align-items:stretch!important;gap:4px!important;
+ width:100%!important;margin:0!important;box-sizing:border-box!important;background:var(--panel)!important;
+ border-bottom:2px solid var(--ink)!important;
+ padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(12px + env(safe-area-inset-left,0px))!important}
+.panelTop .tabs{flex:1 1 auto!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
+.panelTop .closeRowActs{flex:0 0 52px!important;display:flex!important}
+.panelTop .tabs button,.panelTop .closeRowActs button,#passiveOverlay .panelTop button{
+ box-sizing:border-box!important;width:100%!important;height:44px!important;min-height:44px!important;
+ padding:0 1px!important;margin:0!important;font-size:12px!important;line-height:1!important;font-weight:700!important;
+ text-align:center!important;white-space:nowrap!important;overflow:hidden!important;letter-spacing:-.02em!important;
+ display:flex!important;align-items:center!important;justify-content:center!important}
+#panelBody,#panelOverlay .panel.equipmentMode #panelBody{padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
+#tutHint{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:1100;
+ background:#1c1608;border:2px solid #ffd23f;border-radius:999px;color:#fff3d0;padding:7px 16px;
+ font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(255,210,63,.65);
+ animation:tutPulse .8s ease-in-out infinite alternate}
+.tutGlow{outline:4px solid #ffd23f!important;outline-offset:1px!important;box-shadow:0 0 0 3px rgba(255,210,63,.55),0 0 26px 10px rgba(255,210,63,.95)!important;z-index:60!important}
+.equipCraftRow,.equipCraftRow .currencyRail{overflow:visible!important}
+.optRow.tutSparkle{animation:tutSparkle .45s ease-in-out 8 alternate!important;border-color:#ffd23f!important;position:relative;z-index:5}
+.optRow.tutSparkle .optLabel{color:#ffe97a;font-weight:800;text-shadow:0 0 10px rgba(255,210,63,.95)}
 </style>
 </head>
 <body>
@@ -2093,7 +2116,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.3";
+const GAME_VERSION="1.0.4";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -14523,7 +14546,7 @@ function itemHTML(item,acts,equippedSlot){
   const special=isSpecialOption(item,opt);
   const open=G.openAbility===item.id+"|"+i;
   return `<button class="optRow${special?" specialOpt":""}${open?" open":""}" data-opt="${item.id}|${i}" aria-expanded="${special?open:"false"}" aria-label="${item.name} 옵션 ${optionLabel(opt)}, ${optionRangeText(item,opt)}${special?", 특수능력, 누르면 설명":""}">`+
-  `${optionLabel(opt)}${optionRangeText(item,opt)?` <span class="optRange">(${optionRangeText(item,opt).replace(" ~ ","~")})</span>`:""}`+
+  `<span class="optLabel">${optionLabel(opt)}</span>${optionRangeText(item,opt)?` <span class="optRange">(${optionRangeText(item,opt).replace(" ~ ","~")})</span>`:""}`+
   ` <span class="optTier">T${opt.tier||item.itemTier||1}</span>`+
   `${opt.locked?' <span class="lockTag">[고정]</span>':opt.fixed?' <span class="lockTag">[고유 능력]</span>':""}`+
   `${special?` <span class="explainTag">${open?"설명 ▴":"설명 ▾"}</span>`:""}${opt.linked?"":' <span class="tag">미연결</span>'}</button>`+
@@ -17201,19 +17224,20 @@ function startSplashBeat(){
 function stopSplashBeat(){if(_beatTimer){clearInterval(_beatTimer);_beatTimer=null}}
 addEventListener("pointerdown",()=>{if(!G.started)startSplashBeat()},{passive:true});
 
-const TUT_POPUP_STEPS={4:"장비착을 눌러서 무기를 착용하고 제작하실수 있습니다.",
- 8:"옵션추가입니다.\n장비에 옵션을 추가합니다.",
+const TUT_POPUP_STEPS={4:"장비창을 눌러서 무기를 착용하고 제작하실수 있습니다.",
+ 8:"아이템 제작 튜토리얼 입니다.\n장비에 옵션을 추가합니다.",
  11:"옵션이 추가됐습니다.",
- 12:"옵션삭제입니다.\n옵션 하나를 삭제합니다.",
+ 12:"옵션삭제입니다.\n옵션 중 랜덤 1개가 삭제됩니다.\n베이스·고정 옵션은 삭제되지 않습니다.",
  15:"옵션이 삭제됐습니다.",
  16:"옵션추가를 한 번 더 눌러 보십시오.",
- 19:"옵션이 다시 추가됐습니다.",
- 20:"범위설정입니다.\n옵션 수치가 범위 안에서 다시 바뀝니다.",
- 23:"옵션 범위가 바뀌었습니다.",
- 24:"옵션고정입니다.\n옵션 하나를 고정합니다.",
+ 19:"옵션이 다시 추가됐습니다.\n옵션이 3개 이상이면 옵션고정을 사용할 수 있습니다.",
+ 20:"범위설정입니다.\n괄호 안 수치 중에서 랜덤으로 다시 정해집니다.\n고정된 옵션과 베이스 옵션은 변하지 않습니다.",
+ 23:"옵션 범위가 바뀌었습니다.\n괄호 안 수치 중에서 랜덤으로 정해졌습니다.\n고정된 옵션과 베이스 옵션은 변하지 않았습니다.",
+ 24:"옵션고정입니다.\n옵션이 3개 이상일 때 사용할 수 있습니다.\n옵션 중 랜덤 1개가 고정됩니다.",
  27:"옵션이 고정됐습니다.",
- 28:"티어상승입니다.\n고정한 옵션은 티어상승도 되지 않습니다.",
- 31:"튜토리얼을 완료했습니다.\n마을로 돌아갑니다."};
+ 28:"티어상승입니다.\n옵션 중 랜덤 1개의 티어가 오릅니다.\n고정한 옵션은 티어상승도 되지 않습니다.",
+ 31:"티어상승이 적용됐습니다.\n고정한 옵션은 티어상승도 되지 않습니다.",
+ 32:"무기를 마음껏 제작해 최강이 되어보세요!"};
 const TUT_CURRENCY_STEP={9:"special",13:"remove",17:"special",21:"range",25:"lock",29:"tierup"};
 const TUT_USE_STEP={10:"special",14:"remove",18:"special",22:"range",26:"lock",30:"tierup"};
 function tutActive(){return G.started&&Number.isFinite(P.tutorialStep)&&P.tutorialStep<99}
@@ -17225,7 +17249,7 @@ function tutShowPopup(text){
  const el=document.createElement("div");el.id="tutPopup";el.setAttribute("role","button");
  el.innerHTML=`<div class="tutBox">${text.replace(/\n/g,"<br>")}<small>눌러서 닫기</small></div>`;
  el.onclick=()=>{const step=P.tutorialStep;tutHidePopup();
-   if(step===31){P.tutorialStep=99;scheduleAutoSave();closePanel();enterTown({quiet:true});tutRefresh();return}
+   if(step===32){P.tutorialStep=99;scheduleAutoSave();tutRefresh();return}
    tutSet(step+1)};
  document.body.appendChild(el);tutRefresh();
 }
@@ -17249,6 +17273,13 @@ function tutBesideItem(){
 }
 function tutRefresh(){
  document.querySelectorAll(".tutGlow").forEach(e=>e.classList.remove("tutGlow"));
+ const hintText=tutActive()&&P.tutorialStep===0?"전직관을 누르세요"
+  :tutActive()&&P.tutorialStep===2?"메뉴창을 누르세요":null;
+ let hint=document.getElementById("tutHint");
+ if(hintText&&!$("startOverlay").classList.contains("open")){
+   if(!hint){hint=document.createElement("div");hint.id="tutHint";document.body.appendChild(hint)}
+   if(hint.textContent!==hintText)hint.textContent=hintText;
+ }else if(hint)hint.remove();
  if(!tutActive())return;
  const sel=tutGlowSelector();if(!sel)return;
  document.querySelectorAll(sel).forEach(e=>e.classList.add("tutGlow"));
@@ -17300,14 +17331,21 @@ function tutAfterCurrencyPick(id){
 function tutAfterCurrency(r){
  if(!tutActive()||!TUT_USE_STEP[P.tutorialStep])return;
  const kind=TUT_USE_STEP[P.tutorialStep];
- if(kind==="special"){
-  const rows=document.querySelectorAll(".optRow[data-opt]");
-  const last=rows[rows.length-1];if(last)last.classList.add("tutSparkle");
- }
+ const rows=[...document.querySelectorAll(".optRow[data-opt]")];
+ if(kind==="special"){const last=rows[rows.length-1];if(last)last.classList.add("tutSparkle")}
+ else if(kind==="range")rows.filter(e=>!e.textContent.includes("[고정]")).forEach(e=>e.classList.add("tutSparkle"));
+ else rows.forEach(e=>e.classList.add("tutSparkle"));
  const next=P.tutorialStep+1;
  P.tutorialStep=next;scheduleAutoSave();tutRefresh();
- setTimeout(()=>{if(P.tutorialStep===next)tutShowPopup(TUT_POPUP_STEPS[next])},
-   kind==="special"?700:150);
+ const detail=r&&r.reason?r.reason:"";
+ const texts={
+  11:`옵션이 추가됐습니다.\n${detail}\n일반 장비는 옵션이 3개가 되면 레어가 됩니다.`,
+  15:`옵션이 삭제됐습니다.\n${detail}\n삭제된 옵션은 되돌릴 수 없습니다.`,
+  19:`옵션이 다시 추가됐습니다.\n${detail}\n옵션이 3개 이상이면 옵션고정을 사용할 수 있습니다.`,
+  23:`옵션 범위가 바뀌었습니다.\n괄호 안 수치 중에서 랜덤으로 정해졌습니다.\n고정된 옵션과 베이스 옵션은 변하지 않았습니다.`,
+  27:`옵션이 고정됐습니다.\n${detail}\n고정한 옵션은 삭제·범위설정·티어상승이 되지 않습니다.`,
+  31:`티어상승이 적용됐습니다.\n${detail}\n고정한 옵션은 티어상승도 되지 않습니다.`};
+ setTimeout(()=>{if(P.tutorialStep===next)tutShowPopup(texts[next]||TUT_POPUP_STEPS[next])},900);
 }
 </script>
 <div id="pickerOverlay" role="dialog" aria-modal="true" aria-label="선택창">
