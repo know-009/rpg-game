@@ -1572,8 +1572,8 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    가운데 투구·갑옷(아래로 긴 직사각형)·신발, 오른쪽 작은 칸 목걸이·반지1·반지2 */
 .equipDoll{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.18fr) minmax(0,.62fr);
  grid-template-rows:68px 58px 58px 68px;
- grid-template-areas:"weapon helmet necklace" "weapon armor ring-left"
-  "weapon armor ring-right" "glove shoes .";
+ grid-template-areas:"weapon helmet necklace" "weapon armor glove"
+  "weapon armor glove" "ring-left shoes ring-right";
  gap:7px;max-width:760px;margin:9px auto 0}
 .doll-weapon{grid-area:weapon}.doll-helmet{grid-area:helmet}.doll-necklace{grid-area:necklace}
 .doll-armor{grid-area:armor}.doll-ring-left{grid-area:ring-left}.doll-ring-right{grid-area:ring-right}
@@ -1964,8 +1964,8 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .dollCard{text-align:center;align-items:center}
 .dollCard .ovSlot,.dollCard b,.dollCard .ovMeta{text-align:center}
 .equipSlotRow .slotTabs button{text-align:center}
-.equipGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.equipMain2 .equipCell{min-height:44px!important;padding:3px 2px;font-size:11px}
+.equipGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.equipMain2 .equipCell{height:46px;min-height:46px!important;padding:3px 2px;font-size:11px}
 .equipCell .cellIcon{font-size:15px}
 .equipCell .cellName{font-size:10.5px;line-height:1.15}
 .equipCell .cellMeta{font-size:9px}
@@ -2137,7 +2137,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.5";
+const GAME_VERSION="1.0.6";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2165,7 +2165,7 @@ const BALANCE={
   bow:[
    {cd:1,mana:6,mult:.30,range:12,speed:17,count:3,interval:.09}, // 속사: 30%×3발=90% (다 맞아도 근접 100%보다 약함)
    {cd:2.6,mana:14,mult:.16,range:8.5,speed:14,count:7,spread:.17}, // 산탄 사격: 16%×7발=112% (부채꼴이라 보통 일부만 명중)
-   {cd:3.0,mana:12,mult:.40,range:11,speed:16,count:3,spread:.14,retreat:4.6}, // 후퇴 사격: 40%×3발=120%
+   {cd:3.0,mana:12,mult:.40,range:11,speed:16,count:3,spread:.14,retreat:4.6}, // 돌진 사격: 앞으로 가며 40%×3발=120%
    {cd:6.0,mana:24,mult:.45,range:12,radius:5.2,waves:3,waveGap:.45}, // 화살 비: 45%×3차례=135%
    {cd:4.0,mana:18,mult:1.6,range:14,speed:19,count:1,spread:.07}, // 관통 사격: 굵은 화살 1발 160% 관통
    {cd:10,mana:40,mult:.18,range:13,speed:13.5,count:10,allDir:true}, // 만천화우: 유도 18%×10발=180%
@@ -2408,13 +2408,13 @@ const WEAPONS={
   skills:["휘두르기","검격","돌진 베기","검기 폭발","강타","순간이동 베기","검진 전개"],
   tags:[["공격","근접","검"],["공격","투사체","원거리","검"],["공격","이동","근접","검"],["공격","범위","검"],["공격","근접","검"],["공격","이동","범위","근접","검"],["공격","범위","근접","검진","검"]]},
  shield:{name:"방패",desc:"던지고 밀고 내리찍는 공격형 방패. 여진과 궁합이 좋습니다. 고유 스킬은 방패벽입니다. 방어력이 공격력으로 쓰입니다.",
-  skills:["방패치기","방패 던지기","방패 돌진","방패 회전","방패 강타","방패 낙하","방패벽"],
+  skills:["방패치기","방패 던지기","방패 돌진","방패 회전","방패 뿌리기","방패 낙하","방패벽"],
   tags:[["공격","근접","방패"],["공격","투사체","원거리","방패"],["공격","이동","근접","방패"],["공격","범위","근접","방패"],["공격","근접","방패"],["공격","이동","범위","여진","방패"],["공격","범위","여진","방패벽","방패"]]},
  bow:{name:"활",desc:"속사·산탄·관통·유도 화살만 쏘는 순수 원거리 무기입니다. 근접 스킬이 없습니다. 고유 스킬은 결계 화살입니다.",
-  skills:["속사","산탄 사격","후퇴 사격","화살 비","관통 사격","만천화우","결계 화살"],
+  skills:["속사","산탄 사격","돌진 사격","화살 비","관통 사격","만천화우","결계 화살"],
   tags:[["공격","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","이동","투사체","원거리","활"],["공격","투사체","범위","원거리","활"],["공격","투사체","관통","원거리","활"],["공격","투사체","범위","유도","원거리","활"],["공격","투사체","범위","원거리","결계","활"]]},
  staff:{name:"지팡이",desc:"마력탄, 회오리, 메테오. 불과 얼음과 번개를 섞는 중심입니다. 고유 스킬은 삼원소 진입니다.",
-  skills:["마력탄","마력 폭발","얼음 스킬","마력 회오리","연쇄 마력","메테오","삼원소 진"],
+  skills:["마력탄","마력 폭발","냉기이동","마력 회오리","연쇄 마력","메테오","삼원소 진"],
   tags:[["주문","투사체","지팡이"],["주문","범위","지팡이"],["주문","이동","냉기","지팡이"],["주문","범위","회오리","지팡이"],["주문","연쇄","번개","지팡이"],["주문","범위","화염","지팡이"],["주문","범위","화염","냉기","번개","삼원소","지팡이"]]},
  fist:{name:"맨손",desc:"너클을 끼는 맨손 파이터. 기공파와 순간이동 난타로 붙어서 부숩니다. 고유 스킬은 잔상 연격진입니다.",
   skills:["정권찌르기","기공파","순간이동 펀치","지진 펀치","어퍼컷","연속 순간이동 난타","잔상 연격진"],
@@ -2424,16 +2424,16 @@ const WEAPONS={
 /* 스킬 설명 (스킬 탭 표시용). 수치는 BALANCE.skill에서 함께 보여 준다. */
 const SKILL_DESCS={
  sword:["앞을 휘둘러 근접 피해를 줍니다.","초승달 검기를 날립니다.","앞으로 돌진하며 베고 착지 지점을 칩니다.","목표 지점에 검기를 폭발시킵니다.","앞을 강하게 내리찍는 근접 강타입니다.","목표 지점으로 순간이동해 크게 베어 냅니다.","고유 스킬. 앞쪽에 검 다섯 자루의 검진을 일렬로 세워 일정 시간 반복해서 베어 냅니다. 치명타 폭발·근접 충격파·회오리 생성 옵션과 시너지가 납니다."],
- shield:["앞의 적을 방패로 쳐 근접 피해를 줍니다.","방패를 던져 투사체 피해를 줍니다.","방패를 앞세워 돌진하고 착지 지점을 칩니다.","방패를 회전시켜 주변을 칩니다.","앞의 적을 방패로 강하게 내리치는 근접 강타입니다.","목표 지점에 방패와 함께 떨어져 여진을 일으킵니다.","고유 스킬. 목표 지점에 방패벽을 1자로 세웁니다. 벽은 일정 시간 작은 피해를 주고, 여진 피해나 다른 스킬이 벽에 닿으면 폭발합니다. 폭발 피해는 방어력으로 계산됩니다. 방패 고유 아이템의 번개 방패벽 옵션이 있으면 벽이 번개처럼 지그재그로 뻗어 나갑니다."],
+ shield:["앞의 적을 방패로 쳐 근접 피해를 줍니다.","방패를 던져 투사체 피해를 줍니다.","방패를 앞세워 돌진하고 착지 지점을 칩니다.","방패를 내 몸 주위로 돌려 주변을 칩니다.","방패를 뿌려 투사체 피해를 줍니다.","목표 지점에 방패와 함께 떨어져 여진을 일으킵니다.","고유 스킬. 목표 지점에 방패벽을 1자로 세웁니다. 벽은 일정 시간 작은 피해를 주고, 여진 피해나 다른 스킬이 벽에 닿으면 폭발합니다. 폭발 피해는 방어력으로 계산됩니다. 방패 고유 아이템의 번개 방패벽 옵션이 있으면 벽이 번개처럼 지그재그로 뻗어 나갑니다."],
  bow:["화살 3발을 시간차로 연속 발사합니다. 한 방향으로 곧게 날아갑니다. 투사체 추가만큼 발사 수가 늘어납니다.",
   "화살 7발을 넓은 부채꼴로 한꺼번에 쏩니다. 사거리는 짧습니다. 가까운 무리를 한 번에 덮습니다.",
-  "뒤로 물러나며 화살 3발을 쏩니다. 착지 지점을 치지 않습니다. 거리 벌리기 전용입니다. 여진 효과는 추가 화살로 바뀝니다.",
+  "앞으로 돌진하며 화살 3발을 쏩니다. 착지 지점을 치지 않습니다. 여진 효과는 추가 화살로 바뀝니다.",
   "목표 지점에 화살 비를 3차례 내립니다. 파도마다 범위 피해를 줍니다. 투사체 추가 2개마다 파도가 1회 늘어납니다.",
   "굵은 화살 1발을 곧게 쏩니다. 적을 뚫고 지나갑니다. 사거리가 가장 깁니다. 투사체 추가만큼 갈래가 늘어납니다.",
   "유도 화살 10발을 모든 방향으로 한 번에 쏩니다. 화살마다 가까운 적을 따라갑니다. 투사체 추가만큼 화살이 늘어나 전 방향에 고르게 나뉩니다.",
   "고유 스킬. 목표 지점에 화살 결계를 세워 일정 시간 화살이 반복해서 떨어집니다. 투사체 추가·파편·회오리 생성 옵션과 시너지가 납니다."],
  staff:["마력탄을 날립니다.","주변에 마력을 폭발시킵니다.","냉기 기운으로 이동하며 주변을 얼립니다.","목표 지점에 마력 회오리를 일으킵니다.","연쇄 번개를 일으키는 마력탄을 쏩니다.","목표 지점에 메테오를 떨어뜨립니다.","고유 스킬. 목표 지점에 삼원소 진을 세워 화염·냉기·번개 피해가 차례로 반복됩니다. 화염·얼음·번개 데미지 옵션과 상태이상 전염·회오리 생성 옵션과 시너지가 납니다."],
- fist:["앞으로 정권을 찔러 근접 피해를 줍니다.","기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","순간이동 펀치로 적에게 붙어 칩니다.","지면을 내리쳐 지진과 여진을 일으킵니다.","앞의 적을 올려치는 근접 강타입니다.","목표 지점으로 순간이동해 연속 난타를 퍼붓습니다.","고유 스킬. 목표 지점에 잔상 연격진을 세워 잔상이 반복해서 때리고 여진을 일으킵니다. 이동 잔상·여진·근접 충격파 옵션과 시너지가 납니다."]
+ fist:["공격 방향으로 주먹을 뻗어 근접 피해를 줍니다.","기공파를 날립니다. 너클을 장착하면 옵션 효과를 받습니다.","순간이동 펀치로 적에게 붙어 도착 지점에서 주먹으로 칩니다.","하늘에서 주먹이 내려꽂혀 땅을 갈라 지진과 여진을 일으킵니다.","주먹을 아래에서 위로 올려치는 근접 강타입니다.","이동거리가 끝날 때까지 만나는 적을 타격하고 가까운 적에게 이어서 순간이동 난타를 퍼붓습니다. 아직 타격하지 않은 적이 우선입니다.","고유 스킬. 목표 지점에 잔상 연격진을 세워 캐릭터 잔상이 반복해서 작은 주먹으로 때리고 땅을 갈라 여진을 일으킵니다. 이동 잔상·여진·근접 충격파 옵션과 시너지가 납니다."]
 };
 /* ---- 1차 직업 (마을 전직관 NPC) ----
    전직해야 그 직업의 무기만 장착·사용할 수 있다. 무기 드랍은 랜덤이라
@@ -2490,8 +2490,8 @@ const SKILL_ART={
   {art:"pierceShot",shape:"bigArrow"},{art:"homingArrow",shape:"arrow"},{art:"arrowRain"}],
  staff:[{art:"magicBolt",shape:"orb"},{art:"magicNova"},{art:"frostNova"},
   {art:"vortexArt"},{art:"chainOrb",shape:"orb"},{art:"meteor"},{art:"vortexArt"}],
- fist:[{art:"uppercut"},{art:"kiWave",shape:"ki"},{art:"blinkPunch"},
-  {art:"quake"},{art:"uppercut"},{art:"barrage"},{art:"quake"}]
+ fist:[{art:"fistPunch"},{art:"kiWave",shape:"ki"},{art:"fistPunch"},
+  {art:"fistSky"},{art:"fistUpper"},{art:"barrage"},{art:"quake"}]
 };
 const CLONE_REP_RE=/분신|복제/; // 분신·복제는 고유 등급 아이템에서만, 낮은 확률로
 /* ---- 직업 패시브 (직업당 15개, 5티어 x 3) ----
@@ -3284,7 +3284,7 @@ const ABILITY_DESC={
  moveTrail:"발동 조건: 일정 거리를 이동할 때마다 잔상이 터져 주변 적에게 표시된 비율만큼의 피해를 줍니다. 가만히 서 있으면 발동하지 않습니다.",
  homing:"투사체 태그 스킬의 투사체가 가까운 적을 향해 휘어져 날아갑니다. 투사체가 아닌 스킬에는 적용되지 않습니다.",
  pierce:"투사체 태그 스킬의 투사체가 적을 맞혀도 사라지지 않고 뚫고 지나갑니다. 투사체가 아닌 스킬에는 적용되지 않습니다.",
- aftershock:"발동 조건: 이동 또는 여진 태그 스킬을 사용할 때, 그 자리에 표시된 개수만큼 여진이 뒤이어 터져 추가 피해를 줍니다. 이동·여진 태그가 없는 스킬로는 발동하지 않습니다. 활 후퇴 사격은 여진 대신 그만큼 화살을 더 쏩니다.",
+ aftershock:"발동 조건: 이동 또는 여진 태그 스킬을 사용할 때, 그 자리에 표시된 개수만큼 여진이 뒤이어 터져 추가 피해를 줍니다. 이동·여진 태그가 없는 스킬로는 발동하지 않습니다. 활 돌진 사격은 여진 대신 그만큼 화살을 더 쏩니다.",
  chain:"발동 조건: 연쇄·번개·투사체 태그 스킬을 사용할 때 감전 연쇄가 튀는 횟수가 표시된 개수만큼 늘어납니다.",
  fire:"모든 공격·주문 스킬에 표시된 수치만큼 화염 데미지가 더해집니다. 맞은 적은 3초간 화상을 입어 지속 피해를 받습니다. 감전된 적에게 화염이 닿으면 감전 폭발로 피해가 크게 늘어납니다.",
  ice:"모든 공격·주문 스킬에 표시된 수치만큼 얼음 데미지가 더해집니다. 맞은 적은 확률로 2.5초간 둔화되어 느려집니다. 둔화된 적에게 번개가 닿으면 피해가 늘어납니다.",
@@ -6116,6 +6116,8 @@ function resetAllSkills(){
 function toggleSkillPick(weapon,idx){
  if(!activeWeapons().includes(weapon)||idx<0||idx>6)
    return{ok:false,reason:"현재 운용 중인 무기의 스킬만 꺼낼 수 있습니다."};
+ if(!skillUnlocked(weapon,idx))
+   return{ok:false,reason:`${WEAPONS[weapon].skills[idx]}은(는) 숙련도 ${skillReq(idx)}에서 열립니다. 지금은 선택할 수 없습니다.`};
  P.loadout.skillPicks=normalizeSkillPicks(P.loadout,P.loadout.skillPicks);
  const picks=P.loadout.skillPicks;
  const name=WEAPONS[weapon].skills[idx];
@@ -6166,6 +6168,8 @@ function assignSkillToSlot(slot,weapon,idx){
  }
  if(!activeWeapons().includes(weapon)||idx<0||idx>6)
    return{ok:false,reason:"현재 운용 중인 무기의 스킬만 지정할 수 있습니다."};
+ if(!skillUnlocked(weapon,idx))
+   return{ok:false,reason:`${WEAPONS[weapon].skills[idx]}은(는) 숙련도 ${skillReq(idx)}에서 열립니다. 지금은 선택할 수 없습니다.`};
  const name=WEAPONS[weapon].skills[idx];
  if(slot>=picks.length){ // 빈 입력에 고르면 뒤에 추가된다
    const other=picks.findIndex(p=>p.weapon===weapon&&p.idx===idx);
@@ -6219,7 +6223,7 @@ function gainMastery(weapon,units,mul){
    if(before<skillReq(i)&&after>=skillReq(i)){unlockedNow=true;
      toast(`${WEAPONS[weapon].name} 숙련도 ${skillReq(i)} — 스킬 '${WEAPONS[weapon].skills[i]}' 개방!`,3.5);}
  // v57: 숙련도를 넘어 자동 획득한 스킬 버튼의 활성화 불을 즉시 켠다
- if(unlockedNow&&typeof updateSkillButtons==="function")updateSkillButtons(true);
+ if(unlockedNow&&typeof buildSkillButtons==="function")buildSkillButtons(); // 숙련 5·15 버튼 개방 반영
  if(before<BALANCE.mastery.variantUnlock&&after>=BALANCE.mastery.variantUnlock)
    toast(`${WEAPONS[weapon].name} 숙련도 ${BALANCE.mastery.variantUnlock} — 스킬 탭에서 스킬 변형을 고를 수 있습니다.`,4);
  const tierBefore=before<BALANCE.mastery.variantUnlock?0
@@ -7848,6 +7852,8 @@ function progressSummary(){
                     :"무한 탑 잠김 (탑 입구 보스 처치 시 개방)")};
 }
 function travelToRegion(regionIdx){
+ if(typeof tutActive==="function"&&tutActive())
+   return{ok:false,reason:"무기 튜토리얼 퀘스트를 먼저 완료하십시오. 포탈은 그 뒤에 탈 수 있습니다."};
  regionIdx=clamp(Math.floor(fin(regionIdx)),0,REGIONS.length-1);
  if(!G.progress.visited[regionIdx])
    return{ok:false,reason:`${regionIdx+1}. ${REGIONS[regionIdx].name}은(는) 아직 열지 않았습니다. 앞 지역의 출구를 찾아 걸어서 여십시오.`};
@@ -8486,6 +8492,7 @@ function castSkill(slot,quiet,fromBuffer){
  }
  const desc=activeSkills()[slot];
  if(!desc)return;
+ if(!skillSlotOpen(desc)){if(!quiet)skillDenied(slot,`스킬 ${slot+1} 버튼은 숙련도 ${slot===1?5:15}에서 열립니다.`);return}
  const idx=desc.idx,type=desc.type,cfg=skillCfg(desc.weapon,idx);
  if(!cfg)return;
  // quiet: 꾹 누르기 연속 시전 시도 — 실패해도 흔들림/소리/팝업을 반복하지 않는다
@@ -8673,9 +8680,9 @@ function executeSkill(q){
      fan(ox,oy,count,P.stats.modScatterFocus>0?.012:cfg.spread*(variant?variant.radiusMul:1),
        {homing:statHoming,pierce:statPierce});
      spawnVortex(fin(q.tx,ox),fin(q.ty,oy),3.2*areaMul);
-   }else if(idx===2){ // 후퇴 사격: 뒤로 물러나며 발사 (착지 피해 없음)
+   }else if(idx===2){ // 돌진 사격: 앞으로 돌진하며 발사 (착지 피해 없음)
      const count=clamp(cfg.count+projAdd+Math.floor(afterAdd),1,48);
-     const dir=q.angle+Math.PI;
+     const dir=q.angle;
      const dist=cfg.retreat*(variant?variant.distMul:1);
      let dx=ox,dy=oy;const steps=8;
      for(let i=1;i<=steps;i++){
@@ -8684,10 +8691,19 @@ function executeSkill(q){
        if(isWall(nx,ny))break;
        dx=nx;dy=ny;
      }
-     startDashMove(q,cloneEnt,ox,oy,dx,dy); // 뒤로 빠르게 물러나는 이동
-     // 복제 반복은 다시 물러나지 않고 원래 자리에서 쏜다
-     const fx2=q.caster==="repeat"?ox:dx,fy2=q.caster==="repeat"?oy:dy;
-     fan(fx2,fy2,count,cfg.spread,{homing:statHoming,pierce:statPierce});
+     startDashMove(q,cloneEnt,ox,oy,dx,dy); // 앞으로 빠르게 돌진하는 이동
+     // 이동 경로를 따라 나눠 쏜다 (복제 반복은 원래 자리에서 쏜다)
+     for(let i=0;i<count&&G.queue.length<BALANCE.perf.maxQueue;i++){
+       const t=count===1?1:i/(count-1);
+       const px=q.caster==="repeat"?ox:ox+(dx-ox)*t;
+       const py=q.caster==="repeat"?oy:oy+(dy-oy)*t;
+       G.queue.push({at:G.time+t*.16,depth:q.depth||0,
+        bowArrow:{x:px,y:py,angle:q.angle+(i-(count-1)/2)*cfg.spread,
+         speed:cfg.speed,range:cfg.range,dmg:arrowDmg(count),els,
+         homing:statHoming,pierce:statPierce,
+         shape:art.shape||"arrow",weapon,idx,clone:isClone,
+         skillKey:G._skillKey,skillTags:tags}});
+     }
    }else if(idx===3){ // 화살 비: 목표 지점에 파도를 나눠 내린다
      const dest=scatterPos(fin(q.tx,ox),fin(q.ty,oy));
      let cx=dest.x,cy=dest.y;
@@ -8767,7 +8783,9 @@ function executeSkill(q){
  }else if(q.type==="move"){
    const dir=q.angle;
    const distMul=variant?variant.distMul:1;
-   addArt(ox,oy,2.2,.55);
+   // v1.0.6: 돌진 베기·방패 돌진·순간이동 펀치는 도착 지점에서만 이펙트
+   if(!((weapon==="sword"&&idx===2)||(weapon==="shield"&&idx===2)||
+        (weapon==="fist"&&idx===2)))addArt(ox,oy,2.2,.55);
    // 나무·바위는 통과하고 벽에서만 멈춘다
    let dx=ox,dy=oy;const steps=8;
    for(let i=1;i<=steps;i++){
@@ -8808,12 +8826,64 @@ function executeSkill(q){
    if(afterAdd>0&&(q.depth||0)<BALANCE.perf.maxChainDepth)
      for(let i=0;i<Math.min(afterAdd,6)&&G.queue.length<BALANCE.perf.maxQueue;i++)
      G.queue.push({at:G.time+.18*(i+1),aftershock:true,x:dx,y:dy,dmg:dmg*BALANCE.combat.aftershockMult,els,depth:(q.depth||0)+1,skillKey:G._skillKey,skillTags:tags});
+ }else if(weapon==="fist"&&idx===5){
+   // 연속 순간이동 난타: 이동거리(cfg.range) 안에서 만나는 적을 타격하고
+   // 가까운 적에게 이어진다. 아직 타격하지 않은 적이 우선이다.
+   let budget=(cfg.range||13)*(variant?variant.distMul:1);
+   let cx=ox,cy=oy;const hitIds=new Set();let hits=0;
+   const hitDmg=dmg*.6;
+   while(budget>.4&&hits<10){
+     let best=null,bd=1e9,bestUnhit=null,bud=1e9;
+     for(const m of queryMonsters(cx,cy,budget+1.6)){
+       if(m.dead)continue;
+       const d=Math.hypot(m.x-cx,m.y-cy);
+       if(d<bd){bd=d;best=m}
+       if(!hitIds.has(m.id)&&d<bud){bud=d;bestUnhit=m}
+     }
+     const target=bestUnhit||best;
+     if(!target)break;
+     const td=Math.hypot(target.x-cx,target.y-cy);
+     const travel=Math.max(0,td-.8);
+     if(travel>budget&&hits>0)break;
+     const ang=Math.atan2(target.y-cy,target.x-cx);
+     const nx=target.x-Math.cos(ang)*.8,ny=target.y-Math.sin(ang)*.8;
+     if(isWall(nx,ny))break;
+     budget-=Math.min(Math.max(travel,1.4),budget); // 타격마다 최소 거리 소모
+     addGhost({x:cx,y:cy,angle:ang,life:.32,max:.32,skill:q.slot,weapon,idx,clone:isClone});
+     cx=nx;cy=ny;hits++;hitIds.add(target.id);
+     if(q.caster!=="repeat")startDashMove(q,cloneEnt,cx,cy,cx,cy);
+     areaDamage(target.x,target.y,2.3*areaMul,hitDmg,els,ang);
+     addEffect({kind:"skill",art:"fistSmall",x:target.x,y:target.y,angle:ang,
+       r:2.3,life:.5,max:.5,els,weapon,idx,clone:isClone});
+     if(budget<=.4)break;
+   }
+   if(hits===0){ // 적이 없으면 조준 방향으로 이동거리만큼 이동하고 멈춘다
+     const dd=Math.hypot(fin(q.tx,ox)-ox,fin(q.ty,oy)-oy);
+     const dist=Math.min(budget,dd||budget);
+     let dx=ox,dy=oy;const steps=10;
+     for(let i=1;i<=steps;i++){
+       const nx=ox+Math.cos(q.angle)*dist*i/steps;
+       const ny=oy+Math.sin(q.angle)*dist*i/steps;
+       if(isWall(nx,ny))break;
+       dx=nx;dy=ny;
+     }
+     if(q.caster!=="repeat")startDashMove(q,cloneEnt,ox,oy,dx,dy);
+     cx=dx;cy=dy;
+     areaDamage(cx,cy,2.3*areaMul,hitDmg,els,q.angle);
+     addEffect({kind:"skill",art:"fistSmall",x:cx,y:cy,angle:q.angle,
+       r:2.3,life:.5,max:.5,els,weapon,idx,clone:isClone});
+   }else if(q.caster!=="repeat"){
+     // 마지막 타격 위치로 본체/분신을 확정 이동시킨다
+     if(cloneEnt){cloneEnt.x=cx;cloneEnt.y=cy}else{P.x=cx;P.y=cy}
+   }
+   spawnVortex(cx,cy,2.6*areaMul);
+   sfx("ult");
  }else{
    let cx=ox,cy=oy;
    let radius=cfg.radius*areaMul*(variant?variant.radiusMul:1);
    if(weapon==="sword"&&idx===0&&P.stats.modWhirlRadius>0)radius*=2; // 광역 회전검
    if(weapon==="staff"&&idx===5&&P.stats.modMeteorRadius>0)radius*=2; // 광역 메테오 지팡이
-   if(q.type==="aoe"){cx=ox;cy=oy} // 시전자 주변 범위: 분신이면 분신 주변
+   if(q.type==="aoe"||(weapon==="shield"&&idx===3)){cx=ox;cy=oy} // 방패 회전: 내 몸 주위
    else if(q.type==="special"||q.type==="basic"){ // 기본공격·강타·어퍼컷: 시전자 앞을 친다
      cx=ox+Math.cos(q.angle)*1.7;cy=oy+Math.sin(q.angle)*1.7;
    }else if(q.type==="ult"&&(weapon==="sword"||weapon==="fist")){
@@ -8824,8 +8894,8 @@ function executeSkill(q){
      const dest=scatterPos(fin(q.tx,ox),fin(q.ty,oy));
      cx=dest.x;cy=dest.y;
    }
-   const falling=["meteor","arrowRain","shieldFall"].includes(art.art);
-   addArt(cx,cy,radius,falling?.7:.66);
+   const falling=["meteor","arrowRain","shieldFall","fistSky"].includes(art.art);
+   addArt(cx,cy,radius,falling?.7:(weapon==="shield"&&idx===3)?1.15:.66);
    if(falling&&G.queue.length<BALANCE.perf.maxQueue){
      // 낙하 연출이 착탄하는 순간 피해가 들어간다
      G.queue.push({at:G.time+.4,delayedArea:{x:cx,y:cy,radius,dmg,els,
@@ -8962,6 +9032,11 @@ function updateSigZones(dt){
            skillKey:z.skillKey,skillTags:z.skillTags});
        addGhost({x:z.x+rand(-1.5,1.5),y:z.y+rand(-1.5,1.5),angle:z.angle,
          life:.3,max:.3,skill:0,weapon:"fist",idx:6,clone:false});
+       addGhost({x:z.x+rand(-1.8,1.8),y:z.y+rand(-1.8,1.8),angle:z.angle+1.2,
+         life:.26,max:.26,skill:0,weapon:"fist",idx:6,clone:false});
+       addEffect({kind:"skill",art:"fistSmall",x:z.x+rand(-1.4,1.4),
+         y:z.y+rand(-1.4,1.4),angle:z.angle,r:2.2,life:.45,max:.45,
+         els:z.els,weapon:"fist",idx:6,clone:false});
      }else{ // arrowWard 결계 화살
        areaDamage(z.x,z.y,z.r,z.dmg*.38,z.els,0,1);
        addEffect({kind:"skill",art:"arrowRain",x:z.x,y:z.y,angle:z.angle,
@@ -9048,9 +9123,9 @@ function drawSigZoneTop(ox,oy,hw,hh){
  for(const z of G.sigZones){
    const[sx,sy]=toScr(z.x,z.y);
    if(sx<-280||sx>innerWidth+280||sy<-280||sy>innerHeight+280)continue;
+   if(z.kind==="afterimage")continue; // 잔상만 표시 (촉수 스프라이트 삭제)
    fsDrawFx(z.kind==="swordArray"?"swordStorm":
-     z.kind==="arrowWard"?"barrierArrow":
-     z.kind==="triElement"?"triElement":"cloneSpawn",
+     z.kind==="arrowWard"?"barrierArrow":"triElement",
      sx,sy-12*zoom,Math.min(148*zoom,Math.max(118*zoom,z.r*hw*2)),0,.94,0);
  }
 }
@@ -10379,6 +10454,11 @@ function checkPortals(){
      if(!P.firstJob){
        portalCooldown=2.5;
        toast("무직 상태에서는 사냥터에 들어갈 수 없습니다. 마을 전직관 NPC에게 말을 걸어 1차 전직을 받으십시오.",4);
+       return;
+     }
+     if(typeof tutActive==="function"&&tutActive()){
+       portalCooldown=2.5;
+       toast("무기 튜토리얼 퀘스트를 먼저 완료하십시오. 포탈은 그 뒤에 탈 수 있습니다.",4);
        return;
      }
      portalCooldown=1.2;sfx("portal");
@@ -12403,6 +12483,27 @@ function fxShield(cx,cy,scale,pal,alpha=1){
  for(const [dx,dy] of [[-11,-8],[11,-8],[-12,7],[12,7],[0,-16],[0,15]])
    fxPx(cx+dx*z,cy+dy*z,pal.accent,.95);
 }
+/* v1.0.6 격투가 주먹 이펙트: 다크판타지 건틀릿 도트 주먹 (직접 제작).
+   angle 방향으로 뻗은 주먹을 그린다. scale은 화면 배율. */
+function fxFist(cx,cy,scale,pal,angle){
+ const z=zoom*scale;
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(angle||0);
+ const R=(x,y,w,h,col)=>fxRect(x*z,y*z,w*z,h*z,col);
+ R(-16,-6,12,12,pal.shadow);          // 손목 그림자
+ R(-15,-5,11,10,pal.dark);            // 손목 건틀릿
+ R(-15,-5,11,3,pal.accent);           // 금테
+ R(-5,-11,15,22,pal.shadow);          // 주먹 외곽
+ R(-4,-10,13,20,pal.main);            // 주먹 본체
+ R(-4,-10,13,6,pal.light);            // 윗면 빛
+ for(let i=0;i<4;i++){                // 너클 마디 4개
+   R(8,-10+i*5.2,6,4.4,pal.shadow);
+   R(9,-9.4+i*5.2,4.6,3.4,i%2?pal.light:pal.accent);
+ }
+ R(-2,8,9,5,pal.dark);                // 엄지
+ R(0,9,6,3,pal.light);
+ R(-4,-2,5,3,pal.core);               // 반짝임
+ ctx.restore();
+}
 /* 스킬 이펙트: 스킬 35종마다 모양이 다르다 (SKILL_ART.art 기준).
    a=남은 수명 비율(1->0), p=진행도(0->1). 분신 시전은 금테를 덧댄다. */
 function drawSkillEffect(e,s,a){
@@ -12434,6 +12535,47 @@ function drawSkillEffect(e,s,a){
    fxRing(s.x,s.y,Math.max(24*z,r*.82),Math.max(12*z,r*.41),gold,.9,G.time*2.4,true);
  }
  switch(e.art){
+  case "fistPunch":{ // 공격 방향으로 주먹이 나간다
+    const ext=Math.sin(Math.min(1,p*1.15)*Math.PI);
+    const bx=s.x+Math.cos(sAng)*(14+ext*30)*z,by=s.y-30*z+Math.sin(sAng)*(8+ext*17)*z;
+    for(let i=-2;i<=2;i++)
+      fxLine(s.x-Math.sin(sAng)*i*7*z,s.y-30*z+Math.cos(sAng)*i*3.5*z,
+        bx-Math.cos(sAng)*16*z-Math.sin(sAng)*i*7*z,
+        by-Math.sin(sAng)*9*z+Math.cos(sAng)*i*3.5*z,
+        i===0?pal.core:palSoft.main,i===0?1.5:1,true);
+    fxFist(bx,by,1.05,pal,sAng);
+    fxBurst(bx+Math.cos(sAng)*16*z,by+Math.sin(sAng)*9*z,20*z,pal,p,7,seed);
+    break}
+  case "fistSky":{ // 주먹이 하늘에서 내려꽂히고 땅이 갈라진다
+    const fall=Math.min(1,p/.62),ease=fall*fall;
+    const fy=s.y-(150-118*ease)*z;
+    for(let i=-2;i<=2;i++)
+      fxLine(s.x+i*9*z,fy-46*z,s.x+i*13*z,fy-8*z,i===0?pal.core:palSoft.main,1.1,true);
+    fxFist(s.x,fy,1.7,pal,Math.PI/2);
+    if(p>.55){
+      groundRing(r*(.3+(p-.55)*1.5),1,1.5,true);
+      fxCracks(s.x,s.y,r*1.05,pal,9,seed,true);
+      fxDebris(s.x,s.y-6*z,r*.9,p,seed,pal,18,26*z);
+    }else groundRing(r*.42,.7,1.1,true);
+    break}
+  case "fistUpper":{ // 주먹이 아래에서 위로 올라온다
+    const rise=Math.sin(Math.min(1,p*1.1)*Math.PI);
+    const bx=s.x+Math.cos(sAng)*16*z,by=s.y-(8+rise*52)*z;
+    for(let i=-2;i<=2;i++)
+      fxLine(bx+i*8*z,s.y-2*z,bx+i*11*z,by+14*z,
+        i===0?pal.core:palSoft.main,i===0?1.5:1,true);
+    fxFist(bx,by,1.15,pal,-Math.PI/2);
+    crescent(bx,by-6*z,40*z,-1.57,4.6,1.9);
+    groundRing(22*z+p*20*z,.85,1.1);
+    fxDebris(s.x,s.y-14*z,34*z,p,seed,pal,10,26*z);
+    break}
+  case "fistSmall":{ // 작은 주먹 타격 + 땅 갈라짐
+    fxFist(s.x,s.y-26*z,.72,pal,sAng);
+    fxBurst(s.x+Math.cos(sAng)*12*z,s.y-26*z+Math.sin(sAng)*7*z,18*z,pal,p,7,seed);
+    groundRing(r*(.35+p*.7),.9,1.25,true);
+    fxCracks(s.x,s.y,r*.95,pal,7,seed,true);
+    fxDebris(s.x,s.y-6*z,r*.8,p,seed,pal,12,18*z);
+    break}
   case "cloneSpawn":{ // 분신 생성: 룬 원 + 도트 빛기둥 + 궤도 수정
     groundRing(18*z+p*34*z,1,1.25,true);
     for(let i=-2;i<=2;i++){
@@ -13336,10 +13478,15 @@ function formatChargePips(ready,total){
    return "●".repeat(ready)+"○".repeat(total-ready);
  return "●"+ready+"/"+total; // 예: ●6/7, ●13/13
 }
+function skillSlotOpen(desc){ // v1.0.6: 2번 버튼 숙련 5, 3번 버튼 숙련 15에 열린다
+ if(desc.slot===0)return true;
+ if(!P.firstJob)return false;
+ return fin(P.mastery[desc.weapon])>=(desc.slot===1?5:15);
+}
 function buildSkillButtons(){
  const nav=$("skills");nav.innerHTML="";
  skillBtnEls=[];skillCdEls=[];skillCdTextEls=[];skillPipEls=[];
- activeSkills().forEach(desc=>{
+ activeSkills().filter(skillSlotOpen).forEach(desc=>{
    const i=desc.slot;
    const noJob=!P.firstJob;
    // 스킬마다 슬롯을 따로 둬 위치·크기를 각각 조정할 수 있게 한다.
@@ -13409,6 +13556,7 @@ function buildSkillButtons(){
    });
    slotEl.appendChild(b);slotEl.appendChild(auto);
    nav.appendChild(slotEl);
+   b._slot=i;
    skillBtnEls.push(b);skillCdEls.push(b.querySelector(".cd"));
    skillCdTextEls.push(b.querySelector(".cdText"));
    skillPipEls.push(b.querySelector(".chargePips"));
@@ -13430,14 +13578,14 @@ function themedPickerHTML(id,title,options,value){
  _pickerDefs[id]={title,options,value:String(value)};
  const cur=options.find(o=>o.value!==undefined&&String(o.value)===String(value));
  const label=cur?cur.label:"선택";
- return `<button type="button" class="pickerBtn" data-picker="${id}" aria-haspopup="listbox" aria-label="${title} 선택, 현재 ${label}">`+
-  `<span>${title} · <span class="pickerVal">${label}</span></span><span class="pickerArrow">▾</span></button>`;
+ return `<button type="button" class="pickerBtn" data-picker="${id}" aria-haspopup="listbox" aria-label="${title||"스킬"} 선택, 현재 ${label}">`+
+  `<span>${title?title+" · ":""}<span class="pickerVal">${label}</span></span><span class="pickerArrow">▾</span></button>`;
 }
 function openThemedPicker(id,onPick){
  const def=_pickerDefs[id];if(!def)return;
  const ov=$("pickerOverlay"),list=$("pickerList"),ttl=$("pickerTitle");
  if(!ov||!list)return;
- ttl.textContent=def.title;
+ ttl.textContent=def.title||"스킬 선택";
  list.innerHTML=def.options.map(o=>{
   if(o.group)return `<div class="pickerGroup">${o.group}</div>`;
   const on=String(o.value)===def.value;
@@ -13464,12 +13612,12 @@ function skillAssignHTML(){
    options.push({group:WEAPONS[weapon].name});
    WEAPONS[weapon].skills.forEach((name,i)=>{
     const locked=skillUnlocked(weapon,i)?"":` (숙련 ${skillReq(i)} 잠김)`;
-    options.push({value:weapon+"|"+i,label:name+locked});
+    options.push({value:weapon+"|"+i,label:name+locked,disabled:!skillUnlocked(weapon,i)});
    });
   }
   const cur=picks[slot]?picks[slot].weapon+"|"+picks[slot].idx:"none";
   return `<div class="assignRow"><span>${input.label}</span>`+
-   themedPickerHTML("skillAssign"+slot,input.label,options,cur)+"</div>";
+   themedPickerHTML("skillAssign"+slot,"",options,cur)+"</div>";
  }).join("")+"</div>";
 }
 function bindSkillAssign(root,onDone){
@@ -13490,24 +13638,23 @@ function updateSkillButtons(force){
  lastSkillBtnAt=now;
  const descs=activeSkills();
  syncCharges();
- for(let i=0;i<3;i++){const b=skillBtnEls[i];if(!b||!descs[i])continue;
+ for(const b of skillBtnEls){const i=b._slot;if(!descs[i])continue;
    const cfg=skillCfg(descs[i].weapon,descs[i].idx);
    const charges=P.charges[i]||[0];
    const ready=charges.filter(v=>v<=0).length;
    const cdLeft=ready>0?0:Math.min.apply(null,charges);
    const pct=Math.round(clamp(cdLeft/Math.max(.01,fin(cfg.cd,1))*100,0,100));
-   if(skillCdEls[i]&&skillCdEls[i]._pct!==pct){
-     skillCdEls[i]._pct=pct;skillCdEls[i].style.height=pct+"%";
-   }
+   const cdEl=b.querySelector(".cd");
+   if(cdEl&&cdEl._pct!==pct){cdEl._pct=pct;cdEl.style.height=pct+"%"}
    // 충전 핍: 개별 ●은 total<=4까지만, 5개 이상은 ●ready/total 압축 (seq430)
    const pips=formatChargePips(ready,charges.length);
-   const pipEl=skillPipEls[i];
+   const pipEl=b.querySelector(".chargePips");
    if(pipEl){
      pipEl.classList.toggle("compact",charges.length>BALANCE.ui.chargePipDotMax);
      if(pipEl._v!==pips){pipEl._v=pips;pipEl.textContent=pips}
    }
    const cdText=cdLeft>0?(Math.ceil(cdLeft*10)/10).toFixed(1):"";
-   const ct=skillCdTextEls[i];
+   const ct=b.querySelector(".cdText");
    if(ct&&ct._v!==cdText){ct._v=cdText;ct.textContent=cdText}
    let noMana=false;
    if(P.stats&&descs[i].unlocked){
@@ -15295,8 +15442,7 @@ function renderPanel(){
             `<div class="acts"><button data-variant="${weapon}|${i}|A" class="${choice==="A"?"on":""}" aria-pressed="${choice==="A"}">A 집중 (${SKILL_VARIANTS[skillType(weapon,i)].A.desc})</button>
             <button data-variant="${weapon}|${i}|B" class="${choice==="B"?"on":""}" aria-pressed="${choice==="B"}">B 확산 (${SKILL_VARIANTS[skillType(weapon,i)].B.desc})</button>
             <button data-variant="${weapon}|${i}|" class="${!choice?"on":""}" aria-pressed="${!choice}">변형 없음</button></div>`;
-       const pickBtn=isCurrent
-         ?`<div class="acts"><button data-skill-pick="${weapon}|${i}" class="${order>=0?"on":""}">${order>=0?SKILL_INPUTS[order].label:P.loadout.skillPicks.length<3?"사용 스킬로 추가":"사용 스킬로 교체"}</button></div>`:"";
+       const pickBtn=""; // v1.0.6: 스킬 선택은 위 배치에서만 한다 (카드 버튼 삭제)
        return `<div class="item skillDescCard"><b>${name}</b>
         <span class="small">[${WEAPONS[weapon].tags[i].join(" · ")}] · 숙련도 ${skillReq(i)} 개방${un?" ✓":" · 잠김"} · 쿨타임 ${cfg.cd}초 · 마나 ${cfg.mana} · <b>${skillDamagePctText(weapon,i)}</b></span>
         <p style="margin:5px 0">${SKILL_DESCS[weapon][i]}</p>${pickBtn}${varBtns}</div>`;
@@ -17311,7 +17457,7 @@ rafId=requestAnimationFrame(frame);
 let _beatTimer=null,_beatCtx=null;
 function startSplashBeat(){
  try{
-  if(_beatTimer)return;
+  if(_beatTimer){if(_beatCtx&&_beatCtx.state==="suspended")_beatCtx.resume();return;}
   if(typeof audioUnlock==="function")audioUnlock(true);
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   _beatCtx=_beatCtx||(typeof AUDIO!=="undefined"&&AUDIO.ctx)||new AC();
@@ -17328,6 +17474,8 @@ function startSplashBeat(){
 }
 function stopSplashBeat(){if(_beatTimer){clearInterval(_beatTimer);_beatTimer=null}}
 addEventListener("pointerdown",()=>{if(!G.started)startSplashBeat()},{passive:true});
+addEventListener("keydown",()=>{if(!G.started)startSplashBeat()});
+startSplashBeat(); // 스플래시 뜨자마자 시도 (APK는 자동재생 허용, 브라우저는 첫 터치 즉시)
 
 const TUT_POPUP_STEPS={4:"장비창을 눌러서 무기를 착용하고\n제작하실 수 있습니다.",
  8:"아이템 제작 튜토리얼입니다.\n장비에 옵션을 추가합니다.",
