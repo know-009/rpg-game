@@ -462,7 +462,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .closeRow{position:sticky;top:0;z-index:8;margin:0 -16px;padding:12px 16px 8px;
  background:linear-gradient(#2b251d 82%,rgba(43,37,29,.94));border-bottom:1px solid rgba(168,140,90,.35)}
 .closeRow button{min-width:76px;font-weight:700}
-.tabs{position:sticky;top:64px;z-index:7;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+.tabs{position:sticky;top:64px;z-index:7;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
  margin:0 -16px 14px;padding:8px 16px 10px;background:rgba(35,30,23,.97);
  border-bottom:1px solid rgba(168,140,90,.28)}
 .tabs button{min-height:44px;padding:6px 4px;font-size:12.5px;line-height:1.2;word-break:keep-all}
@@ -577,7 +577,7 @@ input[type=range]{height:44px;touch-action:pan-x}
  #toast{top:calc(112px + env(safe-area-inset-top,0px))}
  .panel{width:98vw;max-height:96dvh;padding:0 12px 16px}
  .panel.equipmentMode{height:96dvh}
- .closeRow{margin:0 -12px;padding:10px 12px 7px}.tabs{top:61px;margin:0 -12px 10px;padding:6px 12px 8px;grid-template-columns:repeat(5,1fr);gap:4px}
+ .closeRow{margin:0 -12px;padding:10px 12px 7px}.tabs{top:61px;margin:0 -12px 10px;padding:6px 12px 8px;grid-template-columns:repeat(6,1fr);gap:4px}
  .tabs button{font-size:10.5px;padding:4px 2px}
  .panel.equipmentMode .tabs{margin-bottom:8px;padding:6px 12px 7px}
  .equipLayout{gap:6px}.equipTop{gap:5px}
@@ -724,7 +724,7 @@ input[type=range]{height:44px;touch-action:pan-x}
 .firstJobGrid b{display:block;font-size:17px;margin-bottom:4px}
 @media(max-width:700px){
  .storageCell .cellIcon{font-size:16px}.storageCell .cellName{font-size:9.5px}
- .filterRow{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(5,1fr)}
+ .filterRow{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(6,1fr)}
 }
 /* ============================================================
    2026-12-23 v11 검수 수정: 가로 장비창 압축, HUD 겹침, 메뉴 넘침
@@ -1658,7 +1658,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .panel.equipmentMode .tabs{display:grid;position:relative;top:auto;z-index:7}
 .subTabs{position:sticky;top:125px;z-index:6;margin:0 -16px 12px;padding:8px 16px;
  background:var(--panel,#17151f);border-bottom:2px solid var(--ink,#10131c)}
-.passiveTabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+.passiveTabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
  padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 6px calc(10px + env(safe-area-inset-left,0px));
  background:var(--panel,#17151f);border-bottom:2px solid var(--ink,#10131c)}
 .passiveTabs button{min-height:44px;padding:6px 4px;font-size:12.5px;line-height:1.2;word-break:keep-all}
@@ -1797,7 +1797,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .panelTop,#passiveOverlay .passiveTop{box-sizing:border-box;width:auto;margin:0 -12px;gap:4px;
  padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(12px + env(safe-area-inset-left,0px))}
 #passiveOverlay .passiveTop{margin:0;width:100%}
-.panelTop .tabs{flex:1 1 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0;padding:0}
+.panelTop .tabs{flex:1 1 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0;padding:0}
 .panelTop .tabs button,.panelTop .closeRowActs button{box-sizing:border-box;min-height:44px;height:44px;padding:6px 4px;font-size:12.5px;line-height:1.2}
 .panelTop .closeRowActs{flex:none;display:flex}
 .panelTop .closeRowActs button{min-width:60px;font-weight:700}
@@ -1825,7 +1825,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  border-bottom:2px solid var(--ink);
  padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(12px + env(safe-area-inset-left,0px))}
 #passiveOverlay .passiveTop{margin:0;width:100%}
-.panelTop .tabs{flex:1 1 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0;padding:0;background:transparent;border-bottom:0}
+.panelTop .tabs{flex:1 1 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0;padding:0;background:transparent;border-bottom:0}
 .panelTop .tabs button,.panelTop .closeRowActs button{box-sizing:border-box;height:var(--btn-h);min-height:var(--btn-h);
  padding:6px 4px;font-size:var(--tab-fs);line-height:1.2;font-weight:700}
 .panelTop .closeRowActs{flex:none;display:flex}
@@ -1885,9 +1885,20 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 #panelHeadTitle[hidden]{display:none!important}
 .chestHead{display:flex;flex:1;align-items:center;gap:10px;padding:10px 14px;
  background:#171008;border-bottom:1px solid #5c471e;color:#ffd76a;font-weight:800}
+#splash{position:fixed;inset:0;z-index:999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer}
+#splash img{width:min(46vw,300px);height:auto;border-radius:22%}
+#splash h1{margin:0;color:#f3e5c3;font-size:clamp(28px,7vw,52px);letter-spacing:1px}
+#splash p{margin:0;color:#9a8a70;font-size:14px}
+#passiveTree .node.overNode{stroke:#ff3b30;stroke-width:5;fill:#4a1410}
+#passiveTree .node.overNode.alloc{fill:#8a1d12;stroke:#ffb3ab}
 </style>
 </head>
 <body>
+<div id="splash" role="button" aria-label="Forge of Limits 시작 화면, 눌러서 닫기" onclick="this.remove()">
+ <img src="icon-512.png" alt="Forge of Limits 아이콘">
+ <h1>Forge of Limits</h1>
+ <p>눌러서 시작</p>
+</div>
 <canvas id="game" aria-label="RPG 게임 화면"></canvas>
 
 <section id="status" class="hud" data-drag="상태창">
@@ -1914,6 +1925,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
   <button id="bagBtn">장비</button>
   <button id="skillBtn">스킬</button>
   <button id="passiveBtn">패시브<span id="passiveBadge" class="badge" aria-label="남은 패시브 포인트"></span></button>
+  <button id="questBtn">퀘스트</button>
   <button id="infoBtn">정보</button>
   <button id="settingsBtn">설정</button>
   <div class="menuHint">마을에서는 전직관·상자·웨이포인트 석상을 직접 눌러 사용할 수 있습니다.</div>
@@ -1943,7 +1955,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  <div class="panelTop">
   <div id="panelHeadTitle" class="chestHead" hidden>마을 보관함 상자</div>
   <div class="tabs">
-   <button data-tab="bag">장비</button><button data-tab="skill">스킬</button><button data-tab="passive">패시브</button><button data-tab="info">정보</button><button data-tab="settings">설정</button>
+   <button data-tab="bag">장비</button><button data-tab="skill">스킬</button><button data-tab="passive">패시브</button><button data-tab="quest">퀘스트</button><button data-tab="info">정보</button><button data-tab="settings">설정</button>
   </div>
   <div class="closeRowActs"><button id="panelClose">닫기</button></div>
  </div>
@@ -1954,7 +1966,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 <div id="passiveOverlay" role="dialog" aria-modal="true" aria-label="공통 패시브 전체화면" aria-hidden="true">
  <div class="panelTop passiveTop">
   <div class="tabs">
-   <button data-passive-tab="bag">장비</button><button data-passive-tab="skill">스킬</button><button data-passive-tab="passive" class="on" aria-current="page">패시브</button><button data-passive-tab="info">정보</button><button data-passive-tab="settings">설정</button>
+   <button data-passive-tab="bag">장비</button><button data-passive-tab="skill">스킬</button><button data-passive-tab="passive" class="on" aria-current="page">패시브</button><button data-passive-tab="quest">퀘스트</button><button data-passive-tab="info">정보</button><button data-passive-tab="settings">설정</button>
   </div>
   <div class="closeRowActs"><button id="passiveCloseBtn" aria-label="패시브 화면 닫기">닫기</button></div>
  </div>
@@ -1982,7 +1994,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.0";
+const GAME_VERSION="1.0.1";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2619,6 +2631,19 @@ const PASSIVE_THEMES=[
     ["armorFlat",-60],["armorPct",-.12],
     ["hp",-180],["damagePct",-.10],["moveSpeedPct",-.05]]}}
 ];
+/* v1.0.1 오버밸런스 특수 패시브 10개: 각 방향 키스톤(링20) 뒤 빨간 점(링21).
+   무한의 탑 10층마다 받는 특수 패시브 포인트로만 찍는다. 공통 상한을 받지 않는다. */
+const OVER_PASSIVES={
+ melee:{name:"한계돌파 · 근접",desc:"모든 피해 2배",effects:[["dmgMult",1]]},
+ fortune:{name:"한계돌파 · 파밍",desc:"드랍률·제작화폐 2배",effects:[["dropPct",1]]},
+ damage:{name:"한계돌파 · 피해",desc:"분신 2개 추가 (분신 피해 100%)",effects:[["clone",2]]},
+ proj:{name:"한계돌파 · 투사체",desc:"투사체 5개 추가 (피해 감소 없음)",effects:[["projectiles",5]]},
+ spell:{name:"한계돌파 · 주문",desc:"쿨타임 절반 · 마나 소모 없음",effects:[["cooldownPct",.5],["manaPct",-1]]},
+ crit:{name:"한계돌파 · 치명타",desc:"치명타 피해 3배 · 치명타 확률 +30%",effects:[["critDamagePct",2],["crit",.30]]},
+ tempo:{name:"한계돌파 · 속도",desc:"복제 쿨타임 절반 · 이동 속도 +50%",effects:[["cloneCdPct",.5],["overReplicateFast",1],["moveSpeedPct",.5]]},
+ quake:{name:"한계돌파 · 범위",desc:"범위 2배 · 범위 피해 +100%",effects:[["areaPct",1],["areaDmgPct",1]]},
+ bulwark:{name:"한계돌파 · 방어",desc:"받는 피해 절반 · 보호막 2배",effects:[["overGuard",1]]},
+ blood:{name:"한계돌파 · 생명",desc:"생명력 2배 · 초당 생명력 5% 회복",effects:[["overLife",1]]}};
 /* ---- 화폐 6종 (옵션 변경 화폐는 v35에서 제거, 보유분은 능력 추가로 전환) ---- */
 const CURRENCIES=[
  {id:"range",name:"능력 범위 설정 화폐",desc:"사용 버튼을 누르면 수치 옵션 전부가 각자 티어 범위 안에서 다시 굴러갑니다. 베이스 옵션은 처음부터 고정이라 변경되지 않습니다. 고유 아이템은 이 수치 변경만 가능합니다 (다른 제작 화폐는 고유에 사용 불가). 고정 화폐로 잠근 옵션도 제외됩니다"},
@@ -2627,7 +2652,7 @@ const CURRENCIES=[
  {id:"special",name:"능력 추가 화폐",desc:"일반 장비를 옵션 3개 레어로 변신 · 레어 장비에 옵션 1개 추가. 이동 속도·쿨타임 감소·드랍률 상승 같은 일반 옵션부터 특수능력까지 전부 나올 수 있고, 같은 옵션은 최대 3개까지 붙습니다"},
  {id:"extract",name:"옵션 추출 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개를 골라 (베이스 옵션은 추출되지 않습니다) 아이템을 없애고 그 옵션을 이식용 화폐로 변환합니다 (고정·고유 능력 옵션 제외)"},
  {id:"tierup",name:"티어 상승 화폐",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있습니다 (예: T5 아이템 옵션은 T6까지). 한 아이템에 총 2번까지, 개수 옵션·고정 옵션 제외"},
- {id:"godhammer",name:"신의 망치",desc:"레어 아이템 하나의 옵션 5개를 전부 원하는 대로 선택해 바꿉니다. 드롭률은 1만 마리당 1개 수준입니다. 상점·퀘스트로는 얻을 수 없습니다."}
+ {id:"godhammer",name:"신의 망치",desc:"레어 아이템 하나의 옵션 5개를 전부 원하는 대로 선택해 바꿉니다. 드롭률은 1만 마리당 1개 수준입니다. 상점으로는 얻을 수 없고, 무한의 탑 10층마다 보상으로 받습니다."}
 ];
 /* ---- 옵션 풀 (순수 데이터; 수치 범위는 BALANCE.item.ranges) ----
    랜덤은 동일 확률 원칙. 개수 옵션(분신·복제·투사체·여진)은
@@ -2797,7 +2822,7 @@ const STAT_LABELS={
  modScatterFocus:["산탄 한 점에 모임","flag"],modBoltSplit:["마력탄 갈라짐","flag"],
  modMeteorRadius:["메테오 범위 두 배","flag"],modVortexPull:["마력 회오리 끌어모음 강화","flag"],
  modBlinkChain:["순간이동 펀치 연쇄 이동","flag"],modQuakeFissure:["지진펀치 균열 생성","flag"],
- modKiBack:["기공파 뒤로도 발사","flag"],
+ modKiBack:["기공파 뒤로도 발사","flag"],overGuard:["받는 피해 절반 · 보호막 2배","flag"],overLife:["생명력 2배 · 초당 회복 5%","flag"],overReplicateFast:["복제 쿨타임 절반","flag"],
  potionFreeHp:["생명력 물약 소모 없음","flag"],potionFreeMp:["마나 물약 소모 없음","flag"],
  autoPotionHp:["피격 시 생명력 물약 자동 사용","flag"],
  autoPotionMp:["마나 부족 시 마나 물약 자동 사용","flag"],
@@ -3418,7 +3443,7 @@ function freshProgress(){
   waypoints:Array(REGIONS.length).fill(false).map((_,i)=>i===0),
   bossCleared:Array(REGIONS.length).fill(false),
   bossKills:Array(REGIONS.length).fill(0),
-  towerUnlocked:false,towerBest:0,towerBossKills:0,totalBossKills:0,towerWaypoint:false,
+  towerUnlocked:false,towerBest:0,towerBossKills:0,totalBossKills:0,towerWaypoint:false,towerMilestones:[],
   // v57 층 퀘스트: 지역별 몬스터·보스 처치 누적과 완료 여부 (보스는 재입장/리스폰으로 누적)
   quest:Array(REGIONS.length).fill(null).map(()=>({kills:0,boss:0,done:false}))};
 }
@@ -3449,7 +3474,7 @@ const P={x:60,y:60,vx:0,vy:0,face:0,level:BALANCE.player.startLevel,xp:0,xpNext:
  itemFilter:{normal:"show",rare:"show"}, // 아이템 필터: show/hide/autosell
  autoTarget:[false,false,false], // 스킬 슬롯별 자동 타겟 ON/OFF (기본 OFF=조이스틱/커서 방향)
  shieldPool:0, // jobs는 freshJobs()로 초기화 (아래)
- passivePoints:BALANCE.passive.startPoints,passives:{},startNodes:[], // passives: {노드id:true}
+ passivePoints:BALANCE.passive.startPoints,specialPassivePoints:0,passives:{},startNodes:[], // passives: {노드id:true}
  bag:[],equipped:{},buildSets:[null,null,null],dummyBest:null,riskSel:{},cooldowns:[0,0,0,0,0,0,0],charges:[[],[],[],[],[],[],[]],
  castAnim:0,castSkill:0,castWeapon:"sword",castIdx:0,hurtFlash:0,stats:null};
 const keys={},joy={active:false,id:null,x:0,y:0,mag:0};
@@ -4619,6 +4644,17 @@ const PASSIVE_NODES=[],PASSIVE_BY_ID={},PASSIVE_EDGES=[];
        link(node,PASSIVE_BY_ID[`${theme.id}${ring+1}`]);
    });
  });
+ // 오버밸런스 특수 패시브: 키스톤 뒤 링21 빨간 노드 (특수 포인트 전용)
+ for(const theme of PASSIVE_THEMES){
+   const over=OVER_PASSIVES[theme.id];if(!over)continue;
+   const rad=theme.angle*Math.PI/180,r=21*B.ringGap;
+   const node=addNode({id:`${theme.id}-over`,theme:theme.id,clock:theme.clock,ring:21,
+     notable:false,end:true,keystone:false,kind:"over",over:true,
+     parents:[`${theme.id}20`],name:over.name,note:over.desc,
+     effects:fx(over.effects),tags:theme.tags.slice(),
+     x:Math.sin(rad)*r,y:-Math.cos(rad)*r,neighbors:[]});
+   link(node,PASSIVE_BY_ID[`${theme.id}20`]);
+ }
 })();
 function passiveAllocatedCount(){return Object.keys(P.passives).length}
 function extraStartsAllowed(){return Math.floor(P.level/BALANCE.passive.extraStartEveryLevels)}
@@ -4640,6 +4676,14 @@ function allocatePassive(nodeId,asStart){
  const node=PASSIVE_BY_ID[nodeId];
  if(!node)return{ok:false,reason:"없는 노드입니다."};
  if(P.passives[nodeId])return{ok:false,reason:`${node.name}은(는) 이미 찍었습니다.`};
+ if(node.over){
+   if(asStart)return{ok:false,reason:"특수 패시브는 새 시작점으로 만들 수 없습니다. 키스톤까지 연결한 뒤 특수 패시브 포인트로 찍으십시오."};
+   if(!passiveConnected(nodeId))return{ok:false,reason:`${node.name}은(는) 연결되지 않았습니다. 이 방향 키스톤까지 먼저 찍으십시오.`};
+   if(fin(P.specialPassivePoints)<=0)return{ok:false,reason:"특수 패시브 포인트가 없습니다. 무한의 탑 10층마다 1개를 받습니다."};
+   P.specialPassivePoints--;P.passives[nodeId]=true;
+   recomputeStats();scheduleAutoSave();
+   return{ok:true,reason:`${node.name} 획득 — ${node.desc}`};
+ }
  if(P.passivePoints<=0)return{ok:false,reason:"패시브 포인트가 부족합니다. 레벨을 올리면 포인트를 얻습니다."};
  if(asStart&&isNewPassiveNode(node)){
    return{ok:false,reason:`${node.name}은(는) 확장 노드라 새 시작점으로 만들 수 없습니다. 기존 코어 노드에 시작점을 만드십시오.`};
@@ -4684,8 +4728,9 @@ function refundPassive(nodeId){
      return{ok:false,reason:`${node.name}을(를) 빼면 ${PASSIVE_BY_ID[id].name}의 연결이 끊깁니다. 바깥 노드부터 환불하십시오.`};
  delete P.passives[nodeId];
  P.startNodes=P.startNodes.filter(id=>id!==nodeId);
- P.passivePoints++;recomputeStats();
- return{ok:true,reason:`${node.name} 환불 — 포인트 +1`};
+ if(node.over)P.specialPassivePoints=fin(P.specialPassivePoints)+1;else P.passivePoints++;
+ recomputeStats();scheduleAutoSave();
+ return{ok:true,reason:`${node.name} 환불 — ${node.over?"특수 패시브 포인트":"포인트"} +1`};
 }
 /* 1자 줄 한 번에 찍기 (v45): 코어 노드를 더블클릭하면 가운데(링1)부터
    그 노드까지 같은 방향 1자 줄을 한 번에 찍는다. 곁가지·혼합·교차는 제외.
@@ -4714,7 +4759,9 @@ function allocatePassiveLine(nodeId){
 }
 function resetPassives(){
  const n=passiveAllocatedCount();
- P.passivePoints+=n;P.passives={};P.startNodes=[];
+ const overN=Object.keys(P.passives).filter(id=>PASSIVE_BY_ID[id]&&PASSIVE_BY_ID[id].over).length;
+ P.passivePoints+=(n-overN);P.specialPassivePoints=fin(P.specialPassivePoints)+overN;
+ P.passives={};P.startNodes=[];
  recomputeStats();
  return n;
 }
@@ -4729,6 +4776,16 @@ function passiveTotals(){
  for(const k in raw){
    const cap=BALANCE.passive.caps[k];
    capped[k]=cap===undefined?raw[k]:Math.min(raw[k],cap);
+ }
+ // 오버밸런스 특수 패시브는 공통 상한을 받지 않고 위에 더한다
+ for(const id in P.passives){
+   const node=PASSIVE_BY_ID[id];if(!node||!node.over)continue;
+   for(const e of node.effects){
+     // raw에 이미 포함됐으므로, 상한으로 깎인 만큼만 되돌린다
+     const cap=BALANCE.passive.caps[e.stat];
+     if(cap!==undefined&&fin(raw[e.stat])>cap)
+       capped[e.stat]=fin(capped[e.stat])+Math.min(e.val,fin(raw[e.stat])-cap);
+   }
  }
  return{raw,capped};
 }
@@ -6140,9 +6197,10 @@ function shieldCap(stats){
    Math.max(0,(fin(P.level,1)||1)-1)*5));
  // 초과 회복·마나 전환 보호막도 상한에 포함한다. 빠지면 갑옷 초과회복
  // 옵션만 있을 때 상한이 0이라 보호막이 쌓이지도 보이지도 않았다.
- return Math.max(0,fin(s.shield)+fin(s.auraShield)*160+fin(s.castShield)*3+fin(s.hitShield)*3+
+ const cap=Math.max(0,fin(s.shield)+fin(s.auraShield)*160+fin(s.castShield)*3+fin(s.hitShield)*3+
    fin(s.lowHpShield)+maxHp*clamp(fin(s.overhealShield),0,1)+
    maxMp*clamp(fin(s.manaShield),0,1));
+ return s.overGuard?cap*2:cap; // 오버 방어: 보호막 2배
 }
 function recomputeStats(){
  const s={hp:BALANCE.player.hp,mp:BALANCE.player.mp,speed:BALANCE.player.speed,damage:BALANCE.player.damage,
@@ -6189,6 +6247,7 @@ function recomputeStats(){
  if(typeof DEV!=="undefined")apply(DEV); // 개발자 모드 보정
  if(!Number.isFinite(P.level)||P.level<1)P.level=1;
  s.maxHp=Math.max(40,Math.round(fin(s.hp,BALANCE.player.hp)+(P.level-1)*14));
+ if(s.overLife)s.maxHp*=2; // 오버 생명: 생명력 2배
  s.maxMp=s.noMana?0:Math.max(20,Math.round(fin(s.mp,BALANCE.player.mp)+(P.level-1)*5));
  if(s.hpToMp&&!s.noMana){ // v61 생명력→마나 전환: 생명력 1, 마나가 생명력 몫까지 흡수
    s.maxMp=Math.round(s.maxMp+s.maxHp);s.maxHp=1;}
@@ -6276,7 +6335,7 @@ function exportSaveCode(){
   storage:P.storage,itemFilter:P.itemFilter,autoTarget:P.autoTarget,
   buildSets:P.buildSets,dummyBest:P.dummyBest,riskSel:P.riskSel,
   itemLog:Array.isArray(P.itemLog)?P.itemLog.slice(0,30):[],
-  passivePoints:P.passivePoints,passives:P.passives,startNodes:P.startNodes,passivePerLevel:BALANCE.growth.passivePerLevel,dmgHalvedV55:true,
+  passivePoints:P.passivePoints,specialPassivePoints:fin(P.specialPassivePoints),passives:P.passives,startNodes:P.startNodes,passivePerLevel:BALANCE.growth.passivePerLevel,dmgHalvedV55:true,
   currencies:P.currencies,grafts:P.grafts,bag:P.bag,equipped:P.equipped,
   region:G.mode==="town"?0:G.mode==="tower"?REGIONS.length-1:G.region,
   mode:G.mode,towerFloor:G.towerFloor,progress:G.progress,
@@ -6308,6 +6367,7 @@ function sanitizeProgress(raw){
      done:!!q.done};
  }
  pr.towerWaypoint=!!raw.towerWaypoint;
+ pr.towerMilestones=Array.isArray(raw.towerMilestones)?[...new Set(raw.towerMilestones.map(v=>Math.floor(fin(v))).filter(v=>v>0&&v%10===0))]:[];
  pr.towerUnlocked=!!raw.towerUnlocked||pr.bossCleared[REGIONS.length-1];
  pr.towerBest=clamp(Math.floor(fin(raw.towerBest)),0,999999);
  pr.towerBossKills=Math.max(0,Math.floor(fin(raw.towerBossKills)));
@@ -6393,7 +6453,7 @@ function importSaveCode(code){
    if(data.passivePerLevel!==BALANCE.growth.passivePerLevel){
      // v53: 레벨당 2개 시절 세이브를 레벨당 1개 총량으로 다시 맞춘다.
      const total=passiveMigrationPoints(P.level,0,0);
-     const allocated=Object.keys(P.passives).length;
+     const allocated=Object.keys(P.passives).filter(id=>!(PASSIVE_BY_ID[id]&&PASSIVE_BY_ID[id].over)).length;
      if(allocated>total){
        P.passives={};P.startNodes=[];P.passivePoints=total;
        passiveRefundNote=`패시브가 레벨당 1개로 바뀌어 ${allocated}개를 포인트로 전액 환불했습니다`;
@@ -6403,6 +6463,7 @@ function importSaveCode(code){
      }
    }
  }
+ P.specialPassivePoints=Math.max(0,Math.floor(fin(data.specialPassivePoints)));
  for(const c of CURRENCIES)P.currencies[c.id]=Math.max(0,Math.floor(fin(data.currencies&&data.currencies[c.id])));
  // 옵션 변경 화폐는 제거됐다. 보유분은 능력 추가 화폐로 1:1 전환해 손실을 없앤다.
  const legacyChange=Math.max(0,Math.floor(fin(data.currencies&&data.currencies.change)));
@@ -7021,7 +7082,7 @@ function balanceReport(){
        shares.every((v,i)=>i===0||v>shares[i-1])})(),
    detail:`T3(분신·복제) 비중 1지역 ${(100*(()=>{let t3=0,tot=0;for(const slot of UNIQUE_SLOTS)for(const name of UNIQUE_ITEMS[slot]){const w=uniqueTierWeight(uniqueTier(name),0,0);tot+=w;if(uniqueTier(name)===3)t3+=w}return t3/tot})()).toFixed(4)}% → 10지역 약 3.23% · 지역 1→10 단조 증가`},
   {name:"패시브 390노드 · 10방향 · 키스톤은 링20 끝에만 (v35)",
-   ok:PASSIVE_THEMES.length===10&&PASSIVE_NODES.length===390&&
+   ok:PASSIVE_THEMES.length===10&&PASSIVE_NODES.length===400&&
       new Set(PASSIVE_NODES.map(n=>n.id)).size===PASSIVE_NODES.length&&
       PASSIVE_NODES.filter(n=>n.kind==="core").length===200&&
       PASSIVE_NODES.filter(n=>n.kind==="branch").length===80&&
@@ -7031,10 +7092,10 @@ function balanceReport(){
       PASSIVE_NODES.filter(n=>n.keystone).length===10&&
       PASSIVE_NODES.filter(n=>n.keystone).every(n=>n.ring===20)&&
       BALANCE.passive.rings===20&&BALANCE.passive.ringGap===30&&
-      PASSIVE_NODES.every(n=>Math.hypot(n.x,n.y)<=600.01)&&
+      PASSIVE_NODES.every(n=>Math.hypot(n.x,n.y)<=630.01)&&
       PASSIVE_NODES.every(n=>n.parents===undefined||
         n.parents.every(id=>PASSIVE_BY_ID[id])),
-   detail:`노드 ${PASSIVE_NODES.length}개 (코어 200·곁가지 80·혼합 40·교차 소노드 70) · 노터블 ${PASSIVE_NODES.filter(n=>n.notable).length}개 · 키스톤 10개 전부 링20 끝 · 최대 반지름 600, 방향 라벨 634`},
+   detail:`노드 ${PASSIVE_NODES.length}개 (코어 200·곁가지 80·혼합 40·교차 소노드 70·오버 10) · 노터블 ${PASSIVE_NODES.filter(n=>n.notable).length}개 · 키스톤 10개 전부 링20 끝 · 최대 반지름 600, 방향 라벨 634`},
   {name:"패시브 방향·태그 점검 (피해·주문·원소 방향, 공속 없음)",
    ok:!PASSIVE_THEMES.find(t=>t.id==="quake").tags.includes("냉기")&&
       !PASSIVE_THEMES.find(t=>t.id==="proj").tags.includes("번개")&&
@@ -8240,7 +8301,7 @@ function castSkill(slot,quiet,fromBuffer){
    else if(!quiet)skillDenied(slot);
    return false;
  }
- const manaCost=Math.max(0,fin(cfg.mana)*(1+Math.max(-.9,fin(P.stats.manaPct))));
+ const manaCost=Math.max(0,fin(cfg.mana)*(1+Math.max(-1,fin(P.stats.manaPct))));
  if(P.stats.noMana){if(P.hp<=manaCost+1){if(!quiet)skillDenied(slot,"생명력이 부족합니다");return}P.hp-=manaCost}
  else if(P.mp<manaCost){if(!quiet)skillDenied(slot,"마나가 부족합니다");return}
  else P.mp-=manaCost;
@@ -8297,7 +8358,7 @@ function castSkill(slot,quiet,fromBuffer){
  // 행동 복제: 시전한 본체/분신이 같은 자리에서 복제 횟수만큼 다시 시전
  const reps=replicateCount();
  for(let i=1;i<=reps&&G.queue.length<BALANCE.perf.maxQueue;i++)
-   G.queue.push(Object.assign({},q,{at:G.time+i*.17,caster:"repeat",repeat:i}));
+   G.queue.push(Object.assign({},q,{at:G.time+i*(P.stats.overReplicateFast?.085:.17),caster:"repeat",repeat:i}));
  updateSkillButtons(true);
  return true;
 }
@@ -9096,6 +9157,15 @@ function killMonster(m){
      pr.towerBossKills++;
      pr.towerBest=Math.max(pr.towerBest,G.towerFloor);
      toast(`보스 ${m.name} 처치! 무한 탑 ${G.towerFloor}층 클리어 — 출구가 열렸습니다. 최고 기록 ${pr.towerBest}층`,5);
+     if(G.towerFloor%10===0){
+       if(!Array.isArray(pr.towerMilestones))pr.towerMilestones=[];
+       if(!pr.towerMilestones.includes(G.towerFloor)){
+         pr.towerMilestones.push(G.towerFloor);
+         P.specialPassivePoints=fin(P.specialPassivePoints)+1;
+         P.currencies.godhammer=(P.currencies.godhammer||0)+1;
+         toast(`무한의 탑 ${G.towerFloor}층 보상! 특수 패시브 포인트 1개와 신의 망치 1개를 받았습니다.`,6);
+       }
+     }
    }else{
      creditRegionClear(G.region); // 사용 중 무기에 클리어 기록·직업 획득 판정
      const st=G.regionState[G.region]||{};st.bossKilledAt=Date.now();G.regionState[G.region]=st;
@@ -9241,6 +9311,7 @@ function hurtPlayer(amount,element,cause){
  const defense=clamp(fin(P.stats.defense),-130,1e9);
  amount=Math.max(0,fin(amount))*damageTakenMult()*
    (1-clamp(defense/(defense+260),-.3,BALANCE.caps.armorPct));
+ if(P.stats.overGuard)amount*=.5; // 오버 방어: 받는 피해 절반
  if(P.stats.moveGuard&&G.time<fin(P._movingUntil))
    amount*=1-clamp(fin(P.stats.moveGuard),0,.8); // 이동 중 받는 피해 감소
  const _shieldBefore=fin(P.shieldPool);
@@ -9883,7 +9954,7 @@ function update(dt){
  for(const c of G.clones){c.life=fin(c.life)-dt;c.castAnim=Math.max(0,fin(c.castAnim)-dt)}
  G.clones=G.clones.filter(c=>c.life>0&&Number.isFinite(c.x)&&Number.isFinite(c.y));
  const regenMul=G.mode==="town"?BALANCE.town.regenMul:1; // 마을 회복 x10
- P.hp=clamp(P.hp+(BALANCE.player.regenHp+fin(P.stats.regenHp))*regenMul*dt,0,P.stats.maxHp);
+ P.hp=clamp(P.hp+((BALANCE.player.regenHp+fin(P.stats.regenHp))*regenMul+(P.stats.overLife?P.stats.maxHp*.05:0))*dt,0,P.stats.maxHp);
  if(!P.stats.noMana)P.mp=clamp(P.mp+(BALANCE.player.regenMp+fin(P.stats.regenMp))*(1+fin(P.stats.mpRegenPct))*regenMul*dt,0,P.stats.maxMp); // 마나 재생 %는 고정 재생까지 합친 총량에 곱한다
  utilityAuraTick();
  G.levelTint=Math.max(0,fin(G.levelTint)-dt);
@@ -10894,10 +10965,10 @@ function render(){
    if(dx*dx+dy*dy<near2)pushDrawable(mon.x+mon.y,"monster").m=mon;
  }
  G._dropLabels=0; // 라벨 표시 상한 카운터 (가까운 것/중요한 것만)
+ // 떨어진 아이템은 맵 오브젝트에 가리지 않게 엔티티를 다 그린 뒤 맨 위에 그린다 (v1.0.1)
  for(const d of G.drops){
    const dx=d.x-P.x,dy=d.y-P.y;
    d._distSq=dx*dx+dy*dy;
-   if(d._distSq<near2)pushDrawable(d.x+d.y-.1,"drop").drop=d;
  }
  for(const g of G.ghosts){
    const dx=g.x-P.x,dy=g.y-P.y;
@@ -10944,6 +11015,10 @@ function render(){
    else drawFigure(scrPt((P.x-P.y)*hw+ox,(P.x+P.y)*hh+oy),(P.castAnim>0&&Number.isFinite(P.castFace))?P.castFace:P.face,"player",1,P.castSkill,
      P.castAnim>0?(P.castWeapon||activeWeapons()[0]):activeWeapons()[0],
      P.castAnim>0?1-P.castAnim/.35:null,0);
+ }
+ for(const d of G.drops){
+   if(d._distSq>=near2)continue;
+   drawDrop(scrPt((d.x-d.y)*hw+ox,(d.x+d.y)*hh+oy),d);
  }
  drawBossFx(ox,oy,hw,hh); // 보스 예고 범위·장판·광선
  drawSigZones(ox,oy,hw,hh); // 무기 고유 스킬 존·방패벽
@@ -13453,6 +13528,7 @@ function passiveSearchMatches(){
  });
 }
 function passiveKindLabel(n){
+ if(n.over)return"오버밸런스 특수 패시브 (특수 포인트 전용)";
  if(n.keystone)return"키스톤·변칙";
  if(n.kind==="hybrid")return"혼합 노드";
  if(n.kind==="cross")return"교차 소노드 (반대편 능력)";
@@ -13503,18 +13579,18 @@ function renderPassiveFullscreen(){
  const nodeSVG=PASSIVE_NODES.map(n=>{
    const alloc=!!P.passives[n.id],can=!alloc&&passiveConnected(n.id);
    const cls=["node",alloc?"alloc":can?"avail":"",P.startNodes.includes(n.id)?"start":"",
-     n.keystone?"keystone":"",n.kind==="branch"?"branchNode":"",
+     n.keystone?"keystone":"",n.over?"overNode":"",n.kind==="branch"?"branchNode":"",
      n.kind==="cross"?"crossNode":"",
      n.kind==="hybrid"?"hybridNode":"",
      searching?(matchIds.has(n.id)?"searchHit":"dim"):"",
      selected&&selected.id===n.id?"selectedNode":""].join(" ");
-   const r=n.keystone?17:n.notable||n.end?15:n.kind==="cross"?9:n.kind==="hybrid"?12:n.branch?11:12;
+   const r=n.over?19:n.keystone?17:n.notable||n.end?15:n.kind==="cross"?9:n.kind==="hybrid"?12:n.branch?11:12;
    return `<circle class="${cls}" data-passive-full-node="${n.id}" cx="${half+n.x}" cy="${half+n.y}" r="${r}">`+
      `<title>${n.clock} ${n.name} — ${n.desc}</title></circle>`+
-     (n.notable||n.end?`<text x="${half+n.x}" y="${half+n.y+5}" style="font-size:15px">${n.ring}</text>`:"");
+     (n.over?`<text x="${half+n.x}" y="${half+n.y+5}" style="font-size:15px">★</text>`:n.notable||n.end?`<text x="${half+n.x}" y="${half+n.y+5}" style="font-size:15px">${n.ring}</text>`:"");
  }).join("");
  const dirLabels=PASSIVE_THEMES.map(t=>{
-   const rad=t.angle*Math.PI/180,R=BALANCE.passive.extRings*BALANCE.passive.ringGap+34;
+   const rad=t.angle*Math.PI/180,R=21*BALANCE.passive.ringGap+34;
    const anchor=Math.sin(rad)>.7?"end":Math.sin(rad)<-.7?"start":"middle";
    return `<text x="${half+Math.sin(rad)*R}" y="${half-Math.cos(rad)*R+9}" text-anchor="${anchor}" style="font-size:25px">${t.clock} ${t.short}</text>`;
  }).join("");
@@ -13531,9 +13607,10 @@ function renderPassiveFullscreen(){
      ?`<div class="small">검색 결과 ${matches.length}개 — 누르면 노드 설명으로 이동하고, 오른쪽 버튼으로 검색 중에도 바로 찍을 수 있습니다. (포인트 ${P.passivePoints})</div>`+
        matches.slice(0,40).map(n=>{
          const alloc=!!P.passives[n.id];
-         const can=!alloc&&passiveConnected(n.id)&&P.passivePoints>0;
+         const pts=n.over?fin(P.specialPassivePoints):P.passivePoints;
+         const can=!alloc&&passiveConnected(n.id)&&pts>0;
          const allocLabel=alloc?"찍음":can?"찍기":
-           P.passivePoints<=0?"포인트 없음":"연결 필요";
+           pts<=0?"포인트 없음":"연결 필요";
          return `<div class="resultRow">`+
          `<button data-passive-result="${n.id}" class="${selected&&selected.id===n.id?"on":""}">`+
          `<b>${n.name}</b> <span class="small">${n.clock} · 링 ${n.ring} · ${passiveKindLabel(n)}${alloc?" · 찍음":""}</span><br>`+
@@ -13548,7 +13625,7 @@ function renderPassiveFullscreen(){
    `<div class="treeWrap"><svg id="passiveTree" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="공통 패시브 트리 ${PASSIVE_NODES.length}노드">`+
    `${edgeSVG}<circle class="node alloc" cx="${half}" cy="${half}" r="18"><title>중심 시작점</title></circle>`+
    `<text x="${half}" y="${half+5}" style="font-size:15px">중심</text>${nodeSVG}${dirLabels}</svg></div>`+
-   `<div class="passivePointsBadge" aria-label="남은 패시브 포인트">남은 패시브 포인트 ${Math.max(0,Math.floor(fin(P.passivePoints)))}개</div>`;
+   `<div class="passivePointsBadge" aria-label="남은 패시브 포인트">남은 패시브 포인트 ${Math.max(0,Math.floor(fin(P.passivePoints)))}개 · 특수 ${Math.max(0,Math.floor(fin(P.specialPassivePoints)))}개</div>`;
  const detail=$("passiveDetail");
  if(selected){
    const alloc=!!P.passives[selected.id];
@@ -13579,9 +13656,9 @@ function renderPassiveFullscreen(){
      `<div class="passiveActions">`+
      (alloc
        ?`<button data-passive-action="refund">이 노드 환불</button>`
-       :`<button data-passive-action="allocate" ${can?"":"disabled"}>이 노드 찍기 (포인트 1)</button>`+
+       :`<button data-passive-action="allocate" ${can?"":"disabled"}>이 노드 찍기 (${selected.over?"특수 패시브 포인트":"포인트"} 1)</button>`+
         (lineTodo>1?`<button data-passive-action="line" ${P.passivePoints>=lineTodo?"":"disabled"}>가운데부터 이 줄 끝까지 찍기 (포인트 ${lineTodo})</button>`:"")+
-        `<button data-passive-action="start">새 시작점으로 찍기 (${extraStartsLeft()}개 남음)</button>`)+
+        (selected.over?"":`<button data-passive-action="start">새 시작점으로 찍기 (${extraStartsLeft()}개 남음)</button>`))+
      `</div>`+
      (G.passiveMsg&&G.passiveMsgNode===selected.id
        ?`<p class="panelMsg">${G.passiveMsg}</p>`:"");
@@ -13593,7 +13670,7 @@ function renderPassiveFullscreen(){
      <p>메인 능력은 각 방향으로 뻗어 나갑니다.<br>
      길목마다 반대편 능력의 작은 교차 노드가 있습니다.<br>
      그래서 한 방향으로 가면서도 반대편 능력을 챙길 수 있습니다.<br>
-     키스톤은 각 방향 맨 끝에만 있습니다.<br>
+     키스톤은 각 방향 맨 끝에만 있습니다.<br>그 뒤 빨간 노드는 오버밸런스 특수 패시브입니다.<br>무한의 탑 10층마다 받는 특수 포인트로 찍습니다.<br>
      노드를 한 번 누르면 설명이 보입니다.<br>
      두 번 빠르게 누르면 바로 찍습니다.<br>
      아래 버튼으로도 찍거나 환불할 수 있습니다.<br>
@@ -14444,7 +14521,7 @@ function equipmentCellHTML(item,equippedSlot){
    <span class="cellMeta">${meta}</span></button>`;
 }
 function syncMenuLights(tab){
- const map={bag:"bagBtn",skill:"skillBtn",passive:"passiveBtn",info:"infoBtn",settings:"settingsBtn"};
+ const map={bag:"bagBtn",skill:"skillBtn",passive:"passiveBtn",quest:"questBtn",info:"infoBtn",settings:"settingsBtn"};
  for(const key in map){const el=$(map[key]);if(el)el.classList.toggle("on",key===tab)}
 }
 function openPanel(tab){
@@ -14637,11 +14714,30 @@ function renderPanel(){
    panelEl.classList.toggle("waypointModal",G.panelTab==="waypoint");
    panelEl.classList.toggle("equipmentMode",G.panelTab==="bag");
  }
- const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 151종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말"};
+ const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 151종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말",quest:"퀘스트"};
  $("panelTitle").textContent=titles[G.panelTab];
  // 장비 첫 화면(착용 현황)은 장비 탭을 다시 누르면 돌아온다. 상단바에는 닫기만 둔다.
  const body=$("panelBody");
- if(G.panelTab==="waypoint"){
+ if(G.panelTab==="quest"){
+   const pr=G.progress;
+   const doneCount=REGIONS.filter((r,i)=>questState(i).done).length;
+   const milestones=Array.isArray(pr.towerMilestones)?pr.towerMilestones:[];
+   const nextMile=(Math.floor((pr.towerBest||0)/10)+1)*10;
+   body.innerHTML=`<h3>퀘스트</h3>
+    <p>지역 퀘스트 달성 <b>${doneCount}/${REGIONS.length}</b> · 무한의 탑 최고 <b>${pr.towerBest||0}층</b> · 특수 패시브 포인트 <b>${Math.max(0,Math.floor(fin(P.specialPassivePoints)))}개</b></p>
+    <div class="card"><h3>지역 퀘스트</h3>
+    ${REGIONS.map((r,i)=>{const q=questState(i);return `<div class="statRow"><span>${i+1}지역 ${r.name} — 몬스터 ${q.kills}/${BALANCE.quest.monsterKills} · 보스 ${q.boss}/${BALANCE.quest.bossKills}</span><b>${q.done?"달성 ✓":"미달성"}</b></div>`}).join("")}
+    <p class="small">보상: 모든 제작화폐 ${BALANCE.quest.currencyReward}개씩 (신의 망치 제외)</p></div>
+    <div class="card"><h3>무한의 탑 퀘스트</h3>
+     <div class="statRow"><span>탑 보스 처치 횟수</span><b>${pr.towerBossKills||0}회</b></div>
+     <div class="statRow"><span>전체 보스 처치 횟수</span><b>${pr.totalBossKills||0}회</b></div>
+     ${[10,20,30,40,50].map(f=>`<div class="statRow"><span>무한의 탑 ${f}층 클리어 — 특수 패시브 포인트 1개 + 신의 망치 1개</span><b>${milestones.includes(f)?"달성 ✓":"미달성"}</b></div>`).join("")}
+     <div class="statRow"><span>다음 탑 보상</span><b>${nextMile}층</b></div>
+     <p class="small">10층마다 특수 패시브 포인트 1개와 신의 망치 1개를 받습니다. 특수 패시브는 각 방향 패시브 맨 끝 빨간 노드에서 찍습니다.</p></div>
+    <div class="card"><h3>앞으로 추가될 퀘스트</h3>
+     <div class="statRow"><span>준비 중</span><b>미달성</b></div></div>`;
+ }
+ else if(G.panelTab==="waypoint"){
    const pr=G.progress;
    body.innerHTML=`<p>현재 위치 <b>${placeLabel()}</b> · Lv.${P.level}</p>
     <p class="small">찾아낸 웨이포인트로 바로 이동합니다. 지역이 오를수록 몬스터가 강해지는 대신
@@ -16181,6 +16277,7 @@ document.addEventListener("pointerdown",e=>{
 $("bagBtn").onclick=()=>openPanel("bag");
 $("skillBtn").onclick=()=>{G.skillView=P.firstJob||G.skillView;G.jobMsg="";openPanel("skill")};
 $("passiveBtn").onclick=()=>openPanel("passive");
+$("questBtn").onclick=()=>openPanel("quest");
 $("infoBtn").onclick=()=>openPanel("info");
 $("settingsBtn").onclick=()=>openPanel("settings");
 $("panelClose").onclick=closePanel;
@@ -16363,7 +16460,7 @@ function devFullReset(){
  P.level=BALANCE.player.startLevel;P.xp=0;P.xpNext=BALANCE.growth.xpBase;
  P.gold=120;P.potions=3;P.mpPotions=3;
  P.currencies={range:1,lock:1,remove:1,special:3,extract:1,tierup:1};P.grafts=[];
- P.passives={};P.startNodes=[];P.passivePoints=BALANCE.passive.startPoints;
+ P.passives={};P.startNodes=[];P.passivePoints=BALANCE.passive.startPoints;P.specialPassivePoints=0;
  G.selectedItemId=null;G.currencyMode=null;G.bagMsg="";G.passiveMsg="";G.jobMsg="";G.jobView=null;
  G.crossTest=null;G.balanceReport=null;
  for(const k in P.mastery)P.mastery[k]=BALANCE.player.startMastery;
@@ -16745,7 +16842,7 @@ function startGame(slot,opts){
  P.level=BALANCE.player.startLevel;P.xp=0;P.xpNext=BALANCE.growth.xpBase;
  P.gold=120;P.potions=3;P.mpPotions=3;
  P.currencies={range:1,lock:1,remove:1,special:3,extract:1,tierup:1};P.grafts=[];
- P.passives={};P.startNodes=[];P.passivePoints=BALANCE.passive.startPoints;
+ P.passives={};P.startNodes=[];P.passivePoints=BALANCE.passive.startPoints;P.specialPassivePoints=0;
  P.bag=[];P.equipped={};giveStartingItems();
  P.buildSets=[null,null,null];P.dummyBest=null;P.riskSel={};P.itemLog=[];
  P.autoTarget=[false,false,false];
