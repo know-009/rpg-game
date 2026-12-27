@@ -1986,7 +1986,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .tutGlow{outline:3px solid #ffd23f!important;outline-offset:2px;box-shadow:0 0 18px 6px rgba(255,210,63,.85)!important;animation:tutPulse .8s ease-in-out infinite alternate;position:relative;z-index:5}
 @keyframes tutPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
 #tutPopup{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;cursor:pointer}
-#tutPopup .tutBox{background:#1c1608;border:3px solid #ffd23f;border-radius:14px;color:#fff3d0;max-width:420px;width:100%;padding:22px 18px;text-align:center;font-size:17px;line-height:1.65;font-weight:700;box-shadow:0 0 30px rgba(255,210,63,.5)}
+#tutPopup .tutBox{word-break:keep-all;overflow-wrap:break-word;background:#1c1608;border:3px solid #ffd23f;border-radius:14px;color:#fff3d0;max-width:420px;width:100%;padding:22px 18px;text-align:center;font-size:17px;line-height:1.65;font-weight:700;box-shadow:0 0 30px rgba(255,210,63,.5)}
 #tutPopup .tutBox small{display:block;margin-top:12px;color:#ffd76a;font-size:13px}
 .optRow.tutSparkle{animation:tutSparkle .5s ease-in-out 6 alternate;border-color:#ffd23f!important}
 @keyframes tutSparkle{from{background:#2a2008}to{background:#8a6a10;box-shadow:0 0 16px 4px rgba(255,210,63,.9)}}
@@ -2005,7 +2005,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
  text-align:center!important;white-space:nowrap!important;overflow:hidden!important;letter-spacing:-.02em!important;
  display:flex!important;align-items:center!important;justify-content:center!important}
 #panelBody,#panelOverlay .panel.equipmentMode #panelBody{padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
-#tutHint{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:1100;
+#tutHint{position:fixed;bottom:36dvh;left:50%;text-align:center;transform:translateX(-50%);z-index:1100;
  background:#1c1608;border:2px solid #ffd23f;border-radius:999px;color:#fff3d0;padding:7px 16px;
  font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(255,210,63,.65);
  animation:tutPulse .8s ease-in-out infinite alternate}
@@ -2013,6 +2013,18 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .equipCraftRow,.equipCraftRow .currencyRail{overflow:visible!important}
 .optRow.tutSparkle{animation:tutSparkle .45s ease-in-out 8 alternate!important;border-color:#ffd23f!important;position:relative;z-index:5}
 .optRow.tutSparkle .optLabel{color:#ffe97a;font-weight:800;text-shadow:0 0 10px rgba(255,210,63,.95)}
+#passiveTools{position:absolute;z-index:6;top:calc(62px + env(safe-area-inset-top,0px));
+ right:calc(10px + env(safe-area-inset-right,0px));display:flex;gap:6px;align-items:flex-start}
+#passiveTools #passiveSearchBtn{position:static;min-width:68px;min-height:44px}
+#passiveSaveWrap{position:relative}
+#passiveSaveBtn{min-width:52px;min-height:44px;padding:8px 6px;font-size:15px;font-weight:800;text-align:center;background:rgba(18,15,11,.92)}
+#passiveSaveMenu{position:absolute;top:48px;left:0;display:grid;gap:4px;z-index:7}
+#passiveSaveMenu[hidden]{display:none}
+#passiveSaveMenu button{width:52px;min-height:44px;text-align:center;font-size:15px;font-weight:800;background:rgba(18,15,11,.95)}
+#passiveSaveMenu button.on{background:#d9a83a;color:#1c1608}
+.passiveSearchBar{padding-right:10px!important}
+.passiveSearchBar button{flex:none}
+.node.searchHit{stroke:#ffe97a!important;stroke-width:5!important;filter:drop-shadow(0 0 6px rgba(255,210,63,.95))}
 </style>
 </head>
 <body>
@@ -2092,10 +2104,19 @@ input[type=text],input[type=search],input[type=number],select,textarea{
   </div>
   <div class="closeRowActs"><button id="passiveCloseBtn" aria-label="패시브 화면 닫기">닫기</button></div>
  </div>
- <button id="passiveSearchBtn" aria-expanded="false" aria-controls="passiveSearchBar">검색</button>
+ <div id="passiveTools">
+  <div id="passiveSaveWrap">
+   <button id="passiveSaveBtn" aria-haspopup="true" aria-expanded="false" aria-label="패시브 저장 선택">1 ▾</button>
+   <div id="passiveSaveMenu" hidden>
+    <button data-passive-save="0">1</button><button data-passive-save="1">2</button><button data-passive-save="2">3</button>
+   </div>
+  </div>
+  <button id="passiveSearchBtn" aria-expanded="false" aria-controls="passiveSearchBar">검색</button>
+ </div>
  <div id="passiveSearchBar" class="passiveSearchBar">
   <input id="passiveSearchInput" type="search" placeholder="패시브 이름·설명·태그 검색" aria-label="패시브 이름과 설명 검색" autocomplete="off">
   <button id="passiveSearchClear">지우기</button>
+  <button id="passiveSearchClose">닫기</button>
  </div>
  <div id="passiveResults" class="passiveResults" aria-live="polite"></div>
  <div class="passiveMain" id="passiveMain"></div>
@@ -2116,7 +2137,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.4";
+const GAME_VERSION="1.0.5";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2267,7 +2288,7 @@ const BALANCE={
   shopPrices:{special:600,remove:200,range:250,lock:400,tierup:800}, // NPC 화폐 가격 (추후 조정)
   optionCount:{normal:[1,2],rare:[3,5]}, // 일반 1~2개, 레어 3~5개, 고유는 특수능력
   // 일반 옵션 수치 범위 (동일 확률로 뽑고, 수치는 범위 안에서 균일 롤)
-  ranges:{damagePct:[.05,.14],hp:[20,85],mp:[12,50],crit:[.008,.032], // v61 치명타: 아이템+노드로 간신히 100%critDamagePct:[.1,.32],
+  ranges:{damagePct:[.05,.14],hp:[20,85],mp:[12,50],crit:[.008,.032],critDamagePct:[.1,.32], // v61 치명타: 아이템+노드로 간신히 100%
    areaPct:[.03,.12],speedPct:[.03,.11],armorPct:[.03,.09],leech:[.005,.0225], // v53: 흡수 비율 절반,
    projPct:[.05,.16],cooldownPct:[.03,.14],mpRegenPct:[.08,.28],
    chain:[1,3],manaPct:[-.12,-.04],cloneCdPct:[.04,.12],
@@ -3357,6 +3378,21 @@ const ABILITY_DESC={
  modBlinkChain:"너클 스킬 변형: 순간이동 펀치가 맞힌 뒤 다음 적에게 연쇄로 이동하며 칩니다.",
  modQuakeFissure:"너클 스킬 변형: 지진 펀치가 땅에 균열을 남겨 그 위의 적에게 지속 피해를 줍니다.",
  modKiBack:"너클 스킬 변형: 기공파가 앞과 뒤 양쪽으로 발사됩니다.",
+ overGuard:"무한의 탑 특수 패시브 전용입니다. 받는 피해가 절반으로 줄고, 보호막 최대치가 2배가 됩니다.",
+ overLife:"무한의 탑 특수 패시브 전용입니다. 최대 생명력이 2배가 되고, 초당 최대 생명력의 5%를 회복합니다.",
+ overReplicateFast:"무한의 탑 특수 패시브 전용입니다. 행동 복제의 쿨타임이 절반으로 줄어듭니다. 복제가 없으면 발동하지 않습니다.",
+ potionFreeHp:"생명력 물약을 사용해도 개수가 줄지 않습니다. 마나 물약은 그대로 소모됩니다.",
+ potionFreeMp:"마나 물약을 사용해도 개수가 줄지 않습니다. 생명력 물약은 그대로 소모됩니다.",
+ autoPotionHp:"발동 조건: 피해를 입으면 생명력 물약이 자동으로 사용됩니다. 물약이 없으면 발동하지 않습니다.",
+ autoPotionMp:"발동 조건: 스킬을 쓸 마나가 부족하면 마나 물약이 자동으로 사용됩니다. 물약이 없으면 발동하지 않습니다.",
+ hpToMp:"최대 생명력이 1이 되는 대신, 받는 피해를 마나가 흡수합니다. 보호막은 그대로 먼저 소모됩니다. 마나가 다 떨어지면 위험합니다.",
+ auraPull:"발동 조건: 6초마다 내 주변의 적을 끌어모읍니다. 고유 아이템 메인 옵션 전용입니다.",
+ auraPush:"발동 조건: 7초마다 내 주변의 적을 밀어냅니다. 고유 아이템 메인 옵션 전용입니다.",
+ auraVortex:"발동 조건: 8초마다 회오리를 발사합니다. 고유 아이템 메인 옵션 전용입니다.",
+ auraShield:"발동 조건: 10초마다 보호막이 생깁니다. 고유 아이템 메인 옵션 전용입니다.",
+ auraSpeed:"발동 조건: 12초마다 5초간 속도가 늘어납니다. 고유 아이템 메인 옵션 전용입니다.",
+ auraBolt:"발동 조건: 5초마다 자동 번개가 적을 칩니다. 고유 아이템 메인 옵션 전용입니다.",
+ auraHeal:"발동 조건: 9초마다 자동으로 생명력을 회복합니다. 고유 아이템 메인 옵션 전용입니다.",
  shieldWallLightning:"방패 고유 아이템 전용 옵션입니다. 방패벽 스킬의 벽이 1자가 아니라 번개처럼 지그재그로 뻗어 나가며, 여진 피해나 다른 스킬이 닿으면 폭발합니다. 폭발 피해는 방어력으로 계산됩니다."};
 function abilityDescText(stat){
  const base=ABILITY_DESC[stat]||`${(STAT_LABELS[stat]||[stat])[0]} — ${abilityTriggerText(stat)}`;
@@ -3595,7 +3631,7 @@ const P={x:60,y:60,vx:0,vy:0,face:0,level:BALANCE.player.startLevel,xp:0,xpNext:
  itemFilter:{normal:"show",rare:"show"}, // 아이템 필터: show/hide/autosell
  autoTarget:[false,false,false], // 스킬 슬롯별 자동 타겟 ON/OFF (기본 OFF=조이스틱/커서 방향)
  shieldPool:0, // jobs는 freshJobs()로 초기화 (아래)
- passivePoints:BALANCE.passive.startPoints,specialPassivePoints:0,passives:{},startNodes:[], // passives: {노드id:true}
+ passivePoints:BALANCE.passive.startPoints,specialPassivePoints:0,passives:{},startNodes:[],passiveSaveIdx:0,passiveSaves:[null,null,null], // passives: {노드id:true}, passiveSaves: 저장 1·2·3
  bag:[],equipped:{},buildSets:[null,null,null],dummyBest:null,riskSel:{},cooldowns:[0,0,0,0,0,0,0],charges:[[],[],[],[],[],[],[]],
  castAnim:0,castSkill:0,castWeapon:"sword",castIdx:0,hurtFlash:0,stats:null};
 const keys={},joy={active:false,id:null,x:0,y:0,mag:0};
@@ -4793,6 +4829,33 @@ function isNewPassiveNode(node){ // 확장 노드 (새 시작점 불가): 곁가
 }
 /* 노드 찍기. 실패 시 이유를 반환하고 포인트를 차감하지 않는다.
    asStart=true면 새 시작점으로 찍는다(레벨 10마다 1개, 원하는 방향/노드). */
+/* 패시브 저장 1·2·3: 저장마다 배치가 따로 있고, 고른 저장의 능력만 반영된다.
+   총 획득 포인트는 공통이라 전환할 때 남은 포인트를 다시 계산한다. */
+function passiveSavesSnapshot(){
+ if(!Array.isArray(P.passiveSaves))P.passiveSaves=[null,null,null];
+ P.passiveSaves[P.passiveSaveIdx||0]={passives:{...P.passives},startNodes:[...P.startNodes]};
+ return P.passiveSaves;
+}
+function switchPassiveSave(idx){
+ idx=[0,1,2].includes(idx)?idx:0;
+ if(idx===(P.passiveSaveIdx||0))return{ok:true,reason:`패시브 저장 ${idx+1}번을 사용 중입니다.`};
+ passiveSavesSnapshot();
+ const allocNormal=Object.keys(P.passives).filter(id=>!(PASSIVE_BY_ID[id]&&PASSIVE_BY_ID[id].over)).length;
+ const allocOver=Object.keys(P.passives).filter(id=>PASSIVE_BY_ID[id]&&PASSIVE_BY_ID[id].over).length;
+ const totalNormal=fin(P.passivePoints)+allocNormal;
+ const totalSpecial=fin(P.specialPassivePoints)+allocOver;
+ const sv=P.passiveSaves[idx];
+ P.passives=sv?{...sv.passives}:{};
+ P.startNodes=sv?[...sv.startNodes]:[];
+ const nNormal=Object.keys(P.passives).filter(id=>!(PASSIVE_BY_ID[id]&&PASSIVE_BY_ID[id].over)).length;
+ const nOver=Object.keys(P.passives).filter(id=>PASSIVE_BY_ID[id]&&PASSIVE_BY_ID[id].over).length;
+ P.passivePoints=Math.max(0,totalNormal-nNormal);
+ P.specialPassivePoints=Math.max(0,totalSpecial-nOver);
+ P.passiveSaveIdx=idx;
+ passiveSavesSnapshot();
+ recomputeStats();scheduleAutoSave();updateHUD(true);
+ return{ok:true,reason:`패시브 저장 ${idx+1}번으로 바꿨습니다. 남은 포인트 ${P.passivePoints}개입니다.`};
+}
 function allocatePassive(nodeId,asStart){
  const node=PASSIVE_BY_ID[nodeId];
  if(!node)return{ok:false,reason:"없는 노드입니다."};
@@ -6456,7 +6519,7 @@ function exportSaveCode(){
   storage:P.storage,itemFilter:P.itemFilter,autoTarget:P.autoTarget,
   buildSets:P.buildSets,dummyBest:P.dummyBest,riskSel:P.riskSel,
   itemLog:Array.isArray(P.itemLog)?P.itemLog.slice(0,30):[],
-  passivePoints:P.passivePoints,specialPassivePoints:fin(P.specialPassivePoints),passives:P.passives,startNodes:P.startNodes,passivePerLevel:BALANCE.growth.passivePerLevel,dmgHalvedV55:true,
+  passivePoints:P.passivePoints,specialPassivePoints:fin(P.specialPassivePoints),passives:P.passives,startNodes:P.startNodes,passiveSaveIdx:P.passiveSaveIdx||0,passiveSaves:(typeof passiveSavesSnapshot==="function"?passiveSavesSnapshot():P.passiveSaves),passivePerLevel:BALANCE.growth.passivePerLevel,dmgHalvedV55:true,
   currencies:P.currencies,grafts:P.grafts,bag:P.bag,equipped:P.equipped,
   region:G.mode==="town"?0:G.mode==="tower"?REGIONS.length-1:G.region,
   mode:G.mode,towerFloor:G.towerFloor,progress:G.progress,
@@ -6586,6 +6649,16 @@ function importSaveCode(code){
    }
  }
  P.specialPassivePoints=Math.max(0,Math.floor(fin(data.specialPassivePoints)));
+ // 패시브 저장 1·2·3 불러오기 (구세이브는 현재 배치를 1번으로)
+ P.passiveSaveIdx=[0,1,2].includes(data.passiveSaveIdx)?data.passiveSaveIdx:0;
+ P.passiveSaves=[null,null,null];
+ if(Array.isArray(data.passiveSaves))for(let i=0;i<3;i++){
+   const sv=data.passiveSaves[i];if(!sv||typeof sv!=="object")continue;
+   const ps={};if(sv.passives)for(const id in sv.passives)if(PASSIVE_BY_ID[id])ps[id]=true;
+   P.passiveSaves[i]={passives:ps,
+     startNodes:Array.isArray(sv.startNodes)?sv.startNodes.filter(id=>ps[id]):[]};
+ }
+ P.passiveSaves[P.passiveSaveIdx]={passives:{...P.passives},startNodes:[...P.startNodes]};
  for(const c of CURRENCIES)P.currencies[c.id]=Math.max(0,Math.floor(fin(data.currencies&&data.currencies[c.id])));
  // 옵션 변경 화폐는 제거됐다. 보유분은 옵션추가로 1:1 전환해 손실을 없앤다.
  const legacyChange=Math.max(0,Math.floor(fin(data.currencies&&data.currencies.change)));
@@ -7907,20 +7980,22 @@ function generateMap(regionIdx,fromExit=false,opts=null){
  const inward=p=>({x:clamp(p.x+(p.x===0?2:p.x===size-1?-2:0),2,size-3),
                    y:clamp(p.y+(p.y===0?2:p.y===size-1?-2:0),2,size-3)});
  const start=fromExit?inward(exit):inward(entrance);P.x=start.x;P.y=start.y;
- // 입구에서 약 4칸 고정 오프셋의 웨이포인트 석상: 반경 2.0 안에 들어가야 발견된다
+ // 웨이포인트 석상은 입구 앞이 아니라 맵 안 랜덤 위치에 등장한다.
+ // 찾으러 다녀야 하며, 반경 2.0 안에 들어가야 발견된다.
  let waypoint=null;
  {
-   const inw={x:entrance.x===0?1:entrance.x===size-1?-1:0,
-              y:entrance.y===0?1:entrance.y===size-1?-1:0};
-   const perp={x:inw.y,y:inw.x},sign=themeIdx%2?1:-1;
-   const cands=[[4,2*sign],[4,-2*sign],[5,0],[4,0],[3,2*sign],[6,2*sign]];
-   for(const [fwd,side] of cands){
-     const wx=entrance.x+inw.x*fwd+perp.x*side;
-     const wy=entrance.y+inw.y*fwd+perp.y*side;
-     if(wx>1&&wy>1&&wx<size-2&&wy<size-2){
-       clear(wx,wy,1);tiles[wy*size+wx]=7;
-       waypoint={x:wx+.5,y:wy+.5};break;
-     }
+   const minDist=Math.max(8,size*.32);
+   for(let tries=0;tries<300&&!waypoint;tries++){
+     const wx=2+Math.floor(Math.random()*(size-4));
+     const wy=2+Math.floor(Math.random()*(size-4));
+     if(Math.hypot(wx-entrance.x,wy-entrance.y)<minDist)continue;
+     if(Math.hypot(wx-exit.x,wy-exit.y)<3)continue;
+     clear(wx,wy,1);tiles[wy*size+wx]=7;
+     waypoint={x:wx+.5,y:wy+.5};
+   }
+   if(!waypoint){ // 폴백: 맵 반대편
+     const wx=size-1-entrance.x,wy=size-1-entrance.y;
+     clear(wx,wy,1);tiles[wy*size+wx]=7;waypoint={x:wx+.5,y:wy+.5};
    }
  }
  G.map.waypoint=waypoint;G._nearWaypoint=false;
@@ -13766,29 +13841,18 @@ function renderPassiveFullscreen(){
  searchBar.classList.toggle("open",!!G.passiveSearchOpen);
  const searchBtn=$("passiveSearchBtn");
  searchBtn.setAttribute("aria-expanded",String(!!G.passiveSearchOpen));
- searchBtn.textContent=G.passiveSearchOpen?"검색 닫기":"검색";
+ searchBtn.textContent="검색";
+ searchBtn.style.display=G.passiveSearchOpen?"none":"";
+ const saveWrap=$("passiveSaveWrap");
+ if(saveWrap)saveWrap.style.display=G.passiveSearchOpen?"none":"";
+ const saveBtn=$("passiveSaveBtn");
+ if(saveBtn)saveBtn.textContent=`${(P.passiveSaveIdx||0)+1} ▾`;
+ document.querySelectorAll("[data-passive-save]").forEach(b=>
+   b.classList.toggle("on",+b.dataset.passiveSave===(P.passiveSaveIdx||0)));
  const input=$("passiveSearchInput");
  if(input&&input.value!==G.passiveSearch)input.value=G.passiveSearch;
- if(G.passiveSearchOpen&&G.passiveResultsOpen!==false&&searching){
-   results.classList.add("open");
-   results.innerHTML=matches.length
-     ?`<div class="small">검색 결과 ${matches.length}개 — 누르면 노드 설명으로 이동하고, 오른쪽 버튼으로 검색 중에도 바로 찍을 수 있습니다. (포인트 ${P.passivePoints})</div>`+
-       matches.slice(0,40).map(n=>{
-         const alloc=!!P.passives[n.id];
-         const pts=n.over?fin(P.specialPassivePoints):P.passivePoints;
-         const can=!alloc&&passiveConnected(n.id)&&pts>0;
-         const allocLabel=alloc?"찍음":can?"찍기":
-           pts<=0?"포인트 없음":"연결 필요";
-         return `<div class="resultRow">`+
-         `<button data-passive-result="${n.id}" class="${selected&&selected.id===n.id?"on":""}">`+
-         `<b>${n.name}</b> <span class="small">${n.clock} · 링 ${n.ring} · ${passiveKindLabel(n)}${alloc?" · 찍음":""}</span><br>`+
-         `<span class="small">${n.desc}</span></button>`+
-         `<button data-passive-alloc="${n.id}" class="resultAlloc" ${can?"":"disabled"}>${allocLabel}</button></div>`}).join("")+
-       (matches.length>40?`<div class="small">처음 40개만 표시합니다. 검색어를 더 구체적으로 입력하십시오.</div>`:"")
-     :`<div class="small">“${escapeHTML(G.passiveSearch)}”와 맞는 패시브가 없습니다. 이름이나 설명의 다른 단어로 검색해 보십시오.</div>`;
- }else{
-   results.classList.remove("open");results.innerHTML="";
- }
+ // 검색 결과 설명 창은 없앴다. 검색어와 맞는 패시브 노드에 바로 불이 들어온다.
+ results.classList.remove("open");results.innerHTML="";
  $("passiveMain").innerHTML=
    `<div class="treeWrap"><svg id="passiveTree" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="공통 패시브 트리 ${PASSIVE_NODES.length}노드">`+
    `${edgeSVG}<circle class="node alloc" cx="${half}" cy="${half}" r="18"><title>중심 시작점</title></circle>`+
@@ -13833,12 +13897,6 @@ function renderPassiveFullscreen(){
    `<button data-passive-foot="startMode" class="${G.passiveStartMode?"on":""}">${G.passiveStartMode?"시작점 모드 켜짐":"새 시작점 모드"}</button>`+
    `<button data-passive-foot="reset">초기화</button>`+
    `<span class="passivePts">패시브 ${Math.max(0,Math.floor(fin(P.passivePoints)))}개 / 특수 ${Math.max(0,Math.floor(fin(P.specialPassivePoints)))}개</span>`;
- results.querySelectorAll("[data-passive-result]").forEach(b=>
-   b.onclick=()=>{G.passiveResultsOpen=false;selectPassiveNode(b.dataset.passiveResult,true)});
- // 검색을 닫지 않고 결과에서 바로 찍는다 (검색어·결과 목록 유지)
- results.querySelectorAll("[data-passive-alloc]").forEach(b=>
-   b.onclick=()=>{G.selectedPassiveId=b.dataset.passiveAlloc;
-     actPassiveNode(b.dataset.passiveAlloc,"allocate")});
  detail.querySelectorAll("[data-passive-action]").forEach(b=>
    b.onclick=()=>actPassiveNode(selected.id,b.dataset.passiveAction));
  $("passiveFoot").querySelectorAll("[data-passive-foot]").forEach(b=>
@@ -14295,7 +14353,7 @@ function buildGameDb(){
  for(const c of CURRENCIES)
    push({id:"currency:"+c.id,cat:"currency",name:c.name,sub:"제작 화폐",
     desc:c.desc,tags:["화폐"],
-    meta:[`전직관 구매 가격: ${BALANCE.item.shopPrices[c.id]}골드`,
+    meta:[c.id==="godhammer"?"상점 구매 불가 (드랍·무한의 탑 10층 보상 전용)":`상점 구매 가격: ${BALANCE.item.shopPrices[c.id]}골드`,
      `현재 보유: ${(P.currencies&&P.currencies[c.id])||0}개`,
      `드랍: 몬스터 처치 시 ${Math.round(BALANCE.drop.currency*1000)/10}% · 종류 비율 ${BALANCE.drop.currencyWeights[c.id]}% · 보스 확정 ${BALANCE.drop.bossCurrencyCount}개`]});
  /* --- 지역·몬스터 --- */
@@ -14342,12 +14400,14 @@ function auditGameDb(){
  for(const d of AFFIX_POOL)
    check(!!BALANCE.item.ranges[d.stat],
      `수치 범위가 없는 일반 옵션: ${STAT_LABELS[d.stat][0]} (${d.stat})`);
- // 옵션추가 전수 대조: 분신·복제·번개 방패벽·스킬 변형(고유 전용)·주문력(패시브 전용)·
- // 제거된 중복 옵션(critRefund, 구세이브 전용)만 제외하고 전부 가능해야 한다
+ // 옵션추가 전수 대조 (v61 체크표): 고유 메인 전용(UNIQUE_ONLY_STATS)과
+ // 스킬 변형(mod*)·주문력(패시브 전용)·탑 특수 패시브(over*)는 옵션추가에
+ // 없어야 하고, 나머지는 전부 옵션추가로 붙을 수 있어야 한다.
+ // critRefund는 v61에 복원되어 옵션추가 가능이 맞다.
  const abilityStats=new Set(abilityAddPool().map(d=>d.stat));
  for(const stat in STAT_LABELS){
-   if(["clone","replicate","shieldWallLightning","critRefund","homing","pierce","spellPct"].includes(stat)|| // spellPct는 패시브 전용 (v56 아이템 옵션 삭제)
-      stat.startsWith("mod")){
+   if(UNIQUE_ONLY_STATS.has(stat)||stat==="spellPct"||
+      stat.startsWith("mod")||stat.startsWith("over")){
      check(!abilityStats.has(stat),`옵션추가에 있으면 안 되는 옵션: ${stat}`);continue;
    }
    check(abilityStats.has(stat),`옵션추가에서 빠진 옵션: ${STAT_LABELS[stat][0]} (${stat})`);
@@ -14369,7 +14429,9 @@ function auditGameDb(){
  check(db.entries.filter(e=>e.cat==="slot").length===UNIQUE_SLOTS.length,"부위표가 부위 수와 다릅니다");
  for(const ab of BOSS_ABILITIES)check(!!ab.desc,`설명이 없는 보스 능력: ${ab.name}`);
  for(const c of CURRENCIES)
-   check(Number.isFinite(BALANCE.item.shopPrices[c.id]),`가격이 없는 화폐: ${c.name}`);
+   // 신의망치는 상점 판매 제외(드랍·탑 보상 전용)라 가격이 없는 것이 맞다
+   check(c.id==="godhammer"?!Number.isFinite(BALANCE.item.shopPrices[c.id])
+     :Number.isFinite(BALANCE.item.shopPrices[c.id]),`가격이 없는 화폐: ${c.name}`);
  return{pass:total-failures.length,total,failures};
 }
 function dbEntryHTML(e){
@@ -14408,7 +14470,7 @@ function renderDbPanel(body){
   <div class="card" style="margin-bottom:12px"><h3>DB 무결성 검사 ${audit.pass}/${audit.total} 통과</h3>
   ${audit.failures.length
     ?`<ul class="checkList">${audit.failures.map(f=>`<li class="fail">✗ ${escapeHTML(f)}</li>`).join("")}</ul>`
-    :`<p class="small">모든 능력에 이름·설명·수치 범위가 있고, 고유 151종·스킬 35종·부위표가 정본과 일치합니다.</p>`}
+    :`<p class="small">모든 능력에 이름·설명·수치 범위가 있고, 고유 아이템·스킬 35종·부위표가 정본과 일치합니다.</p>`}
   <p><button id="dbExportBtn">DB 전체를 JSON 파일로 내보내기</button></p></div>
   <div class="dbTools">
    <input type="search" id="dbSearch" placeholder="이름·설명·태그·부위 검색 (예: 쿨타임, 회오리, 신발)"
@@ -14850,7 +14912,7 @@ function renderPanel(){
    const el=document.querySelector(sel);
    if(el)prevScrolls[sel]={top:el.scrollTop,left:el.scrollLeft};
  }
- const tabGroup=["progress","job","db","codex","balance","help","waypoint"].includes(G.panelTab)?"info"
+ const tabGroup=["progress","job","db","codex","balance","help","waypoint","craft"].includes(G.panelTab)?"info"
    :G.panelTab==="dev"?"settings":["chest","npc","shop"].includes(G.panelTab)?null:G.panelTab;
  document.querySelectorAll("#panelOverlay .tabs button").forEach(b=>{
    const on=b.dataset.tab===tabGroup;
@@ -14861,14 +14923,14 @@ function renderPanel(){
  // 보관함 상자는 장비와 분리된 별도 화면이다: 장비 탭 불을 켜지 않고 전용 제목만 보인다
  const standaloneTitle={chest:"마을 보관함 상자",npc:"전직관",shop:"상점"}[G.panelTab]||"";
  const tabsEl=document.querySelector("#panelOverlay .panelTop .tabs");
- if(tabsEl)tabsEl.style.display=standaloneTitle?"none":"";
+ if(tabsEl){if(standaloneTitle)tabsEl.style.setProperty("display","none","important");else tabsEl.style.removeProperty("display")}
  const headTitle=$("panelHeadTitle");
  if(headTitle){headTitle.hidden=!standaloneTitle;headTitle.textContent=standaloneTitle}
  if(panelEl){
    panelEl.classList.toggle("waypointModal",G.panelTab==="waypoint");
    panelEl.classList.toggle("equipmentMode",G.panelTab==="bag");
  }
- const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",shop:"상점",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 151종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말",quest:"퀘스트"};
+ const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",shop:"상점",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 151종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말",craft:"정보 · 제작 정보",quest:"퀘스트"};
  $("panelTitle").textContent=titles[G.panelTab];
  // 장비 첫 화면(착용 현황)은 장비 탭을 다시 누르면 돌아온다. 상단바에는 닫기만 둔다.
  const body=$("panelBody");
@@ -15230,9 +15292,9 @@ function renderPanel(){
        const varMsg=G.variantMsg&&G.variantMsg.key===weapon+"|"+i
          ?`<p class="variantMsg">${G.variantMsg.reason}</p>`:"";
        const varBtns=`<div class="variantHead">변형 선택<br>미리 선택할수 있으나,<br>효과는 31부터 적용됩니다.</div>`+
-            `<div class="acts"><button data-variant="${weapon}|${i}|A" class="${choice==="A"?"on":""}" aria-pressed="${choice==="A"}">${choice==="A"?"✓ ":""}A 집중 (${SKILL_VARIANTS[skillType(weapon,i)].A.desc})</button>
-            <button data-variant="${weapon}|${i}|B" class="${choice==="B"?"on":""}" aria-pressed="${choice==="B"}">${choice==="B"?"✓ ":""}B 확산 (${SKILL_VARIANTS[skillType(weapon,i)].B.desc})</button>
-            <button data-variant="${weapon}|${i}|" class="${!choice?"on":""}" aria-pressed="${!choice}">${!choice?"✓ ":""}변형 없음</button></div>`;
+            `<div class="acts"><button data-variant="${weapon}|${i}|A" class="${choice==="A"?"on":""}" aria-pressed="${choice==="A"}">A 집중 (${SKILL_VARIANTS[skillType(weapon,i)].A.desc})</button>
+            <button data-variant="${weapon}|${i}|B" class="${choice==="B"?"on":""}" aria-pressed="${choice==="B"}">B 확산 (${SKILL_VARIANTS[skillType(weapon,i)].B.desc})</button>
+            <button data-variant="${weapon}|${i}|" class="${!choice?"on":""}" aria-pressed="${!choice}">변형 없음</button></div>`;
        const pickBtn=isCurrent
          ?`<div class="acts"><button data-skill-pick="${weapon}|${i}" class="${order>=0?"on":""}">${order>=0?SKILL_INPUTS[order].label:P.loadout.skillPicks.length<3?"사용 스킬로 추가":"사용 스킬로 교체"}</button></div>`:"";
        return `<div class="item skillDescCard"><b>${name}</b>
@@ -15252,7 +15314,6 @@ function renderPanel(){
     <p class="panelMsg">${G.jobMsg||""}</p>
     ${isCurrent?`<div class="card"><h3>스킬 배치 (사용 스킬 최대 3개)</h3>
      ${skillAssignHTML()}
-     <p><button id="skillResetAllBtn">스킬 전체 초기화 (${skillResetCost(true)}골드)</button></p>
     </div>`
     :`<div class="card"><h3>${viewDef.jobName} 스킬 (보기 전용)</h3>
      <p class="small">이 무기 스킬은 설명만 볼 수 있습니다. 사용하려면 마을 전직관 NPC에게 ${viewDef.jobName}(으)로 1차 전직하십시오.</p></div>`}
@@ -15613,11 +15674,42 @@ function renderPanel(){
      G.storageMsg=`${it.name}을(를) 가방으로 꺼냈습니다.`;
      scheduleAutoSave();renderPanel();updateHUD(true)});
  }
+ else if(G.panelTab==="craft"){
+   const price=id=>BALANCE.item.shopPrices[id];
+   body.innerHTML=`<h3>제작 정보</h3>
+    <p>장비를 주워 제작 화폐로 옵션을 고쳐 강해지는 것이 이 게임의 핵심입니다.
+    제작은 장비 탭에서 장비를 고른 뒤 아래 제작 줄에서 합니다.
+    화폐는 몬스터 드랍과 상점 구매로 얻습니다. 신의 망치만 상점에서 살 수 없습니다.</p>
+    <div class="card"><h3>제작 화폐 ${CURRENCIES.length}종</h3>
+    ${CURRENCIES.map(c=>`<div class="statRow"><span><b>${c.name}</b> · 보유 ${(P.currencies&&P.currencies[c.id])||0}개<br>
+     <span class="small">${c.desc}</span><br>
+     <span class="small">${c.id==="godhammer"?"얻는 곳: 몬스터 드랍 0.01% · 무한의 탑 10층마다 보상 1개":"상점 가격: "+price(c.id)+"골드"}</span></span></div>`).join("")}
+    </div>
+    <div class="card" style="margin-top:12px"><h3>장비 등급과 옵션 개수</h3>
+     <p class="small">일반 장비는 옵션이 ${BALANCE.item.optionCount.normal[0]}~${BALANCE.item.optionCount.normal[1]}개,
+     레어 장비는 ${BALANCE.item.optionCount.rare[0]}~${BALANCE.item.optionCount.rare[1]}개입니다.
+     일반 장비에 옵션 추가를 쓰면 옵션 3개 레어로 변신합니다.
+     같은 옵션은 한 장비에 최대 ${BALANCE.item.maxSameOption}개까지 붙을 수 있습니다.
+     베이스 옵션 1줄은 처음부터 고정이라 삭제·범위 설정으로 바뀌지 않습니다.
+     고유 아이템은 특수능력 메인 옵션 1개와 보조 옵션으로 이뤄지고, 범위 설정만 사용할 수 있습니다.</p></div>
+    <div class="card" style="margin-top:12px"><h3>제작 규칙</h3>
+     <p class="small">옵션 추가: 레어 장비에 옵션 1개를 더합니다. 둘다 능력만 나오고, 고유 전용 능력은 나오지 않습니다.<br>
+     옵션 삭제: 베이스·고정 옵션을 빼고 랜덤 1개가 삭제됩니다. 되돌릴 수 없습니다.<br>
+     범위 설정: 괄호 안 수치 범위 중에서 랜덤으로 다시 정해집니다. 베이스·고정 옵션은 변하지 않습니다.<br>
+     옵션 고정: 옵션이 3개 이상일 때만 쓸 수 있고, 한 장비에 최대 2개까지 고정됩니다.
+     고정된 옵션은 삭제·범위 설정·티어 상승이 되지 않습니다.<br>
+     티어 상승: 랜덤 옵션 1개의 티어가 오릅니다. 한 장비에 총 2번까지 쓸 수 있고, 고정 옵션은 오르지 않습니다.<br>
+     신의 망치: 레어 장비 하나의 옵션 5개를 전부 원하는 대로 골라 바꿉니다.</p></div>
+    <div class="card" style="margin-top:12px"><h3>아이템 티어</h3>
+     <p class="small">아이템 티어는 지역 구간에 따라 1~5로 나뉩니다.
+     티어가 높을수록 옵션 수치 범위가 넓어집니다.
+     티어 상승으로 옵션은 아이템 티어보다 한 단계 더 오를 수 있습니다.</p></div>`;
+ }
  else if(G.panelTab==="progress"){
    const pr=G.progress,sum=progressSummary();
    const elName={fire:"화염",ice:"냉기",lightning:"번개",all:"전 속성"};
    body.innerHTML=`<p><b>${sum.text}</b></p>
-    <p class="small">마을 게이트에서 1지역으로 들어가 출구를 찾아 10지역까지 순서대로 엽니다. 각 지역 입구 근처 웨이포인트 석상을 발견하면
+    <p class="small">마을 게이트에서 1지역으로 들어가 출구를 찾아 10지역까지 순서대로 엽니다. 각 지역 어딘가에 있는 웨이포인트 석상을 찾아 발견하면
     마을 웨이포인트에서 바로 이동할 수 있습니다. 지역이 오를수록 몬스터가 강해지고 드랍률·아이템 ilvl이 좋아지며,
     권장 레벨보다 한참 높으면 낮은 지역 경험치는 줄거나 0이 됩니다. 막히면 아래 지역으로 내려와 장비를 모아 다시 오르십시오.
     10지역 탑 입구의 보스 탑의 문지기를 처치하면 무한 탑이 열립니다.</p>
@@ -16322,8 +16414,8 @@ function renderPanel(){
  // 스크롤 위치와 무관하게 항상 맨 위에 붙어 한 페이지로 보이게 한다.
  const subTabsEl=$("panelSubTabs");
  if(subTabsEl){
-   if(["progress","job","db","codex","balance","help"].includes(G.panelTab)){
-     const subs=[["progress","진행·탑"],["job","직업"],["codex","도감·DB"],["balance","밸런스"],["help","도움말"]];
+   if(["progress","job","db","codex","balance","help","craft"].includes(G.panelTab)){
+     const subs=[["progress","진행·탑"],["job","직업"],["craft","제작 정보"],["codex","도감·DB"],["balance","밸런스"],["help","도움말"]];
      subTabsEl.innerHTML=
        `<div class="subTabs" role="tablist" aria-label="정보 하위 메뉴">`+
        subs.map(([k,label])=>`<button data-info-sub="${k}" class="${G.panelTab===k?"on":""}">${label}</button>`).join("")+
@@ -16453,11 +16545,24 @@ document.querySelectorAll("[data-passive-tab]").forEach(b=>b.onclick=()=>{
 $("passiveCloseBtn").onclick=()=>{G.passiveReturnPanel=false;closePassiveFullscreen(false);closePanel()}; // 설정창 닫기처럼 전체 창 닫기
 // 검색/검색 닫기는 패시브 창 구석 같은 자리의 버튼 하나로 토글한다
 $("passiveSearchBtn").onclick=()=>{
- G.passiveSearchOpen=!G.passiveSearchOpen;
- if(!G.passiveSearchOpen){G.passiveSearch="";G.passiveResultsOpen=false}
+ G.passiveSearchOpen=true;
  renderPassiveFullscreen();
- if(G.passiveSearchOpen)setTimeout(()=>$("passiveSearchInput").focus(),0);
+ setTimeout(()=>$("passiveSearchInput").focus(),0);
 };
+$("passiveSearchClose").onclick=()=>{
+ G.passiveSearchOpen=false;G.passiveSearch="";G.passiveResultsOpen=false;
+ renderPassiveFullscreen();
+};
+$("passiveSaveBtn").onclick=()=>{
+ const menu=$("passiveSaveMenu");menu.hidden=!menu.hidden;
+ $("passiveSaveBtn").setAttribute("aria-expanded",String(!menu.hidden));
+};
+document.querySelectorAll("[data-passive-save]").forEach(b=>b.onclick=()=>{
+ $("passiveSaveMenu").hidden=true;
+ const r=switchPassiveSave(+b.dataset.passiveSave);
+ G.passiveMsg=r.reason;G.passiveMsgNode=null;
+ renderPassiveFullscreen();
+});
 $("passiveSearchInput").addEventListener("input",e=>{
  G.passiveSearch=e.target.value;
  G.passiveResultsOpen=true;
@@ -17224,20 +17329,20 @@ function startSplashBeat(){
 function stopSplashBeat(){if(_beatTimer){clearInterval(_beatTimer);_beatTimer=null}}
 addEventListener("pointerdown",()=>{if(!G.started)startSplashBeat()},{passive:true});
 
-const TUT_POPUP_STEPS={4:"장비창을 눌러서 무기를 착용하고 제작하실수 있습니다.",
- 8:"아이템 제작 튜토리얼 입니다.\n장비에 옵션을 추가합니다.",
+const TUT_POPUP_STEPS={4:"장비창을 눌러서 무기를 착용하고\n제작하실 수 있습니다.",
+ 8:"아이템 제작 튜토리얼입니다.\n장비에 옵션을 추가합니다.",
  11:"옵션이 추가됐습니다.",
- 12:"옵션삭제입니다.\n옵션 중 랜덤 1개가 삭제됩니다.\n베이스·고정 옵션은 삭제되지 않습니다.",
- 15:"옵션이 삭제됐습니다.",
- 16:"옵션추가를 한 번 더 눌러 보십시오.",
- 19:"옵션이 다시 추가됐습니다.\n옵션이 3개 이상이면 옵션고정을 사용할 수 있습니다.",
- 20:"범위설정입니다.\n괄호 안 수치 중에서 랜덤으로 다시 정해집니다.\n고정된 옵션과 베이스 옵션은 변하지 않습니다.",
- 23:"옵션 범위가 바뀌었습니다.\n괄호 안 수치 중에서 랜덤으로 정해졌습니다.\n고정된 옵션과 베이스 옵션은 변하지 않았습니다.",
- 24:"옵션고정입니다.\n옵션이 3개 이상일 때 사용할 수 있습니다.\n옵션 중 랜덤 1개가 고정됩니다.",
- 27:"옵션이 고정됐습니다.",
- 28:"티어상승입니다.\n옵션 중 랜덤 1개의 티어가 오릅니다.\n고정한 옵션은 티어상승도 되지 않습니다.",
- 31:"티어상승이 적용됐습니다.\n고정한 옵션은 티어상승도 되지 않습니다.",
- 32:"무기를 마음껏 제작해 최강이 되어보세요!"};
+ 12:"다음은 옵션 삭제입니다.\n옵션 중 랜덤 1개가 삭제됩니다.\n베이스 옵션과 고정 옵션은\n삭제되지 않습니다.",
+ 15:"옵션이 랜덤으로 삭제되었습니다.\n삭제된 옵션은 되돌릴 수 없습니다.",
+ 16:"다음은 옵션 추가입니다.\n옵션 추가를 한 번 더 눌러 보십시오.",
+ 19:"옵션이 다시 추가됐습니다.\n옵션이 3개 이상이면\n옵션 고정을 사용할 수 있습니다.",
+ 20:"다음은 범위 설정입니다.\n괄호 안 수치 중에서\n랜덤으로 다시 정해집니다.\n고정된 옵션과 베이스 옵션은\n변하지 않습니다.",
+ 23:"옵션 범위가 바뀌었습니다.\n괄호 안 수치 중에서\n랜덤으로 정해졌습니다.\n고정된 옵션과 베이스 옵션은\n변하지 않았습니다.",
+ 24:"다음은 옵션 고정입니다.\n옵션이 3개 이상일 때\n사용할 수 있습니다.\n옵션 중 랜덤 1개가 고정됩니다.",
+ 27:"랜덤 옵션이 고정되었습니다.\n(옵션에 '고정' 표기)\n고정한 옵션은 삭제·범위 설정·\n티어 상승이 되지 않습니다.",
+ 28:"다음은 티어 상승입니다.\n옵션 중 랜덤 1개의 티어가 오릅니다.\n고정한 옵션은 티어 상승도\n되지 않습니다.",
+ 31:"티어 상승이 랜덤한 옵션에\n적용되었습니다.\n고정한 옵션은 티어 상승도\n되지 않습니다.",
+ 32:"무기 튜토리얼 끝!!\n무기를 마음껏 제작해\n최강이 되어 보세요!"};
 const TUT_CURRENCY_STEP={9:"special",13:"remove",17:"special",21:"range",25:"lock",29:"tierup"};
 const TUT_USE_STEP={10:"special",14:"remove",18:"special",22:"range",26:"lock",30:"tierup"};
 function tutActive(){return G.started&&Number.isFinite(P.tutorialStep)&&P.tutorialStep<99}
@@ -17339,12 +17444,12 @@ function tutAfterCurrency(r){
  P.tutorialStep=next;scheduleAutoSave();tutRefresh();
  const detail=r&&r.reason?r.reason:"";
  const texts={
-  11:`옵션이 추가됐습니다.\n${detail}\n일반 장비는 옵션이 3개가 되면 레어가 됩니다.`,
-  15:`옵션이 삭제됐습니다.\n${detail}\n삭제된 옵션은 되돌릴 수 없습니다.`,
-  19:`옵션이 다시 추가됐습니다.\n${detail}\n옵션이 3개 이상이면 옵션고정을 사용할 수 있습니다.`,
-  23:`옵션 범위가 바뀌었습니다.\n괄호 안 수치 중에서 랜덤으로 정해졌습니다.\n고정된 옵션과 베이스 옵션은 변하지 않았습니다.`,
-  27:`옵션이 고정됐습니다.\n${detail}\n고정한 옵션은 삭제·범위설정·티어상승이 되지 않습니다.`,
-  31:`티어상승이 적용됐습니다.\n${detail}\n고정한 옵션은 티어상승도 되지 않습니다.`};
+  11:`옵션이 추가됐습니다.\n일반 장비는 옵션이 3개가 되면\n레어가 됩니다.`,
+  15:`옵션이 랜덤으로 삭제되었습니다.\n삭제된 옵션은 되돌릴 수 없습니다.`,
+  19:`옵션이 다시 추가됐습니다.\n옵션이 3개 이상이면\n옵션 고정을 사용할 수 있습니다.`,
+  23:`옵션 범위가 바뀌었습니다.\n괄호 안 수치 중에서\n랜덤으로 정해졌습니다.\n고정된 옵션과 베이스 옵션은\n변하지 않았습니다.`,
+  27:`랜덤 옵션이 고정되었습니다.\n(옵션에 '고정' 표기)\n고정한 옵션은 삭제·범위 설정·\n티어 상승이 되지 않습니다.`,
+  31:`티어 상승이 랜덤한 옵션에\n적용되었습니다.\n고정한 옵션은 티어 상승도\n되지 않습니다.`};
  setTimeout(()=>{if(P.tutorialStep===next)tutShowPopup(texts[next]||TUT_POPUP_STEPS[next])},900);
 }
 </script>
