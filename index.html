@@ -1891,6 +1891,72 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 #splash p{margin:0;color:#9a8a70;font-size:14px}
 #passiveTree .node.overNode{stroke:#ff3b30;stroke-width:5;fill:#4a1410}
 #passiveTree .node.overNode.alloc{fill:#8a1d12;stroke:#ffb3ab}
+
+/* v1.0.2 메모 적용 */
+#splash img{width:min(64vw,340px);border-radius:0;
+ -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 97%);
+ mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 97%)}
+#startBox{justify-content:center}
+#startBox>*:not(#charSlots){display:none!important}
+#charSlots{width:min(860px,100%);margin:0 auto}
+.charSlotMain{text-align:center}
+.charSlotMain b{white-space:nowrap;font-size:clamp(13px,4vw,17px);text-align:center}
+.charSlotMain .slotMeta{text-align:center;word-break:keep-all}
+/* 탭 통일: 패시브 기준. 나머지 창의 위치정보(패딩·음수 마진)를 지우고 같은 규격으로 */
+#panelOverlay .panel{padding:0!important}
+.panelTop,#passiveOverlay .passiveTop{margin:0!important;width:100%!important;
+ padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(12px + env(safe-area-inset-left,0px))!important}
+#panelBody{padding:0 12px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#panelOverlay .panel.equipmentMode #panelBody{padding:0 8px 6px}
+#panelSubTabs .subTabs{margin:0!important}
+.panelTop .tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+/* 전직관 직업 칸: 전체 한눈에, 선택 칸 글자 보이게 */
+.firstJobGrid{grid-template-columns:1fr;gap:6px}
+.firstJobGrid button{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px}
+.firstJobGrid b{display:inline;margin:0;font-size:17px;white-space:nowrap}
+.firstJobGrid .small{font-size:13px;text-align:right}
+.firstJobGrid button.on{background:#d9a83a;color:#1c1608;text-shadow:none}
+.firstJobGrid button.on .small{color:#3a2c10;font-weight:700}
+.npcLines{line-height:1.7;word-break:keep-all}
+/* 장비 첫 화면: 희미한 장비 그림 + 개수 */
+.dollCard{position:relative;overflow:hidden}
+.dollCard .ovGhost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ font-size:72px;line-height:1;opacity:.13;pointer-events:none}
+.dollCard>*:not(.ovGhost){position:relative;z-index:1}
+.dollCard .ovCounts{font-size:10px;line-height:1.2;color:#e8d9ae;white-space:nowrap}
+.equipDoll{grid-template-rows:80px 66px 66px 80px}
+@media(max-width:700px){.equipDoll{grid-template-rows:72px 60px 60px 72px}
+ .dollCard .ovGhost{font-size:56px}.dollCard .ovCounts{font-size:9px}}
+/* 장비 상세: 부위 위 한 줄, 제작 아래 한 줄 */
+.equipLayout2{display:flex;flex-direction:column;gap:6px;height:100%;min-height:0}
+.equipSlotRow{flex:none;position:relative}
+.equipSlotRow .slotTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.equipSlotRow .slotTabs button{min-height:46px;padding:4px 2px;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden}
+.equipSlotRow .slotTabs button small{display:block;margin:1px 0 0;font-size:8.5px;white-space:nowrap}
+.equipSlotRow .weaponList{position:absolute;top:calc(100% + 4px);left:0;z-index:30;width:190px;
+ background:#171008;border:2px solid #8a6a2f;padding:6px;margin:0}
+.equipMid{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.equipCraftRow{flex:none;border-top:2px solid rgba(201,164,76,.45);padding-top:5px}
+.equipCraftRow .railHead{display:none}
+.equipCraftRow .currencyRail{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:2px}
+.equipCraftRow .railCurrency{flex:1 0 auto;flex-direction:row;align-items:center;justify-content:center;
+ gap:4px;min-height:42px;padding:4px 7px;font-size:11.5px;white-space:nowrap}
+.equipCraftRow .railDesc{margin:3px 0 0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* v1.0.2 보정 */
+#splash img{width:min(80vw,380px);
+ -webkit-mask-image:radial-gradient(ellipse 64% 64% at 50% 50%,#000 36%,transparent 80%);
+ mask-image:radial-gradient(ellipse 64% 64% at 50% 50%,#000 36%,transparent 80%)}
+.charSlotMain b{font-size:13px;letter-spacing:-.04em}
+#panelOverlay .panel{overflow:hidden!important;scrollbar-gutter:auto!important}
+.firstJobGrid button.on:disabled{opacity:1}
+.dollCard .ovCounts{font-size:9px;letter-spacing:-.03em}
+.equipSlotRow .slotTabs button{font-size:11px;padding:3px 1px}
+.equipSlotRow .slotTabs button small{white-space:nowrap;line-height:1.15;font-size:7.5px;letter-spacing:-.05em}
+.doll-ring-left .ovSlot,.doll-ring-right .ovSlot,.doll-necklace .ovSlot{font-size:9px}
+.doll-ring-left b,.doll-ring-right b{font-size:11px}
+.equipCraftRow .railCurrency{flex:1 1 0;min-width:0;padding:4px 2px;font-size:10.5px;gap:2px}
+.equipCraftRow .railCurrency>span{overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1994,7 +2060,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.1";
+const GAME_VERSION="1.0.2";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2058,7 +2124,7 @@ const BALANCE={
   {recLv:[60,100],dropItem:.22,dropRare:.48,dropUniq:.0075,ilvl:3.30}],
  town:{size:28,spawn:{x:14,y:16},waypoint:{x:11,y:13,radius:2.0},
        gate:{x:8,y:10,radius:1.0},dummy:{x:14,y:12},hearth:{x:10,y:16},
-       npc:{x:16,y:14},chest:{x:16,y:18},
+       npc:{x:16,y:14},chest:{x:16,y:18},shop:{x:12,y:19},
        regenMul:10,returnChannelSec:1.5,returnBlockSec:3},
  dummy:{maxHp:1e9,refillBelow:5e8,radius:.72,idleResetSec:5.0,minElapsedSec:.25,
         windowShortSec:3.0,windowLongSec:10.0,ringSize:128,resistPresets:[0,.30,.50]},
@@ -5781,7 +5847,7 @@ function setFirstJob(jobKey,opts){
    }
  }
  recomputeStats();buildSkillButtons();updateHUD(true);scheduleAutoSave();
- return{ok:true,reason:`${def.jobName}(으)로 1차 전직했습니다. 이제 ${def.weaponLabel} 무기만 장착·사용할 수 있습니다.`+
+ return{ok:true,reason:`${def.jobName}(으)로 직업이 되었습니다. 이제 ${def.weaponLabel} 무기만 장착·사용할 수 있습니다.`+
    (returned.length?` 다른 직업 무기(${returned.join(", ")})는 가방으로 돌려보냈습니다.`:"")+
    (given.length?` 기본 무기 ${given.join(", ")}를 받았습니다. 장비 탭에서 장착하십시오.`:"")+
    (prev&&prev!==jobKey?"":"")};
@@ -7698,20 +7764,22 @@ function generateTownMap(opts){
  path(T.spawn.x,T.spawn.y,T.hearth.x,T.hearth.y);
  path(T.spawn.x,T.spawn.y,T.npc.x,T.npc.y);
  path(T.spawn.x,T.spawn.y,T.chest.x,T.chest.y);
+ path(T.spawn.x,T.spawn.y,T.shop.x,T.shop.y);
  const clear=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)
    if(x>1&&y>1&&x<size-2&&y<size-2&&tiles[y*size+x]===2)tiles[y*size+x]=0};
- for(const pt of [T.spawn,T.waypoint,T.gate,T.dummy,T.hearth,T.npc,T.chest])clear(pt.x,pt.y,3);
+ for(const pt of [T.spawn,T.waypoint,T.gate,T.dummy,T.hearth,T.npc,T.chest,T.shop])clear(pt.x,pt.y,3);
  tiles[T.waypoint.y*size+T.waypoint.x]=7;
  tiles[T.gate.y*size+T.gate.x]=9;
  tiles[T.hearth.y*size+T.hearth.x]=10;
  tiles[T.dummy.y*size+T.dummy.x]=8;
  tiles[T.npc.y*size+T.npc.x]=8;
  tiles[T.chest.y*size+T.chest.x]=8;
+ tiles[T.shop.y*size+T.shop.x]=8;
  const waypoint={x:T.waypoint.x,y:T.waypoint.y};
  const gate={x:T.gate.x,y:T.gate.y};
  G.map={size,tiles,explored,entrance:gate,exit:gate,region:REGIONS[0],isTown:true,
         waypoint,gate,hearth:{x:T.hearth.x,y:T.hearth.y},houses,
-        npc:{x:T.npc.x,y:T.npc.y},chest:{x:T.chest.x,y:T.chest.y},
+        npc:{x:T.npc.x,y:T.npc.y},chest:{x:T.chest.x,y:T.chest.y},shop:{x:T.shop.x,y:T.shop.y},
         scarecrow:{x:T.dummy.x,y:T.dummy.y}};
  G.mode="town";G.region=0;G.mapRisk=[];G.towerFloor=0;G.scaleIdx=0;G.floorBossKilled=false;G.boss=null;G.bossFx=[];
  resetMinimapCache(); // 마을은 전역 탐험 상태로 미니맵 정적 레이어를 채운다
@@ -9095,11 +9163,19 @@ function recordQuestKill(m){
 }
 function updateQuestBox(){
  const box=$("questBox");if(!box)return;
- const show=G.started&&G.mode==="region"&&G.region>=0&&G.region<REGIONS.length&&
-   !questState(G.region).done;
+ const startQuest=G.started&&!P.firstJob;
+ const show=startQuest||(G.started&&G.mode==="region"&&G.region>=0&&G.region<REGIONS.length&&
+   !questState(G.region).done);
  if(!show){
    if(box._show){box._show=false;box.style.display="none"}
    return;
+ }
+ if(startQuest){
+  const html2=`<div class="questTitle">시작 퀘스트</div><b>직업 선택하기</b>`;
+  if(box._html!==html2){box._html=html2;box.innerHTML=html2}
+  if(!box._show){box._show=true;box.style.display="block";
+    if(typeof clampLayoutIfCustom==="function")clampLayoutIfCustom("questBox")}
+  return;
  }
  const q=questState(G.region);
  const html=`<div class="questTitle">${G.region+1}지역 퀘스트</div>`+
@@ -10985,6 +11061,7 @@ function render(){
  if(m.hearth)pushDrawable(m.hearth.x+m.hearth.y-.1,"hearth").hearth=m.hearth;
  if(m.npc)pushDrawable(m.npc.x+m.npc.y,"npc").npc=m.npc;
  if(m.chest)pushDrawable(m.chest.x+m.chest.y-.1,"chest").chest=m.chest;
+ if(m.shop)pushDrawable(m.shop.x+m.shop.y-.1,"shop").shop=m.shop;
  pushDrawable(P.x+P.y,"player");
  DRAW_LIST.sort((a,b)=>a.d-b.d);
  /* v46: 이동 스킬 돌진 궤적을 그리던 노란/파란 직선(옛 코드 선)은 제거.
@@ -11005,6 +11082,7 @@ function render(){
    else if(d.kind==="hearth")drawHearth(scrPt((d.hearth.x-d.hearth.y)*hw+ox,(d.hearth.x+d.hearth.y)*hh+oy));
    else if(d.kind==="npc")drawTownNpc(scrPt((d.npc.x-d.npc.y)*hw+ox,(d.npc.x+d.npc.y)*hh+oy));
    else if(d.kind==="chest")drawTownChest(scrPt((d.chest.x-d.chest.y)*hw+ox,(d.chest.x+d.chest.y)*hh+oy));
+   else if(d.kind==="shop")drawTownShop(scrPt((d.shop.x-d.shop.y)*hw+ox,(d.shop.x+d.shop.y)*hh+oy));
    else if(d.kind==="monster")drawMonster(scrPt((d.m.x-d.m.y)*hw+ox,(d.m.x+d.m.y)*hh+oy),d.m);
    else if(d.kind==="drop")drawDrop(scrPt((d.drop.x-d.drop.y)*hw+ox,(d.drop.x+d.drop.y)*hh+oy),d.drop);
    else if(d.kind==="ghost")drawFigure(scrPt((d.g.x-d.g.y)*hw+ox,(d.g.x+d.g.y)*hh+oy),d.g.angle,"ghost",
@@ -12826,14 +12904,31 @@ function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
  {
   ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
   ctx.fillStyle="#ffe9a8";ctx.fillText("전직관",clampLabelX("전직관",x),plTop-8*z+bob);
+  if(!P.firstJob){ // 시작 퀘스트: 전직관 머리 위 화살표
+   const ay=plTop-34*z+Math.sin(G.time*4)*4*z;
+   ctx.fillStyle="#ffd23f";ctx.beginPath();
+   ctx.moveTo(x-11*z,ay);ctx.lineTo(x+11*z,ay);ctx.lineTo(x,ay+16*z);ctx.closePath();ctx.fill();
+   ctx.strokeStyle="rgba(60,40,0,.9)";ctx.lineWidth=2*z;ctx.stroke();
+  }
   ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
-  const npcLabel=P.firstJob?"눌러서 전직·화폐 구매":"눌러서 1차 전직";
+  const npcLabel=P.firstJob?"눌러서 전직":"눌러서 직업 선택";
   ctx.fillText(npcLabel,clampLabelX(npcLabel,x),y+18*z);
   return;
  }
  ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.fillStyle="rgba(255,233,168,.92)";
- const npcLabel2=P.firstJob?"눌러서 전직·화폐 구매":"눌러서 1차 전직";
+ const npcLabel2=P.firstJob?"눌러서 전직":"눌러서 직업 선택";
  ctx.fillText(npcLabel2,clampLabelX(npcLabel2,x),y+18*z);
+}
+function drawTownShop(s){ // 상점 NPC: 제작 화폐·물약 구매
+ const z=zoom,x=s.x,y=s.y;
+ ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+3*z,20*z,7*z,0,0,6.29);ctx.fill();
+ if(!fsDrawBgObj("town","shop",x,y+8*z,84*z))
+   fsDrawSprite("characters/cleric_down_idle.png",x,y+2*z,92*z,"",true);
+ ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
+ ctx.fillStyle="#ffe9a8";ctx.fillText("상점",clampLabelX("상점",x),y-62*z);
+ ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;
+ ctx.fillStyle="rgba(255,233,168,.92)";
+ ctx.fillText("눌러서 구매",clampLabelX("눌러서 구매",x),y+18*z);
 }
 function drawTownChest(s){ // 마을 상자: 일반 4 + 고유 아이템 상자 + 세트 창고
  const z=zoom*1.0,x=s.x,y=s.y;
@@ -13066,6 +13161,7 @@ function drawMinimap(){
  if(m.gate)dot(m.gate,"#a9c49a",6);
  if(m.npc)dot(m.npc,"#ffd970",6);
  if(m.chest)dot(m.chest,"#e0a84d",6);
+ if(m.shop)dot(m.shop,"#8fe6a8",6);
  if(G.mode!=="town"&&m.exit&&(G.floorBossKilled||m.explored[m.exit.y*m.size+m.exit.x]))dot(m.exit,"#ffd970",7);
  if(G.mode!=="town"&&m.entrance&&m.explored[m.entrance.y*m.size+m.entrance.x])dot(m.entrance,"#a9c49a",5);
  for(const mon of G.monsters){
@@ -13499,6 +13595,13 @@ function showBossWarn(boss){
 /* ---- 탑다운 메뉴 ---- */
 function setMenuOpen(open){
  G.menuOpen=!!open;
+ // v1.0.2: 메뉴를 누르면 일시정지되어 죽는 일이 없게 한다
+ if(open&&G.started)G.paused=true;
+ else if(!open&&G.started&&!G.passiveOpen&&!G.editing&&
+   !$("panelOverlay").classList.contains("open")&&
+   !$("startOverlay").classList.contains("open")&&
+   !$("deathOverlay").classList.contains("open"))G.paused=false;
+ renderDirty=true;
  if(open&&typeof applyDefaultLayout==="function")applyDefaultLayout(); // 열린 뒤 실제 너비로 오른쪽 맞춤
  const menu=$("topMenu"),btn=$("menuBtn");
  if(menu)menu.classList.toggle("open",G.menuOpen);
@@ -14592,20 +14695,29 @@ function equipOverviewHTML(){
  const extraWeapons=equippedWeapons.filter(slot=>!weaponSlots.includes(slot));
  const dollCard=(slot,area,label)=>{
    const baseSlot=!slot?"검":slot.startsWith("반지")?"반지":slot;
-   const slotLabel=label||slot||"빈손";
+   const slotLabel=area==="weapon"?"무기":(label||slot||"무기");
    const it=slot?P.equipped[slot]:null;
+   const owned=P.bag.filter(x=>x.slot===baseSlot).concat(
+     baseSlot==="반지"?[P.equipped["반지1"],P.equipped["반지2"]].filter(Boolean)
+     :P.equipped[baseSlot]?[P.equipped[baseSlot]]:[]);
+   const counts=`일반${owned.filter(x=>x.rarity==="normal").length}·레어${owned.filter(x=>x.rarity==="rare").length}·고유${owned.filter(x=>x.rarity==="unique").length}`;
+   const ghost=`<span class="ovGhost" aria-hidden="true">${slotIcon(baseSlot)}</span>`;
    if(!it)return `<button class="equipOvCard dollCard empty doll-${area}" data-ov-slot="${baseSlot}"
-     aria-label="${slotLabel} 착용 없음, 눌러서 부위 보기">
+     aria-label="${slotLabel} 착용 없음, 장비 보기, ${counts}">
+     ${ghost}
      <span class="ovSlot">${slotIcon(baseSlot)} ${slotLabel}</span><b>착용 없음</b>
-     <span class="ovMeta">눌러서 부위 보기</span></button>`;
+     <span class="ovCounts">${counts}</span>
+     <span class="ovMeta">장비 보기</span></button>`;
    const opts=it.options.map(o=>optionLabel(o)).join(" · ")||"옵션 없음";
    return `<button class="equipOvCard dollCard rarity-${it.rarity} doll-${area}"
      data-ov-slot="${baseSlot}" data-ov-item="${it.id}"
-     aria-label="${slotLabel} ${escapeHTML(it.name)}, ${rarityLabel(it.rarity)}, 티어 ${it.itemTier||1}, ${escapeHTML(opts)}"
+     aria-label="${slotLabel} ${escapeHTML(it.name)}, ${rarityLabel(it.rarity)}, 티어 ${it.itemTier||1}, ${counts}, ${escapeHTML(opts)}"
      title="${escapeHTML(it.name)} · ${escapeHTML(opts)}">
+     ${ghost}
      <span class="ovSlot">${slotIcon(baseSlot)} ${slotLabel} · ${rarityLabel(it.rarity)} · T${it.itemTier||1}</span>
      <b class="r-${it.rarity}">${escapeHTML(it.name)}</b>
-     <span class="ovMeta">${it.options.length?`옵션 ${it.options.length}개 · 눌러서 보기`:"눌러서 보기"}</span></button>`;
+     <span class="ovCounts">${counts}</span>
+     <span class="ovMeta">장비 보기</span></button>`;
  };
  const doll=`<div class="equipDoll" role="group" aria-label="장비 장착 현황">
    ${dollCard(weaponSlots[0],"weapon",weaponSlots[0]||"무기")}
@@ -14638,11 +14750,6 @@ function equipOverviewHTML(){
  return `<div class="equipOverview">
   <div class="equipOvHead"><h3>착용 중인 아이템</h3>
    <button id="equipDetailBtn">부위별 장비·제작 보기</button></div>
-  <section class="equipSellAll" aria-label="전체판매">
-   <div class="equipSellHead"><h3>전체판매</h3><span>보유 <b>${P.gold.toLocaleString()}G</b></span></div>
-   <div class="equipSellBtns">${bulkSellButtonsHTML(false)}</div>
-   <p class="equipSellNote">착용 중 장비와 판매 잠금 장비는 제외됩니다. 한 번 누른 뒤 같은 버튼을 다시 누르면 확정됩니다.</p>
-  </section>
   <p class="panelMsg" id="buildMsg">${G.bagMsg||""}</p>
   ${doll}
   <section class="buildSaveBox" aria-label="빌드 저장">
@@ -14679,6 +14786,11 @@ function equipOverviewHTML(){
        `<li>${e.at?new Date(e.at).toLocaleString("ko-KR"):""} · <b>${escapeHTML(e.reason)}</b>${e.detail?` — ${escapeHTML(e.detail)}`:""}</li>`).join("")}</ul>`
      :`<p class="small">아직 제거 기록이 없습니다. 판매·옵션 추출이 일어나면 사유가 여기 남습니다.</p>`}
   </div>
+  <section class="equipSellAll" aria-label="전체판매">
+   <div class="equipSellHead"><h3>전체판매</h3><span>보유 <b>${P.gold.toLocaleString()}G</b></span></div>
+   <div class="equipSellBtns">${bulkSellButtonsHTML(false)}</div>
+   <p class="equipSellNote">착용 중 장비와 판매 잠금 장비는 제외됩니다. 한 번 누른 뒤 같은 버튼을 다시 누르면 확정됩니다.</p>
+  </section>
  </div>`;
 }
 function renderPanel(){
@@ -14696,8 +14808,8 @@ function renderPanel(){
    const el=document.querySelector(sel);
    if(el)prevScrolls[sel]={top:el.scrollTop,left:el.scrollLeft};
  }
- const tabGroup=["progress","job","db","codex","balance","help","npc","waypoint"].includes(G.panelTab)?"info"
-   :G.panelTab==="dev"?"settings":G.panelTab==="chest"?null:G.panelTab;
+ const tabGroup=["progress","job","db","codex","balance","help","waypoint"].includes(G.panelTab)?"info"
+   :G.panelTab==="dev"?"settings":["chest","npc","shop"].includes(G.panelTab)?null:G.panelTab;
  document.querySelectorAll("#panelOverlay .tabs button").forEach(b=>{
    const on=b.dataset.tab===tabGroup;
    b.classList.toggle("on",on);
@@ -14705,16 +14817,16 @@ function renderPanel(){
  });
  syncMenuLights(tabGroup);
  // 보관함 상자는 장비와 분리된 별도 화면이다: 장비 탭 불을 켜지 않고 전용 제목만 보인다
- const isChest=G.panelTab==="chest";
+ const standaloneTitle={chest:"마을 보관함 상자",npc:"전직관",shop:"상점"}[G.panelTab]||"";
  const tabsEl=document.querySelector("#panelOverlay .panelTop .tabs");
- if(tabsEl)tabsEl.style.display=isChest?"none":"";
+ if(tabsEl)tabsEl.style.display=standaloneTitle?"none":"";
  const headTitle=$("panelHeadTitle");
- if(headTitle){headTitle.hidden=!isChest;headTitle.textContent=isChest?"마을 보관함 상자":""}
+ if(headTitle){headTitle.hidden=!standaloneTitle;headTitle.textContent=standaloneTitle}
  if(panelEl){
    panelEl.classList.toggle("waypointModal",G.panelTab==="waypoint");
    panelEl.classList.toggle("equipmentMode",G.panelTab==="bag");
  }
- const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 151종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말",quest:"퀘스트"};
+ const titles={waypoint:"웨이포인트",bag:"장비",skill:"스킬",npc:"전직관",shop:"상점",chest:"마을 상자",job:"정보 · 직업",progress:"정보 · 진행·탑",passive:"패시브",db:"정보 · 게임 DB",codex:"정보 · 고유 아이템 151종",balance:"정보 · 밸런스 수치",settings:"설정",dev:"설정 · 개발자 모드",help:"정보 · 도움말",quest:"퀘스트"};
  $("panelTitle").textContent=titles[G.panelTab];
  // 장비 첫 화면(착용 현황)은 장비 탭을 다시 누르면 돌아온다. 상단바에는 닫기만 둔다.
  const body=$("panelBody");
@@ -14724,6 +14836,8 @@ function renderPanel(){
    const milestones=Array.isArray(pr.towerMilestones)?pr.towerMilestones:[];
    const nextMile=(Math.floor((pr.towerBest||0)/10)+1)*10;
    body.innerHTML=`<h3>퀘스트</h3>
+    <div class="card"><h3>시작 퀘스트</h3>
+     <div class="statRow"><span>전직관에서 직업 선택하기</span><b>${P.firstJob?"달성 ✓":"미달성"}</b></div></div>
     <p>지역 퀘스트 달성 <b>${doneCount}/${REGIONS.length}</b> · 무한의 탑 최고 <b>${pr.towerBest||0}층</b> · 특수 패시브 포인트 <b>${Math.max(0,Math.floor(fin(P.specialPassivePoints)))}개</b></p>
     <div class="card"><h3>지역 퀘스트</h3>
     ${REGIONS.map((r,i)=>{const q=questState(i);return `<div class="statRow"><span>${i+1}지역 ${r.name} — 몬스터 ${q.kills}/${BALANCE.quest.monsterKills} · 보스 ${q.boss}/${BALANCE.quest.bossKills}</span><b>${q.done?"달성 ✓":"미달성"}</b></div>`}).join("")}
@@ -14820,24 +14934,25 @@ function renderPanel(){
    const WEAPON_SLOTS=["검","방패","활","지팡이","너클"];
    const ARMOR_SLOTS=["투구","갑옷","장갑","신발","목걸이","반지"];
    if(!WEAPON_SLOTS.includes(G.weaponSlot))G.weaponSlot="검";
-   const slotCounts=s=>({
-     count:P.bag.filter(it=>it.slot===s).length,
-     equipped:s==="반지"
-       ?[P.equipped["반지1"],P.equipped["반지2"]].filter(Boolean).length
-       :(P.equipped[s]?1:0)});
+   const slotCounts=s=>{
+     const owned=P.bag.filter(it=>it.slot===s).concat(
+       s==="반지"?[P.equipped["반지1"],P.equipped["반지2"]].filter(Boolean)
+       :P.equipped[s]?[P.equipped[s]]:[]);
+     return{count:owned.length,
+       text:`일반${owned.filter(x=>x.rarity==="normal").length}·레어${owned.filter(x=>x.rarity==="rare").length}·고유${owned.filter(x=>x.rarity==="unique").length}`};};
    const curWeapon=WEAPON_SLOTS.includes(slot)?slot:G.weaponSlot;
    const weaponPick=`<button data-weapon-toggle class="${WEAPON_SLOTS.includes(slot)?"on":""}"
       aria-expanded="${!!G.weaponListOpen}" aria-label="무기 목록 열기">
-      ${slotIcon(curWeapon)} 무기·${curWeapon} ${G.weaponListOpen?"▴":"▾"}</button>`+
+      ${slotIcon(curWeapon)} 무기 ${G.weaponListOpen?"▴":"▾"}<small>${slotCounts(curWeapon).text}</small></button>`+
      (G.weaponListOpen?`<div class="weaponList" role="listbox" aria-label="무기 목록">`+
        WEAPON_SLOTS.map(s=>{const c=slotCounts(s);
          return `<button data-weapon-slot="${s}" class="${s===slot?"on":""}" role="option" aria-selected="${s===slot}">`+
-         `${slotIcon(s)} ${s}<small>착 ${c.equipped} · 가 ${c.count}</small></button>`}).join("")+
+         `${slotIcon(s)} ${s}<small>${c.text}</small></button>`}).join("")+
        `</div>`:"");
    const slotTabs=weaponPick+ARMOR_SLOTS.map(s=>{
      const c=slotCounts(s);
      return `<button data-equip-slot="${s}" class="${s===slot?"on":""}" aria-pressed="${s===slot}">`+
-       `${slotIcon(s)} ${s}<small>착 ${c.equipped} · 가 ${c.count}</small></button>`;
+       `${slotIcon(s)} ${s}<small>${c.text}</small></button>`;
    }).join("");
    const gridCells=equippedEntries.map(([eqSlot,it])=>equipmentCellHTML(it,eqSlot)).join("")+
      bagItems.map(it=>equipmentCellHTML(it,null)).join("");
@@ -14886,32 +15001,18 @@ function renderPanel(){
    };
    const currencyRail=CURRENCIES.map(c=>
      `<button data-currency="${c.id}" class="railCurrency${c.id==="godhammer"?" godhammer":""}${mode===c.id?" on":""}" title="${c.desc}" aria-pressed="${mode===c.id}">`+
-     `<span>${c.name.replace(/ 화폐$/,"")}</span><b>×${P.currencies[c.id]||0}</b></button>`).join("")+
+     `<span>${c.name.replace(/ 화폐$/,"").replace(/ /g,"")}</span><b>×${P.currencies[c.id]||0}</b></button>`).join("")+
      P.grafts.map((g,i)=>`<button data-graft-sel="${i}" class="railCurrency graft${mode==="graft"&&G.graftIdx===i?" on":""}" aria-pressed="${mode==="graft"&&G.graftIdx===i}">`+
      `<span>${g.name}</span><b>이식</b></button>`).join("");
    const modeDesc=mode==="graft"?"이식할 아이템을 고르십시오. 고정 옵션으로 붙습니다.":
      mode?(CURRENCIES.find(c=>c.id===mode)||{}).desc:"";
    // 상단 요약(세트·시너지·일괄판매·물약)은 없애고, 기능만 아래 작은
    // 한 줄 바에 압축한다. 그 공간은 아이템 목록과 옵션 설명에 돌린다.
-   const utilBar=`<div class="equipUtilBar" aria-label="골드와 물약, 일괄 판매">
-      <span class="utilGold"><b>${P.gold}</b>G</span>
-      <span class="potionBuy">생명(1) ${P.potions}/${BALANCE.player.potionMax}<button id="buyPotion" aria-label="생명력 물약 구매 30골드" title="생명력 물약 구매 30골드">+</button></span>
-      <span class="potionBuy">마나(2) ${P.mpPotions||0}/${BALANCE.player.potionMax}<button id="buyMpPotion" aria-label="마나 물약 구매 30골드" title="마나 물약 구매 30골드">+</button></span>
-      <span class="utilSell">${sellButtons}</span>
-     </div>`;
    body.innerHTML=`<div class="equipLayout equipLayout2">
-    <aside class="equipRail" aria-label="장비 부위와 제작 화폐">
-     <div class="railSlots">
-      <div class="railHead">부위</div>
-      <div class="slotTabs slotRail" role="tablist" aria-label="장비 부위 탭">${slotTabs}</div>
-     </div>
-     <div class="railCraft">
-      <div class="railHead">제작 화폐</div>
-      <div class="currencyRail">${currencyRail}</div>
-      ${modeDesc?`<p class="railDesc">${modeDesc}</p>`:`<p class="railDesc">화폐를 고른 뒤 아래 사용 버튼을 누르십시오.</p>`}
-     </div>
-    </aside>
-    <div class="equipMain2">
+    <div class="equipSlotRow" aria-label="장비 부위">
+      <div class="slotTabs" role="tablist" aria-label="장비 부위 탭">${slotTabs}</div>
+    </div>
+    <div class="equipMain2 equipMid">
      <p class="panelMsg" id="bagMsg">${G.bagMsg||""}</p>
      <div class="equipGridWrap"><div class="equipBoxHead">아이템 ${visibleItems.length}개 · 두 번 누르면 장착</div><div class="equipGrid" aria-label="${slot} 장비 격자">${gridCells}</div>
       ${bagItems.length?"":`<p class="small">${slot} 가방 장비가 없습니다. 몬스터를 잡으면 이 부위 장비가 등급순으로 쌓입니다.</p>`}
@@ -14921,9 +15022,12 @@ function renderPanel(){
        ${selected?itemHTML(selected,itemTopActs(selected),selectedEquippedSlot)
          :`<div class="card"><h3>${slot} 장비가 없습니다</h3><p class="small">격자의 첫 칸은 착용 중 장비 자리입니다. 장비를 주우면 등급 높은 순으로 다음 칸부터 표시됩니다.</p></div>`}
       </div>
-      <div class="equipActsBar" aria-label="제작 화폐 사용">${selected?(itemActs(selected)||`<span class="actsHint">제작 화폐를 고르면 사용 버튼이 나옵니다.</span>`):`<span class="actsHint">아이템을 고르십시오.</span>`}</div>
+      <div class="equipActsBar" aria-label="제작 화폐 사용">${selected?(itemActs(selected)||`<span class="actsHint">아래 제작 줄에서 화폐를 고르면 사용 버튼이 나옵니다.</span>`):`<span class="actsHint">아이템을 고르십시오.</span>`}</div>
      </div>
-     ${utilBar}
+    </div>
+    <div class="equipCraftRow" aria-label="제작 화폐">
+      <div class="currencyRail">${currencyRail}</div>
+      ${modeDesc?`<p class="railDesc">${modeDesc}</p>`:`<p class="railDesc">제작 화폐를 고른 뒤 사용 버튼을 누르십시오.</p>`}
     </div>
    </div>`;
    // 화폐 사용 직후 패널이 다시 그려지면 버튼 위치가 바뀔 수 있다.
@@ -15222,12 +15326,27 @@ function renderPanel(){
      renderPanel();updateHUD()};
  }
  else if(G.panelTab==="npc"){
-   // 전직관 NPC: 1차 전직 + 아이템 제작 화폐 구매
+   // 전직관 별도 탭: 직업 선택만. 제작 화폐는 상점 NPC로 옮겼다.
    const jobCards=Object.entries(FIRST_JOBS).map(([k,d])=>{
      const cur=P.firstJob===k;
      return `<button data-first-job="${k}" class="${cur?"on":""}" ${cur?"disabled":""}>
-      <b>${d.jobName}</b><span class="small">${d.weaponLabel} 무기만 사용 가능<br>${d.desc}${cur?"<br><b>현재 직업</b>":""}</span></button>`;
+      <b>${d.jobName}${cur?" · 현재 직업":""}</b><span class="small">최종 스킬 · ${WEAPONS[k].skills[6]}</span></button>`;
    }).join("");
+   body.innerHTML=`
+    <p class="npcLines"><b>전직관</b>입니다.<br>
+    전직하면 선택한 직업의 무기만 장착·사용할 수 있습니다.<br>
+    무기 드랍은 랜덤이라 다른 직업 무기도 떨어집니다.<br>
+    장착하려면 그 직업으로 전직해야 합니다.</p>
+    <p class="panelMsg">${G.npcMsg||""}</p>
+    <div class="card"><h3>직업 선택 (현재: ${firstJobName()})</h3>
+     <div class="firstJobGrid">${jobCards}</div>
+    </div>`;
+   body.querySelectorAll("[data-first-job]").forEach(b=>b.onclick=()=>{
+     const r=setFirstJob(b.dataset.firstJob);
+     G.npcMsg=r.reason;renderPanel();updateHUD(true)});
+ }
+ else if(G.panelTab==="shop"){
+   // 상점 별도 탭: 제작 화폐·물약 구매
    const shopRows=CURRENCIES.filter(c=>c.id!=="godhammer").map(c=>{
      const price=BALANCE.item.shopPrices[c.id]||0;
      return `<div class="shopRow"><span><b>${c.name}</b> · 보유 ${P.currencies[c.id]||0}개<br>
@@ -15235,27 +15354,37 @@ function renderPanel(){
       <button data-buy-currency="${c.id}" ${P.gold>=price?"":"disabled"}>${price}골드에 구매</button></div>`;
    }).join("");
    body.innerHTML=`
-    <p><b>전직관</b>입니다. 2차 전직은 아직 조건이 되지 않아 <b>1차 전직</b>만 해 드립니다.
-    전직하면 선택한 직업의 무기만 장착·사용할 수 있습니다. 무기 드랍은 랜덤이라 다른 직업 무기도 떨어지지만,
-    장착하려면 그 직업으로 전직해야 합니다. 제작 화폐도 골드로 사실 수 있습니다. (보유 골드 <b>${P.gold}</b>)</p>
-    <p class="panelMsg">${G.npcMsg||""}</p>
-    <div class="card"><h3>1차 전직 (현재: ${firstJobName()})</h3>
-     <div class="firstJobGrid">${jobCards}</div>
-    </div>
-    <div class="card" style="margin-top:12px"><h3>아이템 제작 화폐 구매</h3>
-     <p class="small">화폐 가격은 추후 조정될 수 있습니다. 구매한 화폐는 장비 탭에서 아이템에 사용합니다.</p>
+    <p class="npcLines"><b>상점</b>입니다. 보유 골드 <b>${P.gold.toLocaleString()}G</b></p>
+    <p class="panelMsg">${G.shopMsg||""}</p>
+    <div class="card"><h3>제작 화폐 구매</h3>
+     <p class="small">구매한 화폐는 장비 탭 아래 제작 줄에서 아이템에 사용합니다.</p>
      ${shopRows}
+    </div>
+    <div class="card" style="margin-top:12px"><h3>물약 구매</h3>
+     <div class="shopRow"><span><b>생명력 물약 (1)</b> · 보유 ${P.potions}/${BALANCE.player.potionMax}</span>
+      <button id="shopBuyPotion">30골드에 구매</button></div>
+     <div class="shopRow"><span><b>마나 물약 (2)</b> · 보유 ${P.mpPotions||0}/${BALANCE.player.potionMax}</span>
+      <button id="shopBuyMpPotion">30골드에 구매</button></div>
     </div>`;
-   body.querySelectorAll("[data-first-job]").forEach(b=>b.onclick=()=>{
-     const r=setFirstJob(b.dataset.firstJob);
-     G.npcMsg=r.reason;renderPanel();updateHUD(true)});
    body.querySelectorAll("[data-buy-currency]").forEach(b=>b.onclick=()=>{
      const id=b.dataset.buyCurrency,price=BALANCE.item.shopPrices[id]||0;
      const cur=CURRENCIES.find(c=>c.id===id);
-     if(P.gold<price){G.npcMsg="골드가 부족합니다.";renderPanel();return}
+     if(P.gold<price){G.shopMsg="골드가 부족합니다.";renderPanel();return}
      P.gold-=price;P.currencies[id]=(P.currencies[id]||0)+1;
-     G.npcMsg=`${cur.name}를 ${price}골드에 구매했습니다. (보유 ${P.currencies[id]}개 · 남은 골드 ${P.gold})`;
+     G.shopMsg=`${cur.name}를 ${price}골드에 구매했습니다. (보유 ${P.currencies[id]}개 · 남은 골드 ${P.gold})`;
      scheduleAutoSave();renderPanel();updateHUD(true)});
+   const buyPot=(kind)=>{
+     const max=BALANCE.player.potionMax;
+     if(kind==="hp"&&P.potions>=max){G.shopMsg=`생명력 물약은 최대 ${max}개까지만 소지할 수 있습니다.`}
+     else if(kind==="mp"&&(P.mpPotions||0)>=max){G.shopMsg=`마나 물약은 최대 ${max}개까지만 소지할 수 있습니다.`}
+     else if(P.gold<30){G.shopMsg="골드가 부족합니다."}
+     else{P.gold-=30;
+       if(kind==="hp"){P.potions++;G.shopMsg="생명력 물약(1)을 구매했습니다."}
+       else{P.mpPotions=(P.mpPotions||0)+1;G.shopMsg="마나 물약(2)을 구매했습니다."}
+       scheduleAutoSave()}
+     renderPanel();updateHUD(true)};
+   $("shopBuyPotion").onclick=()=>buyPot("hp");
+   $("shopBuyMpPotion").onclick=()=>buyPot("mp");
  }
  else if(G.panelTab==="chest"){
    // 마을 상자: 일반 4(각 5x10) + 고유 아이템 상자 + 세트 아이템 창고.
@@ -16357,6 +16486,7 @@ function townObjectHit(clientX,clientY){
  };
  if(hit(G.map.npc,30))return "npc";
  if(hit(G.map.chest,18))return "chest";
+ if(hit(G.map.shop,24))return "shop";
  if(hit(G.map.waypoint,28))return "waypoint";
  return null;
 }
@@ -16416,6 +16546,7 @@ canvas.addEventListener("pointerup",e=>{
    setMenuOpen(false);
    if(townObj==="npc")G.npcMsg="";
    if(townObj==="chest")G.storageMsg="";
+   if(townObj==="shop")G.shopMsg="";
    openPanel(townObj);
  }
 });
@@ -16766,8 +16897,7 @@ function renderCharSlots(){
      <button class="charSlotMain" data-char-slot="${i}" aria-label="슬롯 ${i+1} 새 게임">
       <b>슬롯 ${i+1} · 새 게임</b>
       <span class="slotMeta">빈 슬롯입니다.</span>
-      <span class="slotMeta">누르면 캐릭터를 만들어</span>
-      <span class="slotMeta">맨바닥부터 시작합니다.</span>
+      <span class="slotMeta">누르면 캐릭터를 만들어 맨바닥부터 시작합니다.</span>
      </button></div>`;
    const when=meta.savedAt?new Date(meta.savedAt).toLocaleString("ko-KR"):"";
    return `<div class="charSlot${current?" current":""}">
