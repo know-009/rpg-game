@@ -2137,7 +2137,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.7";
+const GAME_VERSION="1.0.8";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -9297,9 +9297,15 @@ function damageMonster(m,amount,els,angle,noChain=false,depth=0){
          C.hitstopMin,C.hitstopMax));
    }
  }
+ // 1.0.8: 맞은 몬스터는 넉백으로 안개 칸에 들어가도 사라져 보이지 않게 표시를 남긴다
+ m._seen=true;
+ if(G.map){const _mx=clamp(Math.floor(m.x),0,G.map.size-1),_my=clamp(Math.floor(m.y),0,G.map.size-1);
+   G.map.explored[_my*G.map.size+_mx]=1}
  const kb=BALANCE.combat.knockback*(1+fin(P.stats.knockbackPct))/(m.kind==="boss"?8:m.kind==="unique"?3.5:m.kind==="rare"?2.2:1);
  if(!isWall(m.x+Math.cos(angle)*kb*.12,m.y+Math.sin(angle)*kb*.12)){
-   m.vx+=Math.cos(angle)*kb;m.vy+=Math.sin(angle)*kb}
+   // 넉백 중첩으로 멀리 날아가 사라지지 않게 속도에 상한을 둔다
+   m.vx=clamp(fin(m.vx)+Math.cos(angle)*kb,-7,7);
+   m.vy=clamp(fin(m.vy)+Math.sin(angle)*kb,-7,7)}
  if(P.stats.leech)leechHeal(amount*fin(P.stats.leech)); // 최대 생명력 기준 초당 상한 적용
  if(P.stats.manaLeech&&!P.stats.noMana)
    P.mp=clamp(P.mp+amount*fin(P.stats.manaLeech),0,P.stats.maxMp);
@@ -10268,8 +10274,11 @@ function update(dt){
    if(m.dead)continue;
    if(m.isDummy||m.kind==="dummy"){m.flash=Math.max(0,fin(m.flash)-dt);m.wobble=Math.max(0,fin(m.wobble)-dt*3);continue} // 허수아비는 AI 없음
    if(!Number.isFinite(m.x)||!Number.isFinite(m.y)){
-     m.dead=true;if(G.boss===m)G.boss=null;continue;
+     // 1.0.8: 좌표가 깨져도 체력 남은 몬스터를 지우지 않고 마지막 위치로 되돌린다
+     if(Number.isFinite(m._lx)&&Number.isFinite(m._ly)){m.x=m._lx;m.y=m._ly;m.vx=0;m.vy=0}
+     else{m.dead=true;if(G.boss===m)G.boss=null;continue}
    }
+   m._lx=m.x;m._ly=m.y;
    if(!Number.isFinite(m.vx))m.vx=0;
    if(!Number.isFinite(m.vy))m.vy=0;
    if(!Number.isFinite(m.hp))m.hp=fin(m.maxHp,1);
@@ -10351,8 +10360,9 @@ function update(dt){
    }
    m.vx*=.82;m.vy*=.82;
    if(!Number.isFinite(m.x)||!Number.isFinite(m.y)){
-     m.dead=true;if(G.boss===m)G.boss=null;
-   }
+     if(Number.isFinite(m._lx)&&Number.isFinite(m._ly)){m.x=m._lx;m.y=m._ly;m.vx=0;m.vy=0}
+     else{m.dead=true;if(G.boss===m)G.boss=null}
+   }else{m._lx=m.x;m._ly=m.y}
  }
  rebuildSpatial();
  updateBossFx(dt);updateSigZones(dt);
@@ -11252,7 +11262,7 @@ function render(){
    if(mon.dead)continue;
    // 아직 밝히지 않은 어두운 칸의 몬스터는 미리 보이지 않는다
    const mx=clamp(Math.floor(fin(mon.x)),0,size-1),my=clamp(Math.floor(fin(mon.y)),0,size-1);
-   if(!m.explored[my*size+mx])continue;
+   if(!m.explored[my*size+mx]&&!mon._seen&&!(mon.hp<mon.maxHp))continue;
    const dx=mon.x-P.x,dy=mon.y-P.y;
    if(dx*dx+dy*dy<near2)pushDrawable(mon.x+mon.y,"monster").m=mon;
  }
@@ -13450,7 +13460,7 @@ function drawMinimap(){
    if(mon.dead||mon.kind==="normal")continue;
    const mx=clamp(Math.floor(fin(mon.x)),0,m.size-1);
    const my=clamp(Math.floor(fin(mon.y)),0,m.size-1);
-   if(!m.explored[my*m.size+mx])continue; // 어두운 곳 몬스터는 미니맵에도 미리 표시하지 않는다
+   if(!m.explored[my*m.size+mx]&&!mon._seen&&!(mon.hp<mon.maxHp))continue; // 어두운 곳 몬스터는 미니맵에도 미리 표시하지 않는다(맞은 적 제외)
    dot(mon,mon.kind==="boss"?"#ff4a3a":mon.kind==="unique"?"#c99af0":"#f2d24b",
        mon.kind==="boss"?6:4);
  }
