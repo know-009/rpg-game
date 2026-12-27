@@ -2028,7 +2028,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 </style>
 </head>
 <body>
-<div id="splash" role="button" aria-label="Forge of Limits 시작 화면, 눌러서 닫기" onclick="startSplashBeat();this.remove()">
+<div id="splash" role="button" aria-label="Forge of Limits 시작 화면, 눌러서 닫기" onclick="this.remove()">
  <img src="icon-512.png" alt="Forge of Limits 아이콘">
  <h1>Forge of Limits</h1>
  <p>눌러서 시작</p>
@@ -2137,7 +2137,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.6";
+const GAME_VERSION="1.0.7";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -17264,7 +17264,7 @@ function startGame(slot,opts){
  customPositions={}; // 새 캐릭터는 기본 UI 배치부터
  $("startOverlay").classList.remove("open");
  recomputeStats();P.hp=P.stats.maxHp;P.mp=P.stats.maxMp;
- buildSkillButtons();applyCustomLayout();generateTownMap({quiet:true});stopSplashBeat();
+ buildSkillButtons();applyCustomLayout();generateTownMap({quiet:true});
  AUTO_SAVE.baseSavedAt=0;AUTO_SAVE.lastSavedAt=0;AUTO_SAVE.warnedNewer=false;
  autoSaveNow(true); // 빈 슬롯에만 쓴다. 다른 슬롯은 건드리지 않는다
  setTimeout(()=>toast(`슬롯 ${target+1} 새 게임 — 무직으로 마을에서 시작합니다. 오른쪽 전직관 NPC를 눌러 1차 전직을 받으십시오. 전직해야 무기를 사용할 수 있습니다.`,5),600);
@@ -17453,29 +17453,7 @@ function frame(now){
 }
 rafId=requestAnimationFrame(frame);
 
-/* ===== v1.0.3 시작 튜토리얼 + 스플래시 비트 ===== */
-let _beatTimer=null,_beatCtx=null;
-function startSplashBeat(){
- try{
-  if(_beatTimer){if(_beatCtx&&_beatCtx.state==="suspended")_beatCtx.resume();return;}
-  if(typeof audioUnlock==="function")audioUnlock(true);
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  _beatCtx=_beatCtx||(typeof AUDIO!=="undefined"&&AUDIO.ctx)||new AC();
-  if(_beatCtx.state==="suspended")_beatCtx.resume();
-  const thump=(t,f,v)=>{const o=_beatCtx.createOscillator(),g=_beatCtx.createGain();
-   o.type="sine";o.frequency.setValueAtTime(f,t);
-   o.frequency.exponentialRampToValueAtTime(42,t+.16);
-   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
-   o.connect(g);g.connect(_beatCtx.destination);o.start(t);o.stop(t+.2)};
-  const beat=()=>{if(!_beatCtx)return;const t=_beatCtx.currentTime+.02;
-   thump(t,72,.5);thump(t+.22,60,.34)};
-  beat();_beatTimer=setInterval(beat,920);
- }catch(e){}
-}
-function stopSplashBeat(){if(_beatTimer){clearInterval(_beatTimer);_beatTimer=null}}
-addEventListener("pointerdown",()=>{if(!G.started)startSplashBeat()},{passive:true});
-addEventListener("keydown",()=>{if(!G.started)startSplashBeat()});
-startSplashBeat(); // 스플래시 뜨자마자 시도 (APK는 자동재생 허용, 브라우저는 첫 터치 즉시)
+/* ===== v1.0.3 시작 튜토리얼 ===== */
 
 const TUT_POPUP_STEPS={4:"장비창을 눌러서 무기를 착용하고\n제작하실 수 있습니다.",
  8:"아이템 제작 튜토리얼입니다.\n장비에 옵션을 추가합니다.",
