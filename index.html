@@ -2140,7 +2140,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.11";
+const GAME_VERSION="1.0.12";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -3705,9 +3705,28 @@ const AUDIO_FILE_BASES=["assets/audio/",
   "https://know-009.github.io/rpg-game/")+"assets/audio/"];
 const BGM_KEYS=["title","town","meadow","forest","cave","desert","snow",
  "volcano","swamp","ruins","fortress","tower_gate","tower","boss"];
+/* 1.0.12: 지역 1~10 BGM을 픽사베이 곡 편집본(도입부 정리·비트 보강·루프)으로
+   교체했다. 파일명에 _v112를 붙여 웹의 옛 곡 캐시와 섞이지 않게 한다.
+   마을·타이틀·무한 탑·보스 곡은 기존 곡을 유지한다. */
+const BGM_FILE={meadow:"meadow_v112",forest:"forest_v112",cave:"cave_v112",
+ desert:"desert_v112",snow:"snow_v112",volcano:"volcano_v112",
+ swamp:"swamp_v112",ruins:"ruins_v112",fortress:"fortress_v112",
+ tower_gate:"tower_gate_v112"};
+function bgmPath(key){return "bgm/"+(BGM_FILE[key]||key)+".mp3"}
+/* 1.0.12: 새로 만든 UI음도 옛 파일과 섞이지 않게 _v112 파일명을 쓴다. */
+const SFX_FILE={ui:"ui_v112",ui_tab:"ui_tab_v112",
+ ui_open:"ui_open_v112",ui_close:"ui_close_v112"};
+function sfxPath(id){return "sfx/"+(SFX_FILE[id]||id)+".mp3"}
 const SFX_NEW_IDS=["mon_spawn","boss_spawn","player_respawn",
  "enhance_success","enhance_fail","chest_open","quest_complete",
- "ui_tab","ui_open","ui_close"];
+ "ui_tab","ui_open","ui_close",
+ /* 1.0.12: 클릭·터치 효과음 */
+ "ui_click","ui_touch","ui_confirm","ui_back"];
+/* 1.0.12: 스킬 35종(무기 5종 x 7개) 전용 효과음 파일 id.
+   skill_<무기>_<0~6>.mp3 — 무기 음색에 스킬마다 다른 소리를 만들었다. */
+const SKILL_SFX_IDS=[];
+for(const w of ["sword","shield","bow","staff","fist"])
+  for(let i=0;i<7;i++)SKILL_SFX_IDS.push("skill_"+w+"_"+i);
 /* 신규 10종은 절차 합성 레시피가 없어, 파일이 아직 없을 때 가장 가까운
    기존 합성음을 대신 낸다 (파일 로드 전/실패 시 무음 방지). */
 const SFX_SYNTH_FALLBACK={mon_spawn:"mon_melee",boss_spawn:"bosswarn",
@@ -3728,7 +3747,8 @@ const SFX_PRELOAD=["swing","hit","crit","hurt","block","shield_hit",
  "drop","drop_rare","drop_unique","coin","potion","levelup","ui",
  "ui_tab","ui_open","ui_close","denied","equip","sell","craft",
  "enhance_success","enhance_fail","chest_open","quest_complete",
- "player_respawn","portal","waypoint","death"];
+ "player_respawn","portal","waypoint","death",
+ "ui_click","ui_touch","ui_confirm","ui_back",...SKILL_SFX_IDS];
 const AudioMan={
  buffers:new Map(),loading:new Map(),failedAt:new Map(),queue:[],active:0,
  maxActive:4,learnedBase:null,desiredKey:null,currentKey:null,
@@ -3748,6 +3768,22 @@ const AudioMan={
        const buf=await this.decode(await r.arrayBuffer());
        this.learnedBase=i;return buf;
      }catch(e){lastErr=e}
+   }
+   /* 1.0.12: 새 BGM·스킬음은 웹 저장소에 바이너리를 올릴 수 없어
+      base64 텍스트(.mp3.b64.txt)로 올려 둔다. APK 번들에는 mp3가
+      그대로 들어 있어 위에서 먼저 성공하고, 웹에서는 여기서 받는다. */
+   if(path.endsWith(".mp3")){
+     for(const i of order){
+       try{
+         const r=await fetch(AUDIO_FILE_BASES[i]+path+".b64.txt");
+         if(!r.ok)throw new Error(path+".b64.txt "+r.status);
+         const b64=(await r.text()).replace(/\s+/g,"");
+         const bin=atob(b64),bytes=new Uint8Array(bin.length);
+         for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+         const buf=await this.decode(bytes.buffer);
+         this.learnedBase=i;return buf;
+       }catch(e){lastErr=e}
+     }
    }
    throw lastErr||new Error(path);
  },
@@ -3791,7 +3827,7 @@ const AudioMan={
       받아, 미리보기에서 상대경로 404가 파일마다 반복되지 않게 한다 */
    this.load("bgm/title.mp3",true).catch(()=>{}).then(()=>{
      this.preload(["bgm/town.mp3"]);
-     this.preload(SFX_PRELOAD.map(id=>"sfx/"+id+".mp3"));
+     this.preload(SFX_PRELOAD.map(id=>sfxPath(id)));
    });
  },
  /* 지역·보스 진입 시에만 보스/속성 SFX를 지연 로드한다 */
@@ -3801,7 +3837,7 @@ const AudioMan={
      "boss_shot","boss_slam","boss_charge","boss_summon","boss_nova",
      "boss_teleport","boss_pull","boss_pool","boss_beam","boss_shield",
      "boss_enrage","el_fire","el_ice","el_lightning"]
-     .map(id=>"sfx/"+id+".mp3"));
+     .map(id=>sfxPath(id)));
  },
  fadeNode(node,fade){
    try{const t=AUDIO.ctx.currentTime;
@@ -3841,7 +3877,7 @@ const AudioMan={
    if(this.desiredKey===key&&(this.currentKey===key||
       this.pendingKey===key))return true;
    this.desiredKey=key;
-   const path="bgm/"+key+".mp3",buf=this.buffers.get(path);
+   const path=bgmPath(key),buf=this.buffers.get(path);
    if(buf){this.startBgm(key,buf,fade);return true}
    this.pendingKey=key;
    if(this.current&&this.currentKey!==key)this.fadeOutCurrent(.6);
@@ -3860,7 +3896,7 @@ const AudioMan={
     호출부가 절차 합성으로 폴백한다. 같은 id 30ms 쿨다운. */
  playSfx(id){
    if(!AUDIO.ctx||!AUDIO.enabled||AUDIO.ctx.state!=="running")return false;
-   const path="sfx/"+id+".mp3",buf=this.buffers.get(path);
+   const path=sfxPath(id),buf=this.buffers.get(path);
    if(!buf){this.load(path).catch(()=>{});return false}
    const now=AUDIO.ctx.currentTime;
    if(now-(this.lastAt[id]||-9)<.03)return true;
@@ -4032,6 +4068,12 @@ const SFX_RECIPES={
  boss_shield:[["t",0,523,784,.26,"sine",.1],["t",.08,784,1175,.24,"sine",.07]],
  boss_enrage:[["t",0,98,65,.55,"sawtooth",.18],["n",0,.45,.15,520],["t",.16,147,73,.45,"square",.08]]
 };
+/* 1.0.12: 스킬 전용음·클릭음은 파일이 기본이고, 로드 전/실패 시에는
+   무기 시전음·기존 UI음으로 합성 폴백한다. */
+for(const w of ["sword","shield","bow","staff","fist"])
+  for(let i=0;i<7;i++)SFX_RECIPES["skill_"+w+"_"+i]=SFX_RECIPES["cast_"+w];
+SFX_RECIPES.ui_click=SFX_RECIPES.ui;SFX_RECIPES.ui_touch=SFX_RECIPES.ui;
+SFX_RECIPES.ui_confirm=SFX_RECIPES.drop;SFX_RECIPES.ui_back=SFX_RECIPES.ui;
 const FB_RECIPES=SFX_RECIPES;
 /* 자주 나는 소리는 스로틀을 길게 잡아 귀가 피로하지 않게 한다 */
 const SFX_THROTTLE={mon_melee:220,mon_arrow:180,mon_bolt:180,hit:55,hit_slime:70,
@@ -4254,12 +4296,34 @@ function sfx(name){
 /* 무기·속성·스킬 종류에 맞는 시전음 (캐릭터 이펙트와 짝을 맞춘다) */
 function skillSfx(weapon,idx,type,els,chargeIdx){
  if(chargeIdx>0)sfx("clone");
- if(type==="ult"&&(weapon==="sword"||weapon==="fist"))sfx("blink");
- else if(type==="move"&&weapon!=="bow")sfx("dash");
- sfx("cast_"+(SFX_RECIPES["cast_"+weapon]?weapon:"sword"));
+ /* 1.0.12: 스킬마다 전용 효과음을 낸다 (이동·순간이동 소리도 포함).
+    속성 옵션 소리는 위에 겹쳐 낸다. */
+ const id="skill_"+weapon+"_"+idx;
+ if(SKILL_SFX_IDS.includes(id))sfx(id);
+ else sfx("cast_"+(SFX_RECIPES["cast_"+weapon]?weapon:"sword"));
  const el=els&&els[0];
  if(el&&SFX_RECIPES["el_"+el])sfx("el_"+el);
 }
+/* 1.0.12: 클릭·터치 효과음. 버튼을 누르면 짧은 클릭음(마우스) 또는
+   터치음(손가락)이 난다. 탭 전환·창 열기처럼 전용 UI음이 이미 난
+   동작은 겹치지 않게 건너뛰고, 스킬 버튼은 스킬음 자체가 소리다. */
+addEventListener("pointerdown",e=>{
+ try{
+  const t=e.target;
+  if(!t||!t.closest)return;
+  const el=t.closest("button,select,[role='button']");
+  if(!el||el.classList.contains("skillBtn"))return;
+  if(el.disabled)return;
+  const kind=(e.pointerType==="mouse"||e.pointerType==="pen")?
+    "ui_click":"ui_touch";
+  const at=performance.now();
+  setTimeout(()=>{
+    if(performance.now()-(AUDIO._lastUiSfxAt||0)<190)return;
+    if(at-(AUDIO._lastUiSfxAt||0)<0)return;
+    sfx(kind);
+  },185);
+ }catch(err){}
+},{passive:true});
 /* ================================================================
    배경음악: 파일 BGM 14곡이 기본이고, 아래 합성 테마는 파일 로드
    전/실패 시 폴백이다. 배경 환경마다 음계·속도·악기·환경 노이즈
@@ -8389,17 +8453,17 @@ function utilityAuraTick(dt){
  // 1.0.11 끌어모으기 오라: 6초 쿨타임, 켜지면 4초간 유지, 범위 옵션으로 넓어진다
  const pullRadius=7*clamp(1+fin(st.areaPct),.2,BALANCE.caps.areaMulMax);
  if(st.auraPull&&ready("pull",6)){
-   G._auraPullUntil=G.time+4;
-   addText(P.x,P.y-1.8,"끌어모으기!","#a8ecff",14);}
+   G._auraPullUntil=G.time+4;}
  if(st.auraPull&&G.time<fin(G._auraPullUntil)){
    const step=Math.max(0,fin(dt))*3.4; // 초당 3.4타일씩 계속 끌어당긴다
    for(const m of queryMonsters(P.x,P.y,pullRadius)){if(m.isDummy||m.dead)continue;
      const d=Math.hypot(m.x-P.x,m.y-P.y);
      if(d>1.2){const mv=Math.min(step,d-1.2);
        m.x+=(P.x-m.x)/d*mv;m.y+=(P.y-m.y)/d*mv}}
+   /* 1.0.12: 오라는 엄청 연한 반투명 동그라미로 범위만 표시한다. */
    if(G.time-fin(G._auraPullFxAt,-99)>=.5){
      G._auraPullFxAt=G.time;
-     addEffect({kind:"ring",x:P.x,y:P.y,r:pullRadius,life:.5,max:.5,els:["ice"]});}
+     addEffect({kind:"auraRange",x:P.x,y:P.y,r:pullRadius,life:.55,max:.55,els:["ice"]});}
  }
  if(st.auraPush&&ready("push",7)){
    for(const m of queryMonsters(P.x,P.y,4.5)){if(m.isDummy)continue;
@@ -11509,6 +11573,17 @@ function render(){
      ctx.fillStyle=e._gradFlash;
      ctx.beginPath();ctx.arc(0,0,1,0,6.29);ctx.fill();
      ctx.restore();
+   }else if(e.kind==="auraRange"){
+     /* 1.0.12 끌어모으기 오라: 연한 반투명 동그라미 범위만 표시 */
+     ctx.fillStyle="rgba(120,220,255,.05)";
+     ctx.beginPath();
+     ctx.ellipse(sx,sy+4*zoom,e.r*TW/2*zoom,e.r*TH/2*zoom,0,0,6.29);
+     ctx.fill();
+     ctx.strokeStyle="rgba(140,225,255,.16)";
+     ctx.lineWidth=1.2*zoom;
+     ctx.beginPath();
+     ctx.ellipse(sx,sy+4*zoom,e.r*TW/2*zoom,e.r*TH/2*zoom,0,0,6.29);
+     ctx.stroke();
    }else if(e.kind==="ring"){
      /* v46: 아군 링은 v45 여진(aftershock) 도트만 그리고 옛 코드 점선 링은 지운다.
         적 링(자폭·장판)은 v45 대응 그림이 없어 위험 표시 링을 그대로 두며,
@@ -11952,7 +12027,7 @@ function fsBake(path,img,variant){
 /* 192×192 셀 스프라이트(v44)를 발 기준선(groundY)에 맞춰 그린다.
    그림자(shadow_ground)를 스프라이트 뒤에 합성한다.
    성공하면 몸통 윗변 y, 로딩 전/실패면 null (호출 쪽이 기존 그림으로 폴백). */
-function fsDrawSprite(path,x,groundY,displayH,variant,shadow){
+function fsDrawSprite(path,x,groundY,displayH,variant,shadow,xOff){
  const img=fsImg(path,1);
  if(!img)return null;
  const dx=Math.round(x/PIXEL_FACTOR)*PIXEL_FACTOR;
@@ -11965,8 +12040,20 @@ function fsDrawSprite(path,x,groundY,displayH,variant,shadow){
  }
  const spr=fsBake(path,img,variant);
  const pad=(spr._fsPad||0)*displayH/img.naturalWidth; // 192px 원본 기준 pad 비율
- ctx.drawImage(spr,dx-displayH/2-pad,dy-pad,displayH+pad*2,displayH+pad*2);
+ /* 1.0.12: 몸통 중심 보정(xOff)만큼 스프라이트만 옮긴다. 그림자는 가운데 유지. */
+ ctx.drawImage(spr,dx-displayH/2-pad+fin(xOff),dy-pad,displayH+pad*2,displayH+pad*2);
  return groundY-displayH*62/96;
+}
+/* 1.0.12 캐릭터 가운데 정렬: 192px 셀 안에서 무기 때문에 몸통이 셀
+   중심에서 벗어난 만큼(192px 기준 px, +는 몸통이 오른쪽) 방향별로
+   재서 반대쪽으로 옮긴다. 좌우 반전 방향도 몸통이 가운데에 온다.
+   모든 직업·무직·전직관(cleric) 확인. 순서: down/right/up/left. */
+const FS_CHAR_CENTER_OFF={
+ sword:[27,-8,-27,7],shield:[6,-2,-7,2],bow:[-6,-4,9,4],
+ staff:[0,2,-4,-4],fist:[0,1,0,-2],nojob:[0,0,1,-2],cleric:[4,0,-8,-2]};
+function fsCharXOff(id,dir,displayH){
+ const off=(FS_CHAR_CENTER_OFF[id]||[])[FS_DIRS.indexOf(dir)]||0;
+ return -off/192*displayH;
 }
 function fsDirName(angle){return FS_DIRS[Math.round(dirCol8(angle)/2)%4]} // 8→4방향
 /* 공격 프레임: 시전 창(0.35초) 안에서 13fps로 재생한다 (요청 12~14fps) */
@@ -11992,7 +12079,8 @@ function fsDrawFigure(s,angle,kind,alpha,weapon,castT,moving){
    path=`characters/${id}_${dir}_move_${Math.floor(G.time*8)%2}.png`;
  else path=`characters/${id}_${dir}_idle.png`;
  const variant=kind==="clone"?"clone":kind==="ghost"?"ghost":"";
- const top=fsDrawSprite(path,s.x,s.y+5*zoom,86*zoom,variant,true);
+ const top=fsDrawSprite(path,s.x,s.y+5*zoom,86*zoom,variant,true,
+   fsCharXOff(id,dir,86*zoom));
  return top!==null;
 }
 /* ---- 몬스터·보스·허수아비 (매핑표 2) ---- */
@@ -13321,7 +13409,7 @@ function drawTownNpc(s){ // 전직관 NPC: 1차 전직 + 제작 화폐 구매
  ctx.strokeStyle=(typeof tutActive==="function"&&tutActive()&&P.tutorialStep===0)?"#ffd23f":"rgba(255,233,168,.75)";
  ctx.lineWidth=3*z;ctx.beginPath();ctx.ellipse(x,y+3*z,24*z,10*z,0,0,6.29);ctx.stroke();
  /* 1.0.0: 현재 성직자 스프라이트만. 로딩 전에는 그림자+라벨만. */
- const fsTop=fsDrawSprite("characters/cleric_down_idle.png",x,y+2*z+bob,92*z,"",true);
+ const fsTop=fsDrawSprite("characters/cleric_down_idle.png",x,y+2*z+bob,92*z,"",true,fsCharXOff("cleric","down",92*z));
  const plTop=fsTop!==null?fsTop:y-58*z;
  {
   ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
@@ -13347,7 +13435,7 @@ function drawTownShop(s){ // 상점 NPC: 제작 화폐·물약 구매
  ctx.strokeStyle="rgba(255,233,168,.75)";ctx.lineWidth=3*z;
  ctx.beginPath();ctx.ellipse(x,y+3*z,28*z,11*z,0,0,6.29);ctx.stroke();
  if(!fsDrawBgObj("town","shop",x,y+8*z,84*z))
-   fsDrawSprite("characters/cleric_down_idle.png",x,y+2*z,92*z,"",true);
+   fsDrawSprite("characters/cleric_down_idle.png",x,y+2*z,92*z,"",true,fsCharXOff("cleric","down",92*z));
  ctx.font=`bold ${Math.max(15*z,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
  ctx.fillStyle="#ffe9a8";ctx.fillText("상점",clampLabelX("상점",x),y-62*z);
  ctx.font=`bold ${Math.max(13*z,7*PIXEL_FACTOR)}px Galmuri11,monospace`;
@@ -17597,6 +17685,7 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  STAT_LABELS,addShake,equipOverviewHTML,equippedStatSum,spawnShieldWall,
  explodeShieldWall,triggerShieldWalls,updateSigZones,castSignatureSkill,
  audioSetSfxVolume,audioSetMusicVolume,AUDIO,AudioMan,musicThemeKey,sfx,playSfx,
+ bgmPath,SKILL_SFX_IDS,skillSfx,FS_CHAR_CENTER_OFF,fsCharXOff,
  FX_OPTS,setFxOpt,BOSS_ABILITIES,
  resetPortalCooldown:()=>{portalCooldown=0},
  MAP_RISKS,MONSTER_BEHAVIORS,ARMOR_NO_DAMAGE_STATS,activeMapRisks,mapRiskTotals,
