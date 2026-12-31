@@ -2028,6 +2028,11 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 .passiveSearchBar{padding-right:10px!important}
 .passiveSearchBar button{flex:none}
 .node.searchHit{stroke:#ffe97a!important;stroke-width:5!important;filter:drop-shadow(0 0 6px rgba(255,210,63,.95))}
+/* 1.0.13 맵정보 버튼: 미니맵 아래 작은 버튼 (미니맵 안 화살표 제거) */
+#mapInfoBtn{display:block;width:64px;margin:4px 0 0 auto;min-height:30px;padding:3px 2px;
+ font-size:11.5px;font-weight:700;border-radius:8px;position:relative;z-index:16;
+ background:rgba(20,17,13,.92);color:#ffd970;border:1.5px solid #8a764f;cursor:pointer}
+#mapInfoBtn:active{background:rgba(58,46,26,.95)}
 </style>
 </head>
 <body>
@@ -2058,6 +2063,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
 <section id="mapWrap" class="hud">
  <button id="menuBtn" data-drag="메뉴 버튼" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu">☰ 메뉴<span id="menuBadge" class="badge" aria-label="남은 패시브 포인트"></span></button>
  <canvas id="minimap" width="264" height="264" data-drag="미니맵" aria-label="미니맵"></canvas>
+ <button id="mapInfoBtn" data-drag="맵정보 버튼" aria-label="맵 정보 보기" aria-haspopup="true">맵정보 ▾</button>
  <nav id="topMenu" data-drag="메뉴 팝업" aria-label="게임 메뉴">
   <button id="bagBtn">장비</button>
   <button id="skillBtn">스킬</button>
@@ -2140,7 +2146,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.12";
+const GAME_VERSION="1.0.13";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -2166,7 +2172,7 @@ const BALANCE={
      mult는 화살 1발(화살 비는 파도 1회) 피해 배율이다. 투사체 추가·변형으로
      개수가 늘면 1발 피해는 sqrt(개수/기본 개수)로 나눠 총량이 완만하게 는다. */
   bow:[
-   {cd:1,mana:6,mult:.30,range:12,speed:17,count:3,interval:.09}, // 속사: 30%×3발=90% (다 맞아도 근접 100%보다 약함)
+   {cd:1,mana:6,mult:.40,range:12,speed:17,count:3,interval:.09}, // 1.0.13 속사: 40%×3발=120% (근접 1렙 범위공격 120% 수준으로 상향)
    {cd:2.6,mana:14,mult:.16,range:8.5,speed:14,count:7,spread:.17}, // 산탄 사격: 16%×7발=112% (부채꼴이라 보통 일부만 명중)
    {cd:3.0,mana:12,mult:.40,range:11,speed:16,count:3,spread:.14,retreat:4.6}, // 돌진 사격: 앞으로 가며 40%×3발=120%
    {cd:6.0,mana:24,mult:.45,range:12,radius:5.2,waves:3,waveGap:.45}, // 화살 비: 45%×3차례=135%
@@ -2180,8 +2186,8 @@ const BALANCE={
          leechMaxHpPctPerSec:.05, // 생명력 흡수 상한: 최대 생명력의 5%/초 (v53 절반)까지만 회복 (초과분 소멸)
          burnDps:.45,burnSec:3,slowRate:.45,slowSec:2.5,shockChain:3,shockRate:.55,
          elementChance:.38,aftershockMult:.65,aftershockRadius:3.2},
- monster:{hp:60,damage:12,speed:1.65,aggro:15,attackRange:1.25,attackCd:1.05,xp:14,gold:6, // v56: 초반 적 공격력 9→12, 체력 56→60
-          rareHp:4.5,rareDamage:1.6,uniqueHp:10,uniqueDamage:2.1,bossHp:30,bossDamage:3.2,
+ monster:{hp:72,damage:13,speed:1.65,aggro:15,attackRange:1.25,attackCd:1.05,xp:14,gold:6, // 1.0.13: 초반 적 체력 60→72, 공격력 12→13 (v56: 56→60, 9→12)
+          rareHp:4.5,rareDamage:1.6,uniqueHp:10,uniqueDamage:2.1,bossHp:42,bossDamage:3.5, // 1.0.13 보스 체력 배율 30→42, 피해 배율 3.2→3.5
           regionHp:1.55,regionDamage:1.30,towerHp:1.24,towerDamage:1.10}, // v56: 지역 스케일 강화 (Lv.24 6지역 사냥 방지) // 지역·층이 오를수록 체력·공격력 가파르게 증가
  drop:{bossUnique:.20, // 고유 확률 절반으로 축소 (보스 17.5%)
        potion:.012,potionCap:.025,currency:.004,godHammer:.0001, // v61 신의 망치: 1만 마리당 1개 수준 // 제작화폐 기본 0.4% (v50 절반 하향, v45 0.8%의 절반) // 물약 기본 1.2% (기존 6%의 1/5), 드랍 보정을 받아도 최대 2.5%
@@ -2276,14 +2282,21 @@ const BALANCE={
  item:{maxOptions:5,uniqueMaxOptions:6, // 고유: 기존 3개 + 옵션추가 3개 = 최대 6개
   maxSameOption:3,lockMax:2,lockMinOptions:3, // 옵션 고정: 옵션 3개부터, 최대 2개까지 // 옵션추가·이식으로 같은 옵션이 한 아이템에 최대 3개까지 (무기·방패 포함)
   rarityValueMult:{normal:1,rare:1.35},
-  // 아이템 티어 1~5: 지역 2개마다 한 티어. 옵션 최소~최대 범위가 티어마다 달라진다.
-  // tierMult=일반/레어 옵션 범위 배율, uniqueTierMult=고유 특수능력 범위 배율(완만하게)
-  tiers:[{tier:1,regions:[1,2],recLv:[1,17],mult:1.00,uniqueMult:1.00},
-         {tier:2,regions:[3,4],recLv:[18,31],mult:1.45,uniqueMult:1.12},
-         {tier:3,regions:[5,6],recLv:[32,44],mult:1.90,uniqueMult:1.25},
-         {tier:4,regions:[7,8],recLv:[45,55],mult:2.45,uniqueMult:1.40},
-         {tier:5,regions:[9,10],recLv:[56,100],mult:3.05,uniqueMult:1.55}],
-  tierUpMaxUses:2, // 티어상승: 한 아이템에 총 2번까지, 한 번에 옵션 1개만 상승 (각 옵션은 아이템 티어+1까지)
+  // 1.0.13 아이템 티어 1~10: 지역마다 한 티어 (1지역 T1 ... 10지역 T10).
+  // 초반은 구 T1(mult 1.00)보다 약하게 시작해 세세하게 점증하고,
+  // T10은 구 T5(mult 3.05) 이상이다. 티어상승로는 T11까지 (itemTierDef 외삽).
+  // mult=일반/레어 옵션 범위 배율, uniqueMult=고유 특수능력 범위 배율(완만하게)
+  tiers:[{tier:1,regions:[1],recLv:[1,10],mult:.70,uniqueMult:.82},
+         {tier:2,regions:[2],recLv:[11,17],mult:.85,uniqueMult:.90},
+         {tier:3,regions:[3],recLv:[18,24],mult:1.02,uniqueMult:.98},
+         {tier:4,regions:[4],recLv:[25,31],mult:1.22,uniqueMult:1.06},
+         {tier:5,regions:[5],recLv:[32,38],mult:1.45,uniqueMult:1.14},
+         {tier:6,regions:[6],recLv:[39,44],mult:1.72,uniqueMult:1.23},
+         {tier:7,regions:[7],recLv:[45,50],mult:2.02,uniqueMult:1.32},
+         {tier:8,regions:[8],recLv:[51,55],mult:2.36,uniqueMult:1.42},
+         {tier:9,regions:[9],recLv:[56,59],mult:2.74,uniqueMult:1.52},
+         {tier:10,regions:[10],recLv:[60,100],mult:3.18,uniqueMult:1.63}],
+  tierUpMaxUses:2, // 티어상승: 한 아이템에 총 2번까지, 한 번에 옵션 1개만 상승 (각 옵션은 아이템 티어+1까지, T10 아이템은 T11까지)
   baseOptionMul:.65, // 베이스 옵션 신규 롤은 접사 1줄 범위의 0.65배 (기존 세이브 베이스 수치는 소급 너프 없음)
   // 고유 필수 옵션 1줄(v39): 부위 필수 스탯을 아이템 티어 배율(mult)로 굴린다.
   // 같은 티어 희귀 접사 1줄(티어 배율×1.35)의 약 74% 수준이라, 특수능력만으로
@@ -2349,9 +2362,9 @@ const BALANCE={
  underLevel:{perLevel:.15,cap:5.0,towerRecBase:60,towerRecPerFloor:10},
  // 무한 탑 1층은 10번째 지역(탑 입구)과 같은 강도 지수에서 시작해 층마다 1씩 오른다
  bossSkill:{ // 보스 특수능력: 층(지역)이 오를수록 종류가 늘고 자주 쓴다
-  baseCount:2,countPerTier:.5,maxCount:8, // 보유 능력 수 = 2 + 단계/2 (최대 8)
-  baseCd:3.4,cdPerTier:.15,minCd:1.4,firstDelay:2.2,aggroRange:19, // 1.0.11: 연속 공격
-  burstGap:.55,burstMultiChance:.6,burstMax:3, // 여러 개 연속 또는 하나씩 랜덤
+  baseCount:3,countPerTier:.6,maxCount:10, // 1.0.13 보유 능력 수 = 3 + 단계×0.6 (최대 10)
+  baseCd:3.0,cdPerTier:.15,minCd:1.2,firstDelay:2.0,aggroRange:19, // 1.0.13 패턴 주기 단축 (1.0.11 연속 공격)
+  burstGap:.48,burstMultiChance:.75,burstMax:4, // 1.0.13 여러 개 연속 확률·최대 연속 수 상향
   pullSpeed:6.5,pullSec:1.6,beamMin:3,beamMax:6,
   missileMul:.55,homingMul:.7,slamMul:1.9,chargeMul:1.5,meteorMul:1.25,
   novaMul:1.1,poolMul:.4,beamMul:.55,barrageMul:.5,spiralMul:.45,
@@ -2369,7 +2382,11 @@ const BALANCE={
        hudIntervalMs:90,minimapIntervalMs:120,skillBtnIntervalMs:50},
  audio:{maxVoices:6,masterVolume:.5,musicVolume:.5,sfxVolume:.5,sfxThrottleMs:45}, // 배경음·전투음 따로 조절 (0~1)
  graphics:{paletteSize:8,trailPoints:7,damageSumWindow:.55},
- monsterBehavior:{chargerRate:.16,bomberRate:.11,kiterRate:.14,shielderRate:.09,
+ monsterBehavior:{// 1.0.13: 등장률은 1지역 기준값 + 지역 단계마다 증가 (보호막 9%→1.8%에서 시작)
+  chargerRate:.07,bomberRate:.045,kiterRate:.06,shielderRate:.018,
+  chargerRatePerRegion:.012,bomberRatePerRegion:.009,
+  kiterRatePerRegion:.011,shielderRatePerRegion:.010,
+  behPowPerRegion:.06, // 행동 위력 배율 = 1 + 단계×0.06 (10지역 1.54배, 탑은 단계 12에서 상한)
   chargerWindup:.45,chargerDashSec:.55,chargerSpeed:13,chargerCd:2.6,chargerDmgMul:1.35,
   bomberFuse:.7,bomberRadius:3.1,bomberDmgMul:1.6,
   shielderCd:4.2,shielderRadius:6,shielderShieldPct:.12},
@@ -2662,12 +2679,14 @@ const MONSTER_TYPES={
 };
 /* 맵 위험 옵션: 지역·탑 입장 전에 골라 켜면 그 맵에 적용되고 보상이 는다.
    drop/currency는 보상 증가 비율(합산), 나머지는 몬스터·보스 강화 수치다. 골드는 판매로만 얻는다(1.0.11). */
-const MAP_RISKS=[
- {id:"swift",name:"신속한 몬스터",desc:"몬스터 이동 속도 +25%",speedMul:1.25,drop:.15,currency:.15},
- {id:"brutal",name:"흉포한 몬스터",desc:"몬스터 피해 +30%",dmgMul:1.30,drop:.20,currency:.20},
- {id:"swarm",name:"몬스터 무리",desc:"몬스터 수 +25%",countMul:1.25,drop:.15,currency:.10},
- {id:"elite",name:"정예 출현",desc:"레어·고유 몬스터 증가",rareBonus:6,uniqBonus:3,drop:.20,currency:.25},
- {id:"bossPattern",name:"보스 패턴 추가",desc:"보스 패턴 +2종 · 패턴 주기 단축",bossExtra:2,bossCdMul:.78,drop:.25,currency:.35}];
+const MAP_RISKS=[ // 1.0.13: 위험 옵션 대폭 강화 + 단단한 몬스터·강화 보스 추가
+ {id:"swift",name:"신속한 몬스터",desc:"몬스터 이동 속도 +45%",speedMul:1.45,drop:.30,currency:.30},
+ {id:"brutal",name:"흉포한 몬스터",desc:"몬스터 피해 +60%",dmgMul:1.60,drop:.40,currency:.40},
+ {id:"tough",name:"단단한 몬스터",desc:"몬스터 체력 +80% (보스 제외)",hpMul:1.80,drop:.35,currency:.35},
+ {id:"swarm",name:"몬스터 무리",desc:"몬스터 수 +50%",countMul:1.50,drop:.30,currency:.25},
+ {id:"elite",name:"정예 출현",desc:"레어 +14 · 고유 +7 몬스터 증가",rareBonus:14,uniqBonus:7,drop:.40,currency:.50},
+ {id:"bossPattern",name:"보스 패턴 추가",desc:"보스 패턴 +3종 · 패턴 주기 크게 단축",bossExtra:3,bossCdMul:.62,drop:.50,currency:.70},
+ {id:"bossPower",name:"강화 보스",desc:"보스 체력 +70% · 보스 피해 +35%",bossHpMul:1.70,bossDmgMul:1.35,drop:.45,currency:.60}];
 /* 몬스터 행동 차별화: 돌진·자폭·도망 사격·보호막 부여 */
 const MONSTER_BEHAVIORS={charger:"돌진",bomber:"자폭",kiter:"도망 사격",shielder:"보호막"};
 const RARE_NAMES=["피에 굶주린","굳건한","빠른","저주받은","거대한","맹독의","불타는","얼어붙은","번개치는","흡혈의"];
@@ -2800,7 +2819,7 @@ const CURRENCIES=[
  {id:"remove",name:"옵션삭제",desc:"사용 버튼을 누르면 삭제 가능한 옵션 중 (베이스 옵션 제외) 랜덤하게 1개가 삭제됩니다 (고정 옵션 제외)"},
  {id:"range",name:"범위설정",desc:"사용 버튼을 누르면 수치 옵션 전부가 각자 티어 범위 안에서 다시 굴러갑니다. 베이스 옵션은 처음부터 고정이라 변경되지 않습니다. 고유 아이템의 기존 옵션은 이 수치 변경만 가능합니다. 고정 화폐로 잠근 옵션도 제외됩니다"},
  {id:"lock",name:"옵션고정",desc:"옵션이 3개 이상인 아이템에만 사용할 수 있고, 한 아이템에 최대 2개까지 고정됩니다. 사용 버튼을 누르면 옵션 중 랜덤 1개가 고정됩니다 (고정 후에는 삭제·범위 재설정·티어 상승 모두 불가)"},
- {id:"tierup",name:"티어상승",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있습니다 (예: T5 아이템 옵션은 T6까지). 한 아이템에 총 2번까지, 개수 옵션·고정 옵션 제외"},
+ {id:"tierup",name:"티어상승",desc:"사용 버튼을 누르면 옵션 중 랜덤 1개의 티어가 한 단계 오릅니다. 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있습니다 (예: T10 아이템 옵션은 T11까지). 한 아이템에 총 2번까지, 개수 옵션·고정 옵션 제외"},
  {id:"godhammer",name:"신의망치",desc:"레어 아이템 하나의 옵션 5개를 전부 원하는 대로 선택해 바꿉니다. 드롭률은 1만 마리당 1개 수준입니다. 상점으로는 얻을 수 없고, 무한의 탑 10층마다 보상으로 받습니다."}
 ];
 /* ---- 옵션 풀 (순수 데이터; 수치 범위는 BALANCE.item.ranges) ----
@@ -4697,27 +4716,62 @@ function formatStat(stat,val){
  return `${label} ${formatStatValue(stat,val)}`;
 }
 /* ---- 아이템 티어 (레벨/지역 구간) ----
-   티어 1~5, 지역 2개마다 한 티어. 옵션마다 티어와 최소~최대 범위를
-   저장하므로 범위설정는 그 티어 안에서만 다시 굴리고,
-   티어상승는 옵션 1개의 티어와 범위를 한 단계 올린다. */
+   1.0.13 티어 1~10, 지역마다 한 티어 (1지역 T1 ... 10지역 T10).
+   옵션마다 티어와 최소~최대 범위를 저장하므로 범위설정는 그 티어 안에서만
+   다시 굴리고, 티어상승는 옵션 1개의 티어와 범위를 한 단계 올린다 (최대 T11). */
 function itemTierForRegion(regionIdx){
  const r=clamp(Math.floor(fin(regionIdx)),0,REGIONS.length-1);
- return clamp(Math.floor(r/2)+1,1,BALANCE.item.tiers.length);
+ return clamp(r+1,1,BALANCE.item.tiers.length);
 }
 function itemTierDef(tier){
  const t=Math.max(1,Math.floor(fin(tier,1))||1);
  const tiers=BALANCE.item.tiers;
  if(t<=tiers.length)return tiers[t-1];
- // 티어상승로만 닿는 초과 티어(아이템 최고 티어+1, 예: T6):
+ // 티어상승로만 닿는 초과 티어(아이템 최고 티어+1, 예: T10 아이템의 T11):
  // 마지막 구간 기울기를 이어받아 배율을 외삽한다.
  const last=tiers[tiers.length-1],prev=tiers[tiers.length-2],over=t-tiers.length;
  return{tier:t,regions:last.regions,recLv:last.recLv,
   mult:last.mult+(last.mult-prev.mult)*over,
   uniqueMult:last.uniqueMult+(last.uniqueMult-prev.uniqueMult)*over};
 }
-function tierFromIlvl(ilvl){ // 구저장 아이템 티어 추정
- const v=fin(ilvl,1);
- return v<1.3?1:v<1.85?2:v<2.35?3:v<2.85?4:5;
+function tierFromIlvl(ilvl){ // ilvl이 가장 가까운 지역의 티어 (1.0.13 지역마다 1티어)
+ const v=fin(ilvl,1);let best=0,bd=1e9;
+ BALANCE.regionTiers.forEach((t,i)=>{const d=Math.abs(t.ilvl-v);
+   if(d<bd){bd=d;best=i}});
+ return best+1;
+}
+/* 1.0.13 구세이브 티어 마이그레이션 (구 T1~T5 → 신 T1~T10).
+   아이템은 ilvl로 드랍 지역을 추정해 그 지역 티어로 바꾸고
+   (ilvl이 없으면 구티어×2-1), 옵션은 아이템과의 티어 차이(티어상승분)를
+   유지한다. 수치는 구/신 배율 비율로 재조정해 상대 위치를 보존한다. */
+const OLD_TIER_MULT=[0,1.00,1.45,1.90,2.45,3.05,3.65]; // 구 mult (T6=티어상승 외삽)
+const OLD_TIER_UNIQUE_MULT=[0,1.00,1.12,1.25,1.40,1.55,1.70];
+function migrateItemTierV113(raw){
+ if(!raw||typeof raw!=="object")return raw;
+ const oldItemTier=clamp(Math.floor(fin(raw.itemTier,0))||0,0,5);
+ const ilvl=Number.isFinite(raw.ilvl)?raw.ilvl:0;
+ const newItemTier=ilvl>1.01?tierFromIlvl(ilvl)
+   :(oldItemTier?oldItemTier*2-1:1);
+ const conv=(o,isBase)=>{
+   if(!o||typeof o!=="object")return;
+   const oldTier=clamp(Math.floor(fin(o.tier,oldItemTier||1))||1,1,6);
+   const delta=isBase?0:clamp(oldTier-(oldItemTier||oldTier),0,1);
+   const newTier=clamp(newItemTier+delta,1,11);
+   const useUnique=raw.rarity==="unique"&&!o.added&&!isBase;
+   const ratio=useUnique
+     ?itemTierDef(newTier).uniqueMult/OLD_TIER_UNIQUE_MULT[oldTier]
+     :itemTierDef(newTier).mult/OLD_TIER_MULT[oldTier];
+   o.tier=newTier;
+   if(o.count||(STAT_LABELS[migratedStat(o.stat)]||[])[1]==="flag")return;
+   if(Number.isFinite(o.value)&&o.value>0)o.value*=ratio;
+   for(const key of["range","_baseRange"])
+     if(Array.isArray(o[key]))o[key]=o[key].map(v=>
+       Number.isFinite(v)&&v>0?v*ratio:v);
+ };
+ if(Array.isArray(raw.options))raw.options.forEach(o=>conv(o,false));
+ if(raw.baseOption)conv(raw.baseOption,true);
+ raw.itemTier=newItemTier;
+ return raw;
 }
 /* v55: 아이템 데미지 수치 전부 절반 (Kim 지시).
    초반부터 아이템 몇 개로 몬스터가 한방에 죽어, 공격력·원소피해 등
@@ -5787,7 +5841,7 @@ function applyCurrency(kindId,item,optIdx){
  }else if(kindId==="tierup"){
    // 고유 기존 옵션(fixed)은 후보에서 빠지고, 옵션추가로 붙인 옵션만 오른다
    // 티어 상승: 한 아이템에 총 2번까지, 한 번에 옵션 중 랜덤 1개만 한 단계 오른다.
-   // 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있다 (예: T5 아이템 옵션은 T6까지).
+   // 각 옵션은 아이템 티어보다 한 티어 더 오를 수 있다 (예: T10 아이템 옵션은 T11까지).
    // 1회째로 한 옵션이 상한에 닿아도 2회째는 다른 적격 옵션을 올릴 수 있다.
    // 개수(count) 옵션은 설계 상한(투사체 등 최대 3)을 넘기지 않게 후보에서 제외하고,
    // 베이스 옵션·고정 옵션·부여 옵션·대가 옵션도 제외한다.
@@ -6578,7 +6632,7 @@ function exportSaveCode(){
   storage:P.storage,itemFilter:P.itemFilter,autoTarget:P.autoTarget,
   buildSets:P.buildSets,dummyBest:P.dummyBest,riskSel:P.riskSel,
   itemLog:Array.isArray(P.itemLog)?P.itemLog.slice(0,30):[],
-  passivePoints:P.passivePoints,specialPassivePoints:fin(P.specialPassivePoints),passives:P.passives,startNodes:P.startNodes,passiveSaveIdx:P.passiveSaveIdx||0,passiveSaves:(typeof passiveSavesSnapshot==="function"?passiveSavesSnapshot():P.passiveSaves),passivePerLevel:BALANCE.growth.passivePerLevel,dmgHalvedV55:true,
+  passivePoints:P.passivePoints,specialPassivePoints:fin(P.specialPassivePoints),passives:P.passives,startNodes:P.startNodes,passiveSaveIdx:P.passiveSaveIdx||0,passiveSaves:(typeof passiveSavesSnapshot==="function"?passiveSavesSnapshot():P.passiveSaves),passivePerLevel:BALANCE.growth.passivePerLevel,dmgHalvedV55:true,tierV113:true,
   currencies:P.currencies,grafts:P.grafts,bag:P.bag,equipped:P.equipped,
   region:G.mode==="town"?0:G.mode==="tower"?REGIONS.length-1:G.region,
   mode:G.mode,towerFloor:G.towerFloor,progress:G.progress,
@@ -6726,6 +6780,13 @@ function importSaveCode(code){
  P.grafts=(Array.isArray(data.grafts)?data.grafts:[])
    .filter(g=>g&&STAT_LABELS[migratedStat(g.stat)]&&Number.isFinite(g.value))
    .map(g=>{
+     if(!data.tierV113){ // 구 이식 화폐 티어 T1~T5 → 신 T1~T10 (구티어×2-1, 수치 비율 재조정)
+       const oldT=clamp(Math.floor(fin(g.tier,1))||1,1,5),newT=oldT*2-1;
+       const ratio=itemTierDef(newT).mult/OLD_TIER_MULT[oldT];
+       if(!g.count&&g.value>0)g.value*=ratio;
+       if(Array.isArray(g.range))g.range=g.range.map(v=>v>0?v*ratio:v);
+       g.tier=newT;
+     }
      const stat=migratedStat(g.stat); // 구세이브 이식용 화폐도 같은 수치로 변환
      return{stat,value:clamp(g.value,-10,10000),special:!!g.special,
      tier:clamp(Math.floor(fin(g.tier,1))||1,1,BALANCE.item.tiers.length),
@@ -6766,6 +6827,7 @@ function importSaveCode(code){
  if(!data.dmgHalvedV55)for(const g of P.grafts)halveDmgOpt(g);
  const revive=raw=>{
    if(!raw||typeof raw!=="object"){droppedOnLoad++;return null}
+   if(!data.tierV113)raw=migrateItemTierV113(raw); // 1.0.13 구티어 변환 (한 번만, tierV113 표시로 재변환 방지)
    // options가 깨져 있어도 아이템 자체는 버리지 않는다 (옵션은 아래에서 보충)
    if(!Array.isArray(raw.options))raw=Object.assign({},raw,{options:[]});
    const slot=UNIQUE_SLOTS.includes(raw.slot)?raw.slot:"반지";
@@ -7345,7 +7407,7 @@ function balanceReport(){
    ok:BALANCE.regionTiers.every((t,i,a)=>i===0||
      (t.recLv[0]>a[i-1].recLv[0]&&t.dropItem>=a[i-1].dropItem&&
       t.dropRare>a[i-1].dropRare&&t.dropUniq>a[i-1].dropUniq&&t.ilvl>a[i-1].ilvl)),
-   detail:`1지역 권장 Lv.${BALANCE.regionTiers[0].recLv.join("~")} 아이템 ${(BALANCE.regionTiers[0].dropItem*100)}%/레어 ${(BALANCE.regionTiers[0].dropRare*100)}%/고유 ${(BALANCE.regionTiers[0].dropUniq*100).toFixed(2)}% 아이템 티어 1 → 10지역 권장 Lv.${BALANCE.regionTiers[9].recLv.join("~")} 아이템 ${(BALANCE.regionTiers[9].dropItem*100)}%/레어 ${(BALANCE.regionTiers[9].dropRare*100)}%/고유 ${(BALANCE.regionTiers[9].dropUniq*100).toFixed(2)}% 아이템 티어 5 · 보스 고유 ${BALANCE.drop.bossUnique*100}% 고정`},
+   detail:`1지역 권장 Lv.${BALANCE.regionTiers[0].recLv.join("~")} 아이템 ${(BALANCE.regionTiers[0].dropItem*100)}%/레어 ${(BALANCE.regionTiers[0].dropRare*100)}%/고유 ${(BALANCE.regionTiers[0].dropUniq*100).toFixed(2)}% 아이템 티어 1 → 10지역 권장 Lv.${BALANCE.regionTiers[9].recLv.join("~")} 아이템 ${(BALANCE.regionTiers[9].dropItem*100)}%/레어 ${(BALANCE.regionTiers[9].dropRare*100)}%/고유 ${(BALANCE.regionTiers[9].dropUniq*100).toFixed(2)}% 아이템 티어 10 · 보스 고유 ${BALANCE.drop.bossUnique*100}% 고정`},
   {name:"경험치 하드 캡 (1지역 Lv15+ XP 0, 탑 정상)",
    ok:xpPenaltyMult(15,0)===0&&xpPenaltyMult(60,0)===0&&
       Math.abs(xpPenaltyMult(14,0)-.75)<1e-9&&xpPenaltyMult(60,9)===1&&
@@ -7531,35 +7593,35 @@ function balanceReport(){
    detail:"총 방어력 = 고정 방어력 합계 × (1 + 방어력 %). 예) 고정 합계 140에 방어력 +35%면 총 189입니다. 피해 %도 고정 피해·원소 데미지를 합친 총 수치에 곱하고, 마나 재생 %도 고정 재생까지 합친 총량에 곱합니다. 생명력·마나에는 % 옵션이 없어 고정 수치 합산 그대로입니다."},
   {name:"티어 상승 총 2회 · 개수 옵션 제외 (v36)",
    ok:BALANCE.item.tierUpMaxUses===2&&
-      // T2·T5 모두 1회째로 한 옵션이 상한(아이템 티어+1)에 닿아도
+      // T2·T10 모두 1회째로 한 옵션이 상한(아이템 티어+1)에 닿아도
       // 2회째가 다른 적격 옵션에 성공할 수 있어야 한다 (capTier=아이템 티어+1 고정)
-      [2,5].every(itemTier=>{
+      [2,10].every(itemTier=>{
         const opts=[{stat:"hp",tier:itemTier+1,count:false,locked:false,fixed:false},
           {stat:"mp",tier:itemTier,count:false,locked:false,fixed:false},
           {stat:"projectiles",tier:itemTier,count:true,locked:false,fixed:false}];
         const capTier=itemTier+1;
         const cand=opts.filter(o=>!o.count&&!o.locked&&!o.fixed&&o.tier<capTier);
         return cand.length===1&&cand[0].stat==="mp"}),
-   detail:"한 아이템에 총 2번, 한 번에 랜덤 1개만 오르고 각 옵션은 아이템 티어+1까지 갈 수 있습니다 (T2→T3, T5→T6). 개수 옵션(투사체 등)은 후보에서 제외돼 설계 상한을 넘지 않고, 적격 옵션이 없으면 화폐를 소모하지 않습니다."},
+   detail:"한 아이템에 총 2번, 한 번에 랜덤 1개만 오르고 각 옵션은 아이템 티어+1까지 갈 수 있습니다 (T2→T3, T10→T11). 개수 옵션(투사체 등)은 후보에서 제외돼 설계 상한을 넘지 않고, 적격 옵션이 없으면 화폐를 소모하지 않습니다."},
   {name:"고유 부위 필수 옵션 1줄 · 이름 등급 접두어 제거 (v39)",
-   ok:(()=>{const armor=makeUnique("갑옷","무적 갑옷",0,8); // 지역9=티어5
-     const shoes=makeUnique("신발","순간 신발",0,8);
-     const rare=makeItem("rare","갑옷",8),normal=makeItem("normal","갑옷",0);
-     const er=uniqueEssentialRange("갑옷",5);
+   ok:(()=>{const armor=makeUnique("갑옷","무적 갑옷",0,9); // 10지역=티어10
+     const shoes=makeUnique("신발","순간 신발",0,9);
+     const rare=makeItem("rare","갑옷",9),normal=makeItem("normal","갑옷",0);
+     const er=uniqueEssentialRange("갑옷",10);
      // 필수 방어력은 같은 티어 희귀 접사 1줄 최대의 60~85% 수준
-     const rareLineMax=scaledOptionRange({stat:"armorFlat"},5,"rare")[1];
+     const rareLineMax=scaledOptionRange({stat:"armorFlat"},10,"rare")[1];
      const ratio=er[1]/rareLineMax;
      return armor.baseOption&&armor.baseOption.stat==="armorFlat"&&
        armor.baseOption.value>=er[0]&&armor.baseOption.value<=er[1]&&
        shoes.baseOption&&shoes.baseOption.stat==="moveSpeedPct"&&
-       UNIQUE_SLOTS.every(slot=>uniqueEssentialRange(slot,5)[1]>
+       UNIQUE_SLOTS.every(slot=>uniqueEssentialRange(slot,10)[1]>
          uniqueEssentialRange(slot,1)[1])&&
        ratio>.6&&ratio<.85&&
        !rare.name.startsWith("희귀 ")&&!normal.name.startsWith("일반 ")&&
        !normal.name.startsWith("낡은 ")})(),
-   detail:(()=>{const er=uniqueEssentialRange("갑옷",5);
-     const wr=uniqueEssentialRange("검",5),sr=uniqueEssentialRange("신발",5);
-     return `고유마다 부위 필수 옵션 1줄(무기 피해·갑옷/방패 방어력·투구 생명력·장갑 쿨타임 감소·신발 이동 속도·장신구 치명타 계열)이 아이템 티어 배율로 붙습니다. 티어5 갑옷 방어력 ${Math.round(er[0])}~${Math.round(er[1])} · 검 피해 ${Math.round(wr[0])}~${Math.round(wr[1])} · 신발 이동 속도 +${Math.round(sr[0]*100)}~${Math.round(sr[1]*100)}%로, 같은 티어 희귀 접사 1줄의 약 74% 수준입니다. 일반·희귀 이름 앞 등급 접두어는 없습니다.`})()},
+   detail:(()=>{const er=uniqueEssentialRange("갑옷",10);
+     const wr=uniqueEssentialRange("검",10),sr=uniqueEssentialRange("신발",10);
+     return `고유마다 부위 필수 옵션 1줄(무기 피해·갑옷/방패 방어력·투구 생명력·장갑 쿨타임 감소·신발 이동 속도·장신구 치명타 계열)이 아이템 티어 배율로 붙습니다. 티어10 갑옷 방어력 ${Math.round(er[0])}~${Math.round(er[1])} · 검 피해 ${Math.round(wr[0])}~${Math.round(wr[1])} · 신발 이동 속도 +${Math.round(sr[0]*100)}~${Math.round(sr[1]*100)}%로, 같은 티어 희귀 접사 1줄의 약 74% 수준입니다. 일반·희귀 이름 앞 등급 접두어는 없습니다.`})()},
   {name:"지역/탑 몬스터 스케일 단조 증가",
    ok:rows.every((r,i)=>i===0||r.normalHp>rows[i-1].normalHp),
    detail:rows.map((r,i)=>`${["1지역","5지역","10지역","탑 10층","탑 20층"][i]} 일반 체력 ${r.normalHp.toLocaleString()}/피해 ${r.normalDmg} · 보스 체력 ${r.bossHp.toLocaleString()}/피해 ${r.bossDmg}`).join(" | ")}
@@ -7881,13 +7943,16 @@ function placeLabel(){
 /* ---- 맵 위험 옵션 ---- */
 function activeMapRisks(){return MAP_RISKS.filter(r=>P.riskSel&&P.riskSel[r.id])}
 function mapRiskTotals(list){
- const t={drop:0,currency:0,speedMul:1,dmgMul:1,countMul:1,
-  rareBonus:0,uniqBonus:0,bossExtra:0,bossCdMul:1};
+ const t={drop:0,currency:0,speedMul:1,dmgMul:1,countMul:1,hpMul:1,
+  bossHpMul:1,bossDmgMul:1,rareBonus:0,uniqBonus:0,bossExtra:0,bossCdMul:1};
  for(const r of list||[]){
   t.drop+=r.drop||0;t.currency+=r.currency||0;
   if(r.speedMul)t.speedMul*=r.speedMul;
   if(r.dmgMul)t.dmgMul*=r.dmgMul;
   if(r.countMul)t.countMul*=r.countMul;
+  if(r.hpMul)t.hpMul*=r.hpMul;
+  if(r.bossHpMul)t.bossHpMul*=r.bossHpMul;
+  if(r.bossDmgMul)t.bossDmgMul*=r.bossDmgMul;
   t.rareBonus+=r.rareBonus||0;t.uniqBonus+=r.uniqBonus||0;
   t.bossExtra+=r.bossExtra||0;
   if(r.bossCdMul)t.bossCdMul*=r.bossCdMul;
@@ -7900,8 +7965,8 @@ function mapRiskText(list){
  return "위험 옵션: "+list.map(r=>`${r.name}(${r.desc})`).join(" · ")+
   ` → 드랍률 +${Math.round(t.drop*100)}% · 화폐 +${Math.round(t.currency*100)}%`;
 }
-/* 1.0.11 맵 설명: 입장 시 자동으로 띄우지 않고 저장해 둔다.
-   미니맵(화살표 표시)을 누르면 일시정지하며 설명을 보여 주고,
+/* 맵 설명: 입장 시 자동으로 띄우지 않고 저장해 둔다.
+   미니맵 아래 맵정보 버튼(1.0.13)을 누르면 일시정지하며 설명을 보여 주고,
    아무 곳이나 한 번 더 터치하면 닫히며 일시정지가 풀린다. */
 function showMapBanner(title,sub,sec){
  G._mapInfo={title:title||"",sub:sub||""};
@@ -8200,17 +8265,26 @@ function spawnMonsters(regionIdx,start,opts){
    const p=kind==="boss"?pos(38):pos(kind==="normal"?8:16);
    // 행동 차별화: 돌진만 하는 몬스터·죽으면 터지는 몬스터·도망가며 쏘는 몬스터·보호막 거는 몬스터
    let behavior=null;
+   // 1.0.13: 행동 몬스터 등장률·위력은 지역 단계(scaleIdx)마다 점증한다.
+   // 1지역 보호막 1.8%에서 시작해 10지역 약 10.8%, 위력 배율 behPow 1→1.54.
+   const behStage=Math.min(Math.max(0,scaleIdx),12);
+   const behPow=1+behStage*BALANCE.monsterBehavior.behPowPerRegion;
    if(kind!=="boss"){
      const B=BALANCE.monsterBehavior,roll=Math.random();
-     if(roll<B.chargerRate)behavior="charger";
-     else if(roll<B.chargerRate+B.bomberRate)behavior="bomber";
-     else if(roll<B.chargerRate+B.bomberRate+B.kiterRate)behavior="kiter";
-     else if(roll<B.chargerRate+B.bomberRate+B.kiterRate+B.shielderRate)behavior="shielder";
+     const rCh=B.chargerRate+behStage*B.chargerRatePerRegion;
+     const rBo=B.bomberRate+behStage*B.bomberRatePerRegion;
+     const rKi=B.kiterRate+behStage*B.kiterRatePerRegion;
+     const rSh=B.shielderRate+behStage*B.shielderRatePerRegion;
+     if(roll<rCh)behavior="charger";
+     else if(roll<rCh+rBo)behavior="bomber";
+     else if(roll<rCh+rBo+rKi)behavior="kiter";
+     else if(roll<rCh+rBo+rKi+rSh)behavior="shielder";
    }
    if(behavior==="bomber"){hp*=.75}
    if(behavior==="shielder"){hp*=1.15}
+   hp*=kind==="boss"?risk.bossHpMul:risk.hpMul; // 1.0.13 단단한 몬스터·강화 보스
    const m={id:uid++,x:p.x,y:p.y,vx:0,vy:0,type,kind,name,element,hp,maxHp:hp,
-    dmg:dmg*risk.dmgMul,scale,behavior,behCd:rand(.4,1.6),behState:null,behT:0,behAngle:0,_shield:0,
+    dmg:dmg*risk.dmgMul*(kind==="boss"?risk.bossDmgMul:1),scale,behavior,behCd:rand(.4,1.6),behState:null,behT:0,behAngle:0,_shield:0,behPow,behStage,
     speed:BALANCE.monster.speed*base.speed*rand(.85,1.15)*risk.speedMul*
       (behavior==="bomber"?1.18:behavior==="charger"?1.05:1),
     ranged:!!base.ranged||behavior==="kiter",
@@ -9536,10 +9610,11 @@ function killMonster(m){
  if(m.behavior==="bomber"&&!m._exploded){ // 죽으면 터지는 몬스터
    m._exploded=true;
    const B=BALANCE.monsterBehavior;
-   addEffect({kind:"ring",x:m.x,y:m.y,r:B.bomberRadius,life:.45,max:.45,els:m.element?[m.element]:[],enemy:true});
+   const boomR=B.bomberRadius*(1+fin(m.behStage)*.025); // 지역 단계마다 폭발 범위·위력 증가
+   addEffect({kind:"ring",x:m.x,y:m.y,r:boomR,life:.45,max:.45,els:m.element?[m.element]:[],enemy:true});
    spawnParticles(m.x,m.y,m.element||"fire",26);sfx("explosion");addShake(3);
-   if(Math.hypot(P.x-m.x,P.y-m.y)<B.bomberRadius)
-     hurtPlayer(m.dmg*B.bomberDmgMul,m.element,`${m.name}(자폭 몬스터)의 폭발`);
+   if(Math.hypot(P.x-m.x,P.y-m.y)<boomR)
+     hurtPlayer(m.dmg*B.bomberDmgMul*fin(m.behPow,1),m.element,`${m.name}(자폭 몬스터)의 폭발`);
  }
  sfx(m.kind==="boss"?"boss_die":(m.kind==="rare"||m.kind==="unique")?"elite_die":"mon_die");
  const mul=m.kind==="boss"?90:m.kind==="unique"?28:m.kind==="rare"?9:1;
@@ -10152,7 +10227,7 @@ function bossTick(m,dt){
  st.cd-=dt;
  if(st.cd<=0&&d<B.aggroRange&&(d<BALANCE.monster.aggro+5||m.hp<m.maxHp)){
    const multi=Math.random()<B.burstMultiChance;
-   const total=multi?2+Math.floor(Math.random()*(B.burstMax-1)):1; // 2~3개 연속 또는 1개
+   const total=multi?2+Math.floor(Math.random()*(B.burstMax-1)):1; // 2~4개 연속 또는 1개 (1.0.13)
    castBossAbility(m,pickBossAbility());
    st.burstLeft=total-1;st.burstT=B.burstGap;
    const base=Math.max(B.minCd,B.baseCd-B.cdPerTier*st.tier);
@@ -10489,21 +10564,22 @@ function update(dt){
        if(m.behT<=0){m.behState="dash";m.behT=BB.chargerDashSec;m._behHit=false;sfx("boss_charge")}
      }else if(m.behavior==="charger"&&m.behState==="dash"){
        behOverride=true;m.behT=fin(m.behT)-dt;
-       mvx=Math.cos(m.behAngle)*BB.chargerSpeed;mvy=Math.sin(m.behAngle)*BB.chargerSpeed;
+       const chSpd=BB.chargerSpeed*(1+fin(m.behStage)*.03);mvx=Math.cos(m.behAngle)*chSpd;mvy=Math.sin(m.behAngle)*chSpd;
        m._moving=true;m._faceAngle=m.behAngle;
        if(!m._behHit&&d<1.6){m._behHit=true;
-         hurtPlayer(m.dmg*BB.chargerDmgMul,m.element,`${m.name}(돌진 몬스터)의 돌진`)}
+         hurtPlayer(m.dmg*BB.chargerDmgMul*fin(m.behPow,1),m.element,`${m.name}(돌진 몬스터)의 돌진`)}
        if(m.behT<=0){m.behState=null;m.behCd=BB.chargerCd}
      }else if(m.behavior==="charger"&&aggro&&m.behCd<=0&&d>3.5&&d<11){
        m.behState="windup";m.behT=BB.chargerWindup;behOverride=true;
      }
-     if(m.behavior==="shielder"&&aggro&&m.behCd<=0){ // 주변 아군에게 보호막
-       m.behCd=BB.shielderCd;
+     if(m.behavior==="shielder"&&aggro&&m.behCd<=0){ // 주변 아군에게 보호막 (지역 단계마다 위력 증가)
+       m.behCd=BB.shielderCd/Math.sqrt(fin(m.behPow,1));
+       const shPct=BB.shielderShieldPct*fin(m.behPow,1);
        for(const near of queryMonsters(m.x,m.y,BB.shielderRadius)){
          if(near.isDummy||near.kind==="dummy")continue;
-         near._shield=Math.max(fin(near._shield),fin(near.maxHp)*BB.shielderShieldPct);
+         near._shield=Math.max(fin(near._shield),fin(near.maxHp)*shPct);
        }
-       m._shield=Math.max(fin(m._shield),fin(m.maxHp)*BB.shielderShieldPct);
+       m._shield=Math.max(fin(m._shield),fin(m.maxHp)*shPct);
        addEffect({kind:"ring",x:m.x,y:m.y,r:BB.shielderRadius,life:.5,max:.5,els:["ice"],enemy:true});
        addText(m.x,m.y-1.8,"보호막 부여","#9fd8ff",13,{yOffset:48});
        // v61: 적 보호막 부여 소리 삭제 (Kim 지시)
@@ -10513,11 +10589,11 @@ function update(dt){
        const kiter=m.behavior==="kiter";
        const want=kiter?7.5:m.ranged?6.2:BALANCE.monster.attackRange*.92;
        if(d>want){mx=dx*inv;my=dy*inv}
-       else if(kiter&&d<6.8){mx=-dx*inv*1.18;my=-dy*inv*1.18} // 도망가며 쏜다
+       else if(kiter&&d<6.8){const flee=1.18*(1+fin(m.behStage)*.02);mx=-dx*inv*flee;my=-dy*inv*flee} // 도망가며 쏜다 (지역 단계마다 빨라짐)
        else if(m.ranged&&d<3.6){mx=-dx*inv;my=-dy*inv}
        const atkRange=kiter?10:8.5;
        if(m.behavior!=="bomber"&&m.attackCd<=0&&((m.ranged&&d<atkRange)||(!m.ranged&&d<BALANCE.monster.attackRange+fin(m.scale,1)*.35))){
-         m.attackCd=BALANCE.monster.attackCd*rand(.85,1.2)*(kiter?.8:1);
+         m.attackCd=BALANCE.monster.attackCd*rand(.85,1.2)*(kiter?.8/Math.sqrt(fin(m.behPow,1)):1);
          m._attackT=.35;m._faceAngle=Math.atan2(dy,dx); // 공격 프레임 재생
          if(m.ranged){sfx(m.type==="archer"?"mon_arrow":"mon_bolt");
           addProjectile({x:m.x,y:m.y,
@@ -13736,13 +13812,7 @@ function drawMinimap(){
  dot(P,"#ffffff",5);
  mctx.restore();
  diamond();mctx.strokeStyle="#8a764f";mctx.lineWidth=2;mctx.stroke();
- // 1.0.11 맵 설명 화살표: 누르면 설명 표시 (아래쪽 꼭짓점 배지)
- mctx.fillStyle="rgba(10,8,5,.88)";
- mctx.beginPath();mctx.arc(132,238,17,0,6.29);mctx.fill();
- mctx.strokeStyle="#ffd970";mctx.lineWidth=2.5;mctx.stroke();
- mctx.fillStyle="#ffd970";
- mctx.beginPath();mctx.moveTo(122,231);mctx.lineTo(142,231);mctx.lineTo(132,246);
- mctx.closePath();mctx.fill();
+ // 1.0.13 맵 설명은 미니맵 안 화살표가 아니라 미니맵 아래 맵정보 버튼으로 본다
 }
 
 /* ================================================================
@@ -15286,6 +15356,11 @@ function equipOverviewHTML(){
    <div class="buildSetGrid">${buildCards}</div>
    <p class="buildSaveNote">저장하면 착용 장비와 허수아비 DPS가 기록됩니다. 불러오면 가방·마을 상자에서 찾아 착용합니다.</p>
   </section>
+  <section class="equipSellAll" aria-label="전체판매">
+   <div class="equipSellHead"><h3>전체판매</h3><span>보유 <b>${P.gold.toLocaleString()}G</b></span></div>
+   <div class="equipSellBtns">${bulkSellButtonsHTML(false)}</div>
+   <p class="equipSellNote">착용 중 장비와 판매 잠금 장비는 제외됩니다. 한 번 누른 뒤 같은 버튼을 다시 누르면 확정됩니다.</p>
+  </section>
   <div class="card" style="margin-top:12px"><h3>최종 스테이터스 (파밍 목표)</h3>
    <div class="statGrid">
     <div class="statRow"><span>총 피해</span><b style="white-space:normal">${Math.round(fin(st.damage))}${shieldNote}</b></div>
@@ -15315,11 +15390,6 @@ function equipOverviewHTML(){
        `<li>${e.at?new Date(e.at).toLocaleString("ko-KR"):""} · <b>${escapeHTML(e.reason)}</b>${e.detail?` — ${escapeHTML(e.detail)}`:""}</li>`).join("")}</ul>`
      :`<p class="small">아직 제거 기록이 없습니다. 판매가 일어나면 사유가 여기 남습니다.</p>`}
   </div>
-  <section class="equipSellAll" aria-label="전체판매">
-   <div class="equipSellHead"><h3>전체판매</h3><span>보유 <b>${P.gold.toLocaleString()}G</b></span></div>
-   <div class="equipSellBtns">${bulkSellButtonsHTML(false)}</div>
-   <p class="equipSellNote">착용 중 장비와 판매 잠금 장비는 제외됩니다. 한 번 누른 뒤 같은 버튼을 다시 누르면 확정됩니다.</p>
-  </section>
  </div>`;
 }
 function renderPanel(){
@@ -16128,9 +16198,9 @@ function renderPanel(){
      티어 상승: 랜덤 옵션 1개의 티어가 오릅니다. 한 장비에 총 2번까지 쓸 수 있고, 고정 옵션은 오르지 않습니다.<br>
       신의 망치: 레어 장비 하나의 옵션 5개를 전부 원하는 대로 골라 바꿉니다.</p></div>
     <div class="card" style="margin-top:12px"><h3>아이템 티어</h3>
-     <p class="small">아이템 티어는 지역 구간에 따라 1~5로 나뉩니다.
+     <p class="small">아이템 티어는 지역마다 1~10으로 나뉩니다 (1지역 T1, 10지역 T10).
      티어가 높을수록 옵션 수치 범위가 넓어집니다.
-     티어 상승으로 옵션은 아이템 티어보다 한 단계 더 오를 수 있습니다.</p></div>`;
+     티어 상승으로 옵션은 아이템 티어보다 한 단계 더 오를 수 있습니다 (T10 아이템은 T11까지).</p></div>`;
  }
  else if(G.panelTab==="progress"){
    const pr=G.progress,sum=progressSummary();
@@ -16793,7 +16863,7 @@ function renderPanel(){
      몬스터·투사체·파티클·이펙트·잔상·예약 큐 수와 오디오 상태를 볼 수 있습니다. 다시 누르면 숨겨집니다.
      개발자 모드의 스트레스 테스트 버튼으로 몬스터 350마리·분신 6·복제 3·여진 3 환경을 바로 만들 수 있습니다.</p></div>
     <div class="card"><h3>마을 · 1지역부터 10지역 · 무한 탑</h3><p>첫 시작은 마을입니다.
-     게이트로 1지역에 들어가고, 각 지역 웨이포인트 석상을 발견하거나 지역 보스를 잡으면 마을 웨이포인트에서 바로 올 수 있고, 무한 탑은 5층 단위 웨이포인트를 이용할 수 있습니다. 맵 설명은 미니맵 화살표를 눌러 봅니다. 골드는 아이템 판매로만 얻습니다.
+     게이트로 1지역에 들어가고, 각 지역 웨이포인트 석상을 발견하거나 지역 보스를 잡으면 마을 웨이포인트에서 바로 올 수 있고, 무한 탑은 5층 단위 웨이포인트를 이용할 수 있습니다. 맵 설명은 미니맵 아래 맵정보 버튼을 눌러 봅니다. 골드는 아이템 판매로만 얻습니다.
      마을 허수아비로 스킬 DPS를 잴 수 있습니다. 지역이 오를수록 몬스터가 강해지는 대신 드랍률과 아이템 ilvl이 좋아지고,
      권장 레벨보다 한참 높으면 낮은 지역 경험치는 줄거나 0이 되어 1지역만으로는 고레벨을 만들 수 없습니다.
      권장 레벨에 못 미치면 받는 피해가 커지니, 막히면 아래 지역으로 내려와 장비와 화폐를 모아 다시 오르십시오.
@@ -16818,7 +16888,7 @@ function renderPanel(){
      같은 무기로 10개 지역 보스를 모두 처치하면 후반 직업을 얻습니다. 정보 탭의 직업 화면에서 확인하십시오.</p></div>
     <div class="card"><h3>마을 상자·전직관·아이템 티어</h3><p>마을 상자는 일반 상자 4개(각 5×10칸), 고유 아이템 177종을 이름별로 모으는 고유 아이템 상자, 세트마다 한 줄 슬롯으로 보여 주는 세트 아이템 창고로 이뤄져 있습니다. 고유 아이템은 일반 상자에 넣어도 고유 상자로 들어가며, 고유 상자에서는 분류별로 골라 볼 수 있습니다. 생명력 흡수는 최대 생명력의 5%/초까지만 회복되고, 옵션추가로는 같은 옵션이 한 아이템에 최대 3개까지 나올 수 있습니다. 고유 아이템은 기존 옵션 3개에 옵션추가로 3개까지 더 붙일 수 있고, 기존 옵션은 수치 변경만 가능합니다.
      상자를 누르면 화살표나 드롭다운으로 상자를 고를 수 있습니다. 전직관에게서는 제작 화폐를 골드로 살 수 있습니다.
-     아이템 티어는 지역 구간에 따라 1~5로 나뉘고, 능력별 최소~최대 범위가 티어마다 다릅니다.
+     아이템 티어는 지역마다 1~10으로 나뉘고 (1지역 T1, 10지역 T10, 티어 상승으로 T11까지), 능력별 최소~최대 범위가 티어마다 다릅니다.
      범위설정는 수치 옵션 전부를 각자 티어 안에서 다시 굴리고, 옵션삭제는 랜덤 1개를 지우며,
      티어상승는 랜덤 옵션 1개의 티어를 올립니다(한 아이템에 총 2번까지, 테두리 색으로 표시).
      각 층 보스를 처치하면 다음 층 입구 방향이 화살표로 표시됩니다. 설정에서 흰색·노란색 아이템 필터(표시·숨김)를 켤 수 있습니다.</p></div>
@@ -16944,11 +17014,11 @@ $("menuBtn").onclick=e=>{
 document.addEventListener("pointerdown",e=>{
  if(G.menuOpen&&!e.target.closest("#mapWrap"))setMenuOpen(false);
  // 1.0.11 맵 설명이 떠 있으면 아무 곳이나 터치해 닫고 일시정지를 푼다
- if(G._mapInfoOpen&&e.target!==mini&&
+ if(G._mapInfoOpen&&e.target!==mini&&e.target.id!=="mapInfoBtn"&&
     performance.now()-fin(G._mapInfoOpenedAt)>80)closeMapInfo();
 });
-// 1.0.11 미니맵(화살표 표시)을 누르면 맵 설명 표시 + 일시정지
-mini.addEventListener("pointerdown",e=>{
+// 1.0.13 미니맵 아래 맵정보 버튼을 누르면 맵 설명 표시 + 일시정지 (미니맵 자체는 표시 전용)
+$("mapInfoBtn").addEventListener("pointerdown",e=>{
  if(G.editing)return;
  e.preventDefault();e.stopPropagation();
  if(G._mapInfoOpen)closeMapInfo();
@@ -17227,6 +17297,7 @@ var DEFAULT_LAYOUT={
  townReturnBtn:{ax:"left",dx:0,ay:"top",dy:102,scale:.7,w:132,h:44},
  menuBtn:{ax:"right",dx:0,ay:"top",dy:0,scale:1,w:76,h:48},
  minimap:{ax:"right",dx:0,ay:"top",dy:55,scale:1.65,w:104,h:104},
+ mapInfoBtn:{ax:"right",dx:0,ay:"top",dy:150,scale:1,w:64,h:30}, // 1.0.13 미니맵(55+약89) 아래
  topMenu:{ax:"right",dx:1,ay:"top",dy:55,scale:1,w:212,h:260},
  bossBar:{ax:"center",dx:0,ay:"top",dy:154,scale:.6,w:320,h:40},
  bossWarn:{ax:"center",dx:0,ay:"top",dy:158,scale:.6,w:320,h:70},
