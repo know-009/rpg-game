@@ -2146,11 +2146,11 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.13";
+const GAME_VERSION="1.0.14";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
-      remainAlert:10,obstacleRate:.055,revealRadius:10,bossRespawnSec:600,
+      remainAlert:10,obstacleRate:.025,revealRadius:10,bossRespawnSec:600, // 1.0.14 돌·나무 장식 대폭 감소 (.055→.025)
       bossWarnRadius:20,bossWarnSec:3}, // 보스 경고: 이 거리 안으로 처음 들어오면 배너+효과음
  player:{hp:230,mp:120,speed:5.4,damage:27,crit:.08,critDamage:1.7,regenHp:.8,regenMp:4.5,potionMax:5, // 물약은 종류마다 최대 5개까지만 소지 (구매·획득·불러오기 공통)
          startLevel:1,startMastery:1,maxLevel:100,masteryMax:50,deathXpLoss:.10},
@@ -2232,10 +2232,11 @@ const BALANCE={
   1:.70,2:.22,3:.08},
  countRollRare:{ // 분신·복제 개수: 2개 이상은 매우 희귀
   1:.88,2:.10,3:.02},
- // 지역 경험치 배율 1.5: 모델 경로(지역당 180처치)로 10지역 진입 Lv.60·클리어 Lv.65
- // (권장 레벨표와 같은 속도). 숙련도는 너무 더디다는 피드백으로 약 1.8배 빠르게 올려
- // 같은 경로로 7지역쯤 스킬 6개를 다 배우고, 변형(31+)은 10지역·무한 탑에서 올린다.
- growth:{xpBase:400,xpRate:1.08,xpScalePerRegion:1.5,towerXpScale:1.22,goldScalePerRegion:1.20,
+ // 1.0.14 레벨업 속도 하향: xpBase 400→580 (1.45배). 평균 구성(일반·레어·고유·보스
+ // 혼합, 마리당 평균 경험치 기준)으로 지역마다 다음 지역 권장 하한 레벨까지
+ // 최소 252마리(9지역)~최대 399마리(5지역), 평균 약 332마리를 잡아야 도달한다.
+ // 지역 경험치 배율 1.5는 유지. 숙련도 속도는 그대로다.
+ growth:{xpBase:580,xpRate:1.08,xpScalePerRegion:1.5,towerXpScale:1.22,goldScalePerRegion:1.20,
   passivePerLevel:1}, // v53: 레벨당 패시브 1개
  mastery:{unlock:[1,5,10,15,20,30,30],variantUnlock:31,variantTierEvery:4,variantMaxTier:5,
   xpPerKill:.0088,units:{normal:1,rare:3,unique:6,boss:16}, // 1.0.11: 숙련도 상승 속도 0.8배
@@ -2353,7 +2354,7 @@ const BALANCE={
   gearSetChance:{normal:.06,rare:.18}},
  caps:{clone:12,replicate:6,projectiles:14,aftershock:8,cooldownPct:.85,armorPct:.75,crit:1,
   areaMulMax:2.6,chainJumps:12}, // 직업+고유 조합의 최종 사용 상한 (받쳐 주는 스탯 없이는 유지 불가)
- model:{assumedKillsPerRegion:180,assumedNormal:165,assumedRare:10,assumedUnique:4,
+ model:{assumedKillsPerRegion:250,assumedNormal:233,assumedRare:12,assumedUnique:4, // 1.0.14 층당 최소 250마리 페이싱
   routeTiles:720,secPerKill:.85,bossSec:25}, // 밸런스 검증 모델: 지역당 처치·이동 가정
  progression:{towerScaleBase:9,towerElementRate:.65,autosaveSec:5},
  quest:{monsterKills:300,bossKills:2,currencyReward:3}, // v57: 지역(층) 1~10 각각 몬스터 300·보스 2 처치 시 모든 제작화폐 3개씩
@@ -2370,7 +2371,8 @@ const BALANCE={
   novaMul:1.1,poolMul:.4,beamMul:.55,barrageMul:.5,spiralMul:.45,
   chargeWindup:.7,chargeSpeed:24,chargeTurn:0,chargeSec:.38,chargeChain:3,chargeChainWindup:.35, // 1.0.11: 짧게 연속 돌진, 예고 후 방향 고정이라 옆으로 피할 수 있다
   manaDrainPct:.35,curseSec:5,curseCooldownMul:1.45,curseMoveMul:.55,
-  cloneHpPct:.28,cloneDmgPct:.6,cloneMax:2,enrageSec:6,enrageSpeedMul:1.35,enrageDmgMul:1.18},
+  cloneHpPct:.28,cloneDmgPct:.6,cloneMax:2,enrageSec:6,enrageSpeedMul:1.35,enrageDmgMul:1.18,
+  uniqueDmgMul:.35,uniqueRadiusMul:.6,uniqueCdMul:1.9,uniqueFirstDelay:3.5}, // 1.0.14 보라(unique) 몬스터: 보스 스킬 전부, 약하고 작게
  shieldWall:{life:7,tickSec:.6,tickMult:.18,explodeArmorMul:2.2,
   explodeDamageMul:.85,radius:2.3,triggerRadius:2.8, // 방패벽 폭발은 방어력으로 스케일링
   defenseAttackMul:.5}, // 방패 스킬 피해에 방어력의 50%를 공격력으로 더한다
@@ -2382,8 +2384,8 @@ const BALANCE={
        hudIntervalMs:90,minimapIntervalMs:120,skillBtnIntervalMs:50},
  audio:{maxVoices:6,masterVolume:.5,musicVolume:.5,sfxVolume:.5,sfxThrottleMs:45}, // 배경음·전투음 따로 조절 (0~1)
  graphics:{paletteSize:8,trailPoints:7,damageSumWindow:.55},
- monsterBehavior:{// 1.0.13: 등장률은 1지역 기준값 + 지역 단계마다 증가 (보호막 9%→1.8%에서 시작)
-  chargerRate:.07,bomberRate:.045,kiterRate:.06,shielderRate:.018,
+ monsterBehavior:{// 등장률은 1지역 기준값 + 지역 단계마다 증가 (1.0.14: 보호막 1.8%→9%로 되돌림)
+  chargerRate:.07,bomberRate:.045,kiterRate:.06,shielderRate:.09,
   chargerRatePerRegion:.012,bomberRatePerRegion:.009,
   kiterRatePerRegion:.011,shielderRatePerRegion:.010,
   behPowPerRegion:.06, // 행동 위력 배율 = 1 + 단계×0.06 (10지역 1.54배, 탑은 단계 12에서 상한)
@@ -3525,6 +3527,171 @@ function setFxOpt(key,on){
  try{localStorage.setItem(FX_OPTS_KEY,JSON.stringify(FX_OPTS))}catch(e){}
  renderDirty=true;
 }
+/* ================================================================
+   1.0.14 언어 설정: 기본 한국어, 설정에서 English 전환 (기기에 저장).
+   주요 UI 텍스트를 사전 방식으로 번역한다. DOM 텍스트/속성은 원문을
+   보관해 한국어로 되돌릴 수 있고, 동적 문자열은 t()로 번역한다.
+   아이템·몬스터 고유 이름 등 사전에 없는 텍스트는 원문 그대로 둔다.
+   ================================================================ */
+const LANG_KEY="jeontu-seongjang-rpg-lang";
+let LANG="ko";
+try{const savedLang=localStorage.getItem(LANG_KEY);
+ if(savedLang==="en"||savedLang==="ko")LANG=savedLang}catch(e){}
+const I18N_EN={
+ // 메뉴·탭·공통 버튼
+ "☰ 메뉴":"☰ Menu","메뉴":"Menu","장비":"Gear","스킬":"Skills","패시브":"Passives",
+ "퀘스트":"Quests","정보":"Info","설정":"Settings","닫기":"Close","맵정보":"Map Info",
+ "마을 귀환":"Return to Town","마을로 귀환":"Return to Town","귀환 중":"Returning",
+ "생명력 물약":"Health Potion","마나 물약":"Mana Potion","생명력":"Health","마나":"Mana",
+ "골드":"Gold","화폐":"Currency","보호막":"Shield","무직":"No Job","전직 필요":"Job Required",
+ "전직관":"Job Trainer","상점":"Shop","마을 상자":"Town Chest","마을 보관함 상자":"Town Storage",
+ "웨이포인트":"Waypoint","무한 탑":"Infinite Tower","마을":"Town","보스":"Boss",
+ "몬스터":"Monsters","남은 몬스터":"Monsters left","보스 생존":"Boss alive","보스 젠":"Boss respawn",
+ "보스 접근":"Boss Approaching","전투 준비를 하십시오":"Prepare for battle",
+ "허수아비":"Training Dummy","숙련도":"Mastery","숙련":"Mastery","레벨":"Level",
+ "경험치":"XP","다음 개방":"Next unlock","변형 선택":"Variant at","변형 단계":"Variant tier",
+ "최대 숙련":"Max mastery","전직관에서 1차 전직":"Get your first job at the Job Trainer",
+ "타겟 ON":"Target ON","타겟 OFF":"Target OFF","마나 부족":"No Mana","마나 없음":"No Mana",
+ "생명력 시전":"casts with Health","검색":"Search","지우기":"Clear","선택":"Select",
+ "표시":"Show","숨김":"Hide","켜기":"On","끄기":"Off","저장":"Save","취소":"Cancel",
+ "초기화":"Reset","삭제":"Delete","복사":"Copy","불러오기":"Load","만들기":"Create",
+ "현재":"Current","잠김":"Locked","발견됨":"Found","현재 위치":"You are here",
+ "권장 레벨":"Recommended Lv.","권장":"Recommended","드랍률":"Drop rate",
+ "아이템 티어":"Item Tier","티어":"Tier","일반":"Normal","레어":"Rare","고유":"Unique",
+ "세트":"Set","착용 중":"Equipped","가방":"Bag","판매":"Sell","구매":"Buy","가격":"Price",
+ "공격력":"Attack","방어력":"Defense","치명타":"Crit","이동속도":"Move Speed",
+ "이동 속도":"Move Speed","쿨타임":"Cooldown","범위":"Area","투사체":"Projectiles",
+ "분신":"Clones","복제":"Replicates","여진":"Aftershocks","연쇄":"Chain",
+ "화염":"Fire","냉기":"Ice","얼음":"Ice","번개":"Lightning","전 속성":"All Elements",
+ "총 피해":"Total Damage","피해":"Damage","회복":"Regen","흡수":"Leech",
+ // 지역 이름
+ "초원":"Meadow","숲":"Forest","동굴":"Cave","사막":"Desert","설원":"Snowfield",
+ "화산":"Volcano","늪":"Swamp","폐허":"Ruins","성채":"Fortress","탑":"Tower",
+ // 직업
+ "검사":"Swordsman","방패병":"Shieldbearer","궁수":"Archer","마법사":"Mage","격투가":"Fighter",
+ "방패":"Shield","지팡이":"Staff","맨손":"Fist",
+ // 설정 화면
+ "언어":"Language","한국어":"한국어","개발자·성능":"Developer / Performance",
+ "개발자 모드 열기":"Open Developer Mode","성능 표시 켜기/끄기":"Toggle Performance Overlay",
+ "버전":"Version","현재 버전":"Current version","화면 효과":"Screen Effects",
+ "화면 흔들림":"Screen Shake","섬광 효과":"Flash Effects","아이템 필터":"Item Filter",
+ "일반 아이템 (흰색)":"Normal items (white)","레어 아이템 (노란색)":"Rare items (yellow)",
+ "사운드":"Sound","사운드 끄기":"Mute Sound","사운드 켜기":"Unmute Sound",
+ "배경음":"Music","전투음":"Combat SFX","발열·성능":"Heat / Performance",
+ "자동 (권장)":"Auto (recommended)","선명한 도트 60fps":"Sharp pixels 60fps",
+ "절전 45fps":"Saver 45fps","최대 절전 30fps":"Max saver 30fps",
+ "자동 저장 / 이어하기":"Auto-save / Continue","지금 자동 저장":"Auto-save Now",
+ "캐릭터 선택 (메인화면)":"Character Select (Title)","새로 시작":"New Game",
+ "현재 슬롯 삭제":"Delete Current Slot","저장 / 불러오기 (코드)":"Save / Load (Code)",
+ "저장 코드 만들기":"Create Save Code","코드 복사":"Copy Code","코드로 불러오기":"Load from Code",
+ "버튼 위치·크기 커스텀":"Button Layout","버튼 위치 편집 시작":"Edit Button Layout",
+ "기본 위치로 초기화":"Reset Layout","현재 화면":"Screen","가로":"Landscape","세로":"Portrait",
+ "설정을 열면 게임이":"Opening settings","일시정지":"pauses the game",
+ // 시작·죽음 화면
+ "눌러서 시작":"Tap to Start","쓰러졌습니다":"You Died",
+ "경험치 10%를 잃고 마을로 돌아갑니다. 찾아낸 웨이포인트는 그대로 남습니다.":
+  "You lose 10% XP and return to town. Discovered waypoints remain.",
+ // 정보 하위 메뉴·제목
+ "진행·탑":"Progress / Tower","직업":"Jobs","제작 정보":"Crafting","도감·DB":"Codex / DB",
+ "밸런스":"Balance","도움말":"Help","정보 · 직업":"Info · Jobs",
+ "정보 · 진행·탑":"Info · Progress / Tower","정보 · 게임 DB":"Info · Game DB",
+ "정보 · 고유 아이템 177종":"Info · 177 Uniques","정보 · 밸런스 수치":"Info · Balance",
+ "정보 · 도움말":"Info · Help","정보 · 제작 정보":"Info · Crafting",
+ "설정 · 개발자 모드":"Settings · Developer","← 설정으로 돌아가기":"← Back to Settings",
+ // 포탈·캔버스 라벨
+ "◀ 이전 층":"◀ Previous Floor","◀ 탑 입구":"◀ Tower Entrance","◀ 아래 지역":"◀ Previous Region",
+ "◀ 마을":"◀ Town","다음 층 ▶":"Next Floor ▶","출구 잠김":"Exit Locked",
+ "다음 지역 ▶":"Next Region ▶","무한 탑 ▶":"Infinite Tower ▶","탑 잠김":"Tower Locked",
+ "돌진 예고":"Charge incoming","자폭!":"Exploding!","돌진":"Charger","자폭":"Bomber",
+ "도망 사격":"Kiter","보호막 부여":"Shield granted","충격파 피격!":"Shockwave hit!",
+ "광폭화!":"Enraged!","쿨타임 증가 저주!":"Cooldown curse!","이동 속도 저주!":"Slow curse!",
+ "순간이동!":"Blink!","불멸 보호막":"Undying Shield","마나 흡수":"Mana absorbed",
+ // 보스 스킬 이름
+ "팔방 미사일":"Omni Missiles","추적 미사일":"Homing Missiles","예고 강타":"Telegraphed Slam",
+ "몸통박치기":"Body Slam","나선 탄막":"Spiral Barrage","부하 소환":"Summon Minions",
+ "충격파 링":"Shockwave Ring","유성우":"Meteor Shower","순간이동 강타":"Blink Slam",
+ "중력 끌어당김":"Gravity Pull","부채꼴 연사":"Fan Barrage","독 장판":"Poison Pool",
+ "회전 광선":"Rotating Beams","보호막 전개":"Deploy Shield","보스 복제":"Boss Clone",
+ "광폭화":"Enrage","마나 흡수 스킬":"Mana Drain","쿨타임 증가 저주":"Cooldown Curse",
+ "이동 속도 저주":"Slow Curse",
+ // 무기 스킬 이름
+ "휘두르기":"Swing","검격":"Sword Wave","돌진 베기":"Dash Slash","검기 폭발":"Blade Burst",
+ "강타":"Heavy Strike","순간이동 베기":"Blink Slash","검진 전개":"Blade Formation",
+ "방패치기":"Shield Bash","방패 던지기":"Shield Throw","방패 돌진":"Shield Charge",
+ "방패 회전":"Shield Spin","방패 뿌리기":"Shield Scatter","방패 낙하":"Shield Fall",
+ "방패벽":"Shield Wall","속사":"Rapid Fire","산탄 사격":"Scatter Shot","돌진 사격":"Dash Shot",
+ "화살 비":"Arrow Rain","관통 사격":"Piercing Shot","만천화우":"Skyfall Arrows",
+ "결계 화살":"Barrier Arrow","마력탄":"Mana Bolt","마력 폭발":"Mana Burst",
+ "냉기이동":"Frost Step","마력 회오리":"Mana Vortex","연쇄 마력":"Chain Mana",
+ "메테오":"Meteor","삼원소 진":"Tri-Element Array","정권찌르기":"Straight Punch",
+ "기공파":"Energy Wave","순간이동 펀치":"Blink Punch","지진 펀치":"Quake Punch",
+ "어퍼컷":"Uppercut","연속 순간이동 난타":"Blink Barrage","잔상 연격진":"Afterimage Array",
+ // 퀘스트창
+ "지역 퀘스트":"Region Quest","시작 퀘스트":"Starting Quest","직업 선택하기":"Choose a Job","제작화폐":"crafting currencies","보상: 모든 제작화폐":"Reward: all crafting currencies",
+ "개씩":"each","위험 옵션 없음 · 보상 기본":"No risk options · base rewards",
+ "위험 옵션":"Risk options","보상":"Reward"
+};
+const I18N_KEYS=Object.keys(I18N_EN).sort((a,b)=>b.length-a.length);
+const I18N_PATTERNS=[[/(\d+)지역/g,"Region $1"],[/(\d+)층/g,"Floor $1"],
+ [/(\d+)마리/g,"$1 monsters"],[/(\d+(?:\.\d+)?)초/g,"$1s"]];
+function t(text){ // 동적 문자열 번역 (한국어 모드면 원문 그대로)
+ if(LANG!=="en"||typeof text!=="string"||!/[가-힣]/.test(text))return text;
+ let out=text;
+ for(const k of I18N_KEYS)if(out.includes(k))out=out.split(k).join(I18N_EN[k]);
+ for(const [re,rep] of I18N_PATTERNS)out=out.replace(re,rep);
+ return out;
+}
+const _i18nTextOrig=new Map(),_i18nAttrOrig=new Map();
+function applyI18n(root){
+ root=root||document.body;if(!root)return;
+ if(LANG==="ko"){ // 보관한 원문 복원
+   for(const [node,orig] of _i18nTextOrig){
+     if(!node.isConnected){_i18nTextOrig.delete(node);continue}
+     if(node.nodeValue!==orig)node.nodeValue=orig;
+   }
+   for(const [el,attrs] of _i18nAttrOrig){
+     if(!el.isConnected){_i18nAttrOrig.delete(el);continue}
+     for(const a in attrs)el.setAttribute(a,attrs[a]);
+   }
+   return;
+ }
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+   acceptNode:n=>{
+     const tag=n.parentElement&&n.parentElement.tagName;
+     if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA")return NodeFilter.FILTER_REJECT;
+     return /[가-힣]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+   }});
+ const nodes=[];let cur;
+ while((cur=walker.nextNode()))nodes.push(cur);
+ for(const node of nodes){
+   if(!_i18nTextOrig.has(node))_i18nTextOrig.set(node,node.nodeValue);
+   node.nodeValue=t(_i18nTextOrig.get(node));
+ }
+ root.querySelectorAll("[aria-label],[title],[placeholder]").forEach(el=>{
+   if(el.tagName==="TEXTAREA"&&el.classList.contains("saveCode"))return;
+   for(const a of ["aria-label","title","placeholder"]){
+     const v=el.getAttribute(a);
+     if(!v||!/[가-힣]/.test(v))continue;
+     let attrs=_i18nAttrOrig.get(el);
+     if(!attrs){attrs={};_i18nAttrOrig.set(el,attrs)}
+     if(!(a in attrs))attrs[a]=v;
+     el.setAttribute(a,t(attrs[a]));
+   }
+ });
+}
+function setLang(lang){
+ LANG=lang==="en"?"en":"ko";
+ try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}
+ document.documentElement.lang=LANG==="en"?"en":"ko";
+ if(typeof buildSkillButtons==="function")buildSkillButtons();
+ applyI18n();
+ if(typeof updateHUD==="function")updateHUD(true);
+ if(typeof G!=="undefined"&&$("panelOverlay")&&
+    $("panelOverlay").classList.contains("open")&&typeof renderPanel==="function")
+   renderPanel();
+ renderDirty=true;
+}
+
 /* 화면 흔들림은 더하지 않는다: 강한 한 번만 반영하고 상한(BALANCE.shake.max)을
    넘지 않으며, 짧은 시간 안에 반복 발동하면 더 약하게만 반영한다.
    분신·복제·여진이 몰아쳐도 화면이 점점 크게 흔들리지 않는다. */
@@ -3682,9 +3849,9 @@ function clearSkillLock(){
    mouseAim은 게임 화면 위 마우스 위치(화면 좌표)다. */
 let inputMode="touch";
 const mouseAim={x:0,y:0,active:false,onCanvas:false};
-function toast(msg,sec=2.6){const t=$("toast");t.textContent=msg;t.style.opacity=1;
+function toast(msg,sec=2.6){const el=$("toast");el.textContent=t(msg);el.style.opacity=1;
  // 안내 메시지는 화면 위쪽에 뜬다. 위치·크기는 버튼 위치 편집에서 조정할 수 있다.
- clearTimeout(G.toastTimer);G.toastTimer=setTimeout(()=>t.style.opacity=0,sec*1000)}
+ clearTimeout(G.toastTimer);G.toastTimer=setTimeout(()=>el.style.opacity=0,sec*1000)}
 
 /* ================================================================
    SECTOR 2B: AUDIO — 오디오 풀세트 파일(BGM 14 + SFX 69, v38) 우선,
@@ -7003,6 +7170,7 @@ function importSaveCode(code){
    const known=new Set([...document.querySelectorAll("[data-drag]")].map(el=>el.id));
    ["skillSlot0","skillSlot1","skillSlot2"].forEach(id=>known.add(id));
    for(const id of known){
+     if(id==="mapInfoBtn")continue; // 1.0.13 새 배치 강제: 세이브 배치가 맵정보 버튼을 덮지 않게
      const pos=data.layout[id];
      if(pos&&Number.isFinite(pos.left)&&Number.isFinite(pos.top)){
        customPositions[id]={left:pos.left,top:pos.top,
@@ -7395,7 +7563,7 @@ function balanceReport(){
   {name:"숙련도 성장 (1.0.11 속도 0.8배, 변형은 10지역·탑)",
    ok:masteryAtRegion10>=35,
    detail:`모델 처치 지역당 ${M.assumedKillsPerRegion}마리(일반 ${M.assumedNormal}·레어 ${M.assumedRare}·고유 ${M.assumedUnique}·보스 1) + 첫 보스 보너스 ${BALANCE.mastery.regionClearBonus} → 10지역 클리어 시 숙련도 ${masteryAtRegion10.toFixed(1)} (30 상한은 10지역·무한 탑에서만 풀려 변형 ${BALANCE.mastery.variantUnlock}+는 그곳에서 올린다)`},
-  {name:"맵 한 바퀴 약 5분",ok:mapSec>=270&&mapSec<=360,
+  {name:"맵 한 바퀴 약 6분 (1.0.14 층당 250마리 페이싱)",ok:mapSec>=300&&mapSec<=420,
    detail:`이동 ${M.routeTiles}타일/${BALANCE.player.speed}타일·초=${Math.round(M.routeTiles/BALANCE.player.speed)}초 + 전투 ${M.assumedKillsPerRegion}마리×${M.secPerKill}초 + 보스 ${M.bossSec}초 = ${Math.round(mapSec)}초 (${(mapSec/60).toFixed(1)}분)`},
   {name:"10지역 클리어 시 Lv.60~70 · 최대 레벨 100 도달 곡선",
    ok:estLevel>=60&&estLevel<=70&&BALANCE.player.maxLevel===100&&Number.isFinite(xpCumulativeToLevel(100)),
@@ -7411,7 +7579,7 @@ function balanceReport(){
   {name:"경험치 하드 캡 (1지역 Lv15+ XP 0, 탑 정상)",
    ok:xpPenaltyMult(15,0)===0&&xpPenaltyMult(60,0)===0&&
       Math.abs(xpPenaltyMult(14,0)-.75)<1e-9&&xpPenaltyMult(60,9)===1&&
-      xpCumulativeToLevel(60)===463784,
+      xpCumulativeToLevel(60)===672485,
    detail:`Lv.14 1지역 배율 ${xpPenaltyMult(14,0)} (일반몹 ${BALANCE.monster.xp*xpPenaltyMult(14,0)} XP) · Lv.15+ 1지역 0 · Lv.60 누적 필요 ${xpCumulativeToLevel(60).toLocaleString()} · 무한 탑(src=9) 정상`},
   {name:"고유 티어 비중 단조 증가 (T3 1지역<0.01% → 10지역 약 3.2%)",
    ok:(()=>{const share=r=>{let t3=0,tot=0;
@@ -7977,8 +8145,8 @@ function openMapInfo(){
     $("startOverlay").classList.contains("open")||
     $("deathOverlay").classList.contains("open"))return;
  const info=G._mapInfo||{title:placeLabel(),sub:""};
- $("mapBannerTitle").textContent=info.title;
- $("mapBannerSub").textContent=info.sub||"";
+ $("mapBannerTitle").textContent=t(info.title);
+ $("mapBannerSub").textContent=t(info.sub||"");
  $("mapBanner").classList.add("on");
  G._mapInfoOpen=true;G.paused=true;renderDirty=true;
 }
@@ -8145,7 +8313,7 @@ function generateMap(regionIdx,fromExit=false,opts=null){
  const tiles=new Uint8Array(size*size),explored=new Uint8Array(size*size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    if(x===0||y===0||x===size-1||y===size-1)tiles[y*size+x]=1;
-   else if(Math.random()<BALANCE.map.obstacleRate)tiles[y*size+x]=Math.random()<.55?2:3;
+   else if(Math.random()<BALANCE.map.obstacleRate)tiles[y*size+x]=Math.random()<.70?2:3; // 1.0.14 바위(3) 비중 45%→30%, 장식은 통과 가능(isWall은 외벽·집만 차단)
  }
  const entranceSide=irand(0,3);let exitSide=irand(0,3);if(exitSide===entranceSide)exitSide=(exitSide+2)%4;
  const entrance=wallPoint(entranceSide,size),exit=wallPoint(exitSide,size);
@@ -8265,11 +8433,11 @@ function spawnMonsters(regionIdx,start,opts){
    const p=kind==="boss"?pos(38):pos(kind==="normal"?8:16);
    // 행동 차별화: 돌진만 하는 몬스터·죽으면 터지는 몬스터·도망가며 쏘는 몬스터·보호막 거는 몬스터
    let behavior=null;
-   // 1.0.13: 행동 몬스터 등장률·위력은 지역 단계(scaleIdx)마다 점증한다.
-   // 1지역 보호막 1.8%에서 시작해 10지역 약 10.8%, 위력 배율 behPow 1→1.54.
+   // 행동 몬스터 등장률·위력은 지역 단계(scaleIdx)마다 점증한다.
+   // 1.0.14: 보호막은 1지역 9%에서 시작해 10지역 약 18%, 위력 배율 behPow 1→1.54.
    const behStage=Math.min(Math.max(0,scaleIdx),12);
    const behPow=1+behStage*BALANCE.monsterBehavior.behPowPerRegion;
-   if(kind!=="boss"){
+   if(kind==="normal"||kind==="rare"){ // unique(보라)는 행동 차별화 대신 보스 스킬 사용 (1.0.14)
      const B=BALANCE.monsterBehavior,roll=Math.random();
      const rCh=B.chargerRate+behStage*B.chargerRatePerRegion;
      const rBo=B.bomberRate+behStage*B.bomberRatePerRegion;
@@ -9590,16 +9758,16 @@ function updateQuestBox(){
    return;
  }
  if(startQuest){
-  const html2=`<div class="questTitle">시작 퀘스트</div><b>직업 선택하기</b>`;
+  const html2=t(`<div class="questTitle">시작 퀘스트</div><b>직업 선택하기</b>`);
   if(box._html!==html2){box._html=html2;box.innerHTML=html2}
   if(!box._show){box._show=true;box.style.display="block";
     if(typeof clampLayoutIfCustom==="function")clampLayoutIfCustom("questBox")}
   return;
  }
  const q=questState(G.region);
- const html=`<div class="questTitle">${G.region+1}지역 퀘스트</div>`+
+ const html=t(`<div class="questTitle">${G.region+1}지역 퀘스트</div>`+
   `몬스터 <b>${q.kills}/${BALANCE.quest.monsterKills}</b> · 보스 <b>${q.boss}/${BALANCE.quest.bossKills}</b>`+
-  `<div class="questReward">보상: 모든 제작화폐 ${BALANCE.quest.currencyReward}개씩</div>`;
+  `<div class="questReward">보상: 모든 제작화폐 ${BALANCE.quest.currencyReward}개씩</div>`);
  if(box._html!==html){box._html=html;box.innerHTML=html}
  if(!box._show){box._show=true;box.style.display="block";
    if(typeof clampLayoutIfCustom==="function")clampLayoutIfCustom("questBox")}
@@ -9989,9 +10157,11 @@ function bossAbilitiesFor(tier){
 }
 function bossState(m){
  if(!m._bs){
-   const tier=bossTier();
-   m._bs={tier,abilities:bossAbilitiesFor(tier),idx:0,
-     cd:BALANCE.bossSkill.firstDelay,charge:null,spiral:null,beam:null,
+   const mini=m.kind==="unique"; // 1.0.14 보라 몬스터: 보스 스킬 전부 보유, 약하고 작게
+   const tier=mini?Math.min(bossTier(),2):bossTier();
+   m._bs={tier,mini,abilities:mini?BOSS_ABILITIES.slice():bossAbilitiesFor(tier),idx:0,
+     cd:mini?BALANCE.bossSkill.uniqueFirstDelay:BALANCE.bossSkill.firstDelay,
+     charge:null,spiral:null,beam:null,
      pull:0,enraged:false,shield:0,burstLeft:0,burstT:0,lastAbId:null};
    if(!Array.isArray(G.bossFx))G.bossFx=[];
  }
@@ -10004,7 +10174,9 @@ const BOSS_SFX={fan:"boss_shot",homing:"boss_shot",barrage:"boss_shot",spiral:"b
  manaDrain:"boss_pull",curseCooldown:"boss_pool",curseMove:"boss_pool"};
 function bossAnnounce(m,name,abId){
  m._attackT=.35;m._faceAngle=Math.atan2(P.y-m.y,P.x-m.x); // 보스 공격 프레임 재생
- addText(m.x,m.y-2.2,name,"#ff8fab",16,{life:1.1,yOffset:52,stroke:"rgba(5,2,8,.96)",strokeW:4.5});
+ const mini=m.kind==="unique";
+ addText(m.x,m.y-2.2,typeof t==="function"?t(name):name,mini?"#e3a6ff":"#ff8fab",mini?14:16,
+  {life:1.1,yOffset:mini?44:52,stroke:"rgba(5,2,8,.96)",strokeW:4.5});
  sfx(BOSS_SFX[abId]||"bosswarn");
 }
 function bossProjectile(m,angle,speed,mul,homing){
@@ -10020,28 +10192,29 @@ function bossTelegraph(fx){
 }
 function castBossAbility(m,ab){
  const B=BALANCE.bossSkill,st=bossState(m),tier=st.tier;
+ const mini=!!st.mini,dmgMul=mini?B.uniqueDmgMul:1,radMul=mini?B.uniqueRadiusMul:1; // 1.0.14 보라 몬스터 축소
  const toPlayer=Math.atan2(P.y-m.y,P.x-m.x);
  bossAnnounce(m,ab.name,ab.id);
- if(ab.id==="fan"){ // 8갈래 + 단계마다 추가
-   const n=8+Math.min(8,Math.floor(tier/2)),base=rand(0,6.28);
-   for(let i=0;i<n;i++)bossProjectile(m,base+i/n*6.283,7.5,B.missileMul,false);
+ if(ab.id==="fan"){ // 8갈래 + 단계마다 추가 (보라 몬스터는 6갈래)
+   const n=mini?6:8+Math.min(8,Math.floor(tier/2)),base=rand(0,6.28);
+   for(let i=0;i<n;i++)bossProjectile(m,base+i/n*6.283,7.5,B.missileMul*dmgMul,false);
  }else if(ab.id==="homing"){ // 일정 시간 추적 미사일
-   const n=2+Math.min(4,Math.floor(tier/3));
+   const n=mini?2:2+Math.min(4,Math.floor(tier/3));
    for(let i=0;i<n;i++)
-     bossProjectile(m,toPlayer+(i-(n-1)/2)*.55,6.2,B.homingMul,true);
+     bossProjectile(m,toPlayer+(i-(n-1)/2)*.55,6.2,B.homingMul*dmgMul,true);
  }else if(ab.id==="slam"){ // 넓은 범위 표시 후 강타
-   bossTelegraph({kind:"slam",x:P.x,y:P.y,r:3.4+Math.min(1.6,tier*.12),
-     t:0,delay:Math.max(.9,1.7-tier*.05),dmg:m.dmg*B.slamMul,
+   bossTelegraph({kind:"slam",x:P.x,y:P.y,r:(3.4+Math.min(1.6,tier*.12))*radMul,
+     t:0,delay:Math.max(.9,1.7-tier*.05),dmg:m.dmg*B.slamMul*dmgMul,
      els:m.element?[m.element]:[]});
- }else if(ab.id==="charge"){ // 1.0.11: 짧은 돌진을 연속으로
+ }else if(ab.id==="charge"){ // 1.0.11: 짧은 돌진을 연속으로 (보라 몬스터는 2회)
    st.charge={phase:"windup",t:B.chargeWindup,angle:toPlayer,hitDone:false,
-     chainLeft:Math.max(0,(B.chargeChain||1)-1)};
+     chainLeft:mini?1:Math.max(0,(B.chargeChain||1)-1)};
  }else if(ab.id==="spiral"){ // 회전하며 탄을 뿜는 나선 탄막
-   st.spiral={t:2.2,angle:rand(0,6.28),shot:0,
+   st.spiral={t:mini?1.6:2.2,angle:rand(0,6.28),shot:0,
      dir:Math.random()<.5?-1:1};
  }else if(ab.id==="summon"){ // 부하 소환 (상한 있음)
    const alive=G.monsters.filter(x=>!x.dead&&!x.isDummy).length;
-   const n=Math.min(3+Math.floor(tier/3),Math.max(0,340-alive));
+   const n=Math.min(mini?2:3+Math.floor(tier/3),Math.max(0,340-alive));
    const reg=REGIONS[G.region];
    for(let i=0;i<n;i++){
      const type=choice(reg.types),base=MONSTER_TYPES[type];
@@ -10058,14 +10231,14 @@ function castBossAbility(m,ab){
    addEffect({kind:"ring",x:m.x,y:m.y,r:3,life:.5,max:.5,els:[],enemy:true});
    if(n>0)sfx("mon_spawn"); // 보스 소환으로 몬스터 출현
  }else if(ab.id==="nova"){ // 퍼져 나가는 충격파 링 (링에 닿으면 피해)
-   bossTelegraph({kind:"nova",x:m.x,y:m.y,r:.5,maxR:9+Math.min(4,tier*.4),
-     t:0,speed:6.5,dmg:m.dmg*B.novaMul,hitDone:false,
+   bossTelegraph({kind:"nova",x:m.x,y:m.y,r:.5,maxR:(9+Math.min(4,tier*.4))*radMul,
+     t:0,speed:mini?5.5:6.5,dmg:m.dmg*B.novaMul*dmgMul,hitDone:false,
      els:m.element?[m.element]:[]});
  }else if(ab.id==="meteor"){ // 플레이어 주변에 차례로 떨어지는 유성
-   const n=4+Math.min(6,tier);
+   const n=mini?3:4+Math.min(6,tier);
    for(let i=0;i<n;i++)
      bossTelegraph({kind:"slam",x:P.x+rand(-5,5),y:P.y+rand(-5,5),
-       r:2.1,t:-i*.28,delay:1.15,dmg:m.dmg*B.meteorMul,
+       r:2.1*radMul,t:-i*.28,delay:1.15,dmg:m.dmg*B.meteorMul*dmgMul,
        els:m.element?[m.element]:[]});
  }else if(ab.id==="teleport"){ // 플레이어 옆으로 순간이동해 강타 예고
    spawnParticles(m.x,m.y,m.element,16);
@@ -10073,29 +10246,29 @@ function castBossAbility(m,ab){
    m.x=clamp(P.x+Math.cos(a)*2.4,2,G.map.size-3);
    m.y=clamp(P.y+Math.sin(a)*2.4,2,G.map.size-3);
    spawnParticles(m.x,m.y,m.element,16);
-   bossTelegraph({kind:"slam",x:m.x,y:m.y,r:3.1,t:0,delay:.8,
-     dmg:m.dmg*B.slamMul*.85,els:m.element?[m.element]:[]});
+   bossTelegraph({kind:"slam",x:m.x,y:m.y,r:3.1*radMul,t:0,delay:.8,
+     dmg:m.dmg*B.slamMul*.85*dmgMul,els:m.element?[m.element]:[]});
  }else if(ab.id==="pull"){ // 플레이어를 보스 쪽으로 끌어당긴다
-   st.pull=B.pullSec;
- }else if(ab.id==="barrage"){ // 조준 부채꼴 연사 2~3파
-   const waves=tier>=6?3:2,shots=5+Math.min(4,Math.floor(tier/2));
+   st.pull=B.pullSec*(mini?.6:1);
+ }else if(ab.id==="barrage"){ // 조준 부채꼴 연사 2~3파 (보라 몬스터는 1파·4발)
+   const waves=mini?1:tier>=6?3:2,shots=mini?4:5+Math.min(4,Math.floor(tier/2));
    for(let w=0;w<waves;w++)
      for(let i=0;i<shots;i++){
        const ang=toPlayer+(i-(shots-1)/2)*.16;
        G.queue.push({at:G.time+w*.38,bossShot:{m,angle:ang,
-         speed:9.5,mul:B.barrageMul}});
+         speed:9.5,mul:B.barrageMul*dmgMul}});
      }
  }else if(ab.id==="pool"){ // 밟으면 아픈 독 장판
-   const n=2+Math.min(3,Math.floor(tier/3));
+   const n=mini?2:2+Math.min(3,Math.floor(tier/3));
    for(let i=0;i<n;i++)
      bossTelegraph({kind:"pool",x:P.x+rand(-3.5,3.5),y:P.y+rand(-3.5,3.5),
-       r:2.2,t:0,delay:.7,life:4.5,tick:0,dmg:m.dmg*B.poolMul,
+       r:2.2*radMul,t:0,delay:.7,life:mini?3.5:4.5,tick:0,dmg:m.dmg*B.poolMul*dmgMul,
        els:m.element?[m.element]:[]});
- }else if(ab.id==="beam"){ // 회전 광선: 난이도(단계)에 따라 3~6줄기
-   const count=clamp(B.beamMin+Math.floor(tier/2),B.beamMin,B.beamMax);
-   st.beam={t:2.6,angle:toPlayer,dir:Math.random()<.5?-1:1,tick:0,count};
+ }else if(ab.id==="beam"){ // 회전 광선: 난이도(단계)에 따라 3~6줄기 (보라 몬스터는 2줄기)
+   const count=mini?2:clamp(B.beamMin+Math.floor(tier/2),B.beamMin,B.beamMax);
+   st.beam={t:mini?2.0:2.6,angle:toPlayer,dir:Math.random()<.5?-1:1,tick:0,count};
  }else if(ab.id==="shield"){ // 피해 흡수 보호막
-   st.shield=Math.max(st.shield,m.maxHp*(.06+Math.min(.08,tier*.008)));
+   st.shield=Math.max(st.shield,m.maxHp*(.06+Math.min(.08,tier*.008))*(mini?.5:1));
    addEffect({kind:"ring",x:m.x,y:m.y,r:2.2,life:.6,max:.6,els:[],enemy:true});
  }else if(ab.id==="clone"){ // 보스 복제: 약한 분신 소환 (동시 상한)
    const clones=G.monsters.filter(x=>!x.dead&&x._bossClone).length;
@@ -10105,53 +10278,59 @@ function castBossAbility(m,ab){
        y:clamp(m.y+Math.sin(a)*3,2,G.map.size-3),vx:0,vy:0,type:m.type,
        kind:"unique",name:m.name+"의 분신",element:m.element,
        hp:m.maxHp*B.cloneHpPct,maxHp:m.maxHp*B.cloneHpPct,
-       dmg:m.dmg*B.cloneDmgPct,scale:fin(m.scale,1)*.92,
+       dmg:m.dmg*B.cloneDmgPct*(mini?.6:1),scale:fin(m.scale,1)*(mini?.8:.92),
        speed:fin(m.speed)*1.15,ranged:false,attackCd:.5,
        burn:0,slow:0,shock:0,flash:0,wander:rand(0,6.28),dead:false,_bossClone:true});
      spawnParticles(m.x,m.y,m.element,20);
    }
  }else if(ab.id==="enrage"){ // 광폭화: 일정 시간 빨라지고 강해진다 (중첩 없음, 시간만 갱신)
-   if(!st.tempEnrage){m.speed*=B.enrageSpeedMul;m.dmg*=B.enrageDmgMul}
-   st.tempEnrage=B.enrageSec;
+   if(!st.tempEnrage){ // 적용 배율을 저장해 만료 시 정확히 되돌린다 (보라 몬스터는 약하게)
+     st.tempEnrageMul=mini?{speed:1.15,dmg:1.08}:{speed:B.enrageSpeedMul,dmg:B.enrageDmgMul};
+     m.speed*=st.tempEnrageMul.speed;m.dmg*=st.tempEnrageMul.dmg}
+   st.tempEnrage=B.enrageSec*(mini?.7:1);
    spawnParticles(m.x,m.y,"fire",24);addShake(3);
  }else if(ab.id==="manaDrain"){ // 마나 흡수
    const dist=Math.hypot(P.x-m.x,P.y-m.y);
    if(dist<17&&!P.stats.noMana){
-     const drained=Math.min(P.mp,P.stats.maxMp*B.manaDrainPct);
-     P.mp-=drained;m.hp=Math.min(m.maxHp,m.hp+drained*2);
+     const drained=Math.min(P.mp,P.stats.maxMp*B.manaDrainPct*(mini?.5:1));
+     P.mp-=drained;m.hp=Math.min(m.maxHp,m.hp+drained*(mini?1:2));
      addText(P.x,P.y-1.6,`마나 -${Math.round(drained)}`,"#54d8ff",15,{yOffset:48});
      toast("보스가 마나를 빼앗았습니다!",2.2);
    }
  }else if(ab.id==="curseCooldown"){ // 쿨타임 증가 저주
-   P.curseCooldownUntil=G.time+B.curseSec;
+   const curseSec=B.curseSec*(mini?.6:1);
+   P.curseCooldownUntil=G.time+curseSec;
    addEffect({kind:"skill",art:"curse",x:P.x,y:P.y,angle:0,r:2,life:.8,max:.8,els:[],weapon:"staff"}); // v37 전체 세트 저주 이펙트
    addText(P.x,P.y-1.6,"쿨타임 증가 저주!","#ff8fab",15,{yOffset:48});
-   toast(`쿨타임 증가 저주 ${B.curseSec}초 — 스킬 쿨타임이 길어집니다.`,2.4);
+   toast(`쿨타임 증가 저주 ${curseSec}초 — 스킬 쿨타임이 길어집니다.`,2.4);
  }else if(ab.id==="curseMove"){ // 이동 속도 저주
-   P.curseMoveUntil=G.time+B.curseSec;
+   const curseSec=B.curseSec*(mini?.6:1);
+   P.curseMoveUntil=G.time+curseSec;
    addEffect({kind:"skill",art:"curse",x:P.x,y:P.y,angle:0,r:2,life:.8,max:.8,els:[],weapon:"staff"}); // v37 전체 세트 저주 이펙트
    addText(P.x,P.y-1.6,"이동 속도 저주!","#ff8fab",15,{yOffset:48});
-   toast(`이동 속도 저주 ${B.curseSec}초 — 이동이 느려집니다.`,2.4);
+   toast(`이동 속도 저주 ${curseSec}초 — 이동이 느려집니다.`,2.4);
  }
 }
 /* 보스 틱: 채널링/돌진 중이면 true를 돌려 일반 이동을 막는다 */
 function bossTick(m,dt){
  if(G.mode==="town"||!(P.hp>0))return false;
  const B=BALANCE.bossSkill,st=bossState(m);
+ const mini=!!st.mini,dmgMul=mini?B.uniqueDmgMul:1; // 1.0.14 보라 몬스터 축소
  const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);
  // 광폭화: 체력 35% 이하에서 속도·공격력 상승, 능력 주기 단축
  if(!st.enraged&&m.hp>0&&m.hp<m.maxHp*.35){
-   st.enraged=true;m.speed*=1.35;m.dmg*=1.25;st.cd=Math.min(st.cd,.6);
+   st.enraged=true;m.speed*=mini?1.15:1.35;m.dmg*=mini?1.1:1.25;st.cd=Math.min(st.cd,.6);
    bossAnnounce(m,"광폭화!","enrage");sfx("boss_enrage");addShake(4);
    spawnParticles(m.x,m.y,"fire",24);
  }
  if(st.tempEnrage>0){ // 광폭화 시간 만료 시 원래 속도·공격력으로
    st.tempEnrage-=dt;
-   if(st.tempEnrage<=0){m.speed/=B.enrageSpeedMul;m.dmg/=B.enrageDmgMul}
+   if(st.tempEnrage<=0){const em=st.tempEnrageMul||{speed:B.enrageSpeedMul,dmg:B.enrageDmgMul};
+     m.speed/=em.speed;m.dmg/=em.dmg;st.tempEnrageMul=null}
  }
  if(st.pull>0){ // 중력 끌어당김: 보스 쪽으로 빠르게 (dx,dy는 보스→플레이어라 부호 반대)
    st.pull-=dt;
-   if(d>1.6&&d<14)tryMove(P,-dx/d*B.pullSpeed*dt,-dy/d*B.pullSpeed*dt);
+   if(d>1.6&&d<(mini?10:14))tryMove(P,-dx/d*B.pullSpeed*(mini?.6:1)*dt,-dy/d*B.pullSpeed*(mini?.6:1)*dt);
  }
  if(st.charge){
    const c=st.charge;c.t-=dt;
@@ -10164,12 +10343,12 @@ function bossTick(m,dt){
    const want=Math.atan2(dy,dx);
    let diff=((want-c.angle+Math.PI*3)%(Math.PI*2))-Math.PI;
    c.angle+=clamp(diff,-B.chargeTurn*dt,B.chargeTurn*dt);
-   const spd=B.chargeSpeed+Math.min(7,st.tier*.6);
+   const spd=(B.chargeSpeed+Math.min(7,st.tier*.6))*(mini?.7:1);
    tryMove(m,Math.cos(c.angle)*spd*dt,Math.sin(c.angle)*spd*dt);
    if(Math.random()<dt*30)spawnParticles(m.x,m.y,m.element,2);
-   if(!c.hitDone&&d<2.0){c.hitDone=true;
-     hurtPlayer(m.dmg*B.chargeMul,m.element,`보스 ${m.name}의 몸통박치기`);
-     tryMove(P,Math.cos(c.angle)*1.6,Math.sin(c.angle)*1.6);
+   if(!c.hitDone&&d<(mini?1.5:2.0)){c.hitDone=true;
+     hurtPlayer(m.dmg*B.chargeMul*dmgMul,m.element,`${mini?"":"보스 "}${m.name}의 몸통박치기`);
+     tryMove(P,Math.cos(c.angle)*(mini?.8:1.6),Math.sin(c.angle)*(mini?.8:1.6));
      addShake(5)}
    if(c.t<=0){
      if(c.chainLeft>0){ // 짧은 돌진 연속: 다시 조준해 또 돌진
@@ -10187,8 +10366,8 @@ function bossTick(m,dt){
      for(let i=0;i<count;i++){
        const a=b.angle+i/count*Math.PI*2;
        let diff=((Math.atan2(dy,dx)-a+Math.PI*3)%(Math.PI*2))-Math.PI;
-       if(Math.abs(diff)<.14&&d<13){
-         hurtPlayer(m.dmg*B.beamMul,m.element,`보스 ${m.name}의 회전 광선`);break}
+       if(Math.abs(diff)<.14&&d<(mini?9:13)){
+         hurtPlayer(m.dmg*B.beamMul*dmgMul,m.element,`${mini?"":"보스 "}${m.name}의 회전 광선`);break}
      }
    }
    if(b.t<=0)st.beam=null;
@@ -10197,9 +10376,9 @@ function bossTick(m,dt){
  if(st.spiral){
    const s=st.spiral;s.t-=dt;s.shot-=dt;
    s.angle+=s.dir*2.6*dt;
-   if(s.shot<=0){s.shot=.13;
-     bossProjectile(m,s.angle,7,B.spiralMul,false);
-     if(st.tier>=5)bossProjectile(m,s.angle+Math.PI,7,B.spiralMul,false);
+   if(s.shot<=0){s.shot=mini?.18:.13;
+     bossProjectile(m,s.angle,7,B.spiralMul*dmgMul,false);
+     if(st.tier>=5&&!mini)bossProjectile(m,s.angle+Math.PI,7,B.spiralMul,false);
    }
    if(s.t<=0)st.spiral=null;
    return false; // 나선 탄막 중에도 천천히 움직인다
@@ -10225,12 +10404,12 @@ function bossTick(m,dt){
    return false;
  }
  st.cd-=dt;
- if(st.cd<=0&&d<B.aggroRange&&(d<BALANCE.monster.aggro+5||m.hp<m.maxHp)){
-   const multi=Math.random()<B.burstMultiChance;
+ if(st.cd<=0&&d<(mini?16:B.aggroRange)&&(d<BALANCE.monster.aggro+5||m.hp<m.maxHp)){
+   const multi=!mini&&Math.random()<B.burstMultiChance; // 보라 몬스터는 한 번에 1개만
    const total=multi?2+Math.floor(Math.random()*(B.burstMax-1)):1; // 2~4개 연속 또는 1개 (1.0.13)
    castBossAbility(m,pickBossAbility());
    st.burstLeft=total-1;st.burstT=B.burstGap;
-   const base=Math.max(B.minCd,B.baseCd-B.cdPerTier*st.tier);
+   const base=Math.max(B.minCd,B.baseCd-B.cdPerTier*st.tier)*(mini?B.uniqueCdMul:1);
    st.cd=base*rand(.85,1.15)*(st.enraged?.7:1)*mapRiskTotals(G.mapRisk).bossCdMul;
  }
  return false;
@@ -10257,10 +10436,19 @@ function updateBossFx(dt){
            hurtPlayer(fx.dmg,fx.els&&fx.els[0],"보스의 독 장판")}
      }
    }else if(fx.kind==="nova"){
-     fx.r+=fx.speed*dt;
+     const prevR=fx.r;fx.r+=fx.speed*dt;
      const d=Math.hypot(P.x-fx.x,P.y-fx.y);
-     if(!fx.hitDone&&Math.abs(d-fx.r)<.75){
-       fx.hitDone=true;hurtPlayer(fx.dmg,fx.els&&fx.els[0],"보스의 충격파 링")}
+     // 1.0.14: 링 경계가 플레이어 위치를 지나는 순간에 맞는다 (미리/늦게 맞는 느낌 제거)
+     const crossed=prevR<=d&&fx.r>=d;
+     const pointBlank=fx.t<=dt&&d<=fx.r; // 시전 지점에 붙어 있으면 즉시 피격
+     if(!fx.hitDone&&(crossed||pointBlank)){
+       fx.hitDone=true;fx.hitFlash=G.time; // 링이 번쩍이며 피격을 알린다
+       spawnParticles(P.x,P.y,fx.els&&fx.els[0],22);
+       addEffect({kind:"ring",x:P.x,y:P.y,r:1.6,life:.35,max:.35,els:fx.els,enemy:true});
+       addText(P.x,P.y-1.8,"충격파 피격!","#ff5c8a",16,{life:.9,yOffset:56,prio:3,
+         stroke:"rgba(5,2,8,.96)",strokeW:4.5});
+       sfx("boss_nova");addShake(4.5);
+       hurtPlayer(fx.dmg,fx.els&&fx.els[0],"보스의 충격파 링")}
    }
  }
  G.bossFx=G.bossFx.filter(fx=>
@@ -10317,49 +10505,74 @@ function drawBossFx(ox,oy,hw,hh){
        }
      }
    }else if(fx.kind==="nova"){
-     for(const [col,w] of [[HOSTILE.outline,9],[HOSTILE.main,5.5],["rgba(255,255,255,.95)",2]]){
+     const flash=fx.hitFlash&&G.time-fx.hitFlash<.3; // 피격 순간 링 전체가 번쩍인다
+     // 잔상 링 2겹 (퍼져 나가는 속도감이 읽히게)
+     for(const [rr,alpha] of [[.88,.35],[.76,.18]]){
+       ctx.strokeStyle=`rgba(255,23,68,${alpha})`;
+       ctx.lineWidth=Math.max(1.2,3.5*zoom);
+       ctx.beginPath();ctx.ellipse(sx,sy,fx.r*rr*hw,fx.r*rr*hh,0,0,6.29);ctx.stroke();
+     }
+     for(const [col,w] of [[HOSTILE.outline,flash?13:9],
+       [flash?"#ffe45e":HOSTILE.main,flash?8:5.5],
+       ["rgba(255,255,255,.95)",flash?3.5:2]]){
        ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,w*zoom);
        ctx.beginPath();ctx.ellipse(sx,sy,fx.r*hw,fx.r*hh,0,0,6.29);ctx.stroke();
      }
+     // 링 위를 도는 스파이크 점: 닿을 경계가 또렷하게 보인다
+     ctx.fillStyle=flash?"#ffffff":"#ffd23f";
+     const spikes=18,sp=Math.max(2,3.2*zoom);
+     for(let i=0;i<spikes;i++){
+       const a=i/spikes*6.283+G.time*2.4;
+       ctx.fillRect(sx+Math.cos(a)*fx.r*hw-sp/2,sy+Math.sin(a)*fx.r*hh-sp/2,sp,sp);
+     }
    }
  }
- const m=G.boss;
- if(m&&!m.dead&&m._bs){
+ // 보스와 보라(unique) 몬스터 모두 예고·광선·소용돌이를 그린다 (1.0.14)
+ for(const m of G.monsters){
+  if(m.dead||!m._bs)continue;
+  const mini=m.kind==="unique",sz=mini?.62:1; // 보라 몬스터는 작게
+  {
    const [sx,sy]=toScr(m.x,m.y);
    if(m._bs.shield>0){ // 보호막 표시
      /* v37 전체 세트 보호막(common/shield_barrier) 겹침 */
-     fsDrawFx("shieldBarrier",sx,sy-26*zoom,110*zoom,0,.85,0);
+     fsDrawFx("shieldBarrier",sx,sy-26*sz*zoom,110*sz*zoom,0,.85,0);
      ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3.5,5*zoom);
-     ctx.beginPath();ctx.ellipse(sx,sy-26*zoom,44*zoom,52*zoom,0,0,6.29);ctx.stroke();
+     ctx.beginPath();ctx.ellipse(sx,sy-26*sz*zoom,44*sz*zoom,52*sz*zoom,0,0,6.29);ctx.stroke();
      ctx.strokeStyle="rgba(98,214,255,.95)";ctx.lineWidth=Math.max(2,3*zoom);
-     ctx.beginPath();ctx.ellipse(sx,sy-26*zoom,44*zoom,52*zoom,0,0,6.29);ctx.stroke();
+     ctx.beginPath();ctx.ellipse(sx,sy-26*sz*zoom,44*sz*zoom,52*sz*zoom,0,0,6.29);ctx.stroke();
    }
-   if(m._bs.charge&&m._bs.charge.phase==="windup"){ // 돌진 예고선
+   if(m._bs.charge&&m._bs.charge.phase==="windup"){ // 돌진 예고: 넓은 영역 대신 얇은 한 줄 (1.0.14)
      const a=m._bs.charge.angle;
      const len=Math.max(6,Math.hypot(P.x-m.x,P.y-m.y)+2);
      const [ex,ey]=toScr(m.x+Math.cos(a)*len,m.y+Math.sin(a)*len);
      ctx.lineCap="square";
-     for(const [col,w] of [[HOSTILE.outline,21],[HOSTILE.main,14]]){
-       ctx.strokeStyle=col;ctx.lineWidth=Math.max(6,w*zoom);
+     for(const [col,w] of [[HOSTILE.outline,7],[HOSTILE.main,3.5]]){
+       ctx.strokeStyle=col;ctx.lineWidth=Math.max(2,w*zoom);
        ctx.beginPath();ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
      }
-     ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.8,3*zoom);
+     ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.2,1.6*zoom);
      ctx.setLineDash([10*zoom,8*zoom]);ctx.lineDashOffset=-G.time*70*zoom;
      ctx.beginPath();ctx.moveTo(sx,sy-10*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
      ctx.setLineDash([]);
-     /* v37 전체 세트 보스 예고선(common/boss_telegraph_line) 겹침 */
-     fsDrawFx("bossTelegraphLine",(sx+ex)/2,(sy+ey)/2-10*zoom,
-       Math.max(90*zoom,Math.hypot(ex-sx,ey-sy)),0,.8,
-       Math.atan2(ey-sy,ex-sx)+Math.PI/2);
+     // 끝점 화살촉: 돌진 방향을 한눈에
+     const ha=Math.atan2(ey-sy,ex-sx),hs=9*zoom;
+     ctx.strokeStyle=HOSTILE.main;ctx.lineWidth=Math.max(2,3*zoom);
+     ctx.beginPath();
+     ctx.moveTo(ex,ey-10*zoom);
+     ctx.lineTo(ex-Math.cos(ha-.5)*hs,ey-10*zoom-Math.sin(ha-.5)*hs);
+     ctx.moveTo(ex,ey-10*zoom);
+     ctx.lineTo(ex-Math.cos(ha+.5)*hs,ey-10*zoom-Math.sin(ha+.5)*hs);
+     ctx.stroke();
    }
-   if(m._bs.beam){ // 회전 광선 3~6줄기
+   if(m._bs.beam){ // 회전 광선 3~6줄기 (보라 몬스터는 2줄기·짧고 가늘게)
      const count=Math.max(1,m._bs.beam.count||1);
      ctx.lineCap="square";
      for(let i=0;i<count;i++){
        const a=m._bs.beam.angle+i/count*Math.PI*2;
-       const [ex,ey]=toScr(m.x+Math.cos(a)*13,m.y+Math.sin(a)*13);
-       for(const [col,w] of [[HOSTILE.outline,19],[HOSTILE.main,12],
-         [HOSTILE.bright,6],["rgba(255,255,255,.98)",2.6]]){
+       const beamLen=mini?9:13;
+       const [ex,ey]=toScr(m.x+Math.cos(a)*beamLen,m.y+Math.sin(a)*beamLen);
+       for(const [col,w] of [[HOSTILE.outline,19*sz],[HOSTILE.main,12*sz],
+         [HOSTILE.bright,6*sz],["rgba(255,255,255,.98)",2.6]]){
          ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.6,w*zoom);
          ctx.beginPath();ctx.moveTo(sx,sy-30*zoom);ctx.lineTo(ex,ey-10*zoom);ctx.stroke();
        }
@@ -10367,7 +10580,7 @@ function drawBossFx(ox,oy,hw,hh){
    }
    if(m._bs.pull>0){ // 끌어당김 소용돌이
      for(let i=0;i<3;i++){
-       const rx=(70-i*16)*zoom,ry=(34-i*8)*zoom;
+       const rx=(70-i*16)*sz*zoom,ry=(34-i*8)*sz*zoom;
        ctx.strokeStyle=HOSTILE.outline;ctx.lineWidth=Math.max(3,5*zoom);
        ctx.beginPath();ctx.ellipse(sx,sy-8*zoom,rx,ry,G.time*5+i,0,4.6);ctx.stroke();
        ctx.strokeStyle=i%2?"rgba(255,255,255,.95)":HOSTILE.main;
@@ -10375,6 +10588,7 @@ function drawBossFx(ox,oy,hw,hh){
        ctx.beginPath();ctx.ellipse(sx,sy-8*zoom,rx,ry,G.time*5+i,0,4.6);ctx.stroke();
      }
    }
+  }
  }
 }
 
@@ -10544,7 +10758,7 @@ function update(dt){
      if(m.hp<=0){killMonster(m);continue}}
    m.slow=Math.max(0,fin(m.slow)-dt);m.shock=Math.max(0,fin(m.shock)-dt);
    const prevX=m.x,prevY=m.y;
-   const bossOverride=m.kind==="boss"&&bossTick(m,dt);
+   const bossOverride=(m.kind==="boss"||(m.kind==="unique"&&!m._bossClone))&&bossTick(m,dt); // 1.0.14 보라 몬스터 보스 스킬 (복제 분신은 제외)
    if(bossOverride&&(m.x!==prevX||m.y!==prevY)){
      m._moving=true;m._faceAngle=Math.atan2(m.y-prevY,m.x-prevX)}
    const dx=P.x-m.x,dy=P.y-m.y,d2=dx*dx+dy*dy;
@@ -11445,7 +11659,9 @@ function render(){
    chunkDraws++;
    for(const ob of entry.obstacles){
      if(!m.explored[ob.y*size+ob.x])continue; // 안개 속 장애물은 숨긴다
-     const o=pushDrawable(ob.x+ob.y,"tile");o.x=ob.x;o.y=ob.y;o.t=ob.t;
+     // 1.0.14: 나무·바위 장식은 몬스터·플레이어보다 항상 아래에 그린다 (장식에 가려지지 않게)
+     const o=pushDrawable(ob.x+ob.y-(ob.t===2||ob.t===3?1000:0),"tile");
+     o.x=ob.x;o.y=ob.y;o.t=ob.t;
    }
  }
  /* 안개 층: 같은 바닥 위에 어둡게 덮기만 한다.
@@ -11507,7 +11723,8 @@ function render(){
      :(G.mode==="tower"?(G.floorBossKilled?"다음 층 ▶":"출구 잠김")
        :(G.region<REGIONS.length-1?"다음 지역 ▶"
          :(G.progress.towerUnlocked?"무한 탑 ▶":"탑 잠김")));
-   ctx.strokeStyle="rgba(10,8,4,.92)";ctx.lineWidth=3.4;ctx.strokeText(portalLabel,sx,sy-8*zoom);ctx.fillText(portalLabel,sx,sy-8*zoom);
+   const portalText=t(portalLabel);
+   ctx.strokeStyle="rgba(10,8,4,.92)";ctx.lineWidth=3.4;ctx.strokeText(portalText,sx,sy-8*zoom);ctx.fillText(portalText,sx,sy-8*zoom);
    ctx.strokeStyle=t===5?"#e8c56a":"#a9c49a";ctx.lineWidth=2;
    ctx.beginPath();ctx.ellipse(sx,sy,hw*.62,hh*.62,0,0,6.29);ctx.stroke();
  }
@@ -14089,14 +14306,14 @@ function updateHUD(force){
  if(!force&&G.started&&!G.paused&&now-lastHudAt<BALANCE.perf.hudIntervalMs)return;
  lastHudAt=now;
  setHudText("charInfo",`Lv.${P.level} ${P.firstJob?firstJobName()+" · "+loadoutLabel():"무직 · 전직 필요"}${P.currentJob?" · "+JOB_DEFS[P.currentJob].jobName+" Lv."+P.jobs[P.currentJob].level:""}`);
- setHudText("goldInfo",`골드 ${P.gold} · 화폐 ${currencyTotal()}`);
+ setHudText("goldInfo",t(`골드 ${P.gold} · 화폐 ${currencyTotal()}`));
  setHudWidth("hpFill",P.hp/P.stats.maxHp*100);
  const shieldNow=Math.max(0,fin(P.shieldPool));
  setHudWidth("shieldFill",P.stats.maxHp>0?clamp(shieldNow/P.stats.maxHp*100,0,100):0);
  setHudText("hpText",`${Math.ceil(fin(P.hp))} / ${P.stats.maxHp}`);
- setHudText("shieldText",shieldNow>=1?`보호막 ${Math.ceil(shieldNow)}`:"");
+ setHudText("shieldText",shieldNow>=1?t(`보호막 ${Math.ceil(shieldNow)}`):"");
  setHudWidth("mpFill",P.stats.maxMp?P.mp/P.stats.maxMp*100:0);
- setHudText("mpText",P.stats.noMana?"마나 없음 (생명력 시전)":`${Math.floor(fin(P.mp))} / ${P.stats.maxMp}`);
+ setHudText("mpText",P.stats.noMana?t("마나 없음 (생명력 시전)"):`${Math.floor(fin(P.mp))} / ${P.stats.maxMp}`);
  setHudWidth("xpFill",P.xpNext>0?P.xp/P.xpNext*100:0);
  updateMasteryGauges();
  updateQuestBox(); // v57 층 퀘스트창 (완료·마을·탑에서는 숨김)
@@ -14160,15 +14377,15 @@ function updateHUD(force){
    const show=G.started&&G.mode!=="town";
    if(retBtn._show!==show){retBtn._show=show;retBtn.style.display=show?"block":"none";
      if(show&&typeof clampLayoutIfCustom==="function")clampLayoutIfCustom("townReturnBtn")}
-   if(show)setHudText("townReturnBtn",G.returnChannel
+   if(show)setHudText("townReturnBtn",t(G.returnChannel
      ?`귀환 중… ${Math.max(0,G.returnChannel.left).toFixed(1)}초`
-     :"마을 귀환");
+     :"마을 귀환"));
  }
  if(G.map){
-   setHudText("regionName",G.mode==="town"?"마을"
+   setHudText("regionName",t(G.mode==="town"?"마을"
      :G.mode==="tower"
      ?`무한 탑 ${G.towerFloor}층 (최고 ${G.progress.towerBest}층)`
-     :`${G.region+1}지역 ${REGIONS[G.region].name}${G.progress.bossCleared[G.region]?" ✓":""}`);
+     :`${G.region+1}지역 ${REGIONS[G.region].name}${G.progress.bossCleared[G.region]?" ✓":""}`));
    const alive=G.mode==="town"?0:aliveCount();
    let bossText="";
    const st=G.mode==="tower"?null:G.regionState[G.region];
@@ -16332,6 +16549,13 @@ function renderPanel(){
    body.innerHTML=`<p>설정을 열면 게임이 <b>일시정지</b>됩니다.<br>
     가로·세로 화면을 모두 지원합니다.<br>
     화면을 돌리면 HUD가 자동으로 맞춰집니다.</p>
+    <div class="card" style="margin-bottom:12px"><h3>언어 / Language</h3>
+    <div class="filterRow"><b>언어</b>
+     <div class="filterSeg" role="group" aria-label="언어 / Language">
+      <button data-lang-opt="ko" class="${LANG==="ko"?"on":""}" aria-pressed="${LANG==="ko"}">한국어</button>
+      <button data-lang-opt="en" class="${LANG==="en"?"on":""}" aria-pressed="${LANG==="en"}">English</button>
+     </div></div>
+    <p class="small">기본값은 한국어입니다. English를 고르면 주요 UI가 영어로 바뀝니다.</p></div>
     <div class="card" style="margin-bottom:12px"><h3>개발자·성능</h3>
     <p>전투 중 오터치를 줄이기 위해 개발자·성능 버튼은 설정 안에 있습니다.
     성능 표시는 FPS·엔티티 수·좌표·조이스틱 속도 배율을 보여 주며 백쿼트 키로도 켜고 끌 수 있습니다.</p>
@@ -16424,6 +16648,9 @@ function renderPanel(){
      const [key,mode]=b.dataset.fxOpt.split("|");
      setFxOpt(key,mode==="on");renderPanel();
      toast(`${key==="shake"?"화면 흔들림":"섬광 효과"} ${mode==="on"?"ON":"OFF"}`)});
+   body.querySelectorAll("[data-lang-opt]").forEach(b=>b.onclick=()=>{
+     setLang(b.dataset.langOpt); // 내부에서 패널까지 다시 그린다
+     toast(LANG==="en"?"Language: English":"언어: 한국어")});
    $("soundToggle").onclick=()=>{audioSetEnabled(!AUDIO.enabled);renderPanel();if(AUDIO.enabled)sfx("ui")};
    $("musicVolume").oninput=e=>{audioSetMusicVolume(e.target.value/100);
      $("musicVolumeVal").textContent=e.target.value+"%"};
@@ -16940,6 +17167,7 @@ function renderPanel(){
    if(el){el.scrollTop=prevScrolls[sel].top;el.scrollLeft=prevScrolls[sel].left}
  }
  G._equipDetailReset=false;
+ applyI18n($("panelOverlay")); // 1.0.14 언어 설정 반영
 }
 // 조이스틱
 const joyBase=$("joyBase"),joyKnob=$("joyKnob");
@@ -17341,6 +17569,14 @@ function applyCustomLayout(){
  const wrap=$("mapWrap"); // 메뉴·미니맵 분리 전 구저장 위치만 컨테이너에 유지
  if(wrap&&!(customPositions&&customPositions.mapWrap))clearPosition(wrap);
  clampCustomPositions();
+ // 1.0.13 맵정보 버튼은 세이브 배치와 무관하게 항상 미니맵 바로 아래 (편집 중 제외)
+ if(!(typeof G!=="undefined"&&G.editing)){
+   const mm=$("minimap"),mb=$("mapInfoBtn");
+   if(mm&&mb){const r=mm.getBoundingClientRect();
+     if(r.width>0){mb.style.position="fixed";mb.style.margin="0";
+       mb.style.left=Math.max(0,r.right-64)+"px";mb.style.top=(r.bottom+4)+"px";
+       mb.style.right="auto";mb.style.bottom="auto";mb.style.transform="none";}}
+ }
 }
 function editableElements(){
  return[...document.querySelectorAll("[data-drag]")];
@@ -17714,6 +17950,8 @@ migrateLegacyAutoSave();
 G.atMainScreen=true;
 refreshContinueBox();renderCharSlots();
 $("startOverlay").classList.add("open");
+document.documentElement.lang=LANG==="en"?"en":"ko";
+applyI18n();updateHUD(true); // 1.0.14 저장된 언어 적용 (기본 한국어)
 /* 개발자 검증용 훅: 콘솔/자동 검증에서 로직 섹터를 직접 확인할 수 있다 */
 window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIVE_BY_ID,PASSIVE_EDGES,PASSIVE_THEMES,
  CURRENCIES,UNIQUE_ITEMS,UNIQUE_SLOTS,AUTO_SAVE,FIRST_JOBS,SKILL_DESCS,
@@ -17757,7 +17995,7 @@ window.__RPG__={BALANCE,P,G,REGIONS,BOSS_NAMES,REGION_GOALS,PASSIVE_NODES,PASSIV
  explodeShieldWall,triggerShieldWalls,updateSigZones,castSignatureSkill,
  audioSetSfxVolume,audioSetMusicVolume,AUDIO,AudioMan,musicThemeKey,sfx,playSfx,
  bgmPath,SKILL_SFX_IDS,skillSfx,FS_CHAR_CENTER_OFF,fsCharXOff,
- FX_OPTS,setFxOpt,BOSS_ABILITIES,
+ FX_OPTS,setFxOpt,BOSS_ABILITIES,LANG:()=>LANG,setLang,t,applyI18n,
  resetPortalCooldown:()=>{portalCooldown=0},
  MAP_RISKS,MONSTER_BEHAVIORS,ARMOR_NO_DAMAGE_STATS,activeMapRisks,mapRiskTotals,
  mapRiskText,showMapBanner,openMapInfo,closeMapInfo,toggleSellLock,saveBuildSet,loadBuildSet,findItemAnywhere,
