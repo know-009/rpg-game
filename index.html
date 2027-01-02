@@ -2152,7 +2152,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{
    SECTOR 0: BALANCE — 모든 변경 가능 수치는 이 객체 한곳에만 둔다.
    드랍률/개수/쿨타임/범위/젠 시간 변경 명령은 여기만 고친다.
    ================================================================ */
-const GAME_VERSION="1.0.16";
+const GAME_VERSION="1.0.17";
 const UPDATE_BASE_URL="https://know-009.github.io/rpg-game/";
 const BALANCE={
  map:{size:120,monsterMin:250,monsterMax:350,rareMin:10,rareMax:15,uniqueMin:3,uniqueMax:5,boss:1,
@@ -11708,12 +11708,14 @@ function render(){
  // 포털 라벨·링 (청크에는 바닥색만; 라벨은 상태에 따라 바뀌므로 매 프레임)
  for(const pt of [m.entrance,m.exit]){
    if(!pt)continue;
-   const t=m.tiles[pt.y*size+pt.x];
-   if((t!==4&&t!==5)||!m.explored[pt.y*size+pt.x])continue;
+   /* 1.0.17: 변수명을 t로 두면 번역 함수 t()를 가려 포탈이 화면에
+      들어올 때 렌더가 중단됐다(캐릭터·몬스터 안 보임). portalTile로 분리. */
+   const portalTile=m.tiles[pt.y*size+pt.x];
+   if((portalTile!==4&&portalTile!==5)||!m.explored[pt.y*size+pt.x])continue;
    const sx=(pt.x-pt.y)*hw+ox,sy=(pt.x+pt.y)*hh+oy;
    if(sx<-90||sx>W+90||sy<-320*zoom||sy>H+70)continue;
    // v50: 다음 맵 포탈 하늘색 빛줄기 (지형에 가려도 보이게, 라벨보다 먼저)
-   if(t===5){const beamH=260*zoom,pulse=.75+.25*Math.sin(G.time*3);
+   if(portalTile===5){const beamH=260*zoom,pulse=.75+.25*Math.sin(G.time*3);
      const grad=ctx.createLinearGradient(sx,sy-beamH,sx,sy);
      grad.addColorStop(0,"rgba(125,211,252,0)");
      grad.addColorStop(1,`rgba(125,211,252,${.55*pulse})`);
@@ -11723,7 +11725,7 @@ function render(){
      ctx.fillStyle=`rgba(224,242,254,${.8*pulse})`;
      ctx.fillRect(sx-2*zoom,sy-beamH,4*zoom,beamH);}
    ctx.fillStyle="#f0dfae";ctx.font=`bold ${Math.max(15*zoom,8.5*PIXEL_FACTOR)}px Galmuri11,monospace`;ctx.textAlign="center";
-   const portalLabel=t===4
+   const portalLabel=portalTile===4
      ?(G.mode==="tower"?(G.towerFloor>1?"◀ 이전 층":"◀ 탑 입구")
        :(G.region>0?"◀ 아래 지역":"◀ 마을"))
      :(G.mode==="tower"?(G.floorBossKilled?"다음 층 ▶":"출구 잠김")
@@ -11731,7 +11733,7 @@ function render(){
          :(G.progress.towerUnlocked?"무한 탑 ▶":"탑 잠김")));
    const portalText=t(portalLabel);
    ctx.strokeStyle="rgba(10,8,4,.92)";ctx.lineWidth=3.4;ctx.strokeText(portalText,sx,sy-8*zoom);ctx.fillText(portalText,sx,sy-8*zoom);
-   ctx.strokeStyle=t===5?"#e8c56a":"#a9c49a";ctx.lineWidth=2;
+   ctx.strokeStyle=portalTile===5?"#e8c56a":"#a9c49a";ctx.lineWidth=2;
    ctx.beginPath();ctx.ellipse(sx,sy,hw*.62,hh*.62,0,0,6.29);ctx.stroke();
  }
  // 엔티티 정렬 (아이소 깊이): 화면 밖 엔티티는 정렬 대상에서 먼저 제외
